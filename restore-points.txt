@@ -1,0 +1,393 @@
+================================================================================
+DAFTAR RESTORE POINT KINETIX (MASTER & BACKUP SEBELUM IMPLEMENTASI)
+================================================================================
+File Master Aktif : KinetiX.html
+Referensi Master  : KinetiX.master.html
+Cadangan Terakhir : KinetiX.html.bak
+Folder Snapshot   : .backups\
+--------------------------------------------------------------------------------
+[RP-001] 2026-12-02 08:56:29 | Label: baseline-master
+  File Backup : .backups\KinetiX_20261202-085629_baseline-master.html
+  Integritas  : SHA256=6ae7e85e7066 | Baris=14571 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-085629_baseline-master.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-002] 2026-12-02 09:03:44 | Label: code-cleanup-handover
+  File Backup : .backups\KinetiX_20261202-090344_code-cleanup-handover.html
+  Integritas  : SHA256=6ae7e85e7066 | Baris=14571 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-090344_code-cleanup-handover.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-003] 2026-12-02 09:07:33 | Label: code-cleanup-handover
+  File Backup : .backups\KinetiX_20261202-090733_code-cleanup-handover.html
+  Integritas  : SHA256=6ae7e85e7066 | Baris=14571 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-090733_code-cleanup-handover.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-004] 2026-12-02 09:18:46 | Label: winamp-tight-frames-square-timers
+  File Backup : .backups\KinetiX_20261202-091846_winamp-tight-frames-square-timers.html
+  Integritas  : SHA256=6ae7e85e7066 | Baris=14571 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-091846_winamp-tight-frames-square-timers.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-005] 2026-12-02 09:20:57 | Label: winamp-pro-shining-animation
+  File Backup : .backups\KinetiX_20261202-092057_winamp-pro-shining-animation.html
+  Integritas  : SHA256=99721517312c | Baris=14624 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-092057_winamp-pro-shining-animation.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-006] 2026-12-02 09:23:09 | Label: winamp-pro-sheen-kx-polish
+  File Backup : .backups\KinetiX_20261202-092309_winamp-pro-sheen-kx-polish.html
+  Integritas  : SHA256=c3b0015a3287 | Baris=14687 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-092309_winamp-pro-sheen-kx-polish.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-007] 2026-12-02 09:29:52 | Label: full-english-i18n-translator
+  File Backup : .backups\KinetiX_20261202-092952_full-english-i18n-translator.html
+  Integritas  : SHA256=a653df1d00bb | Baris=14655 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-092952_full-english-i18n-translator.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-008] 2026-12-02 09:33:47 | Label: expand-english-i18n-all-tabs
+  File Backup : .backups\KinetiX_20261202-093347_expand-english-i18n-all-tabs.html
+  Integritas  : SHA256=58575ef7f259 | Baris=14889 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-093347_expand-english-i18n-all-tabs.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-009] 2026-12-02 12:40:32 | Label: full-exercise-tutorial-i18n
+  File Backup : .backups\KinetiX_20261202-124032_full-exercise-tutorial-i18n.html
+  Integritas  : SHA256=b89b6f334e4a | Baris=15259 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-124032_full-exercise-tutorial-i18n.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-010] 2026-12-02 12:42:35 | Label: full-audit-515-english-i18n
+  File Backup : .backups\KinetiX_20261202-124235_full-audit-515-english-i18n.html
+  Integritas  : SHA256=b89b6f334e4a | Baris=15259 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-124235_full-audit-515-english-i18n.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-011] 2026-12-02 12:44:46 | Label: expand-i18n-batch-3-and-trigger
+  File Backup : .backups\KinetiX_20261202-124446_expand-i18n-batch-3-and-trigger.html
+  Integritas  : SHA256=b89b6f334e4a | Baris=15259 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-124446_expand-i18n-batch-3-and-trigger.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-012] 2026-12-02 12:50:11 | Label: all-308-exercise-cues-english
+  File Backup : .backups\KinetiX_20261202-125011_all-308-exercise-cues-english.html
+  Integritas  : SHA256=b89b6f334e4a | Baris=15259 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-125011_all-308-exercise-cues-english.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-013] 2026-12-02 12:52:59 | Label: fix-pure-ascii-unicode-308-cues
+  File Backup : .backups\KinetiX_20261202-125259_fix-pure-ascii-unicode-308-cues.html
+  Integritas  : SHA256=faab32db1d37 | Baris=15574 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-125259_fix-pure-ascii-unicode-308-cues.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-014] 2026-12-02 12:53:44 | Label: exact-308-cues-by-db-index
+  File Backup : .backups\KinetiX_20261202-125344_exact-308-cues-by-db-index.html
+  Integritas  : SHA256=faab32db1d37 | Baris=15574 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-125344_exact-308-cues-by-db-index.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-015] 2026-12-02 12:58:31 | Label: final-complete-english-i18n-all-scenarios
+  File Backup : .backups\KinetiX_20261202-125831_final-complete-english-i18n-all-scenarios.html
+  Integritas  : SHA256=9c786e08dab2 | Baris=15574 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-125831_final-complete-english-i18n-all-scenarios.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-016] 2026-12-02 12:59:13 | Label: final-complete-english-i18n-all-scenarios
+  File Backup : .backups\KinetiX_20261202-125913_final-complete-english-i18n-all-scenarios.html
+  Integritas  : SHA256=525da0c6adc2 | Baris=15681 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-125913_final-complete-english-i18n-all-scenarios.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-017] 2026-12-02 13:05:39 | Label: complete-all-menus-and-dom-audit
+  File Backup : .backups\KinetiX_20261202-130539_complete-all-menus-and-dom-audit.html
+  Integritas  : SHA256=525da0c6adc2 | Baris=15681 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-130539_complete-all-menus-and-dom-audit.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-018] 2026-12-02 13:07:17 | Label: final-8-nutrition-items-en
+  File Backup : .backups\KinetiX_20261202-130717_final-8-nutrition-items-en.html
+  Integritas  : SHA256=97db9e902dd9 | Baris=15806 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-130717_final-8-nutrition-items-en.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-019] 2026-12-02 13:07:51 | Label: final-8-nutrition-ascii-safe
+  File Backup : .backups\KinetiX_20261202-130751_final-8-nutrition-ascii-safe.html
+  Integritas  : SHA256=97db9e902dd9 | Baris=15806 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-130751_final-8-nutrition-ascii-safe.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-020] 2026-12-02 13:08:37 | Label: complete-nutrition-and-ui-en
+  File Backup : .backups\KinetiX_20261202-130837_complete-nutrition-and-ui-en.html
+  Integritas  : SHA256=97db9e902dd9 | Baris=15806 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-130837_complete-nutrition-and-ui-en.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-021] 2026-12-02 13:14:55 | Label: unified-ascii-safe-i18n-verified
+  File Backup : .backups\KinetiX_20261202-131455_unified-ascii-safe-i18n-verified.html
+  Integritas  : SHA256=3b0859f222e4 | Baris=15817 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-131455_unified-ascii-safe-i18n-verified.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-022] 2026-12-02 13:16:01 | Label: unified-ascii-safe-i18n-verified
+  File Backup : .backups\KinetiX_20261202-131601_unified-ascii-safe-i18n-verified.html
+  Integritas  : SHA256=3b0859f222e4 | Baris=15817 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-131601_unified-ascii-safe-i18n-verified.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-023] 2026-12-02 13:22:34 | Label: verified-100pct-ascii-i18n
+  File Backup : .backups\KinetiX_20261202-132234_verified-100pct-ascii-i18n.html
+  Integritas  : SHA256=ddd297b40441 | Baris=15839 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-132234_verified-100pct-ascii-i18n.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-024] 2026-12-02 13:30:02 | Label: stage1-perf-quickwin-verified
+  File Backup : .backups\KinetiX_20261202-133002_stage1-perf-quickwin-verified.html
+  Integritas  : SHA256=83af0fd5ec66 | Baris=16318 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-133002_stage1-perf-quickwin-verified.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-025] 2026-12-02 13:32:07 | Label: stage2-data-split-verified
+  File Backup : .backups\KinetiX_20261202-133207_stage2-data-split-verified.html
+  Integritas  : SHA256=ba77e1eac408 | Baris=16459 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-133207_stage2-data-split-verified.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-026] 2026-12-02 13:36:25 | Label: stage3-core-separation-verified
+  File Backup : .backups\KinetiX_20261202-133625_stage3-core-separation-verified.html
+  Integritas  : SHA256=1d31b6828ae7 | Baris=12009 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-133625_stage3-core-separation-verified.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-027] 2026-12-02 13:39:13 | Label: stage4-ui-modular-bundler-verified
+  File Backup : .backups\KinetiX_20261202-133913_stage4-ui-modular-bundler-verified.html
+  Integritas  : SHA256=daacfcd343ab | Baris=12030 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-133913_stage4-ui-modular-bundler-verified.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-028] 2026-12-02 13:42:39 | Label: native-background-timer-stopwatch
+  File Backup : .backups\KinetiX_20261202-134239_native-background-timer-stopwatch.html
+  Integritas  : SHA256=dae260ec2f61 | Baris=12066 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-134239_native-background-timer-stopwatch.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-029] 2026-12-02 13:44:08 | Label: native-background-timer-stopwatch
+  File Backup : .backups\KinetiX_20261202-134408_native-background-timer-stopwatch.html
+  Integritas  : SHA256=dae260ec2f61 | Baris=12066 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-134408_native-background-timer-stopwatch.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-030] 2026-12-02 13:50:36 | Label: native-background-timer-stopwatch
+  File Backup : .backups\KinetiX_20261202-135036_native-background-timer-stopwatch.html
+  Integritas  : SHA256=772558b60933 | Baris=12303 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-135036_native-background-timer-stopwatch.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-031] 2026-12-02 21:25:54 | Label: native-background-timer-stopwatch
+  File Backup : .backups\KinetiX_20261202-212554_native-background-timer-stopwatch.html
+  Integritas  : SHA256=772558b60933 | Baris=12303 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-212554_native-background-timer-stopwatch.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-032] 2026-12-02 21:34:16 | Label: exact-1to1-lockscreen-clock
+  File Backup : .backups\KinetiX_20261202-213416_exact-1to1-lockscreen-clock.html
+  Integritas  : SHA256=772558b60933 | Baris=12303 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-213416_exact-1to1-lockscreen-clock.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-033] 2026-12-02 21:39:22 | Label: fix-1to1-sync-and-countdown-detection
+  File Backup : .backups\KinetiX_20261202-213922_fix-1to1-sync-and-countdown-detection.html
+  Integritas  : SHA256=0e5dd7e6e508 | Baris=12321 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-213922_fix-1to1-sync-and-countdown-detection.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-034] 2026-12-02 21:46:25 | Label: fix-cancel-workout-notif-dismiss
+  File Backup : .backups\KinetiX_20261202-214625_fix-cancel-workout-notif-dismiss.html
+  Integritas  : SHA256=1328d1bbe5d1 | Baris=12323 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-214625_fix-cancel-workout-notif-dismiss.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-035] 2026-12-02 21:48:43 | Label: lock-rest-timer-until-workout-starts
+  File Backup : .backups\KinetiX_20261202-214843_lock-rest-timer-until-workout-starts.html
+  Integritas  : SHA256=2d7c7e6f9c7d | Baris=12370 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-214843_lock-rest-timer-until-workout-starts.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-036] 2026-12-02 22:05:58 | Label: bio-pagination-10-and-remove-profile-dots
+  File Backup : .backups\KinetiX_20261202-220558_bio-pagination-10-and-remove-profile-dots.html
+  Integritas  : SHA256=6f980339382b | Baris=12387 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-220558_bio-pagination-10-and-remove-profile-dots.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-037] 2026-12-02 22:07:05 | Label: fix-profile-title-selector-and-ui
+  File Backup : .backups\KinetiX_20261202-220705_fix-profile-title-selector-and-ui.html
+  Integritas  : SHA256=d41546917210 | Baris=12369 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-220705_fix-profile-title-selector-and-ui.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-038] 2026-12-02 22:09:23 | Label: bind-title-picker-and-achievements
+  File Backup : .backups\KinetiX_20261202-220923_bind-title-picker-and-achievements.html
+  Integritas  : SHA256=d41546917210 | Baris=12369 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-220923_bind-title-picker-and-achievements.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-039] 2026-12-02 22:22:11 | Label: open-title-picker-from-profile-home
+  File Backup : .backups\KinetiX_20261202-222211_open-title-picker-from-profile-home.html
+  Integritas  : SHA256=a1d3537bc4e5 | Baris=12369 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-222211_open-title-picker-from-profile-home.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-040] 2026-12-02 22:22:28 | Label: open-title-picker-from-profile-home
+  File Backup : .backups\KinetiX_20261202-222228_open-title-picker-from-profile-home.html
+  Integritas  : SHA256=8c57c66f1a9f | Baris=12383 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-222228_open-title-picker-from-profile-home.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-041] 2026-12-02 22:25:12 | Label: fix-double-onclick-title-picker
+  File Backup : .backups\KinetiX_20261202-222512_fix-double-onclick-title-picker.html
+  Integritas  : SHA256=8c57c66f1a9f | Baris=12383 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-222512_fix-double-onclick-title-picker.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-042] 2026-12-02 22:27:28 | Label: fix-empty-title-picker-render
+  File Backup : .backups\KinetiX_20261202-222728_fix-empty-title-picker-render.html
+  Integritas  : SHA256=39129ebcd0fb | Baris=12370 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-222728_fix-empty-title-picker-render.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-043] 2026-12-02 22:29:39 | Label: restore-title-tier-labels
+  File Backup : .backups\KinetiX_20261202-222939_restore-title-tier-labels.html
+  Integritas  : SHA256=f446c0ecbaa7 | Baris=12365 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-222939_restore-title-tier-labels.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-044] 2026-12-02 22:31:01 | Label: add-title-progress-bars
+  File Backup : .backups\KinetiX_20261202-223101_add-title-progress-bars.html
+  Integritas  : SHA256=83910f3ec6a8 | Baris=12366 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-223101_add-title-progress-bars.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-045] 2026-12-02 22:33:01 | Label: hide-progress-bar-special-titles
+  File Backup : .backups\KinetiX_20261202-223301_hide-progress-bar-special-titles.html
+  Integritas  : SHA256=8504f37bbb19 | Baris=12395 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-223301_hide-progress-bar-special-titles.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-046] 2026-12-02 22:35:24 | Label: sort-titles-rarest-to-common
+  File Backup : .backups\KinetiX_20261202-223524_sort-titles-rarest-to-common.html
+  Integritas  : SHA256=b36fc35afc69 | Baris=12397 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-223524_sort-titles-rarest-to-common.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-047] 2026-12-02 23:00:50 | Label: polish-title-close-btn-and-empty-hint
+  File Backup : .backups\KinetiX_20261202-230050_polish-title-close-btn-and-empty-hint.html
+  Integritas  : SHA256=0381ec4aa6c9 | Baris=12397 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-230050_polish-title-close-btn-and-empty-hint.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-048] 2026-12-02 23:21:12 | Label: stop-native-stopwatch-on-finish-workout
+  File Backup : .backups\KinetiX_20261202-232112_stop-native-stopwatch-on-finish-workout.html
+  Integritas  : SHA256=d3059e2146a8 | Baris=12397 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-232112_stop-native-stopwatch-on-finish-workout.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-049] 2026-12-02 23:25:34 | Label: lock-incomplete-sets-and-allow-zero-reps
+  File Backup : .backups\KinetiX_20261202-232534_lock-incomplete-sets-and-allow-zero-reps.html
+  Integritas  : SHA256=53b0d9f143e9 | Baris=12405 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-232534_lock-incomplete-sets-and-allow-zero-reps.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-050] 2026-12-02 23:30:49 | Label: redirect-onboarding-to-home-tab
+  File Backup : .backups\KinetiX_20261202-233049_redirect-onboarding-to-home-tab.html
+  Integritas  : SHA256=4227fe694bae | Baris=12416 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-233049_redirect-onboarding-to-home-tab.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-051] 2026-12-02 23:31:27 | Label: redirect-onboarding-to-home-tab
+  File Backup : .backups\KinetiX_20261202-233127_redirect-onboarding-to-home-tab.html
+  Integritas  : SHA256=4227fe694bae | Baris=12416 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261202-233127_redirect-onboarding-to-home-tab.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-052] 2026-12-03 00:15:32 | Label: MILESTONE-v1-0-0-STABLE
+  File Backup : .backups\KinetiX_20261203-001532_MILESTONE-v1-0-0-STABLE.html
+  Integritas  : SHA256=31c891e90336 | Baris=12418 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261203-001532_MILESTONE-v1-0-0-STABLE.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-053] 2026-12-03 00:32:54 | Label: v1_1-deep-tab-dirty-cache-and-pointerdown
+  File Backup : .backups\KinetiX_20261203-003254_v1_1-deep-tab-dirty-cache-and-pointerdown.html
+  Integritas  : SHA256=31c891e90336 | Baris=12418 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261203-003254_v1_1-deep-tab-dirty-cache-and-pointerdown.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-054] 2026-12-03 00:33:46 | Label: v1_1-deep-tab-dirty-cache-and-pointerdown
+  File Backup : .backups\KinetiX_20261203-003346_v1_1-deep-tab-dirty-cache-and-pointerdown.html
+  Integritas  : SHA256=31c891e90336 | Baris=12418 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261203-003346_v1_1-deep-tab-dirty-cache-and-pointerdown.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-055] 2026-12-03 00:36:34 | Label: v1_1-complete-tab-perf-and-cache-sync
+  File Backup : .backups\KinetiX_20261203-003634_v1_1-complete-tab-perf-and-cache-sync.html
+  Integritas  : SHA256=31c891e90336 | Baris=12418 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261203-003634_v1_1-complete-tab-perf-and-cache-sync.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-056] 2026-12-03 00:40:33 | Label: v1_1-safe-pro-widget-cache-only
+  File Backup : .backups\KinetiX_20261203-004033_v1_1-safe-pro-widget-cache-only.html
+  Integritas  : SHA256=31c891e90336 | Baris=12418 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261203-004033_v1_1-safe-pro-widget-cache-only.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-057] 2026-12-03 00:44:53 | Label: v1_1-fix-pro-toggle-unlock-all-tabs
+  File Backup : .backups\KinetiX_20261203-004453_v1_1-fix-pro-toggle-unlock-all-tabs.html
+  Integritas  : SHA256=3ab629e6c448 | Baris=12432 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261203-004453_v1_1-fix-pro-toggle-unlock-all-tabs.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-058] 2026-12-03 00:56:37 | Label: v1_1-add-clean-look-structural-theme
+  File Backup : .backups\KinetiX_20261203-005637_v1_1-add-clean-look-structural-theme.html
+  Integritas  : SHA256=011feab5cb6d | Baris=12431 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261203-005637_v1_1-add-clean-look-structural-theme.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-059] 2026-12-03 01:02:23 | Label: v1_1-clean-look-structural-overhaul
+  File Backup : .backups\KinetiX_20261203-010223_v1_1-clean-look-structural-overhaul.html
+  Integritas  : SHA256=f4b5f3074775 | Baris=12708 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261203-010223_v1_1-clean-look-structural-overhaul.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-060] 2026-12-03 01:06:19 | Label: v1_1-clean-look-hevy-structural-skin
+  File Backup : .backups\KinetiX_20261203-010619_v1_1-clean-look-hevy-structural-skin.html
+  Integritas  : SHA256=66e2ec3dcf11 | Baris=13013 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261203-010619_v1_1-clean-look-hevy-structural-skin.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-061] 2026-12-03 01:10:56 | Label: v1_1-clean-look-creative-front-end-overhaul
+  File Backup : .backups\KinetiX_20261203-011056_v1_1-clean-look-creative-front-end-overhaul.html
+  Integritas  : SHA256=37f17f40729b | Baris=13107 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261203-011056_v1_1-clean-look-creative-front-end-overhaul.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-062] 2026-12-03 01:38:03 | Label: v1_1-clean-look-hevy-structural-skin
+  File Backup : .backups\KinetiX_20261203-013803_v1_1-clean-look-hevy-structural-skin.html
+  Integritas  : SHA256=66e2ec3dcf11 | Baris=13013 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261203-013803_v1_1-clean-look-hevy-structural-skin.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-063] 2026-12-03 10:21:58 | Label: v1_1-injury-multiselect-and-safe-picker
+  File Backup : .backups\KinetiX_20261203-102158_v1_1-injury-multiselect-and-safe-picker.html
+  Integritas  : SHA256=31c891e90336 | Baris=12418 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261203-102158_v1_1-injury-multiselect-and-safe-picker.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-064] 2026-12-03 10:27:04 | Label: v1_1-remove-multi-pilih-title
+  File Backup : .backups\KinetiX_20261203-102704_v1_1-remove-multi-pilih-title.html
+  Integritas  : SHA256=02a6cace57ca | Baris=12553 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261203-102704_v1_1-remove-multi-pilih-title.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-065] 2026-12-03 10:29:54 | Label: v1_1-clean-injury-pilih-verified
+  File Backup : .backups\KinetiX_20261203-102954_v1_1-clean-injury-pilih-verified.html
+  Integritas  : SHA256=b65f6a364d43 | Baris=12553 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261203-102954_v1_1-clean-injury-pilih-verified.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-066] 2026-12-03 10:31:31 | Label: v1_1-clean-injury-dropdown-label
+  File Backup : .backups\KinetiX_20261203-103131_v1_1-clean-injury-dropdown-label.html
+  Integritas  : SHA256=15785b6e1d02 | Baris=12556 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261203-103131_v1_1-clean-injury-dropdown-label.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-067] 2026-12-03 10:33:11 | Label: v1_1-remove-aktif-subtext-injury
+  File Backup : .backups\KinetiX_20261203-103311_v1_1-remove-aktif-subtext-injury.html
+  Integritas  : SHA256=6d8d31494645 | Baris=12556 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261203-103311_v1_1-remove-aktif-subtext-injury.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-068] 2026-12-03 10:38:35 | Label: v1_1-instant-injury-multi-toggle
+  File Backup : .backups\KinetiX_20261203-103835_v1_1-instant-injury-multi-toggle.html
+  Integritas  : SHA256=848325f15364 | Baris=12556 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261203-103835_v1_1-instant-injury-multi-toggle.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-069] 2026-12-03 10:40:54 | Label: v1_1-true-center-injury-options
+  File Backup : .backups\KinetiX_20261203-104054_v1_1-true-center-injury-options.html
+  Integritas  : SHA256=df47c10afa07 | Baris=12567 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261203-104054_v1_1-true-center-injury-options.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-070] 2026-12-03 10:48:55 | Label: v1_1-unify-bia-eval-card-theme
+  File Backup : .backups\KinetiX_20261203-104855_v1_1-unify-bia-eval-card-theme.html
+  Integritas  : SHA256=a13b722dfc7c | Baris=12569 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261203-104855_v1_1-unify-bia-eval-card-theme.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-071] 2026-12-03 10:54:52 | Label: v1_1-scan-all-pdf-pages-remove-page-picker
+  File Backup : .backups\KinetiX_20261203-105452_v1_1-scan-all-pdf-pages-remove-page-picker.html
+  Integritas  : SHA256=422381e1aae2 | Baris=12557 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261203-105452_v1_1-scan-all-pdf-pages-remove-page-picker.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-072] 2026-12-03 10:59:36 | Label: v1_1-final-dead-code-cleanup
+  File Backup : .backups\KinetiX_20261203-105936_v1_1-final-dead-code-cleanup.html
+  Integritas  : SHA256=2b30faa9fee6 | Baris=12557 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261203-105936_v1_1-final-dead-code-cleanup.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-073] 2026-12-03 11:02:30 | Label: v1_1-professional-jsdoc-and-arch-docs
+  File Backup : .backups\KinetiX_20261203-110230_v1_1-professional-jsdoc-and-arch-docs.html
+  Integritas  : SHA256=33856df7764a | Baris=12533 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261203-110230_v1_1-professional-jsdoc-and-arch-docs.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-074] 2026-12-03 11:07:28 | Label: v1_0-add-confirmation-popups-bia-and-nutrition
+  File Backup : .backups\KinetiX_20261203-110728_v1_0-add-confirmation-popups-bia-and-nutrition.html
+  Integritas  : SHA256=96ffeec0f4b1 | Baris=12573 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261203-110728_v1_0-add-confirmation-popups-bia-and-nutrition.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-075] 2026-12-03 11:13:53 | Label: v1_0-verified-webview-perf-optimization
+  File Backup : .backups\KinetiX_20261203-111353_v1_0-verified-webview-perf-optimization.html
+  Integritas  : SHA256=036456f788f5 | Baris=12623 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261203-111353_v1_0-verified-webview-perf-optimization.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-076] 2026-12-03 11:18:53 | Label: v1_0-activate-kxclone-helper
+  File Backup : .backups\KinetiX_20261203-111853_v1_0-activate-kxclone-helper.html
+  Integritas  : SHA256=cb70e3df20ea | Baris=12633 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261203-111853_v1_0-activate-kxclone-helper.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------
+[RP-077] 2026-12-03 11:31:01 | Label: v1_0-smooth-5tab-transition-and-fast-workout-nutrition
+  File Backup : .backups\KinetiX_20261203-113101_v1_0-smooth-5tab-transition-and-fast-workout-nutrition.html
+  Integritas  : SHA256=a341ee599f0b | Baris=12634 | 5 Tab Utama=OK
+  Restore Cmd : Copy-Item ".backups\KinetiX_20261203-113101_v1_0-smooth-5tab-transition-and-fast-workout-nutrition.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+--------------------------------------------------------------------------------

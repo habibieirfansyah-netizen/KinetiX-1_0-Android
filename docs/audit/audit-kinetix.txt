@@ -1,0 +1,421 @@
+﻿=== FILE: PETUNJUK-ANDROID.md ===
+# KinetiX 1.1 untuk Android
+
+Aplikasi ini memakai profil pribadi dan waktu perangkat. Untuk pembaruan di HP, buka APK baru saat aplikasi lama masih terpasang dan pilih **Update**. Android memeriksa ID paket dan tanda tangan. Jika tanda tangan berbeda, ekspor data di aplikasi lama sebelum mempertimbangkan pemasangan terpisah.
+
+## Mengedit dan membangun
+
+`KinetiX.html` adalah sumber tampilan, logika, katalog dan media tutorial. File itu juga bisa dibuka sendiri di browser untuk mencoba tampilan. Halaman di browser dan aplikasi di HP memiliki ruang penyimpanan masing-masing.
+
+Proyek memakai Capacitor 6, Gradle 8.14.8, Android SDK Platform 36 dan JDK 17 atau 21. Dari folder ini di Windows, jalankan `BUILD_APK_WINDOWS.bat`. Untuk membuka di Android Studio, jalankan perintah berikut setelah mengekstrak ZIP:
+
+```powershell
+npm ci
+node siapkan-apk.js
+npx --no-install cap sync android
+npx --no-install cap open android
+```
+
+Setiap kali HTML berubah, jalankan lagi `node siapkan-apk.js` dan `npx --no-install cap sync android` sebelum membangun. `www/index.html` dan `android/app/src/main/assets/public/index.html` dihasilkan dari sumber yang sama.
+
+## Data dan pemulihan
+
+ID paket adalah `com.kinetix.fitness`, kode versi `2`. Penyimpanan WebView tetap memakai kunci `kinetix_prod_state_v1`. Aplikasi menyalin perubahan ke file privat android `no_backup/kinetix-state.json` menggunakan `AtomicFile`. Saat dibuka, aplikasi memeriksa kedua salinan dan memilih revisi valid yang paling baru. Jika keduanya gagal dibaca, penulisan dihentikan untuk menjaga data lama.
+
+Setelah pengguna mengonfirmasi **Hapus data lokal**, file privat hanya berisi penanda penghapusan dan nomor revisi. Penanda itu mencegah WebView mengembalikan profil lama jika proses berhenti sebelum perubahan WebView sempat ditulis ke disk.
+
+Sesi yang belum diselesaikan menyimpan gerakan, set, status timer, serta waktu acuan. Force stop menutup proses. Saat kembali, aplikasi menghitung durasi dari waktu acuan. Menghapus data aplikasi atau mencopot aplikasi menghapus penyimpanan privat. Gunakan **Profil â†’ Data & privasi â†’ Backup JSON** untuk membuat cadangan di lokasi yang dipilih pengguna.
+
+## Bundle rilis
+
+`android\gradlew.bat -p android bundleRelease` membuat `android/app/build/outputs/bundle/release/app-release.aab`. Untuk distribusi Google Play, tanda tangani AAB dengan **upload key** pemilik aplikasi melalui **Build â†’ Generate Signed App Bundle / APK**, lalu unggah ke jalur pengujian. APK yang dibagikan untuk HP pribadi memakai kunci debug. Kunci privat tidak disertakan dalam ZIP.
+
+
+
+=== FILE: BUILD_APK_WINDOWS.bat ===
+@echo off
+setlocal
+cd /d "%~dp0"
+if not exist KinetiX.html goto :failed
+if not exist node_modules\@capacitor\cli\package.json (
+  call npm ci
+  if errorlevel 1 goto :failed
+)
+node siapkan-apk.js
+if errorlevel 1 goto :failed
+call npx --no-install cap sync android
+if errorlevel 1 goto :failed
+call android\gradlew.bat -p android assembleDebug
+if errorlevel 1 goto :failed
+echo APK siap di android\app\build\outputs\apk\debug\KinetiX.apk
+exit /b 0
+:failed
+echo Build gagal. Periksa pesan di atas dan petunjuk di PETUNJUK-ANDROID.md.
+exit /b 1
+
+
+
+=== FILE: siapkan-apk.js ===
+const fs = require('node:fs');
+const path = require('node:path');
+
+// The browser preview and the Android app use the same production entry point.
+const source = path.join(__dirname, 'KinetiX.html');
+const web = path.join(__dirname, 'www');
+fs.mkdirSync(web, {recursive:true});
+fs.copyFileSync(source, path.join(web, 'index.html'));
+console.log('KinetiX.html siap di www/index.html.');
+
+
+
+=== FILE: package.json ===
+{
+  "name": "kinetix-fitness-app",
+  "version": "1.2.0",
+  "description": "KinetiX Fitness, Nutrition & Biometric Tracker",
+  "private": true,
+  "scripts": {
+    "prepare": "node siapkan-apk.js",
+    "cap:add": "npx cap add android",
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}
+
+
+=== FILE: capacitor.config.json ===
+{
+  "appId": "com.kinetix.fitness",
+  "appName": "KinetiX",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}
+
+
+=== FILE: android\build.gradle ===
+// Top-level build file where you can add configuration options common to all sub-projects/modules.
+
+buildscript {
+    
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.13.2'
+        classpath 'com.google.gms:google-services:4.4.0'
+
+        // NOTE: Do not place your application dependencies here; they belong
+        // in the individual module build.gradle files
+    }
+}
+
+apply from: "variables.gradle"
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+task clean(type: Delete) {
+    delete rootProject.buildDir
+}
+
+
+
+=== FILE: android\variables.gradle ===
+ext {
+    minSdkVersion = 22
+    compileSdkVersion = 36
+    targetSdkVersion = 36
+    androidxActivityVersion = '1.8.0'
+    androidxAppCompatVersion = '1.6.1'
+    androidxCoordinatorLayoutVersion = '1.2.0'
+    androidxCoreVersion = '1.12.0'
+    androidxFragmentVersion = '1.6.2'
+    coreSplashScreenVersion = '1.0.1'
+    androidxWebkitVersion = '1.9.0'
+    junitVersion = '4.13.2'
+    androidxJunitVersion = '1.1.5'
+    androidxEspressoCoreVersion = '3.5.1'
+    cordovaAndroidVersion = '10.1.1'
+}
+
+
+=== FILE: android\app\build.gradle ===
+apply plugin: 'com.android.application'
+
+android {
+    namespace "com.kinetix.fitness"
+    compileSdk rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.kinetix.fitness"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 3
+        versionName "1.2"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+    applicationVariants.all { variant ->
+        variant.outputs.all {
+            outputFileName = "KinetiX.apk"
+        }
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}
+
+
+
+=== FILE: android\app\proguard-rules.pro ===
+# Add project specific ProGuard rules here.
+# You can control the set of applied configuration files using the
+# proguardFiles setting in build.gradle.
+#
+# For more details, see
+#   http://developer.android.com/guide/developing/tools/proguard.html
+
+# If your project uses WebView with JS, uncomment the following
+# and specify the fully qualified class name to the JavaScript interface
+# class:
+#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
+#   public *;
+#}
+
+# Uncomment this to preserve the line number information for
+# debugging stack traces.
+#-keepattributes SourceFile,LineNumberTable
+
+# If you keep the line number information, uncomment this to
+# hide the original source file name.
+#-renamesourcefileattribute SourceFile
+
+
+
+=== FILE: android\app\src\main\AndroidManifest.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+        <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+
+        <activity
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
+            android:name=".MainActivity"
+            android:label="@string/title_activity_main"
+            android:theme="@style/AppTheme.NoActionBarLaunch"
+            android:launchMode="singleTask"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+        </activity>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths"></meta-data>
+        </provider>
+    </application>
+
+    <!-- Permissions -->
+
+    <uses-permission android:name="android.permission.INTERNET" />
+</manifest>
+
+
+
+=== FILE: android\app\src\main\java\com\kinetix\fitness\MainActivity.java ===
+package com.kinetix.fitness;
+
+import android.content.pm.ApplicationInfo;
+import android.os.Bundle;
+import android.os.Build;
+import android.view.View;
+import android.view.WindowInsets;
+import android.webkit.WebView;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+    @Override public void onCreate(Bundle state) {
+        registerPlugin(KinetixDisk.class);
+        super.onCreate(state);
+        if (Build.VERSION.SDK_INT>=33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::navigateBack);
+        }
+        if(Build.VERSION.SDK_INT>=35) {
+            View content=findViewById(android.R.id.content);
+            content.setOnApplyWindowInsetsListener((v,insets)->{
+                android.graphics.Insets bars=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());
+                v.setPadding(bars.left,bars.top,bars.right,bars.bottom);
+                return WindowInsets.CONSUMED;
+            });
+            content.requestApplyInsets();
+        }
+        WebView.setWebContentsDebuggingEnabled((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE)!=0);
+    }
+    @Override public void onBackPressed() {
+        navigateBack();
+    }
+    private void navigateBack() {
+        if (getBridge()==null) {moveTaskToBack(true);return;}
+        getBridge().getWebView().evaluateJavascript("typeof androidBack==='function' && androidBack()", result -> {
+            if (!"true".equals(result)) moveTaskToBack(true);
+        });
+    }
+}
+
+
+
+=== FILE: android\app\src\main\java\com\kinetix\fitness\KinetixDisk.java ===
+package com.kinetix.fitness;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
+import android.util.AtomicFile;
+import android.util.Base64;
+import androidx.activity.result.ActivityResult;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+
+@CapacitorPlugin(name = "KinetixDisk")
+public class KinetixDisk extends Plugin {
+    private static final int MAX = 24 * 1024 * 1024;
+    private AtomicFile snapshot() {
+        return new AtomicFile(new File(getContext().getNoBackupFilesDir(), "kinetix-state.json"));
+    }
+    @PluginMethod public synchronized void read(PluginCall call) {
+        AtomicFile file = snapshot();
+        try {
+            JSObject out = new JSObject();
+            out.put("data", file.getBaseFile().exists() || new File(file.getBaseFile()+".bak").exists()
+                    ? new String(file.readFully(), StandardCharsets.UTF_8) : "");
+            call.resolve(out);
+        } catch (IOException e) {call.reject("Penyimpanan tidak dapat dibaca.");}
+    }
+    @PluginMethod public synchronized void write(PluginCall call) {
+        String json = call.getString("data");
+        if (json == null || json.length() > MAX || !json.startsWith("{")) {call.reject("Data tidak valid.");return;}
+        AtomicFile file = snapshot();
+        FileOutputStream stream = null;
+        try {
+            stream = file.startWrite();
+            stream.write(json.getBytes(StandardCharsets.UTF_8));
+            file.finishWrite(stream); call.resolve();
+        } catch (IOException e) {if(stream != null) file.failWrite(stream);call.reject("Data belum tersimpan.");}
+    }
+    @PluginMethod public synchronized void erase(PluginCall call) {
+        String revision=call.getString("revision","");
+        if(!revision.matches("[0-9]{1,15}")) {call.reject("Revisi tidak valid.");return;}
+        // A forced stop can roll WebView storage back to its last disk flush.
+        // Keep only the deletion revision so stale personal records cannot return.
+        AtomicFile file=snapshot();FileOutputStream stream=null;
+        try {
+            stream=file.startWrite();
+            stream.write(("{\"deleted\":true,\"storageRevision\":\""+revision+"\"}").getBytes(StandardCharsets.UTF_8));
+            file.finishWrite(stream);call.resolve();
+        }catch(IOException e){if(stream!=null)file.failWrite(stream);call.reject("Penghapusan belum tersimpan.");}
+    }
+    @PluginMethod public void share(PluginCall call) {
+        String text = call.getString("text","");
+        if (text.length()>8192) {call.reject("Teks terlalu panjang.");return;}
+        Intent intent=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,text);
+        getActivity().startActivity(Intent.createChooser(intent,"Bagikan pencapaian"));call.resolve();
+    }
+    @PluginMethod public void export(PluginCall call) {
+        String name=call.getString("name",""), data=call.getString("data","");
+        if (!name.matches("[A-Za-z0-9_-]{1,100}\\.(json|png|txt)") || data.length()>MAX) {call.reject("File tidak valid.");return;}
+        String type=name.endsWith(".png")?"image/png":name.endsWith(".json")?"application/json":"text/plain";
+        Intent picker=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+            .setType(type).putExtra(Intent.EXTRA_TITLE,name);
+        startActivityForResult(call,picker,"exportResult");
+    }
+    @ActivityCallback private void exportResult(PluginCall call, ActivityResult result) {
+        if(call==null)return;
+        if(result.getResultCode()!=Activity.RESULT_OK){call.resolve();return;}
+        Uri uri=result.getData()==null ? null : result.getData().getData();
+        if(uri==null || !"content".equals(uri.getScheme()) || (getContext().getPackageName()+".fileprovider").equals(uri.getAuthority())){call.reject("Lokasi tidak valid.");return;}
+        try(OutputStream out=getContext().getContentResolver().openOutputStream(uri,"wt")){
+            if(out==null) throw new IOException();
+            out.write(Base64.decode(call.getString("data",""),Base64.DEFAULT));call.resolve();
+        }catch(IOException|IllegalArgumentException|SecurityException e){call.reject("File gagal disimpan.");}
+    }
+}
+
+
+

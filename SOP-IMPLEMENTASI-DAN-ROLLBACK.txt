@@ -1,0 +1,53 @@
+================================================================================
+STANDAR OPERASIONAL PROSEDUR (SOP)
+IMPLEMENTASI KODE, BACKUP OTOMATIS & PEMULIHAN DARURAT (ROLLBACK) - KINETIX
+Lokasi Kerja: D:\KinetiX-1_2-Android
+================================================================================
+
+1. MENGENAL FILE PENTING
+   - KinetiX.html        : File aplikasi utama untuk build APK.
+   - KinetiX.master.html : Cetakan referensi stabil awal (JANGAN DIEDIT/DIHAPUS).
+   - KinetiX.html.bak    : Cadangan otomatis 1 langkah tepat sebelum edit terakhir.
+   - .backups\           : Arsip seluruh snapshot versi aplikasi (JANGAN DIHAPUS).
+   - restore-points.txt  : Daftar riwayat titik pulih ([RP-001], [RP-002], dst).
+
+2. TIGA ATURAN EMAS
+   [1] DILARANG menjalankan skrip baru saat aplikasi sedang rusak/blank.
+       Lakukan Rollback terlebih dahulu agar file .bak tidak tertimpa versi rusak.
+   [2] Jalankan SATU perubahan per satu waktu, lalu langsung uji di Android.
+   [3] Rollback hanya mengembalikan kode tampilan/logika; data latihan user aman.
+
+3. LANGKAH STANDAR IMPLEMENTASI KODE BARU
+   Langkah 1: Buka PowerShell di D:\KinetiX-1_2-Android
+              > cd D:\KinetiX-1_2-Android
+   Langkah 2: Tempel (Paste) skrip pembaruan, tekan Enter, pastikan muncul
+              "[Backup OK] [RP-XXX]" dan "Sukses!".
+              (Jika muncul teks merah Error, STOP dan laporkan pesan errornya).
+   Langkah 3: Sinkronisasi ke Android:
+              > node siapkan-apk.js
+              > npx cap sync android
+   Langkah 4: Buka Android Studio -> Klik tombol Run (ikon segitiga hijau).
+   Langkah 5: Ceklis Wajib di HP/Emulator:
+              - Beranda tampil penuh (tidak blank).
+              - Semua 5 menu bawah (Beranda, Latihan, Nutrisi, Biometrik, Profil) normal.
+              - Tab Latihan menampilkan daftar gerakan & tombol Mulai Latihan.
+              - Fitur baru berjalan sesuai harapan & tidak ada karakter rusak (?).
+
+4. PROSEDUR DARURAT ROLLBACK (PEMULIHAN)
+   * ROLLBACK LEVEL 1 (Baru saja error setelah 1 skrip terakhir):
+     Copy-Item KinetiX.html.bak KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+
+   * ROLLBACK LEVEL 2 (Ingin kembali ke titik [RP-XXX] tertentu):
+     1) Cek daftar: Get-Content restore-points.txt
+     2) Jalankan perintah Restore Cmd yang tertera pada [RP-XXX] pilihan Anda.
+
+   * ROLLBACK LEVEL 3 (Reset kode kembali ke cetakan Master awal):
+     Copy-Item KinetiX.master.html KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+
+   * WAJIB: Setelah perintah Rollback selesai, tekan Run di Android Studio!
+
+5. CARA MELAPORKAN ERROR KE DEVELOPER
+   1) Hubungkan HP ke PC -> Buka Chrome/Chromium -> ketik: chrome://inspect
+   2) Klik "inspect" di bawah com.kinetix.fitness -> buka tab "Console".
+   3) Screenshot teks error berwarna merah dan kirim beserta nomor [RP-XXX].
+================================================================================

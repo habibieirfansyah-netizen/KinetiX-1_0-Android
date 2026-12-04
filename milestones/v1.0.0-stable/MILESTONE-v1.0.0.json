@@ -1,0 +1,446 @@
+{
+  "milestone": "v1.0.0-stable",
+  "status": "STABLE_BASELINE",
+  "createdAt": "2026-12-02T17:15:32.353Z",
+  "restorePointId": "RP-052",
+  "totalFiles": 86,
+  "highlights": [
+    "GamificationEngine: bar progres per gelar, pengecualian bar pada gelar khusus (Game Master & Beta Tester), urutan kelangkaan Mythic ke Besi, serta tata letak tombol Tutup & petunjuk gelar kosong.",
+    "WorkoutEngine: penghentian notifikasi stopwatch & timer native seketika saat sesi latihan selesai.",
+    "ExerciseEditor: penguncian set belum selesai & dukungan penyimpanan nilai 0 pada beban/repetisi/RIR.",
+    "Onboarding: navigasi otomatis ke tab Beranda setelah pengisian profil pertama kali.",
+    "Performance: penghapusan offscreen blur pass & pemisahan frame paint perpindahan tab di WebView Android."
+  ],
+  "files": [
+    {
+      "file": "KinetiX.html",
+      "bytes": 766352,
+      "sha256": "31c891e9033640771d92f659a9de06ae18134e2413c9b98c3530b206425879f8"
+    },
+    {
+      "file": "core/kinetix-core.js",
+      "bytes": 14009,
+      "sha256": "b9d117cb5e14a5ae3d9fb3a603cdf0812ce7bb709589937330424e4679b7a872"
+    },
+    {
+      "file": "data/exercises.data.js",
+      "bytes": 119454,
+      "sha256": "d0b21ff09dbeef4ec75ae6d10d88ff15b9bd4c6804f7334e5658a3a024741f1c"
+    },
+    {
+      "file": "data/exercises.json",
+      "bytes": 141226,
+      "sha256": "0a09d4641c51165e1820cf8b4f67d48b8c37e6db25bd06a772c8ddf9f7cab82c"
+    },
+    {
+      "file": "data/i18n.data.js",
+      "bytes": 142736,
+      "sha256": "028347baba73fda8629258a0cd79973e213796193afec60d3fcc9f7e542949f9"
+    },
+    {
+      "file": "data/i18n.json",
+      "bytes": 150968,
+      "sha256": "9d744716c80944f5f4d1808de522a0b3297b36b9cf8b36bfb302619d90b2f65e"
+    },
+    {
+      "file": "assets/ocr/core.bin",
+      "bytes": 3954181,
+      "sha256": "775a35df6f2ae100e02609443e6bd5cafcd07983dd6175454ca4a432a7730687"
+    },
+    {
+      "file": "assets/ocr/lang.bin",
+      "bytes": 2952873,
+      "sha256": "45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91"
+    },
+    {
+      "file": "assets/ocr/pdf.bin",
+      "bytes": 352645,
+      "sha256": "27fc2a057a00f92a4334ad06e17dbd7259912954e9fb7f76400bcca5fd190a9c"
+    },
+    {
+      "file": "assets/ocr/pdfworker.bin",
+      "bytes": 1375838,
+      "sha256": "1baa1844c89c80a5b2797c916e75ab29254be46d8e9cb53cb6364d7aad84be36"
+    },
+    {
+      "file": "assets/ocr/reader.bin",
+      "bytes": 16218,
+      "sha256": "e470032f0126f8ccac0d285185aa09e790bc20004b5b5ea11f854a068ea2a039"
+    },
+    {
+      "file": "assets/ocr/tess.bin",
+      "bytes": 62961,
+      "sha256": "10fff78484067759c43028a02a72d76d0b90eb17302bb23b58a9ec5410bc928b"
+    },
+    {
+      "file": "assets/ocr/worker.bin",
+      "bytes": 111237,
+      "sha256": "c0e7b3c2ed72f43b245da20477e118504c67d50f0d86ee31eb4c8fa6b5946c48"
+    },
+    {
+      "file": "siapkan-apk.js",
+      "bytes": 11125,
+      "sha256": "f81ed6b5a8f4739d87ff2f7999b910999e62326e1f3eea192e8593b72383e969"
+    },
+    {
+      "file": "backup-helper.js",
+      "bytes": 2827,
+      "sha256": "f751df4e913927f34a1414b3a2b94c8d77f1b9b0f2c37b1f4f4e2c75dfecfdf0"
+    },
+    {
+      "file": "capacitor.config.json",
+      "bytes": 228,
+      "sha256": "0f973b8bbb54129fbc395b018c38866d84881d24a5021efcaf6d59fb2717fe43"
+    },
+    {
+      "file": "package.json",
+      "bytes": 471,
+      "sha256": "d57634b3402bc6e15082c9fbc7a0db680d7c781a1bb06b2282b0c813bdb1e378"
+    },
+    {
+      "file": "android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java",
+      "bytes": 774,
+      "sha256": "ff50b4c110a7434312f9af54171f9e8523b015836f707c9b387b76d4c38a97f8"
+    },
+    {
+      "file": "android/app/src/main/AndroidManifest.xml",
+      "bytes": 2986,
+      "sha256": "bd1dcd0333357a125fa2a392dc610129ef8e95b41cafd066e54f495d89313a17"
+    },
+    {
+      "file": "android/app/src/main/AndroidManifest.xml.bak",
+      "bytes": 2986,
+      "sha256": "bd1dcd0333357a125fa2a392dc610129ef8e95b41cafd066e54f495d89313a17"
+    },
+    {
+      "file": "android/app/src/main/assets/capacitor.config.json",
+      "bytes": 217,
+      "sha256": "b6187c424350c3fa00b991a32e1fa6ec9ed7a2eb0413211796241beda98860d8"
+    },
+    {
+      "file": "android/app/src/main/assets/capacitor.plugins.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "file": "android/app/src/main/assets/public/assets/ocr/core.bin",
+      "bytes": 3954181,
+      "sha256": "775a35df6f2ae100e02609443e6bd5cafcd07983dd6175454ca4a432a7730687"
+    },
+    {
+      "file": "android/app/src/main/assets/public/assets/ocr/lang.bin",
+      "bytes": 2952873,
+      "sha256": "45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91"
+    },
+    {
+      "file": "android/app/src/main/assets/public/assets/ocr/pdf.bin",
+      "bytes": 352645,
+      "sha256": "27fc2a057a00f92a4334ad06e17dbd7259912954e9fb7f76400bcca5fd190a9c"
+    },
+    {
+      "file": "android/app/src/main/assets/public/assets/ocr/pdfworker.bin",
+      "bytes": 1375838,
+      "sha256": "1baa1844c89c80a5b2797c916e75ab29254be46d8e9cb53cb6364d7aad84be36"
+    },
+    {
+      "file": "android/app/src/main/assets/public/assets/ocr/reader.bin",
+      "bytes": 16218,
+      "sha256": "e470032f0126f8ccac0d285185aa09e790bc20004b5b5ea11f854a068ea2a039"
+    },
+    {
+      "file": "android/app/src/main/assets/public/assets/ocr/tess.bin",
+      "bytes": 62961,
+      "sha256": "10fff78484067759c43028a02a72d76d0b90eb17302bb23b58a9ec5410bc928b"
+    },
+    {
+      "file": "android/app/src/main/assets/public/assets/ocr/worker.bin",
+      "bytes": 111237,
+      "sha256": "c0e7b3c2ed72f43b245da20477e118504c67d50f0d86ee31eb4c8fa6b5946c48"
+    },
+    {
+      "file": "android/app/src/main/assets/public/cordova.js",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "android/app/src/main/assets/public/cordova_plugins.js",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "android/app/src/main/assets/public/core/kinetix-core.js",
+      "bytes": 14009,
+      "sha256": "b9d117cb5e14a5ae3d9fb3a603cdf0812ce7bb709589937330424e4679b7a872"
+    },
+    {
+      "file": "android/app/src/main/assets/public/data/exercises.data.js",
+      "bytes": 119454,
+      "sha256": "d0b21ff09dbeef4ec75ae6d10d88ff15b9bd4c6804f7334e5658a3a024741f1c"
+    },
+    {
+      "file": "android/app/src/main/assets/public/data/exercises.json",
+      "bytes": 141226,
+      "sha256": "0a09d4641c51165e1820cf8b4f67d48b8c37e6db25bd06a772c8ddf9f7cab82c"
+    },
+    {
+      "file": "android/app/src/main/assets/public/data/i18n.data.js",
+      "bytes": 142736,
+      "sha256": "028347baba73fda8629258a0cd79973e213796193afec60d3fcc9f7e542949f9"
+    },
+    {
+      "file": "android/app/src/main/assets/public/data/i18n.json",
+      "bytes": 150968,
+      "sha256": "9d744716c80944f5f4d1808de522a0b3297b36b9cf8b36bfb302619d90b2f65e"
+    },
+    {
+      "file": "android/app/src/main/assets/public/index.html",
+      "bytes": 766352,
+      "sha256": "31c891e9033640771d92f659a9de06ae18134e2413c9b98c3530b206425879f8"
+    },
+    {
+      "file": "android/app/src/main/assets/public/ui/kinetix-ui.js",
+      "bytes": 6588,
+      "sha256": "2a7862ea72909fb8366d443ba8637d0d56c2cc01bdb3299b203b32ab091ec382"
+    },
+    {
+      "file": "android/app/src/main/java/com/kinetix/fitness/KinetixDisk.java",
+      "bytes": 8855,
+      "sha256": "45d91cc3460767b428729bdc90684e5fc56415e36e7a8d42cda1f526ab29884d"
+    },
+    {
+      "file": "android/app/src/main/java/com/kinetix/fitness/KinetixTimerPlugin.java",
+      "bytes": 5822,
+      "sha256": "36cce8207ab24b8cd613a700862ca6f43e843ff9993c62e6b871ee0c43807fc0"
+    },
+    {
+      "file": "android/app/src/main/java/com/kinetix/fitness/KinetixTimerService.java",
+      "bytes": 25227,
+      "sha256": "c840613c2ba74ecc42244c7b7e6f9463a1b8ed4cf88989e3018bf788fed08d29"
+    },
+    {
+      "file": "android/app/src/main/java/com/kinetix/fitness/MainActivity.java",
+      "bytes": 1828,
+      "sha256": "dcccf503680528377581a0e58bd455b37bfbf99c660029119740c7223289137d"
+    },
+    {
+      "file": "android/app/src/main/java/com/kinetix/fitness/MainActivity.java.bak",
+      "bytes": 1828,
+      "sha256": "dcccf503680528377581a0e58bd455b37bfbf99c660029119740c7223289137d"
+    },
+    {
+      "file": "android/app/src/main/java/com/kinetix/fitness/StreakReminderPlugin.java",
+      "bytes": 5856,
+      "sha256": "69741f1204589b28a8339a73ae0be384d1e672ca722e9f8b81e4ff25f65bf425"
+    },
+    {
+      "file": "android/app/src/main/java/com/kinetix/fitness/StreakReminderReceiver.java",
+      "bytes": 6508,
+      "sha256": "6a10c1a1a6fac0cf2663cd70fd5226d29da0bcfe3984c98f96ca518945bbcc93"
+    },
+    {
+      "file": "android/app/src/main/java/com/kinetix/fitness/TutorialPlayerPlugin.java",
+      "bytes": 4177,
+      "sha256": "586ac0acbe8e7a7a738e47d9f94b17bb4b052ef8c0674e2fadf3cf5ed0d83ffb"
+    },
+    {
+      "file": "android/app/src/main/res/drawable/ic_launcher_background.xml",
+      "bytes": 330,
+      "sha256": "3051b1c9debd63a7206b06ddf1b13f8bad8684f1c4b583d2ccc584be98ab2947"
+    },
+    {
+      "file": "android/app/src/main/res/drawable/ic_splash_kinetix.xml",
+      "bytes": 1271,
+      "sha256": "81e52c7e91be1ce1c0772b66f775d9283e05aab4e686ebc7fa72daf1b43440a7"
+    },
+    {
+      "file": "android/app/src/main/res/drawable/splash.png",
+      "bytes": 4040,
+      "sha256": "5cf98b4451bd99b20df26f9e608a46946118be6b0ae90762f9ca1786a30c76ff"
+    },
+    {
+      "file": "android/app/src/main/res/drawable-land-hdpi/splash.png",
+      "bytes": 7705,
+      "sha256": "08cc34ad7713fe7ed58bceaa37b2387b670c53cd60264b4bd6442db3098e75dc"
+    },
+    {
+      "file": "android/app/src/main/res/drawable-land-mdpi/splash.png",
+      "bytes": 4040,
+      "sha256": "5cf98b4451bd99b20df26f9e608a46946118be6b0ae90762f9ca1786a30c76ff"
+    },
+    {
+      "file": "android/app/src/main/res/drawable-land-xhdpi/splash.png",
+      "bytes": 9251,
+      "sha256": "22f87e1e3bc89aa01a7dbc39c9a4db058cd0bf4ad3fe9f55712bf69eb997f4bf"
+    },
+    {
+      "file": "android/app/src/main/res/drawable-land-xxhdpi/splash.png",
+      "bytes": 13984,
+      "sha256": "42aa26392546fcdee1b8d3ac6d4b41bfcceb41dc6a4f3a3c30c24a8a8f4db862"
+    },
+    {
+      "file": "android/app/src/main/res/drawable-land-xxxhdpi/splash.png",
+      "bytes": 17683,
+      "sha256": "60393ce8636fd263e4e1fea3fd4ab2de948c6295e898fda9b50ac4e5283be809"
+    },
+    {
+      "file": "android/app/src/main/res/drawable-port-hdpi/splash.png",
+      "bytes": 7934,
+      "sha256": "c5015f4ba3628392b538386c5e210f0b94f352a3160adab934fd0311972137ca"
+    },
+    {
+      "file": "android/app/src/main/res/drawable-port-mdpi/splash.png",
+      "bytes": 4096,
+      "sha256": "07fa579e1c83e04ba7f9cbcbfcf41b68e15fe3638f2c44a04e58b809103e6b69"
+    },
+    {
+      "file": "android/app/src/main/res/drawable-port-xhdpi/splash.png",
+      "bytes": 9875,
+      "sha256": "b73049cb37fe76d6c11b87a796766bf6af0c85483b31eb6a921657b0d764a4b9"
+    },
+    {
+      "file": "android/app/src/main/res/drawable-port-xxhdpi/splash.png",
+      "bytes": 13346,
+      "sha256": "0c7f1212f25b7b90e9a6e1d320013e4ff3d3e03e634cbb07b7b7981cac51627f"
+    },
+    {
+      "file": "android/app/src/main/res/drawable-port-xxxhdpi/splash.png",
+      "bytes": 17489,
+      "sha256": "3db071a03b2f8ffe0dfd4170fc59842d53cd15bba5e88af59401d58efabf7827"
+    },
+    {
+      "file": "android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml",
+      "bytes": 985,
+      "sha256": "5f1ad8ebd6299ffedf1a328486699432fd64d8fa32ed0a45dcc7f74737120fac"
+    },
+    {
+      "file": "android/app/src/main/res/layout/activity_main.xml",
+      "bytes": 535,
+      "sha256": "5d770feb791313b947020cbfc57e5c733c556dac5e9e49261a1190e527073253"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+      "bytes": 271,
+      "sha256": "9137642568eba268917309bee6b645300070a000bba4213da60bda3e197c376a"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+      "bytes": 271,
+      "sha256": "9137642568eba268917309bee6b645300070a000bba4213da60bda3e197c376a"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-hdpi/ic_launcher.png",
+      "bytes": 615,
+      "sha256": "2e5f68fd81bdb83a8880d4042e48b87152e4a2fef0ee629f79851c75bae61579"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png",
+      "bytes": 971,
+      "sha256": "6875ded0b99851e561571f8ca42ecb2532a13b15e3dfd3ff45dc5117cce5db7f"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png",
+      "bytes": 738,
+      "sha256": "7d79f74ffce1f21b4026f511efdf1d7bc32f6253e8f7ac2492c79b09aac03fcf"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-mdpi/ic_launcher.png",
+      "bytes": 451,
+      "sha256": "a4c8420af37ae00a795c5e13f70849807d169d2c536f8833b4236303d04f1246"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png",
+      "bytes": 620,
+      "sha256": "3540137fe224763e5b6d0acae5522b0baf4855e902a77fc6ad66dae891a39337"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png",
+      "bytes": 512,
+      "sha256": "66b290290ad05e7472187c2c7f7bcd0872dcba10d9a35d113d3d8013c77a2c41"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-xhdpi/ic_launcher.png",
+      "bytes": 900,
+      "sha256": "96187084fe2547f143f844a85396b888cf5233bf407ea34b2e7126e1347dc636"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png",
+      "bytes": 1345,
+      "sha256": "9a9e5e15703c7d0b318ecaee79d70b76cb8a24b65868816a4c6948dd8f7ed63c"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png",
+      "bytes": 1056,
+      "sha256": "01b32371961b1d3cbc7eec38bac097c73bb77e02df2283a3701e7491fe9124b3"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
+      "bytes": 1305,
+      "sha256": "dc9f1a64414a8ca9147340ae8e6fde8e1b2b831dc3bfceb2034159b55c8e39eb"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png",
+      "bytes": 2231,
+      "sha256": "2f0ae428f2942261ccdc8339848ee5107acf02864b14ef20d7f0340ec1a8102a"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png",
+      "bytes": 1559,
+      "sha256": "d341cb914c95537e4f35ba31398c6c54359399dd10259148b368d3c25f984153"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "bytes": 1786,
+      "sha256": "0d15558335f4d8461c63d7a7663d8a7c5638982cf78090eb347c30f17b61d137"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png",
+      "bytes": 3082,
+      "sha256": "cb1bc23d13e68eb3dd5891a5e0014a93d732a144c88d7ea026022fb426a43c1a"
+    },
+    {
+      "file": "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png",
+      "bytes": 2203,
+      "sha256": "a0fd464475ee6cbdde87f83199c8f558f2c587d56a514a7ff456feca3eb0ff5b"
+    },
+    {
+      "file": "android/app/src/main/res/values/ic_launcher_background.xml",
+      "bytes": 121,
+      "sha256": "b54bc246c11f5e12b46926eef269f08b67cf612cc8e9a9580f86d95820b1a2b1"
+    },
+    {
+      "file": "android/app/src/main/res/values/strings.xml",
+      "bytes": 292,
+      "sha256": "c4dd2034683a7d26fe406268e986133ef46b7f354cd46266a58f15d7feb40ef2"
+    },
+    {
+      "file": "android/app/src/main/res/values/styles.xml",
+      "bytes": 1003,
+      "sha256": "d596b58c90b75dc567478491cd91138dc471c904318e789b4d773e51756c118a"
+    },
+    {
+      "file": "android/app/src/main/res/xml/config.xml",
+      "bytes": 185,
+      "sha256": "e9dcda493e663c5c4db9e3cb3bd968477a6e90aa8840bcbba40d72ed54b767ce"
+    },
+    {
+      "file": "android/app/src/main/res/xml/file_paths.xml",
+      "bytes": 213,
+      "sha256": "a46ed43ef65c90cb6778f4581decf3556e3f0055aad8f36d69dae16f9a0e99aa"
+    },
+    {
+      "file": "android/app/src/test/java/com/getcapacitor/myapp/ExampleUnitTest.java",
+      "bytes": 402,
+      "sha256": "d4045ae8fac1f0807e6b24eb34e68409a9a235df9d1a3f896fb8c9a49424363d"
+    },
+    {
+      "file": "android/app/build.gradle",
+      "bytes": 2262,
+      "sha256": "8bbf9a631781c00a6b352194d9804ddeb60d67e8678d190ca6a3f06b5963f156"
+    },
+    {
+      "file": "android/build.gradle",
+      "bytes": 637,
+      "sha256": "2d6f51251870e6b1c86802490b38860c58284b1f9729b4b533667852917c0d39"
+    }
+  ]
+}

@@ -1,0 +1,3674 @@
+[
+  {
+    "id": "incline_db_press",
+    "equipment": [
+      "gym",
+      "home"
+    ],
+    "equipmentVariants": {
+      "bodyweight": "push_up"
+    },
+    "name": "Incline Dumbbell Press",
+    "muscle": "CHEST • PUSH COMPOUND",
+    "bodyPart": "push",
+    "pattern": "incline_press",
+    "isCompound": true,
+    "defaultWeightKg": 17.5,
+    "contraindications": [
+      "shoulder",
+      "wrist"
+    ],
+    "alternativeId": "machine_chest_press",
+    "cues": [
+      "Atur kemiringan bangku pada sudut 30°–45° untuk menargetkan serat dada atas.",
+      "Tekuk siku sekitar 45° dari torso (hindari siku melebar 90° untuk melindungi sendi bahu).",
+      "Turunkan dumbbell terkontrol 2–3 detik, lalu dorong ke atas tanpa membenturkan beban."
+    ],
+    "youtubeId": "OC7Qs_SAO2E",
+    "videoUrl": "https://www.youtube.com/watch?v=OC7Qs_SAO2E",
+    "cues_en": [
+      "Set the bench incline to 30°–45° to target the upper chest fibers.",
+      "Tuck your elbows at about 45° from your torso (avoid flaring to 90° to protect the shoulder joint).",
+      "Lower the dumbbells under control for 2°–3 seconds, then press up without clanging the weights together."
+    ]
+  },
+  {
+    "id": "machine_chest_press",
+    "equipment": [
+      "gym"
+    ],
+    "equipmentVariants": {
+      "home": "incline_db_press",
+      "bodyweight": "knee_push_up"
+    },
+    "name": "Neutral-Grip Machine Chest Press",
+    "muscle": "CHEST • PUSH JOINT-SAFE",
+    "bodyPart": "push",
+    "pattern": "machine_press",
+    "isCompound": true,
+    "defaultWeightKg": 35,
+    "contraindications": [
+      "shoulder"
+    ],
+    "cues": [
+      "Atur tinggi kursi agar gagang sejajar dengan bagian tengah tulang dada.",
+      "Gunakan pegangan netral (telapak saling berhadapan) untuk stabilitas sendi bahu."
+    ],
+    "youtubeId": "VesHgJR14E8",
+    "videoUrl": "https://www.youtube.com/watch?v=VesHgJR14E8",
+    "cues_en": [
+      "Adjust the seat height so the handles align with the middle of your sternum.",
+      "Use a neutral grip (palms facing each other) for shoulder joint stability."
+    ]
+  },
+  {
+    "id": "overhead_db_press",
+    "equipment": [
+      "gym",
+      "home"
+    ],
+    "equipmentVariants": {
+      "bodyweight": "pike_push_up"
+    },
+    "name": "Seated Dumbbell Shoulder Press",
+    "muscle": "SHOULDERS • PUSH COMPOUND",
+    "bodyPart": "push",
+    "pattern": "incline_press",
+    "isCompound": true,
+    "defaultWeightKg": 15,
+    "contraindications": [
+      "shoulder",
+      "lower_back"
+    ],
+    "alternativeId": "machine_chest_press",
+    "cues": [
+      "Kencangkan otot perut agar punggung bawah tetap menempel nyaman di sandaran bangku.",
+      "Dorong dumbbell ke atas secara vertikal hingga lengan hampir lurus tanpa mengunci siku."
+    ],
+    "youtubeId": "TsduLWuhlFM",
+    "videoUrl": "https://www.youtube.com/watch?v=TsduLWuhlFM",
+    "cues_en": [
+      "Brace your abs so your lower back stays comfortably supported against the bench pad.",
+      "Press the dumbbells vertically until your arms are nearly straight without locking out your elbows."
+    ]
+  },
+  {
+    "id": "lateral_raise_db",
+    "equipment": [
+      "gym",
+      "home"
+    ],
+    "equipmentVariants": {
+      "bodyweight": "prone_y_raise"
+    },
+    "name": "Dumbbell Lateral Raise",
+    "muscle": "SIDE DELT • PUSH ISOLATION",
+    "bodyPart": "push",
+    "pattern": "incline_press",
+    "isCompound": false,
+    "defaultWeightKg": 7.5,
+    "contraindications": [
+      "shoulder"
+    ],
+    "alternativeId": "machine_chest_press",
+    "cues": [
+      "Angkat lengan ke samping setinggi bahu dengan sedikit tekukan alami pada siku.",
+      "Fokus menjauhkan siku dari tubuh tanpa momentum ayunan pinggul."
+    ],
+    "youtubeId": "XPPfnSEATJA",
+    "videoUrl": "https://www.youtube.com/watch?v=XPPfnSEATJA",
+    "cues_en": [
+      "Raise your arms out to the sides to shoulder height with a slight natural bend in your elbows.",
+      "Focus on driving your elbows away from your body without using hip swing momentum."
+    ]
+  },
+  {
+    "id": "tricep_rope_pushdown",
+    "equipment": [
+      "gym"
+    ],
+    "equipmentVariants": {
+      "home": "db_tricep_extension",
+      "bodyweight": "close_grip_push_up"
+    },
+    "name": "Cable Rope Tricep Pushdown",
+    "muscle": "TRICEPS • PUSH ACCESSORY",
+    "bodyPart": "push",
+    "pattern": "lat_pulldown",
+    "isCompound": false,
+    "defaultWeightKg": 22.5,
+    "contraindications": [
+      "elbow"
+    ],
+    "alternativeId": "machine_chest_press",
+    "cues": [
+      "Kunci siku tetap di samping rusuk sepanjang gerakan.",
+      "Rentangkan tali ke bawah hingga trisep berkontraksi penuh lalu kembalikan perlahan."
+    ],
+    "youtubeId": "n2FSCB4vRSA",
+    "videoUrl": "https://www.youtube.com/watch?v=n2FSCB4vRSA",
+    "cues_en": [
+      "Keep your elbows pinned to your sides throughout the movement.",
+      "Extend the rope downward until your triceps fully contract, then return slowly."
+    ]
+  },
+  {
+    "id": "lat_pulldown",
+    "equipment": [
+      "gym"
+    ],
+    "equipmentVariants": {
+      "home": "db_one_arm_row",
+      "bodyweight": "prone_lat_sweep"
+    },
+    "name": "Wide-Grip Lat Pulldown",
+    "muscle": "LATS & BACK • PULL COMPOUND",
+    "bodyPart": "pull",
+    "pattern": "lat_pulldown",
+    "isCompound": true,
+    "defaultWeightKg": 45,
+    "contraindications": [
+      "shoulder",
+      "elbow"
+    ],
+    "alternativeId": "chest_supported_row",
+    "cues": [
+      "Kunci bantalan paha dengan rapat dan busungkan dada sedikit ke atas.",
+      "Tarik palang ke arah tulang selangka dengan mengarahkan siku turun ke samping pinggang.",
+      "Tahan kontraksi 1 detik di bawah lalu kembalikan palang perlahan hingga lengan lurus penuh."
+    ],
+    "youtubeId": "lueEJGjTuPQ",
+    "videoUrl": "https://www.youtube.com/watch?v=lueEJGjTuPQ",
+    "cues_en": [
+      "Lock the thigh pad securely and lift your chest slightly upward.",
+      "Pull the bar toward your collarbone by driving your elbows down toward your sides.",
+      "Hold the contraction for 1 second at the bottom, then return the bar slowly until your arms are fully extended."
+    ]
+  },
+  {
+    "id": "chest_supported_row",
+    "equipment": [
+      "gym"
+    ],
+    "equipmentVariants": {
+      "home": "db_supported_row",
+      "bodyweight": "reverse_snow_angel"
+    },
+    "name": "Chest-Supported Machine Row",
+    "muscle": "MID BACK • PULL COMPOUND",
+    "bodyPart": "pull",
+    "pattern": "machine_row",
+    "isCompound": true,
+    "defaultWeightKg": 40,
+    "contraindications": [],
+    "cues": [
+      "Atur posisi duduk agar dada bersandar nyaman pada bantalan depan sepanjang tarikan.",
+      "Tarik pegangan ke arah perut bawah sambil merapatkan tulang belikat."
+    ],
+    "youtubeId": "SC_Fg-fbzKQ",
+    "videoUrl": "https://www.youtube.com/watch?v=SC_Fg-fbzKQ",
+    "cues_en": [
+      "Adjust the seat position so your chest rests comfortably against the front pad throughout the pull.",
+      "Pull the handles toward your lower abdomen while squeezing your shoulder blades together."
+    ]
+  },
+  {
+    "id": "cable_face_pull",
+    "equipment": [
+      "gym"
+    ],
+    "equipmentVariants": {
+      "home": "db_reverse_fly",
+      "bodyweight": "prone_w_raise"
+    },
+    "name": "Cable Face Pull",
+    "muscle": "REAR DELT & UPPER BACK • PULL",
+    "bodyPart": "pull",
+    "pattern": "machine_row",
+    "isCompound": false,
+    "defaultWeightKg": 17.5,
+    "contraindications": [
+      "shoulder",
+      "neck"
+    ],
+    "alternativeId": "chest_supported_row",
+    "cues": [
+      "Tarik tali ke arah dahi sambil membuka siku ke luar dan memutar bahu ke belakang.",
+      "Pertahankan leher netral tanpa mendorong kepala ke depan."
+    ],
+    "youtubeId": "eTCBSFlCJ_s",
+    "videoUrl": "https://www.youtube.com/watch?v=eTCBSFlCJ_s",
+    "cues_en": [
+      "Pull the rope toward your forehead while flaring your elbows out and externally rotating your shoulders.",
+      "Maintain a neutral neck without jutting your head forward."
+    ]
+  },
+  {
+    "id": "incline-dumbbell-bicep-curl",
+    "equipment": [
+      "gym",
+      "home"
+    ],
+    "equipmentVariants": {
+      "bodyweight": "towel_biceps_curl"
+    },
+    "name": "Incline Dumbbell Bicep Curl",
+    "muscle": "BICEPS • PULL ACCESSORY",
+    "bodyPart": "pull",
+    "pattern": "machine_row",
+    "isCompound": false,
+    "defaultWeightKg": 12.5,
+    "contraindications": [
+      "elbow",
+      "wrist"
+    ],
+    "alternativeId": "chest_supported_row",
+    "cues": [
+      "Video memperagakan variasi berdiri. Jaga siku di sisi tubuh dan tekuk siku tanpa mengayunkan badan.",
+      "Turunkan dumbbell 2–3 detik untuk regangan penuh otot bisep."
+    ],
+    "youtubeId": "DCe8f6vMe9A",
+    "videoUrl": "https://www.youtube.com/watch?v=DCe8f6vMe9A",
+    "cues_en": [
+      "The video demonstrates the standing variation. Keep your elbows at your sides and curl without swinging your torso.",
+      "Lower the dumbbells over 2°–3 seconds for a full stretch on the biceps."
+    ]
+  },
+  {
+    "id": "standing-dumbbell-bicep-curl",
+    "equipment": [
+      "gym",
+      "home"
+    ],
+    "equipmentVariants": {
+      "bodyweight": "towel_biceps_curl"
+    },
+    "name": "Standing Dumbbell Bicep Curl",
+    "muscle": "BICEPS • PULL ACCESSORY",
+    "bodyPart": "pull",
+    "pattern": "machine_row",
+    "isCompound": false,
+    "defaultWeightKg": 12.5,
+    "contraindications": [
+      "elbow",
+      "wrist"
+    ],
+    "alternativeId": "chest_supported_row",
+    "cues": [
+      "Video memperagakan variasi berdiri. Jaga siku di sisi tubuh dan tekuk siku tanpa mengayunkan badan.",
+      "Turunkan dumbbell 2–3 detik untuk regangan penuh otot bisep."
+    ],
+    "youtubeId": "6DeLZ6cbgWQ",
+    "videoUrl": "https://www.youtube.com/watch?v=6DeLZ6cbgWQ",
+    "cues_en": [
+      "The video demonstrates the standing variation. Keep your elbows at your sides and curl without swinging your torso.",
+      "Lower the dumbbells over 2°–3 seconds for a full stretch on the biceps."
+    ]
+  },
+  {
+    "id": "leg_press_45",
+    "equipment": [
+      "gym"
+    ],
+    "equipmentVariants": {
+      "home": "db_goblet_squat",
+      "bodyweight": "bodyweight_squat"
+    },
+    "name": "45° Leg Press Machine",
+    "muscle": "QUADS & GLUTES • LEG COMPOUND",
+    "bodyPart": "legs",
+    "pattern": "leg_press",
+    "isCompound": true,
+    "defaultWeightKg": 90,
+    "contraindications": [
+      "knee"
+    ],
+    "alternativeId": "seated_leg_curl",
+    "cues": [
+      "Letakkan telapak kaki selebar bahu di tengah papan pijakan.",
+      "Turunkan sled hingga lutut menekuk ~90° tanpa mengangkat pinggul bawah dari kursi.",
+      "Dorong papan ke atas melalui tumit tanpa mengunci sendi lutut secara ekstrem."
+    ],
+    "youtubeId": "q4W4_VJbKW0",
+    "videoUrl": "https://www.youtube.com/watch?v=q4W4_VJbKW0",
+    "cues_en": [
+      "Place your feet shoulder-width apart in the center of the footplate.",
+      "Lower the sled until your knees bend ~90° without lifting your lower hips off the seat.",
+      "Push the platform upward through your heels without forcefully locking out your knees."
+    ]
+  },
+  {
+    "id": "barbell_rdl",
+    "equipment": [
+      "gym"
+    ],
+    "equipmentVariants": {
+      "home": "db_rdl",
+      "bodyweight": "single_leg_hip_hinge"
+    },
+    "name": "Romanian Deadlift (RDL)",
+    "muscle": "HAMSTRING & GLUTES • LEG HINGE",
+    "bodyPart": "legs",
+    "pattern": "rdl",
+    "isCompound": true,
+    "defaultWeightKg": 50,
+    "contraindications": [
+      "lower_back"
+    ],
+    "alternativeId": "seated_leg_curl",
+    "cues": [
+      "Tekuk lutut sedikit (soft knees) dan pertahankan tulang belakang tetap lurus netral.",
+      "Dorong pinggul ke belakang sambil menurunkan beban menyusuri depan tulang kering.",
+      "Rasakan regangan di paha belakang lalu dorong pinggul ke depan untuk berdiri tegak."
+    ],
+    "youtubeId": "3VXmecChYYM",
+    "videoUrl": "https://www.youtube.com/watch?v=3VXmecChYYM",
+    "cues_en": [
+      "Keep a slight bend in your knees (soft knees) and maintain a neutral, flat spine.",
+      "Push your hips back while lowering the weight close along the front of your shins.",
+      "Feel the stretch in your hamstrings, then drive your hips forward to stand upright."
+    ]
+  },
+  {
+    "id": "seated_leg_curl",
+    "equipment": [
+      "gym"
+    ],
+    "equipmentVariants": {
+      "home": "db_glute_bridge",
+      "bodyweight": "hamstring_walkout"
+    },
+    "name": "Seated Hamstring Curl",
+    "muscle": "HAMSTRING • LEG ISOLATION",
+    "bodyPart": "legs",
+    "pattern": "leg_curl",
+    "isCompound": false,
+    "defaultWeightKg": 35,
+    "contraindications": [],
+    "cues": [
+      "Sandarkan punggung rapat pada kursi dan kunci bantalan paha atas.",
+      "Tekuk lutut menarik bantalan pergelangan kaki ke bawah secara penuh."
+    ],
+    "youtubeId": "3tcjzbziRk0",
+    "videoUrl": "https://www.youtube.com/watch?v=3tcjzbziRk0",
+    "cues_en": [
+      "Press your back firmly against the seat and lock the upper thigh pad.",
+      "Bend your knees to curl the ankle pad downward through a full range of motion."
+    ]
+  },
+  {
+    "id": "standing_calf_raise",
+    "equipment": [
+      "gym"
+    ],
+    "equipmentVariants": {
+      "home": "db_calf_raise",
+      "bodyweight": "bodyweight_calf_raise"
+    },
+    "name": "Standing Calf Raise",
+    "muscle": "CALVES • LEG ACCESSORY",
+    "bodyPart": "legs",
+    "pattern": "leg_press",
+    "isCompound": false,
+    "defaultWeightKg": 55,
+    "contraindications": [
+      "ankle"
+    ],
+    "alternativeId": "seated_leg_curl",
+    "cues": [
+      "Turunkan tumit perlahan untuk meregangkan betis, lalu jinjit setinggi mungkin.",
+      "Jeda 1 detik di puncak kontraksi sebelum menurunkan kembali."
+    ],
+    "youtubeId": "k8ipHzKeAkQ",
+    "videoUrl": "https://www.youtube.com/watch?v=k8ipHzKeAkQ",
+    "cues_en": [
+      "Lower your heels slowly to stretch the calves, then rise onto your tiptoes as high as possible.",
+      "Pause for 1 second at peak contraction before lowering back down."
+    ]
+  },
+  {
+    "id": "db_tricep_extension",
+    "name": "Dumbbell Overhead Triceps Extension",
+    "muscle": "TRICEPS • HOME ACCESSORY",
+    "bodyPart": "push",
+    "equipment": [
+      "gym",
+      "home"
+    ],
+    "pattern": "incline_press",
+    "isCompound": false,
+    "defaultWeightKg": 10,
+    "contraindications": [
+      "elbow",
+      "shoulder"
+    ],
+    "cues": [
+      "Pegang satu dumbbell dengan kedua tangan di atas kepala.",
+      "Tekuk siku untuk menurunkan beban di belakang kepala, lalu luruskan dengan terkontrol."
+    ],
+    "youtubeId": "fYqswDVbJDg",
+    "videoUrl": "https://www.youtube.com/watch?v=fYqswDVbJDg",
+    "cues_en": [
+      "Hold one dumbbell overhead with both hands.",
+      "Bend your elbows to lower the weight behind your head, then extend back up under control."
+    ]
+  },
+  {
+    "id": "db_one_arm_row",
+    "name": "One-Arm Dumbbell Row",
+    "muscle": "LATS & BACK • HOME COMPOUND",
+    "bodyPart": "pull",
+    "equipment": [
+      "gym",
+      "home"
+    ],
+    "pattern": "machine_row",
+    "isCompound": true,
+    "defaultWeightKg": 20,
+    "contraindications": [
+      "lower_back"
+    ],
+    "cues": [
+      "Topang satu tangan pada bangku atau kursi yang kokoh.",
+      "Tarik dumbbell ke arah pinggul dengan punggung tetap netral."
+    ],
+    "youtubeId": "dFzUjzfih7k",
+    "videoUrl": "https://www.youtube.com/watch?v=dFzUjzfih7k",
+    "cues_en": [
+      "Support one hand on a sturdy bench or chair.",
+      "Pull the dumbbell toward your hip while keeping your back neutral."
+    ]
+  },
+  {
+    "id": "db_supported_row",
+    "name": "Chest-Supported Dumbbell Row",
+    "muscle": "MID BACK • HOME COMPOUND",
+    "bodyPart": "pull",
+    "equipment": [
+      "gym",
+      "home"
+    ],
+    "pattern": "machine_row",
+    "isCompound": true,
+    "defaultWeightKg": 15,
+    "contraindications": [],
+    "cues": [
+      "Berbaring telungkup pada bangku miring dan biarkan lengan menggantung.",
+      "Tarik dumbbell ke sisi tubuh sambil merapatkan tulang belikat."
+    ],
+    "youtubeId": "ro2vfHfD0DQ",
+    "videoUrl": "https://www.youtube.com/watch?v=ro2vfHfD0DQ",
+    "cues_en": [
+      "Lie chest-down on an incline bench and let your arms hang straight down.",
+      "Row the dumbbells up to your sides while squeezing your shoulder blades together."
+    ]
+  },
+  {
+    "id": "db_reverse_fly",
+    "name": "Dumbbell Reverse Fly",
+    "muscle": "REAR DELT & UPPER BACK • HOME",
+    "bodyPart": "pull",
+    "equipment": [
+      "gym",
+      "home"
+    ],
+    "pattern": "machine_row",
+    "isCompound": false,
+    "defaultWeightKg": 5,
+    "contraindications": [
+      "shoulder"
+    ],
+    "cues": [
+      "Condongkan badan dengan punggung netral dan dumbbell di bawah bahu.",
+      "Buka lengan ke samping dengan siku sedikit menekuk dan tanpa mengayun."
+    ],
+    "youtubeId": "3MKmYlhxgOo",
+    "videoUrl": "https://www.youtube.com/watch?v=3MKmYlhxgOo",
+    "cues_en": [
+      "Hinge forward with a neutral back and hold the dumbbells beneath your shoulders.",
+      "Raise your arms out to the sides with slightly bent elbows and without swinging."
+    ]
+  },
+  {
+    "id": "db_goblet_squat",
+    "name": "Dumbbell Goblet Squat",
+    "muscle": "QUADS & GLUTES • HOME COMPOUND",
+    "bodyPart": "legs",
+    "equipment": [
+      "gym",
+      "home"
+    ],
+    "pattern": "leg_press",
+    "isCompound": true,
+    "defaultWeightKg": 20,
+    "contraindications": [
+      "knee",
+      "ankle"
+    ],
+    "cues": [
+      "Pegang dumbbell dekat dada dan berdiri selebar bahu.",
+      "Turunkan pinggul dengan lutut searah jari kaki, lalu berdiri dengan mendorong lantai."
+    ],
+    "youtubeId": "meJSJEG_sT0",
+    "videoUrl": "https://www.youtube.com/watch?v=meJSJEG_sT0",
+    "cues_en": [
+      "Hold a dumbbell close to your chest and stand with feet shoulder-width apart.",
+      "Lower your hips with knees tracking over your toes, then stand by driving through the floor."
+    ]
+  },
+  {
+    "id": "db_rdl",
+    "name": "Dumbbell Romanian Deadlift",
+    "muscle": "HAMSTRING & GLUTES • HOME HINGE",
+    "bodyPart": "legs",
+    "equipment": [
+      "gym",
+      "home"
+    ],
+    "pattern": "rdl",
+    "isCompound": true,
+    "defaultWeightKg": 20,
+    "contraindications": [
+      "lower_back"
+    ],
+    "cues": [
+      "Pegang dumbbell di depan paha dengan lutut sedikit menekuk.",
+      "Dorong pinggul ke belakang dan turunkan dumbbell dekat kaki sebelum berdiri tegak."
+    ],
+    "youtubeId": "ZEnWV4kguKc",
+    "videoUrl": "https://www.youtube.com/watch?v=ZEnWV4kguKc",
+    "cues_en": [
+      "Hold the dumbbells in front of your thighs with a slight bend in your knees.",
+      "Push your hips back and lower the dumbbells close to your legs before standing upright."
+    ]
+  },
+  {
+    "id": "db_glute_bridge",
+    "name": "Dumbbell Glute Bridge",
+    "muscle": "HAMSTRING & GLUTES • HOME",
+    "bodyPart": "legs",
+    "equipment": [
+      "gym",
+      "home"
+    ],
+    "pattern": "leg_curl",
+    "isCompound": true,
+    "defaultWeightKg": 15,
+    "contraindications": [],
+    "cues": [
+      "Berbaring dengan lutut ditekuk dan dumbbell diletakkan aman di atas panggul.",
+      "Dorong tumit ke lantai, angkat pinggul, lalu turunkan dengan terkontrol."
+    ],
+    "youtubeId": "iOrJXNUH3to",
+    "videoUrl": "https://www.youtube.com/watch?v=iOrJXNUH3to",
+    "cues_en": [
+      "Lie on your back with knees bent and a dumbbell resting securely across your pelvis.",
+      "Drive your heels into the floor, lift your hips, then lower under control."
+    ]
+  },
+  {
+    "id": "db_calf_raise",
+    "name": "Dumbbell Standing Calf Raise",
+    "muscle": "CALVES • HOME ACCESSORY",
+    "bodyPart": "legs",
+    "equipment": [
+      "gym",
+      "home"
+    ],
+    "pattern": "leg_press",
+    "isCompound": false,
+    "defaultWeightKg": 10,
+    "contraindications": [
+      "ankle"
+    ],
+    "cues": [
+      "Berdiri tegak sambil memegang dumbbell di sisi tubuh.",
+      "Jinjit setinggi mungkin, jeda sebentar, lalu turunkan tumit perlahan."
+    ],
+    "youtubeId": "hPA98_r-6e4",
+    "videoUrl": "https://www.youtube.com/watch?v=hPA98_r-6e4",
+    "cues_en": [
+      "Stand upright while holding dumbbells at your sides.",
+      "Rise onto your tiptoes as high as possible, pause briefly, then lower your heels slowly."
+    ]
+  },
+  {
+    "id": "push_up",
+    "name": "Push-Up",
+    "muscle": "CHEST • BODYWEIGHT COMPOUND",
+    "bodyPart": "push",
+    "equipment": [
+      "bodyweight"
+    ],
+    "pattern": "incline_press",
+    "isCompound": true,
+    "defaultWeightKg": 0,
+    "contraindications": [
+      "shoulder",
+      "wrist"
+    ],
+    "cues": [
+      "Jaga tubuh lurus dari kepala hingga tumit dan letakkan tangan sedikit lebih lebar dari bahu.",
+      "Turunkan dada terkontrol lalu dorong lantai hingga lengan hampir lurus."
+    ],
+    "youtubeId": "WDIpL0pjun0",
+    "videoUrl": "https://www.youtube.com/watch?v=WDIpL0pjun0",
+    "cues_en": [
+      "Keep your body in a straight line from head to heels and place your hands slightly wider than shoulder-width.",
+      "Lower your chest under control, then push the floor away until your arms are nearly straight."
+    ]
+  },
+  {
+    "id": "knee_push_up",
+    "name": "Knee Push-Up",
+    "muscle": "CHEST • BODYWEIGHT",
+    "bodyPart": "push",
+    "equipment": [
+      "bodyweight"
+    ],
+    "pattern": "incline_press",
+    "isCompound": true,
+    "defaultWeightKg": 0,
+    "contraindications": [
+      "shoulder",
+      "wrist"
+    ],
+    "cues": [
+      "Tumpukan lutut di lantai dan jaga garis lurus dari kepala hingga lutut.",
+      "Turunkan dada ke arah lantai lalu dorong kembali dengan terkontrol."
+    ],
+    "youtubeId": "jWxvty2KROs",
+    "videoUrl": "https://www.youtube.com/watch?v=jWxvty2KROs",
+    "cues_en": [
+      "Rest your knees on the floor and maintain a straight line from your head to your knees.",
+      "Lower your chest toward the floor, then press back up under control."
+    ]
+  },
+  {
+    "id": "pike_push_up",
+    "name": "Pike Push-Up",
+    "muscle": "SHOULDERS • BODYWEIGHT",
+    "bodyPart": "push",
+    "equipment": [
+      "bodyweight"
+    ],
+    "pattern": "incline_press",
+    "isCompound": true,
+    "defaultWeightKg": 0,
+    "contraindications": [
+      "shoulder",
+      "wrist"
+    ],
+    "cues": [
+      "Bentuk posisi V terbalik dengan pinggul terangkat dan tangan selebar bahu.",
+      "Tekuk siku dengan terkendali. Arahkan kepala sedikit ke depan dari garis tangan, berhenti sebelum kepala menumpu di lantai, lalu dorong kembali."
+    ],
+    "youtubeId": "lIZ_C4VJnmc",
+    "videoUrl": "https://www.youtube.com/watch?v=lIZ_C4VJnmc",
+    "cues_en": [
+      "Form an inverted V shape with hips raised high and hands shoulder-width apart.",
+      "Bend your elbows under control. Angle your head slightly forward of your hands, stop just before your head touches the floor, then press back up."
+    ]
+  },
+  {
+    "id": "prone_y_raise",
+    "name": "Prone Y Raise",
+    "muscle": "SIDE DELT • BODYWEIGHT",
+    "bodyPart": "pull",
+    "equipment": [
+      "bodyweight"
+    ],
+    "pattern": "incline_press",
+    "isCompound": false,
+    "defaultWeightKg": 0,
+    "contraindications": [
+      "shoulder",
+      "neck"
+    ],
+    "cues": [
+      "Berbaring telungkup dan rentangkan lengan membentuk huruf Y.",
+      "Angkat tangan sedikit dari lantai dengan bahu jauh dari telinga."
+    ],
+    "youtubeId": "QdGTI4Lshg4",
+    "videoUrl": "https://www.youtube.com/watch?v=QdGTI4Lshg4",
+    "cues_en": [
+      "Lie face down and extend your arms overhead into a Y shape.",
+      "Lift your hands slightly off the floor while keeping your shoulders away from your ears."
+    ]
+  },
+  {
+    "id": "close_grip_push_up",
+    "name": "Close-Grip Push-Up",
+    "muscle": "TRICEPS • BODYWEIGHT",
+    "bodyPart": "push",
+    "equipment": [
+      "bodyweight"
+    ],
+    "pattern": "incline_press",
+    "isCompound": true,
+    "defaultWeightKg": 0,
+    "contraindications": [
+      "elbow",
+      "wrist",
+      "shoulder"
+    ],
+    "cues": [
+      "Letakkan tangan di bawah bahu dengan siku dekat sisi tubuh.",
+      "Turunkan dada terkontrol lalu dorong kembali tanpa mengunci siku."
+    ],
+    "youtubeId": "2cdIRe5tcqI",
+    "videoUrl": "https://www.youtube.com/watch?v=2cdIRe5tcqI",
+    "cues_en": [
+      "Place your hands directly under your shoulders with your elbows tucked close to your sides.",
+      "Lower your chest under control, then press back up without locking out your elbows."
+    ]
+  },
+  {
+    "id": "prone_lat_sweep",
+    "name": "Prone Lat Sweep",
+    "muscle": "LATS & BACK • BODYWEIGHT",
+    "bodyPart": "pull",
+    "equipment": [
+      "bodyweight"
+    ],
+    "pattern": "machine_row",
+    "isCompound": false,
+    "defaultWeightKg": 0,
+    "contraindications": [
+      "shoulder",
+      "neck"
+    ],
+    "cues": [
+      "Berbaring telungkup dengan lengan di atas kepala dan dada dekat lantai.",
+      "Sapu siku ke arah pinggul sambil merapatkan tulang belikat, lalu kembali perlahan."
+    ],
+    "youtubeId": "GnSVWVYZHrk",
+    "videoUrl": "https://www.youtube.com/watch?v=GnSVWVYZHrk",
+    "cues_en": [
+      "Lie face down with your arms overhead and chest close to the floor.",
+      "Sweep your elbows down toward your hips while squeezing your shoulder blades together, then return slowly."
+    ]
+  },
+  {
+    "id": "reverse_snow_angel",
+    "name": "Reverse Snow Angel",
+    "muscle": "MID BACK • BODYWEIGHT",
+    "bodyPart": "pull",
+    "equipment": [
+      "bodyweight"
+    ],
+    "pattern": "machine_row",
+    "isCompound": false,
+    "defaultWeightKg": 0,
+    "contraindications": [
+      "shoulder"
+    ],
+    "cues": [
+      "Berbaring telungkup dengan lengan di samping pinggul.",
+      "Angkat tangan sedikit dan sapukan lengan membentuk busur menuju atas kepala."
+    ],
+    "youtubeId": "R4iO4gXC_TY",
+    "videoUrl": "https://www.youtube.com/watch?v=R4iO4gXC_TY",
+    "cues_en": [
+      "Lie face down with your arms resting alongside your hips.",
+      "Lift your hands slightly off the floor and sweep your arms in a wide arc overhead."
+    ]
+  },
+  {
+    "id": "prone_w_raise",
+    "name": "Prone W Raise",
+    "muscle": "REAR DELT & UPPER BACK • BODYWEIGHT",
+    "bodyPart": "pull",
+    "equipment": [
+      "bodyweight"
+    ],
+    "pattern": "machine_row",
+    "isCompound": false,
+    "defaultWeightKg": 0,
+    "contraindications": [
+      "shoulder",
+      "neck"
+    ],
+    "cues": [
+      "Berbaring telungkup dengan siku ditekuk membentuk huruf W.",
+      "Angkat siku dan tangan sedikit sambil merapatkan tulang belikat, jaga leher netral."
+    ],
+    "youtubeId": "QdGTI4Lshg4",
+    "videoUrl": "https://www.youtube.com/watch?v=QdGTI4Lshg4",
+    "cues_en": [
+      "Lie face down with your elbows bent to form a W shape.",
+      "Lift your elbows and hands slightly while squeezing your shoulder blades together, keeping your neck neutral."
+    ]
+  },
+  {
+    "id": "towel_biceps_curl",
+    "name": "Self-Resisted Towel Curl",
+    "muscle": "BICEPS • BODYWEIGHT",
+    "bodyPart": "pull",
+    "equipment": [
+      "bodyweight"
+    ],
+    "pattern": "machine_row",
+    "isCompound": false,
+    "defaultWeightKg": 0,
+    "contraindications": [
+      "elbow",
+      "wrist"
+    ],
+    "cues": [
+      "Pegang handuk pendek dengan satu tangan di atas dan satu di bawah. Tangan bawah memberi tarikan ringan ke bawah.",
+      "Tekuk siku tangan atas melawan tahanan, lalu turunkan perlahan. Tukar peran tangan untuk melatih sisi lainnya."
+    ],
+    "youtubeId": "3LixnZr0YKo",
+    "videoUrl": "https://www.youtube.com/watch?v=3LixnZr0YKo",
+    "cues_en": [
+      "Hold a short towel with one hand on top and one below. The bottom hand applies gentle downward resistance.",
+      "Curl the top arm against the resistance, then lower slowly. Switch hand roles to train the other side."
+    ]
+  },
+  {
+    "id": "bodyweight_squat",
+    "name": "Bodyweight Squat",
+    "muscle": "QUADS & GLUTES • BODYWEIGHT",
+    "bodyPart": "legs",
+    "equipment": [
+      "bodyweight"
+    ],
+    "pattern": "leg_press",
+    "isCompound": true,
+    "defaultWeightKg": 0,
+    "contraindications": [
+      "knee",
+      "ankle"
+    ],
+    "cues": [
+      "Berdiri selebar bahu dan arahkan lutut sejalan dengan jari kaki.",
+      "Turunkan pinggul sesuai rentang nyaman lalu berdiri dengan mendorong lantai."
+    ],
+    "youtubeId": "P-yaD24bUE8",
+    "videoUrl": "https://www.youtube.com/watch?v=P-yaD24bUE8",
+    "cues_en": [
+      "Stand shoulder-width apart and align your knees with your toes.",
+      "Lower your hips to a comfortable depth, then stand by pushing through the floor."
+    ]
+  },
+  {
+    "id": "single_leg_hip_hinge",
+    "name": "Single-Leg Hip Hinge",
+    "muscle": "HAMSTRING & GLUTES • BODYWEIGHT",
+    "bodyPart": "legs",
+    "equipment": [
+      "bodyweight"
+    ],
+    "pattern": "rdl",
+    "isCompound": false,
+    "defaultWeightKg": 0,
+    "contraindications": [
+      "lower_back",
+      "ankle"
+    ],
+    "cues": [
+      "Berdiri dengan satu kaki dan tekuk lutut tumpu sedikit.",
+      "Dorong pinggul ke belakang sambil mengulurkan kaki lain, lalu kembali dengan seimbang."
+    ],
+    "youtubeId": "tX_0Pas9iNI",
+    "videoUrl": "https://www.youtube.com/watch?v=tX_0Pas9iNI",
+    "cues_en": [
+      "Stand on one leg with a slight bend in your supporting knee.",
+      "Hinge your hips back while extending your free leg behind you, then return with balance."
+    ]
+  },
+  {
+    "id": "hamstring_walkout",
+    "name": "Glute Bridge Hamstring Walkout",
+    "muscle": "HAMSTRING • BODYWEIGHT",
+    "bodyPart": "legs",
+    "equipment": [
+      "bodyweight"
+    ],
+    "pattern": "leg_curl",
+    "isCompound": true,
+    "defaultWeightKg": 0,
+    "contraindications": [],
+    "cues": [
+      "Mulai dari posisi glute bridge dengan tumit dekat pinggul.",
+      "Langkahkan tumit menjauh sedikit demi sedikit sambil menjaga pinggul terangkat, lalu kembali."
+    ],
+    "youtubeId": "0MawegH0Ays",
+    "videoUrl": "https://www.youtube.com/watch?v=0MawegH0Ays",
+    "cues_en": [
+      "Start in a glute bridge position with your heels close to your hips.",
+      "Walk your heels outward step by step while keeping your hips lifted, then walk them back in."
+    ]
+  },
+  {
+    "id": "bodyweight_calf_raise",
+    "name": "Standing Bodyweight Calf Raise",
+    "muscle": "CALVES • BODYWEIGHT",
+    "bodyPart": "legs",
+    "equipment": [
+      "bodyweight"
+    ],
+    "pattern": "leg_press",
+    "isCompound": false,
+    "defaultWeightKg": 0,
+    "contraindications": [
+      "ankle"
+    ],
+    "cues": [
+      "Berdiri tegak dengan kaki selebar pinggul dan berpegangan ringan bila perlu.",
+      "Jinjit setinggi mungkin, jeda sebentar, lalu turunkan tumit perlahan."
+    ],
+    "youtubeId": "k8ipHzKeAkQ",
+    "videoUrl": "https://www.youtube.com/watch?v=k8ipHzKeAkQ",
+    "cues_en": [
+      "Stand upright with feet hip-width apart and hold lightly onto a support if needed.",
+      "Rise onto your tiptoes as high as possible, pause briefly, then lower your heels slowly."
+    ]
+  },
+  {
+    "id": "captains_chair_leg_raise",
+    "name": "Captain's Chair Leg Raise",
+    "bodyPart": "core",
+    "muscle": "CORE & ABS • CORE FLEXION",
+    "pattern": "core_flexion",
+    "defaultWeightKg": 0,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "lower_back"
+    ],
+    "alternativeId": "kneeling_cable_crunch",
+    "cues": [
+      "Topang lengan bawah pada bantalan Captain's Chair, genggam handle depan, dan tempelkan punggung rapat ke sandaran.",
+      "Angkat kedua kaki lurus (atau lutut ditekuk) hingga sejajar lantai sambil menghembuskan napas.",
+      "Turunkan kaki secara terkontrol tanpa membiarkan punggung bawah terlepas dari sandaran."
+    ],
+    "youtubeId": "711U6NbJRmc",
+    "videoUrl": "https://www.youtube.com/watch?v=711U6NbJRmc",
+    "cues_en": [
+      "Support your forearms on the Captain's Chair pads, grip the front handles, and press your back firmly against the backrest.",
+      "Raise both legs straight (or with knees bent) until parallel to the floor while exhaling.",
+      "Lower your legs under control without letting your lower back peel away from the backrest."
+    ]
+  },
+  {
+    "id": "hanging_knee_raise",
+    "name": "Hanging Knee Raise",
+    "bodyPart": "core",
+    "muscle": "CORE & ABS • CORE FLEXION",
+    "pattern": "core_flexion",
+    "defaultWeightKg": 0,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "shoulder",
+      "lower_back"
+    ],
+    "alternativeId": "captains_chair_leg_raise",
+    "cues": [
+      "Bergelantung stabil di palang pull-up dengan tubuh diam dan otot inti terkunci.",
+      "Tarik kedua lutut ke atas mendekati dada sambil menggulung pinggul ke depan untuk mengontraksikan otot perut bawah.",
+      "Turunkan lutut perlahan hingga kaki lurus kembali tanpa momentum ayunan."
+    ],
+    "youtubeId": "l7OroezzX9k",
+    "videoUrl": "https://www.youtube.com/watch?v=l7OroezzX9k",
+    "cues_en": [
+      "Hang steadily from the pull-up bar with your body still and core braced.",
+      "Pull both knees up toward your chest while curling your pelvis forward to contract your lower abs.",
+      "Lower your knees slowly until your legs are straight again without swinging momentum."
+    ]
+  },
+  {
+    "id": "hanging_leg_raise",
+    "name": "Hanging Leg Raise",
+    "bodyPart": "core",
+    "muscle": "CORE & ABS • CORE FLEXION",
+    "pattern": "core_flexion",
+    "defaultWeightKg": 0,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "shoulder",
+      "lower_back"
+    ],
+    "alternativeId": "captains_chair_leg_raise",
+    "cues": [
+      "Bergelantung pada palang pull-up dengan genggaman selebar bahu dan bahu aktif menekan ke bawah.",
+      "Jaga kaki tetap lurus (atau sedikit menekuk) dan angkat kedua kaki ke depan hingga sejajar lantai sambil menggulung panggul sedikit ke atas.",
+      "Turunkan kaki secara perlahan agar tubuh tidak berayun."
+    ],
+    "youtubeId": "_jLskVdzS4o",
+    "videoUrl": "https://www.youtube.com/watch?v=_jLskVdzS4o",
+    "cues_en": [
+      "Hang from the pull-up bar with a shoulder-width grip and shoulders actively depressed downward.",
+      "Keep your legs straight (or slightly bent) and raise them forward until parallel to the floor while curling your pelvis slightly upward.",
+      "Lower your legs slowly so your body does not swing."
+    ]
+  },
+  {
+    "id": "kneeling_cable_crunch",
+    "name": "Kneeling Cable Crunch",
+    "bodyPart": "core",
+    "muscle": "CORE & ABS • CORE FLEXION",
+    "pattern": "core_flexion",
+    "defaultWeightKg": 25,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "lower_back",
+      "neck"
+    ],
+    "alternativeId": "captains_chair_leg_raise",
+    "cues": [
+      "Pasang tali di katrol atas, berlutut di depan mesin, dan pegang kedua ujung tali di samping pelipis/dahi.",
+      "Kunci posisi pinggul tetap diam (jangan duduk ke belakang), lalu gulung tulang rusuk ke arah panggul hingga siku mendekati paha.",
+      "Kembali ke posisi awal secara perlahan sambil menjaga ketegangan otot perut."
+    ],
+    "youtubeId": "QR3vANGukK8",
+    "videoUrl": "https://www.youtube.com/watch?v=QR3vANGukK8",
+    "cues_en": [
+      "Attach a rope to the high pulley, kneel in front of the machine, and hold both rope ends beside your temples/forehead.",
+      "Keep your hips locked in place (do not sit back), then curl your ribcage toward your pelvis until your elbows approach your thighs.",
+      "Return to the starting position slowly while maintaining continuous tension on your abs."
+    ]
+  },
+  {
+    "id": "weighted_sit_up",
+    "name": "Weighted Sit-Up",
+    "bodyPart": "core",
+    "muscle": "CORE & ABS • CORE FLEXION",
+    "pattern": "core_flexion",
+    "defaultWeightKg": 10,
+    "equipment": [
+      "gym",
+      "home"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "lower_back",
+      "neck"
+    ],
+    "alternativeId": "kneeling_cable_crunch",
+    "cues": [
+      "Berbaring telentang dengan lutut ditekuk, telapak kaki menapak di lantai/bangku decline, dan peluk beban (dumbbell/plate) di depan dada.",
+      "Kencangkan otot perut dan angkat torso ke arah lutut tanpa menarik leher.",
+      "Turunkan punggung kembali ke matras secara perlahan ruas demi ruas."
+    ],
+    "youtubeId": "kZvSaq192cg",
+    "videoUrl": "https://www.youtube.com/watch?v=kZvSaq192cg",
+    "cues_en": [
+      "Lie face up with knees bent, feet planted on the floor or decline bench, and hug a weight (dumbbell/plate) against your chest.",
+      "Brace your abs and curl your torso up toward your knees without pulling on your neck.",
+      "Lower your back onto the mat slowly, one vertebra at a time."
+    ]
+  },
+  {
+    "id": "cable_woodchopper",
+    "name": "Cable Woodchopper",
+    "bodyPart": "core",
+    "muscle": "CORE & ABS • CORE ROTATION",
+    "pattern": "core_rotation",
+    "defaultWeightKg": 15,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "lower_back"
+    ],
+    "alternativeId": "db_russian_twist",
+    "cues": [
+      "Atur katrol di posisi tinggi atau sejajar bahu, berdiri menyamping dari mesin dengan kaki selebar bahu, dan genggam handle dengan kedua tangan.",
+      "Jaga lengan hampir lurus dan putar torso secara diagonal menarik handle ke sisi pinggul yang berlawanan.",
+      "Kembalikan handle perlahan melawan tarikan kabel tanpa memutar lutut secara paksa."
+    ],
+    "youtubeId": "90Qh5XG6mqs",
+    "videoUrl": "https://www.youtube.com/watch?v=90Qh5XG6mqs",
+    "cues_en": [
+      "Set the pulley high or at shoulder height, stand sideways to the machine with feet shoulder-width apart, and grip the handle with both hands.",
+      "Keep your arms nearly straight and rotate your torso diagonally, pulling the handle across toward your opposite hip.",
+      "Return the handle slowly against the cable tension without forcefully twisting your knees."
+    ]
+  },
+  {
+    "id": "db_russian_twist",
+    "name": "Russian Twist",
+    "bodyPart": "core",
+    "muscle": "CORE & ABS • CORE ROTATION",
+    "pattern": "core_rotation",
+    "defaultWeightKg": 7.5,
+    "equipment": [
+      "gym",
+      "home"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "lower_back"
+    ],
+    "alternativeId": "cable_woodchopper",
+    "cues": [
+      "Duduk di matras dengan lutut ditekuk, condongkan torso sedikit ke belakang (~45°) dengan punggung tetap lurus, dan pegang satu dumbbell di depan dada.",
+      "Putar bahu dan torso secara terkontrol ke sisi kanan lalu ke sisi kiri untuk melatih otot oblique.",
+      "Jaga gerakan berasal dari rotasi tulang rusuk, bukan sekadar mengayunkan lengan."
+    ],
+    "youtubeId": "wkD8rjkodUI",
+    "videoUrl": "https://www.youtube.com/watch?v=wkD8rjkodUI",
+    "cues_en": [
+      "Sit on a mat with knees bent, lean your torso back slightly (~45°) with a straight spine, and hold one dumbbell in front of your chest.",
+      "Rotate your shoulders and torso under control to the right and then to the left to train your obliques.",
+      "Ensure the movement comes from ribcage rotation rather than simply swinging your arms."
+    ]
+  },
+  {
+    "id": "hip_adductor_machine",
+    "name": "Hip Adductor Machine (Inner Thigh)",
+    "bodyPart": "legs",
+    "muscle": "ADDUCTORS • LEG ISOLATION",
+    "pattern": "hip_adduction",
+    "defaultWeightKg": 35,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [],
+    "alternativeId": "seated_leg_curl",
+    "cues": [
+      "Atur lebar bukaan bantalan pada sudut nyaman dan duduk tegak dengan sisi dalam paha menempel bantalan.",
+      "Rapatkan kedua paha ke tengah secara terkontrol untuk melatih otot paha bagian dalam (adductor).",
+      "Kembalikan kaki ke posisi terbuka secara perlahan tanpa membenturkan tumpukan beban."
+    ],
+    "youtubeId": "BmMmt-c9aNM",
+    "videoUrl": "https://www.youtube.com/watch?v=BmMmt-c9aNM",
+    "cues_en": [
+      "Set the pad width to a comfortable angle and sit upright with the inner sides of your thighs against the pads.",
+      "Squeeze both thighs together toward the center under control to work the inner thigh muscles (adductors).",
+      "Return your legs to the open position slowly without letting the weight stack clang."
+    ]
+  },
+  {
+    "id": "seated_calf_raise_machine",
+    "name": "Seated Calf Raise",
+    "bodyPart": "legs",
+    "muscle": "CALVES • LEG ACCESSORY",
+    "pattern": "calf_raise",
+    "defaultWeightKg": 30,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "ankle"
+    ],
+    "alternativeId": "seated_leg_curl",
+    "cues": [
+      "Duduk tegak, letakkan bola telapak kaki pada pijakan bawah, dan kunci bantalan paha tepat di atas lutut.",
+      "Lepaskan tuas pengaman, turunkan tumit perlahan sejauh mungkin, lalu dorong jinjit ke atas untuk melatih otot soleus betis."
+    ],
+    "youtubeId": "BxfKOyI8sUg",
+    "videoUrl": "https://www.youtube.com/watch?v=BxfKOyI8sUg",
+    "cues_en": [
+      "Sit upright, place the balls of your feet on the lower footplate, and lock the thigh pad just above your knees.",
+      "Release the safety lever, lower your heels slowly as far as possible, then push up onto your tiptoes to target the soleus calf muscle."
+    ]
+  },
+  {
+    "id": "smith_standing_calf_raise",
+    "name": "Smith Standing Calf Raise (dengan pijakan step)",
+    "bodyPart": "legs",
+    "muscle": "CALVES • LEG ACCESSORY",
+    "pattern": "calf_raise",
+    "defaultWeightKg": 50,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "ankle"
+    ],
+    "alternativeId": "seated_leg_curl",
+    "cues": [
+      "Letakkan balok pijakan (step) tepat di bawah palang Smith Machine, sandarkan palang di bahu atas, dan pijakkan bola telapak kaki di tepi step.",
+      "Turunkan tumit di bawah level pijakan untuk regangan penuh, lalu dorong jinjit setinggi mungkin dan tahan 1 detik."
+    ],
+    "youtubeId": "FNdI5TynYxs",
+    "videoUrl": "https://www.youtube.com/watch?v=FNdI5TynYxs",
+    "cues_en": [
+      "Place a step block directly beneath the Smith Machine bar, rest the bar across your upper shoulders, and place the balls of your feet on the edge of the step.",
+      "Lower your heels below step level for a full stretch, then push up onto your tiptoes as high as possible and hold for 1 second."
+    ]
+  },
+  {
+    "id": "cable_pull_through",
+    "name": "Cable Pull-Through",
+    "bodyPart": "legs",
+    "muscle": "HAMSTRING & GLUTES • LEG HINGE",
+    "pattern": "rdl",
+    "defaultWeightKg": 30,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "lower_back"
+    ],
+    "alternativeId": "seated_leg_curl",
+    "cues": [
+      "Pasang tali di katrol paling bawah, berdiri membelakangi mesin dengan kaki lebih lebar dari bahu, dan pegang tali di antara kedua paha.",
+      "Dorong pinggul ke belakang dengan punggung lurus sambil membiarkan tangan tertarik di antara kaki.",
+      "Dorong pinggul ke depan secara kuat dan kencangkan otot bokong di posisi berdiri tegak."
+    ],
+    "youtubeId": "pv8e6OSyETE",
+    "videoUrl": "https://www.youtube.com/watch?v=pv8e6OSyETE",
+    "cues_en": [
+      "Attach a rope to the lowest pulley, stand facing away from the machine with feet wider than shoulder-width, and hold the rope between your thighs.",
+      "Push your hips back with a flat back while letting your hands pull back between your legs.",
+      "Drive your hips forward forcefully and squeeze your glutes hard at the top upright position."
+    ]
+  },
+  {
+    "id": "conventional_deadlift",
+    "name": "Conventional Deadlift",
+    "bodyPart": "legs",
+    "muscle": "HAMSTRING & GLUTES • LEG HINGE",
+    "pattern": "rdl",
+    "defaultWeightKg": 70,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "lower_back"
+    ],
+    "alternativeId": "seated_leg_curl",
+    "cues": [
+      "Berdiri dengan kaki selebar pinggul sehingga palang barbel berada tepat di atas bagian tengah telapak kaki (mid-foot).",
+      "Tekuk pinggul dan lutut, genggam barbel di luar kaki, busungkan dada, dan kunci punggung lurus netral.",
+      "Dorong lantai dengan kaki sambil menggeser palang menempel tulang kering dan paha hingga berdiri tegak, lalu turunkan terkontrol."
+    ],
+    "youtubeId": "GxsLrTzyGUU",
+    "videoUrl": "https://www.youtube.com/watch?v=GxsLrTzyGUU",
+    "cues_en": [
+      "Stand with feet hip-width apart so the barbell sits directly over the middle of your feet (mid-foot).",
+      "Hinge at your hips and bend your knees, grip the barbell outside your legs, lift your chest, and lock in a neutral flat back.",
+      "Push the floor away with your feet while dragging the bar close along your shins and thighs to stand upright, then lower under control."
+    ]
+  },
+  {
+    "id": "smith_rdl",
+    "name": "Smith Romanian Deadlift (RDL)",
+    "bodyPart": "legs",
+    "muscle": "HAMSTRING & GLUTES • LEG HINGE",
+    "pattern": "rdl",
+    "defaultWeightKg": 45,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "lower_back"
+    ],
+    "alternativeId": "seated_leg_curl",
+    "cues": [
+      "Berdiri menghadap palang Smith Machine dengan kaki selebar pinggul, lepaskan kait, dan tekuk lutut sedikit.",
+      "Dorong pinggul lurus ke belakang sambil menjaga palang tetap dekat di depan paha hingga terasa regangan kuat pada hamstring.",
+      "Dorong pinggul kembali ke depan untuk berdiri tegak tanpa melengkungkan punggung bawah."
+    ],
+    "youtubeId": "nmGzbW15qYo",
+    "videoUrl": "https://www.youtube.com/watch?v=nmGzbW15qYo",
+    "cues_en": [
+      "Stand facing the Smith Machine bar with feet hip-width apart, unhook the bar, and keep a slight bend in your knees.",
+      "Push your hips straight back while keeping the bar close to the front of your thighs until you feel a strong hamstring stretch.",
+      "Drive your hips forward again to stand tall without hyperextending your lower back."
+    ]
+  },
+  {
+    "id": "sumo_deadlift",
+    "name": "Sumo Deadlift",
+    "bodyPart": "legs",
+    "muscle": "HAMSTRING & GLUTES • LEG HINGE",
+    "pattern": "rdl",
+    "defaultWeightKg": 70,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "lower_back",
+      "knee"
+    ],
+    "alternativeId": "seated_leg_curl",
+    "cues": [
+      "Buka kaki jauh lebih lebar dari bahu dengan ujung jari kaki mengarah serong keluar dan tulang kering mendekati palang barbel.",
+      "Genggam barbel di bagian dalam kedua kaki selebar bahu, buka lutut keluar searah jari kaki, dan tegakkan dada.",
+      "Dorong lantai ke bawah hingga pinggul terkunci di atas dengan torso lebih tegak dibanding conventional deadlift."
+    ],
+    "youtubeId": "JbY72Him34Q",
+    "videoUrl": "https://www.youtube.com/watch?v=JbY72Him34Q",
+    "cues_en": [
+      "Take a wide stance much wider than shoulder-width with toes pointed outward and shins close to the barbell.",
+      "Grip the barbell inside your legs at shoulder-width, push your knees out in line with your toes, and keep your chest upright.",
+      "Drive the floor downward until your hips lock out at the top with a more upright torso than a conventional deadlift."
+    ]
+  },
+  {
+    "id": "lying_leg_curl",
+    "name": "Lying Leg Curl",
+    "bodyPart": "legs",
+    "muscle": "HAMSTRING • LEG ISOLATION",
+    "pattern": "leg_curl",
+    "defaultWeightKg": 30,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "lower_back"
+    ],
+    "alternativeId": "seated_leg_curl",
+    "cues": [
+      "Berbaring telungkup di bangku mesin dengan lutut tepat di ujung engsel bangku dan bantalan kaki di belakang pergelangan kaki.",
+      "Tekan pinggul tetap menempel di bangku, lalu tekuk lutut menarik bantalan ke arah bokong secara penuh.",
+      "Turunkan beban perlahan 2–3 detik untuk menjaga ketegangan otot hamstring."
+    ],
+    "youtubeId": "vl5nUdE9mWM",
+    "videoUrl": "https://www.youtube.com/watch?v=vl5nUdE9mWM",
+    "cues_en": [
+      "Lie face down on the machine bench with your knees aligned with the bench hinge and the roller pad behind your ankles.",
+      "Press your hips firmly into the bench, then bend your knees to curl the pad all the way toward your glutes.",
+      "Lower the weight slowly over 2°–3 seconds to maintain tension in the hamstrings."
+    ]
+  },
+  {
+    "id": "barbell_hip_thrust",
+    "name": "Barbell Hip Thrust",
+    "bodyPart": "legs",
+    "muscle": "HIP & GLUTES • LEG COMPOUND",
+    "pattern": "hip_thrust",
+    "defaultWeightKg": 60,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "lower_back"
+    ],
+    "alternativeId": "seated_leg_curl",
+    "cues": [
+      "Sandarkan punggung atas (tepat di bawah tulang belikat) pada bangku datar dan gunakan bantalan busa (bar pad) di atas lipatan pinggul.",
+      "Tekuk lutut dengan telapak kaki menapak kuat selebar bahu, jaga dagu sedikit menunduk, lalu dorong pinggul naik hingga torso sejajar lantai.",
+      "Kencangkan bokong 1–2 detik di puncak lalu turunkan pinggul secara terkontrol."
+    ],
+    "youtubeId": "5S8SApGU_Lk",
+    "videoUrl": "https://www.youtube.com/watch?v=5S8SApGU_Lk",
+    "cues_en": [
+      "Rest your upper back (just below the shoulder blades) on a flat bench and place a foam bar pad across your hip crease.",
+      "Bend your knees with feet planted firmly shoulder-width apart, keep your chin slightly tucked, and thrust your hips up until your torso is parallel to the floor.",
+      "Squeeze your glutes for 1°–2 seconds at the top, then lower your hips under control."
+    ]
+  },
+  {
+    "id": "smith_hip_thrust",
+    "name": "Smith Hip Thrust",
+    "bodyPart": "legs",
+    "muscle": "HIP & GLUTES • LEG COMPOUND",
+    "pattern": "hip_thrust",
+    "defaultWeightKg": 50,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "lower_back"
+    ],
+    "alternativeId": "seated_leg_curl",
+    "cues": [
+      "Tempatkan bangku datar melintang di belakang palang Smith Machine, pasang bar pad, dan posisikan palang di atas lipatan pinggul.",
+      "Lepaskan kait pengaman, dorong pinggul ke atas melalui tumit hingga lutut membentuk sudut ~90° di puncak.",
+      "Turunkan pinggul perlahan dan kunci pengait kembali setelah repetisi terakhir."
+    ],
+    "youtubeId": "0VCeVzRxo2U",
+    "videoUrl": "https://www.youtube.com/watch?v=0VCeVzRxo2U",
+    "cues_en": [
+      "Place a flat bench crosswise behind the Smith Machine bar, attach a bar pad, and position the bar across your hip crease.",
+      "Unhook the safety catches and drive your hips upward through your heels until your knees form a ~90° angle at the top.",
+      "Lower your hips slowly and re-hook the safety catches after your final rep."
+    ]
+  },
+  {
+    "id": "cable_glute_kickback",
+    "name": "Cable Kickback (Glutes)",
+    "bodyPart": "legs",
+    "muscle": "HIP & GLUTES • LEG ISOLATION",
+    "pattern": "hip_thrust",
+    "defaultWeightKg": 12.5,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "lower_back",
+      "elbow"
+    ],
+    "alternativeId": "seated_leg_curl",
+    "cues": [
+      "Pasang ankle strap pada pergelangan kaki dan kaitkan ke katrol paling bawah, lalu pegang rangka mesin untuk stabilitas.",
+      "Condongkan torso sedikit ke depan dengan punggung netral, lalu ayunkan kaki kerja lurus ke belakang hingga otot bokong berkontraksi.",
+      "Kembalikan kaki perlahan tanpa melengkungkan punggung bawah."
+    ],
+    "youtubeId": "l4zReIOfPCQ",
+    "videoUrl": "https://www.youtube.com/watch?v=l4zReIOfPCQ",
+    "cues_en": [
+      "Attach an ankle strap around your ankle, clip it to the lowest pulley, and hold the machine frame for stability.",
+      "Lean your torso slightly forward with a neutral spine, then kick your working leg straight back until the glute contracts.",
+      "Return your leg slowly without arching your lower back."
+    ]
+  },
+  {
+    "id": "hip_abductor_machine",
+    "name": "Hip Abductor Machine (Outer Thigh)",
+    "bodyPart": "legs",
+    "muscle": "HIP & GLUTES • LEG ISOLATION",
+    "pattern": "hip_abduction",
+    "defaultWeightKg": 35,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [],
+    "alternativeId": "seated_leg_curl",
+    "cues": [
+      "Duduk tegak di mesin abductor dengan sisi luar paha/lutut menempel pada bantalan.",
+      "Dorong kedua paha membuka ke luar sejauh rentang gerak yang nyaman untuk melatih gluteus medius dan paha luar.",
+      "Tahan 1 detik di posisi terbuka lalu rapatkan kembali secara perlahan."
+    ],
+    "youtubeId": "G_8LItOiZ0Q",
+    "videoUrl": "https://www.youtube.com/watch?v=G_8LItOiZ0Q",
+    "cues_en": [
+      "Sit upright in the abductor machine with the outer sides of your thighs/knees resting against the pads.",
+      "Push both thighs outward through a comfortable range of motion to target the gluteus medius and outer thighs.",
+      "Hold for 1 second in the open position, then bring your legs back together slowly."
+    ]
+  },
+  {
+    "id": "roman_chair_back_extension",
+    "name": "Back Extension / Hyperextension (Roman Chair)",
+    "bodyPart": "legs",
+    "muscle": "LOWER BACK & GLUTES • LEG HINGE ACCESSORY",
+    "pattern": "back_extension",
+    "defaultWeightKg": 0,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "lower_back"
+    ],
+    "alternativeId": "seated_leg_curl",
+    "cues": [
+      "Atur tinggi bantalan pinggul Roman Chair tepat di bawah tulang panggul agar pinggul dapat menekuk bebas dengan pergelangan kaki terkunci.",
+      "Silangkan tangan di dada, turunkan torso ke bawah dengan punggung lurus hingga terasa regangan pada hamstring dan punggung bawah.",
+      "Angkat tubuh kembali hingga membentuk garis lurus dari kepala hingga tumit (hindari melengkungkan punggung berlebihan ke belakang)."
+    ],
+    "youtubeId": "ZaLvgeHC_54",
+    "videoUrl": "https://www.youtube.com/watch?v=ZaLvgeHC_54",
+    "cues_en": [
+      "Adjust the Roman Chair hip pad just below your pelvic bones so your hips can hinge freely with your ankles locked in.",
+      "Cross your arms over your chest and lower your torso with a flat back until you feel a stretch in your hamstrings and lower back.",
+      "Raise your torso back up to form a straight line from head to heels (avoid hyperextending your back at the top)."
+    ]
+  },
+  {
+    "id": "barbell_back_squat",
+    "name": "Back Squat",
+    "bodyPart": "legs",
+    "muscle": "QUADS & GLUTES • LEG COMPOUND",
+    "pattern": "squat",
+    "defaultWeightKg": 60,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "knee",
+      "lower_back",
+      "ankle"
+    ],
+    "alternativeId": "leg_press_45",
+    "cues": [
+      "Letakkan barbel di atas otot punggung atas (trapezius, bukan di tulang leher), berdiri selebar bahu dengan ujung kaki sedikit serong keluar.",
+      "Tarik napas dalam dan kencangkan perut (bracing), lalu dorong pinggul ke belakang dan tekuk lutut searah jari kaki hingga paha minimal sejajar lantai.",
+      "Dorong lantai melalui seluruh telapak kaki untuk berdiri tegak kembali tanpa membiarkan lutut masuk ke dalam."
+    ],
+    "youtubeId": "gcNh17Ckjgg",
+    "videoUrl": "https://www.youtube.com/watch?v=gcNh17Ckjgg",
+    "cues_en": [
+      "Rest the barbell across your upper back muscles (trapezius, not on the neck bone) and stand shoulder-width apart with toes pointed slightly out.",
+      "Take a deep breath and brace your core, then push your hips back and bend your knees in line with your toes until your thighs are at least parallel to the floor.",
+      "Drive through your whole foot to stand upright again without letting your knees cave inward."
+    ]
+  },
+  {
+    "id": "barbell_bulgarian_split_squat",
+    "name": "Barbell Bulgarian Split Squat",
+    "bodyPart": "legs",
+    "muscle": "QUADS & GLUTES • LEG COMPOUND",
+    "pattern": "lunge",
+    "defaultWeightKg": 30,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "knee",
+      "ankle"
+    ],
+    "alternativeId": "leg_press_45",
+    "cues": [
+      "Sandarkan barbel di punggung atas, berdiri sekitar dua langkah di depan bangku datar, dan letakkan punggung kaki belakang di atas bangku.",
+      "Turunkan pinggul secara vertikal hingga paha depan sejajar lantai dengan lutut depan sejajar jari kaki.",
+      "Dorong tumit kaki depan untuk berdiri tegak dan selesaikan semua repetisi sebelum menukar kaki."
+    ],
+    "youtubeId": "UwiKYIBPy-Y",
+    "videoUrl": "https://www.youtube.com/watch?v=UwiKYIBPy-Y",
+    "cues_en": [
+      "Rest the barbell across your upper back, stand about two steps in front of a flat bench, and place the top of your rear foot on the bench.",
+      "Lower your hips vertically until your front thigh is parallel to the floor with your front knee tracking over your toes.",
+      "Push through your front heel to stand upright and complete all reps before switching legs."
+    ]
+  },
+  {
+    "id": "barbell_lunges",
+    "name": "Barbell Lunges",
+    "bodyPart": "legs",
+    "muscle": "QUADS & GLUTES • LEG COMPOUND",
+    "pattern": "lunge",
+    "defaultWeightKg": 30,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "knee",
+      "ankle",
+      "lower_back"
+    ],
+    "alternativeId": "leg_press_45",
+    "cues": [
+      "Sandarkan barbel di punggung atas dan berdiri tegak dengan kaki selebar pinggul.",
+      "Melangkah maju (atau mundur) dengan jarak cukup lebar, lalu turunkan pinggul hingga kedua lutut membentuk sudut ~90°.",
+      "Dorong tumit kaki depan untuk kembali ke posisi berdiri sebelum berganti sisi."
+    ],
+    "youtubeId": "yNSXHJKYU-s",
+    "videoUrl": "https://www.youtube.com/watch?v=yNSXHJKYU-s",
+    "cues_en": [
+      "Rest the barbell across your upper back and stand upright with feet hip-width apart.",
+      "Step forward (or backward) into a wide stride, then lower your hips until both knees form ~90° angles.",
+      "Push off your front heel to return to the standing position before switching sides."
+    ]
+  },
+  {
+    "id": "db_sumo_squat",
+    "name": "Dumbbell Sumo Squat",
+    "bodyPart": "legs",
+    "muscle": "QUADS & GLUTES • LEG COMPOUND",
+    "pattern": "squat",
+    "defaultWeightKg": 22.5,
+    "equipment": [
+      "gym",
+      "home"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "knee",
+      "ankle"
+    ],
+    "alternativeId": "leg_press_45",
+    "cues": [
+      "Berdiri dengan bukaan kaki lebar (wider than shoulder-width) dan arahkan ujung jari kaki serong 45° keluar.",
+      "Pegang satu dumbbell berat menggantung lurus di tengah dengan kedua tangan dan torso tetap tegak.",
+      "Turunkan pinggul hingga paha sejajar lantai dengan lutut searah jari kaki, lalu dorong tumit untuk berdiri."
+    ],
+    "youtubeId": "vBA3vyOxJv0",
+    "videoUrl": "https://www.youtube.com/watch?v=vBA3vyOxJv0",
+    "cues_en": [
+      "Stand with a wide stance (wider than shoulder-width) and point your toes outward at a 45° angle.",
+      "Hold one heavy dumbbell hanging straight down in the center with both hands while keeping your torso upright.",
+      "Lower your hips until your thighs are parallel to the floor with knees tracking over your toes, then drive through your heels to stand."
+    ]
+  },
+  {
+    "id": "barbell_front_squat",
+    "name": "Front Squat",
+    "bodyPart": "legs",
+    "muscle": "QUADS & GLUTES • LEG COMPOUND",
+    "pattern": "squat",
+    "defaultWeightKg": 45,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "knee",
+      "wrist",
+      "lower_back",
+      "ankle"
+    ],
+    "alternativeId": "leg_press_45",
+    "cues": [
+      "Sandarkan barbel di atas bahu depan (anterior deltoid) dengan siku terangkat tinggi ke depan (front rack atau tangan menyilang).",
+      "Pertahankan dada dan siku tetap tegak saat menurunkan pinggul lurus ke bawah di antara kedua tumit.",
+      "Dorong tubuh naik dengan menjaga siku tetap tinggi agar barbel tidak berguling ke depan."
+    ],
+    "youtubeId": "_qv0m3tPd3s",
+    "videoUrl": "https://www.youtube.com/watch?v=_qv0m3tPd3s",
+    "cues_en": [
+      "Rest the barbell across your front shoulders (anterior deltoids) with elbows lifted high forward (front rack or cross-arm grip).",
+      "Keep your chest and elbows lifted upright as you lower your hips straight down between your heels.",
+      "Drive upward while keeping your elbows high so the barbell does not roll forward."
+    ]
+  },
+  {
+    "id": "hack_squat_machine",
+    "name": "Hack Squat Machine",
+    "bodyPart": "legs",
+    "muscle": "QUADS & GLUTES • LEG COMPOUND",
+    "pattern": "squat",
+    "defaultWeightKg": 60,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "knee",
+      "ankle"
+    ],
+    "alternativeId": "seated_leg_curl",
+    "cues": [
+      "Sandarkan punggung dan pinggul rapat pada bantalan mesin, bahu di bawah bantalan bahu, dan kaki selebar bahu di papan pijakan.",
+      "Lepaskan tuas pengaman, turunkan sled hingga lutut menekuk ~90° tanpa mengangkat punggung bawah dari bantalan.",
+      "Dorong papan pijakan ke atas tanpa mengunci lutut secara ekstrem, lalu pasang kembali pengaman setelah selesai."
+    ],
+    "youtubeId": "g9i05umL5vc",
+    "videoUrl": "https://www.youtube.com/watch?v=g9i05umL5vc",
+    "cues_en": [
+      "Press your back and hips firmly against the machine backrest, tuck your shoulders under the pads, and place your feet shoulder-width apart on the footplate.",
+      "Release the safety levers and lower the sled until your knees bend ~90° without lifting your lower back off the pad.",
+      "Push the footplate upward without forcefully locking out your knees, then re-engage the safety catches when finished."
+    ]
+  },
+  {
+    "id": "smith_bulgarian_split_squat",
+    "name": "Smith Bulgarian Split Squat",
+    "bodyPart": "legs",
+    "muscle": "QUADS & GLUTES • LEG COMPOUND",
+    "pattern": "lunge",
+    "defaultWeightKg": 25,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "knee",
+      "ankle"
+    ],
+    "alternativeId": "leg_press_45",
+    "cues": [
+      "Tempatkan bangku datar di belakang jalur palang Smith Machine, sandarkan palang di bahu atas, dan tumpukan punggung kaki belakang di atas bangku.",
+      "Turunkan pinggul lurus ke bawah hingga lutut depan menekuk ~90°, lalu dorong tumit kaki depan untuk naik secara stabil."
+    ],
+    "youtubeId": "oLi2QcD0B3M",
+    "videoUrl": "https://www.youtube.com/watch?v=oLi2QcD0B3M",
+    "cues_en": [
+      "Place a flat bench behind the Smith Machine bar path, rest the bar on your upper shoulders, and place the top of your rear foot on the bench.",
+      "Lower your hips straight down until your front knee bends ~90°, then drive through your front heel to rise steadily."
+    ]
+  },
+  {
+    "id": "smith_squat",
+    "name": "Smith Machine Squat",
+    "bodyPart": "legs",
+    "muscle": "QUADS & GLUTES • LEG COMPOUND",
+    "pattern": "squat",
+    "defaultWeightKg": 50,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "knee",
+      "lower_back",
+      "ankle"
+    ],
+    "alternativeId": "leg_press_45",
+    "cues": [
+      "Sandarkan palang Smith Machine di punggung atas dan posisikan telapak kaki sedikit lebih maju (10–15 cm) dari garis vertikal palang.",
+      "Lepaskan pengait, turunkan pinggul hingga lutut menekuk ~90°, lalu dorong naik melalui tumit dan tengah kaki."
+    ],
+    "youtubeId": "AHnX-aimA4E",
+    "videoUrl": "https://www.youtube.com/watch?v=AHnX-aimA4E",
+    "cues_en": [
+      "Rest the Smith Machine bar on your upper back and position your feet slightly forward (10°–15 cm) of the bar's vertical line.",
+      "Unhook the bar, lower your hips until your knees bend ~90°, then drive upward through your heels and midfoot."
+    ]
+  },
+  {
+    "id": "smith_reverse_lunges",
+    "name": "Smith Reverse Lunges",
+    "bodyPart": "legs",
+    "muscle": "QUADS & GLUTES • LEG COMPOUND",
+    "pattern": "lunge",
+    "defaultWeightKg": 30,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "knee",
+      "ankle"
+    ],
+    "alternativeId": "leg_press_45",
+    "cues": [
+      "Sandarkan palang Smith Machine di punggung atas dan lepaskan kait pengaman.",
+      "Langkahkan satu kaki jauh ke belakang dan turunkan lutut belakang mendekati lantai dengan torso tetap tegak.",
+      "Dorong melalui tumit kaki depan untuk berdiri tegak kembali."
+    ],
+    "youtubeId": "IwRXzdns-Ho",
+    "videoUrl": "https://www.youtube.com/watch?v=IwRXzdns-Ho",
+    "cues_en": [
+      "Rest the Smith Machine bar across your upper back and unhook the safety catches.",
+      "Step one foot far back and lower your rear knee toward the floor while keeping your torso upright.",
+      "Push through your front heel to return to the standing position."
+    ]
+  },
+  {
+    "id": "db_step_ups",
+    "name": "Step-Ups",
+    "bodyPart": "legs",
+    "muscle": "QUADS & GLUTES • LEG COMPOUND",
+    "pattern": "lunge",
+    "defaultWeightKg": 10,
+    "equipment": [
+      "gym",
+      "home"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "knee",
+      "ankle"
+    ],
+    "alternativeId": "leg_press_45",
+    "cues": [
+      "Berdiri di depan box atau bangku kokoh setinggi lutut sambil memegang sepasang dumbbell di samping tubuh.",
+      "Letakkan seluruh telapak satu kaki di atas box dan dorong tubuh naik hanya menggunakan kaki atas (hindari mendorong dengan kaki bawah).",
+      "Turunkan kaki bawah secara terkontrol menyentuh lantai sebelum mengulang repetisi."
+    ],
+    "youtubeId": "wfhXnLILqdk",
+    "videoUrl": "https://www.youtube.com/watch?v=wfhXnLILqdk",
+    "cues_en": [
+      "Stand in front of a sturdy knee-height box or bench while holding a pair of dumbbells at your sides.",
+      "Place your entire foot onto the box and drive your body upward using only the top leg (avoid pushing off the bottom foot).",
+      "Lower your trailing foot under control to touch the floor before repeating the rep."
+    ]
+  },
+  {
+    "id": "db_walking_lunges",
+    "name": "Walking Lunges",
+    "bodyPart": "legs",
+    "muscle": "QUADS & GLUTES • LEG COMPOUND",
+    "pattern": "lunge",
+    "defaultWeightKg": 12.5,
+    "equipment": [
+      "gym",
+      "home"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "knee",
+      "ankle"
+    ],
+    "alternativeId": "leg_press_45",
+    "cues": [
+      "Pegang sepasang dumbbell di samping tubuh dengan bahu tegak dan pandangan lurus ke depan.",
+      "Melangkah maju secara bergantian, turunkan lutut belakang mendekati lantai tanpa membentur, dan dorong tumit depan untuk melangkah berikutnya."
+    ],
+    "youtubeId": "P5W2mvm1aGE",
+    "videoUrl": "https://www.youtube.com/watch?v=P5W2mvm1aGE",
+    "cues_en": [
+      "Hold a pair of dumbbells at your sides with shoulders back and gaze straight ahead.",
+      "Step forward alternating legs, lowering your rear knee close to the floor without tapping hard, and drive through your front heel into the next step."
+    ]
+  },
+  {
+    "id": "leg_extension_machine",
+    "name": "Leg Extension",
+    "bodyPart": "legs",
+    "muscle": "QUADS & GLUTES • LEG ISOLATION",
+    "pattern": "leg_extension",
+    "defaultWeightKg": 35,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "knee"
+    ],
+    "alternativeId": "seated_leg_curl",
+    "cues": [
+      "Atur sandaran kursi agar lipatan lutut sejajar dengan poros engsel mesin dan bantalan bawah berada tepat di atas pergelangan kaki.",
+      "Pegang pegangan samping kursi, luruskan lutut hingga paha depan berkontraksi penuh, tahan 1 detik, lalu turunkan perlahan."
+    ],
+    "youtubeId": "swZQC689o9U",
+    "videoUrl": "https://www.youtube.com/watch?v=swZQC689o9U",
+    "cues_en": [
+      "Adjust the backrest so the back of your knees aligns with the machine pivot and the lower roller pad sits just above your ankles.",
+      "Grip the side handles, extend your knees until your quads fully contract, hold for 1 second, then lower slowly."
+    ]
+  },
+  {
+    "id": "barbell_bicep_curl",
+    "name": "Barbell Bicep Curl",
+    "bodyPart": "pull",
+    "muscle": "BICEPS • PULL ACCESSORY",
+    "pattern": "bicep_curl",
+    "defaultWeightKg": 25,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "elbow",
+      "wrist"
+    ],
+    "alternativeId": "preacher_curl_machine",
+    "cues": [
+      "Berdiri tegak dengan kaki selebar bahu dan genggam barbel (atau EZ-bar) selebar bahu dengan telapak menghadap ke depan.",
+      "Kunci siku tetap di samping rusuk dan tekuk siku untuk mengangkat beban ke arah bahu tanpa mengayunkan punggung.",
+      "Turunkan barbel perlahan 2–3 detik hingga lengan hampir lurus."
+    ],
+    "youtubeId": "ZQWL7omZh94",
+    "videoUrl": "https://www.youtube.com/watch?v=ZQWL7omZh94",
+    "cues_en": [
+      "Stand upright with feet shoulder-width apart and grip a barbell (or EZ-bar) at shoulder-width with palms facing forward.",
+      "Pin your elbows to your sides and curl the weight toward your shoulders without swinging your back.",
+      "Lower the barbell slowly over 2°–3 seconds until your arms are nearly straight."
+    ]
+  },
+  {
+    "id": "cable_bicep_curl",
+    "name": "Cable Bicep Curl (Straight Bar / Rope)",
+    "bodyPart": "pull",
+    "muscle": "BICEPS • PULL ACCESSORY",
+    "pattern": "bicep_curl",
+    "defaultWeightKg": 20,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "elbow",
+      "wrist"
+    ],
+    "alternativeId": "preacher_curl_machine",
+    "cues": [
+      "Pasang straight bar atau tali pada katrol bawah, berdiri tegak menghadap mesin, dan kunci siku di samping rusuk.",
+      "Tekuk siku mengangkat handle ke arah bahu dengan tegangan kabel konstan dari bawah hingga atas.",
+      "Turunkan beban perlahan 2–3 detik tanpa membiarkan beban menarik bahu ke depan."
+    ],
+    "youtubeId": "2MUEL4nL6hA",
+    "videoUrl": "https://www.youtube.com/watch?v=2MUEL4nL6hA",
+    "cues_en": [
+      "Attach a straight bar or rope to the low pulley, stand upright facing the machine, and pin your elbows to your sides.",
+      "Curl the handle toward your shoulders while maintaining constant cable tension from bottom to top.",
+      "Lower the weight slowly over 2°–3 seconds without letting the load pull your shoulders forward."
+    ]
+  },
+  {
+    "id": "db_hammer_curl",
+    "name": "Hammer Curl",
+    "bodyPart": "pull",
+    "muscle": "BICEPS • PULL ACCESSORY",
+    "pattern": "bicep_curl",
+    "defaultWeightKg": 12.5,
+    "equipment": [
+      "gym",
+      "home"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "elbow",
+      "wrist"
+    ],
+    "alternativeId": "chest_supported_row",
+    "cues": [
+      "Berdiri tegak memegang dumbbell di samping paha dengan pegangan netral (telapak tangan saling berhadapan sepanjang gerakan).",
+      "Tekuk siku untuk mengangkat dumbbell ke arah bahu depan tanpa memutar pergelangan tangan atau mengayunkan siku ke depan.",
+      "Turunkan beban perlahan untuk melatih bisep dan otot brachialis/lengan bawah."
+    ],
+    "youtubeId": "BRVDS6HVR9Q",
+    "videoUrl": "https://www.youtube.com/watch?v=BRVDS6HVR9Q",
+    "cues_en": [
+      "Stand upright holding dumbbells at the sides of your thighs with a neutral grip (palms facing each other throughout).",
+      "Curl the dumbbells toward your front shoulders without rotating your wrists or swinging your elbows forward.",
+      "Lower the weight slowly to train the biceps, brachialis, and forearms."
+    ]
+  },
+  {
+    "id": "cable_hammer_rope_curl",
+    "name": "Hammer Rope Curl",
+    "bodyPart": "pull",
+    "muscle": "BICEPS • PULL ACCESSORY",
+    "pattern": "bicep_curl",
+    "defaultWeightKg": 17.5,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "elbow"
+    ],
+    "alternativeId": "preacher_curl_machine",
+    "cues": [
+      "Pasang attachment tali pada katrol bawah dan genggam kedua sisi tali dengan posisi ibu jari mengarah ke atas (neutral grip).",
+      "Jaga siku menempel di samping tubuh, tarik tali ke atas menuju bahu, lalu kembalikan perlahan."
+    ],
+    "youtubeId": "VY4walmoM-I",
+    "videoUrl": "https://www.youtube.com/watch?v=VY4walmoM-I",
+    "cues_en": [
+      "Attach a rope handle to the low pulley and grip both sides with thumbs pointing upward (neutral grip).",
+      "Keep your elbows tucked at your sides, curl the rope upward toward your shoulders, then return slowly."
+    ]
+  },
+  {
+    "id": "db_concentration_curl",
+    "name": "Concentration Curl",
+    "bodyPart": "pull",
+    "muscle": "BICEPS • PULL ISOLATION",
+    "pattern": "bicep_curl",
+    "defaultWeightKg": 10,
+    "equipment": [
+      "gym",
+      "home"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "elbow",
+      "wrist"
+    ],
+    "alternativeId": "preacher_curl_machine",
+    "cues": [
+      "Duduk di ujung bangku dengan kaki terbuka lebar, pegang satu dumbbell, dan sandarkan bagian belakang lengan atas pada paha bagian dalam.",
+      "Tekuk siku secara perlahan mengangkat dumbbell ke arah bahu tanpa mengangkat lengan atas dari paha.",
+      "Tahan kontraksi di puncak 1 detik lalu turunkan terkontrol hingga lengan lurus."
+    ],
+    "youtubeId": "4tqc6FQSHn8",
+    "videoUrl": "https://www.youtube.com/watch?v=4tqc6FQSHn8",
+    "cues_en": [
+      "Sit on the end of a bench with legs spread wide, hold one dumbbell, and brace the back of your upper arm against your inner thigh.",
+      "Curl the dumbbell slowly toward your shoulder without lifting your upper arm off your thigh.",
+      "Hold the contraction at the top for 1 second, then lower under control until your arm is extended."
+    ]
+  },
+  {
+    "id": "preacher_curl_machine",
+    "name": "Preacher Curl Machine",
+    "bodyPart": "pull",
+    "muscle": "BICEPS • PULL ISOLATION",
+    "pattern": "bicep_curl",
+    "defaultWeightKg": 20,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "elbow",
+      "wrist"
+    ],
+    "alternativeId": "chest_supported_row",
+    "cues": [
+      "Atur tinggi kursi agar ketiak menempel pas di bagian atas bantalan miring dan lengan belakang bersandar penuh.",
+      "Genggam handle dan tekuk siku ke atas tanpa mengangkat siku dari bantalan.",
+      "Turunkan beban perlahan hingga siku hampir lurus tanpa menghentak sendi siku di posisi bawah."
+    ],
+    "youtubeId": "AR-oARBkYxI",
+    "videoUrl": "https://www.youtube.com/watch?v=AR-oARBkYxI",
+    "cues_en": [
+      "Adjust the seat height so your armpits rest snugly over the top of the angled pad with the backs of your arms fully supported.",
+      "Grip the handles and curl upward without lifting your elbows off the pad.",
+      "Lower the weight slowly until your elbows are nearly straight without hyperextending the elbow joint at the bottom."
+    ]
+  },
+  {
+    "id": "assisted_pull_up_machine",
+    "name": "Assisted Pull-Up Machine",
+    "bodyPart": "pull",
+    "muscle": "LATS & BACK • PULL COMPOUND",
+    "pattern": "lat_pulldown",
+    "defaultWeightKg": 30,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "shoulder",
+      "elbow"
+    ],
+    "alternativeId": "lat_pulldown",
+    "cues": [
+      "Atur beban counterweight sesuai kebutuhan (beban lebih besar memberi bantuan dorongan lebih kuat).",
+      "Berlutut di bantalan penopang, pegang palang lebar atau netral, lalu tarik tubuh hingga dagu sejajar palang.",
+      "Turunkan tubuh perlahan hingga lengan lurus tanpa menjatuhkan bantalan."
+    ],
+    "assisted": true,
+    "youtubeId": "gx0RWT7WbmA",
+    "videoUrl": "https://www.youtube.com/watch?v=gx0RWT7WbmA",
+    "cues_en": [
+      "Select the desired counterweight load (a higher weight setting provides greater upward assistance).",
+      "Kneel on the support pad, grip the wide or neutral handles, and pull your body up until your chin reaches bar level.",
+      "Lower your body slowly until your arms are straight without letting the pad drop."
+    ]
+  },
+  {
+    "id": "chin_up",
+    "name": "Chin-Up",
+    "bodyPart": "pull",
+    "muscle": "LATS & BACK • PULL COMPOUND",
+    "pattern": "vertical_pull",
+    "defaultWeightKg": 0,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "shoulder",
+      "elbow",
+      "wrist"
+    ],
+    "alternativeId": "lat_pulldown",
+    "cues": [
+      "Genggam palang selebar bahu dengan telapak tangan menghadap ke arah wajah Anda (supinated/underhand grip).",
+      "Tarik tubuh ke atas dengan mengarahkan siku ke bawah dan belakang hingga dagu melewati palang.",
+      "Turunkan tubuh perlahan 2–3 detik untuk melatih lats dan bisep secara penuh."
+    ],
+    "youtubeId": "e1YSApl-QcM",
+    "videoUrl": "https://www.youtube.com/watch?v=e1YSApl-QcM",
+    "cues_en": [
+      "Grip the bar at shoulder-width with your palms facing toward you (supinated/underhand grip).",
+      "Pull your body upward by driving your elbows down and back until your chin clears the bar.",
+      "Lower your body slowly over 2°–3 seconds to fully work the lats and biceps."
+    ]
+  },
+  {
+    "id": "close_reverse_lat_pulldown",
+    "name": "Lat Pulldown (Close / Reverse Grip)",
+    "bodyPart": "pull",
+    "muscle": "LATS & BACK • PULL COMPOUND",
+    "pattern": "lat_pulldown",
+    "defaultWeightKg": 45,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "shoulder",
+      "elbow"
+    ],
+    "alternativeId": "chest_supported_row",
+    "cues": [
+      "Gunakan V-bar (close neutral grip) atau pegang palang selebar bahu dengan telapak menghadap ke arah Anda (reverse grip).",
+      "Kunci paha di bawah bantalan, busungkan dada, dan tarik pegangan ke arah dada bagian atas dengan siku dekat sisi tubuh.",
+      "Kembalikan beban perlahan hingga otot punggung terasa meregang penuh di posisi atas."
+    ],
+    "youtubeId": "apzFTbsm7HU",
+    "videoUrl": "https://www.youtube.com/watch?v=apzFTbsm7HU",
+    "cues_en": [
+      "Use a V-bar (close neutral grip) or hold the bar shoulder-width apart with palms facing toward you (reverse grip).",
+      "Lock your thighs under the pad, lift your chest, and pull the handle toward your upper chest with elbows close to your sides.",
+      "Return the weight slowly until you feel a full stretch in your lats at the top position."
+    ]
+  },
+  {
+    "id": "pull_up",
+    "name": "Pull-Up",
+    "bodyPart": "pull",
+    "muscle": "LATS & BACK • PULL COMPOUND",
+    "pattern": "vertical_pull",
+    "defaultWeightKg": 0,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "shoulder",
+      "elbow"
+    ],
+    "alternativeId": "lat_pulldown",
+    "cues": [
+      "Genggam palang pull-up sedikit lebih lebar dari bahu dengan telapak menghadap ke depan (overhand grip).",
+      "Tarik tulang belikat turun terlebih dahulu, lalu tarik tubuh ke atas hingga dagu melewati palang dengan dada membusung.",
+      "Turunkan tubuh secara terkontrol hingga lengan lurus penuh tanpa mengayunkan kaki."
+    ],
+    "youtubeId": "eGo4IYlbE5g",
+    "videoUrl": "https://www.youtube.com/watch?v=eGo4IYlbE5g",
+    "cues_en": [
+      "Grip the pull-up bar slightly wider than shoulder-width with palms facing away from you (overhand grip).",
+      "Depress your shoulder blades first, then pull your body up until your chin clears the bar with your chest lifted.",
+      "Lower your body under control until your arms are fully extended without swinging your legs."
+    ]
+  },
+  {
+    "id": "single_arm_cable_row",
+    "name": "Single-Arm Cable Row",
+    "bodyPart": "pull",
+    "muscle": "LATS & BACK • PULL COMPOUND",
+    "pattern": "horizontal_row",
+    "defaultWeightKg": 20,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [],
+    "alternativeId": "chest_supported_row",
+    "cues": [
+      "Duduk atau berdiri tegak menghadap katrol setinggi perut, genggam D-handle dengan satu tangan, dan kencangkan perut agar torso tidak berputar.",
+      "Tarik siku lurus ke belakang menyusuri sisi pinggang hingga tangan sejajar rusuk.",
+      "Kembalikan lengan ke depan secara terkontrol sambil menjaga bahu tetap turun."
+    ],
+    "youtubeId": "_z5NMUxkxxw",
+    "videoUrl": "https://www.youtube.com/watch?v=_z5NMUxkxxw",
+    "cues_en": [
+      "Sit or stand upright facing a waist-height pulley, grip a D-handle with one hand, and brace your core so your torso does not twist.",
+      "Pull your elbow straight back along your side until your hand reaches rib level.",
+      "Return your arm forward under control while keeping your shoulder depressed."
+    ]
+  },
+  {
+    "id": "straight_arm_pulldown",
+    "name": "Straight-Arm Pulldown",
+    "bodyPart": "pull",
+    "muscle": "LATS & BACK • PULL ISOLATION",
+    "pattern": "pullover",
+    "defaultWeightKg": 22.5,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "shoulder"
+    ],
+    "alternativeId": "lat_pulldown",
+    "cues": [
+      "Berdiri menghadap katrol atas dengan palang lurus atau tali, condongkan torso sedikit ke depan, dan kunci siku sedikit menekuk.",
+      "Tekan palang ke bawah membentuk busur menuju paha depan hanya menggunakan otot punggung (lats) tanpa menekuk siku.",
+      "Kembalikan tangan perlahan setinggi kepala untuk peregangan lats maksimal."
+    ],
+    "youtubeId": "32auHIqgEoM",
+    "videoUrl": "https://www.youtube.com/watch?v=32auHIqgEoM",
+    "cues_en": [
+      "Stand facing a high pulley with a straight bar or rope, hinge your torso slightly forward, and lock a slight bend in your elbows.",
+      "Press the bar downward in an arc toward your front thighs using only your lats without bending your elbows.",
+      "Return your hands slowly to head height for a full lat stretch."
+    ]
+  },
+  {
+    "id": "bent_over_barbell_row",
+    "name": "Bent-Over Barbell Row",
+    "bodyPart": "pull",
+    "muscle": "MID BACK • PULL COMPOUND",
+    "pattern": "horizontal_row",
+    "defaultWeightKg": 45,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "lower_back"
+    ],
+    "alternativeId": "chest_supported_row",
+    "cues": [
+      "Berdiri selebar bahu, tekuk lutut sedikit, dan condongkan torso ke depan ~45° dengan tulang belakang tetap lurus netral.",
+      "Genggam barbel sedikit lebih lebar dari bahu dan tarik palang ke arah pusar/perut bawah sambil merapatkan tulang belikat.",
+      "Turunkan barbel perlahan hingga lengan lurus tanpa membulatkan punggung bawah."
+    ],
+    "youtubeId": "bm0_q9bR_HA",
+    "videoUrl": "https://www.youtube.com/watch?v=bm0_q9bR_HA",
+    "cues_en": [
+      "Stand shoulder-width apart, bend your knees slightly, and hinge your torso forward ~45° with a neutral flat spine.",
+      "Grip the barbell slightly wider than shoulder-width and row the bar toward your navel/lower abdomen while squeezing your shoulder blades together.",
+      "Lower the barbell slowly until your arms are straight without rounding your lower back."
+    ]
+  },
+  {
+    "id": "inverted_row",
+    "name": "Inverted Row (Palang Rendah)",
+    "bodyPart": "pull",
+    "muscle": "MID BACK • PULL COMPOUND",
+    "pattern": "horizontal_row",
+    "defaultWeightKg": 0,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "shoulder",
+      "wrist"
+    ],
+    "alternativeId": "chest_supported_row",
+    "cues": [
+      "Atur palang Smith Machine atau rak rendah setinggi pinggang, berbaring di bawahnya, dan genggam palang sedikit lebih lebar dari bahu.",
+      "Jaga tubuh lurus kaku dari kepala hingga tumit, lalu tarik dada menyentuh palang sambil merapatkan tulang belikat.",
+      "Turunkan tubuh kembali secara perlahan hingga lengan lurus penuh."
+    ],
+    "youtubeId": "hXTc1mDnZCw",
+    "videoUrl": "https://www.youtube.com/watch?v=hXTc1mDnZCw",
+    "cues_en": [
+      "Set a Smith Machine bar or low rack at waist height, lie underneath it, and grip the bar slightly wider than shoulder-width.",
+      "Keep your body rigid and straight from head to heels, then pull your chest to the bar while squeezing your shoulder blades together.",
+      "Lower your body back down slowly until your arms are fully straight."
+    ]
+  },
+  {
+    "id": "iso_lateral_row_machine",
+    "name": "Iso-Lateral Row Machine",
+    "bodyPart": "pull",
+    "muscle": "MID BACK • PULL COMPOUND",
+    "pattern": "machine_row",
+    "defaultWeightKg": 40,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [],
+    "alternativeId": "chest_supported_row",
+    "cues": [
+      "Atur kursi sehingga bantalan dada menopang torso dan kedua tangan dapat meraih lengan mesin dengan nyaman.",
+      "Tarik kedua lengan mesin secara bersamaan atau bergantian ke arah pinggang sambil merapatkan tulang belikat.",
+      "Kembalikan beban perlahan hingga bahu tertarik ke depan untuk peregangan penuh."
+    ],
+    "youtubeId": "18sn7P_vHuo",
+    "videoUrl": "https://www.youtube.com/watch?v=18sn7P_vHuo",
+    "cues_en": [
+      "Adjust the seat so the chest pad supports your torso and both hands can comfortably reach the machine handles.",
+      "Pull both machine arms simultaneously or alternately toward your waist while squeezing your shoulder blades together.",
+      "Return the weight slowly until your shoulders protract forward for a full stretch."
+    ]
+  },
+  {
+    "id": "pendlay_row",
+    "name": "Pendlay Row",
+    "bodyPart": "pull",
+    "muscle": "MID BACK • PULL COMPOUND",
+    "pattern": "horizontal_row",
+    "defaultWeightKg": 40,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "lower_back"
+    ],
+    "alternativeId": "chest_supported_row",
+    "cues": [
+      "Posisikan torso hampir sejajar lantai (~75°–90°) dengan barbel beristirahat penuh di lantai pada setiap awal repetisi.",
+      "Kencangkan punggung dan perut, lalu tarik barbel secara eksplosif ke arah tulang dada bawah.",
+      "Turunkan kembali barbel hingga menyentuh lantai sepenuhnya dan atur ulang posisi sebelum repetisi berikutnya."
+    ],
+    "youtubeId": "EzFkN5ge5_k",
+    "videoUrl": "https://www.youtube.com/watch?v=EzFkN5ge5_k",
+    "cues_en": [
+      "Position your torso nearly parallel to the floor (~75°–90°) with the barbell resting completely on the floor before each rep.",
+      "Brace your back and core, then explosively row the barbell toward your lower sternum.",
+      "Lower the barbell all the way back to the floor and reset your position before the next rep."
+    ]
+  },
+  {
+    "id": "seated_cable_row",
+    "name": "Seated Cable Row",
+    "bodyPart": "pull",
+    "muscle": "MID BACK • PULL COMPOUND",
+    "pattern": "horizontal_row",
+    "defaultWeightKg": 40,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "lower_back"
+    ],
+    "alternativeId": "chest_supported_row",
+    "cues": [
+      "Duduk tegak dengan telapak kaki menapak di pijakan dan lutut sedikit menekuk.",
+      "Tarik handle ke arah perut bawah sambil membusungkan dada dan merapatkan tulang belikat (hindari mengayunkan pinggang ke belakang).",
+      "Kembalikan handle ke depan secara terkontrol hingga punggung atas meregang."
+    ],
+    "youtubeId": "vwHG9Jfu4sw",
+    "videoUrl": "https://www.youtube.com/watch?v=vwHG9Jfu4sw",
+    "cues_en": [
+      "Sit upright with your feet planted on the footplate and knees slightly bent.",
+      "Pull the handle toward your lower abdomen while lifting your chest and squeezing your shoulder blades together (avoid swinging your torso back).",
+      "Return the handle forward under control until your upper back stretches."
+    ]
+  },
+  {
+    "id": "smith_bent_over_row",
+    "name": "Smith Bent-Over Row",
+    "bodyPart": "pull",
+    "muscle": "MID BACK • PULL COMPOUND",
+    "pattern": "horizontal_row",
+    "defaultWeightKg": 40,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "lower_back"
+    ],
+    "alternativeId": "chest_supported_row",
+    "cues": [
+      "Berdiri di depan palang Smith Machine dengan kaki selebar bahu, tekuk lutut sedikit, dan condongkan torso ~45°.",
+      "Lepaskan kait palang, lalu tarik palang ke arah perut bawah dengan siku mengarah ke belakang.",
+      "Turunkan beban perlahan mengikuti jalur rel sambil menjaga punggung tetap lurus."
+    ],
+    "youtubeId": "kKONaLGAQW8",
+    "videoUrl": "https://www.youtube.com/watch?v=kKONaLGAQW8",
+    "cues_en": [
+      "Stand in front of the Smith Machine bar with feet shoulder-width apart, bend your knees slightly, and hinge your torso ~45°.",
+      "Unhook the bar, then row it toward your lower abdomen with elbows driving straight back.",
+      "Lower the load slowly along the guide rails while keeping your back flat."
+    ]
+  },
+  {
+    "id": "barbell_upright_row",
+    "name": "Barbell Upright Row",
+    "bodyPart": "pull",
+    "muscle": "REAR DELT & UPPER BACK • PULL",
+    "pattern": "upright_row",
+    "defaultWeightKg": 25,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "shoulder",
+      "wrist",
+      "neck"
+    ],
+    "alternativeId": "cable_face_pull",
+    "cues": [
+      "Berdiri tegak dan genggam barbel dengan jarak tangan selebar bahu (hindari genggaman terlalu rapat untuk kenyamanan bahu).",
+      "Tarik barbel lurus ke atas menyusuri depan tubuh dengan memimpin gerakan lewat siku hingga siku sejajar bahu.",
+      "Turunkan barbel terkontrol kembali ke depan paha."
+    ],
+    "youtubeId": "vJ8x0Oz06gw",
+    "videoUrl": "https://www.youtube.com/watch?v=vJ8x0Oz06gw",
+    "cues_en": [
+      "Stand upright and grip the barbell at shoulder-width (avoid an overly narrow grip to protect your shoulders).",
+      "Pull the barbell straight up close to the front of your body, leading with your elbows until they reach shoulder height.",
+      "Lower the barbell under control back to the front of your thighs."
+    ]
+  },
+  {
+    "id": "reverse_cable_fly",
+    "name": "Reverse Cable Fly",
+    "bodyPart": "pull",
+    "muscle": "REAR DELT & UPPER BACK • PULL",
+    "pattern": "rear_delt_fly",
+    "defaultWeightKg": 7.5,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "shoulder"
+    ],
+    "alternativeId": "rear_delt_fly_machine",
+    "cues": [
+      "Atur kedua katrol setinggi bahu dan pegang ujung kabel secara menyilang (tangan kiri memegang kabel kanan dan sebaliknya).",
+      "Buka kedua lengan lurus ke samping-belakang dengan siku sedikit menekuk hingga sejajar garis bahu.",
+      "Kembalikan tangan secara perlahan sambil menjaga tulang belikat tetap terkendali."
+    ],
+    "youtubeId": "IloCYmYWayM",
+    "videoUrl": "https://www.youtube.com/watch?v=IloCYmYWayM",
+    "cues_en": [
+      "Set both pulleys to shoulder height and grab the opposite cable ends with crossed arms (left hand holds right cable and vice versa).",
+      "Sweep both arms out and back with slightly bent elbows until aligned with your shoulders.",
+      "Return your hands slowly while keeping your shoulder blades under control."
+    ]
+  },
+  {
+    "id": "rear_delt_fly_machine",
+    "name": "Reverse Pec Deck / Rear Delt Fly Machine",
+    "bodyPart": "pull",
+    "muscle": "REAR DELT & UPPER BACK • PULL",
+    "pattern": "rear_delt_fly",
+    "defaultWeightKg": 25,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "shoulder"
+    ],
+    "alternativeId": "chest_supported_row",
+    "cues": [
+      "Duduk menghadap sandaran dada mesin dengan gagang diatur ke posisi paling belakang dan sejajar tinggi bahu.",
+      "Pegang handle horizontal dengan siku sedikit menekuk, lalu sapukan lengan ke belakang membentuk busur lebar.",
+      "Jeda 1 detik saat bahu belakang berkontraksi sebelum kembali ke depan secara perlahan."
+    ],
+    "youtubeId": "dC7jhEk-29A",
+    "videoUrl": "https://www.youtube.com/watch?v=dC7jhEk-29A",
+    "cues_en": [
+      "Sit facing the machine chest pad with the handles set to the rear position at shoulder height.",
+      "Grip the horizontal handles with slightly bent elbows, then sweep your arms backward in a wide arc.",
+      "Pause for 1 second as your rear delts contract before returning forward slowly."
+    ]
+  },
+  {
+    "id": "barbell_shrug",
+    "name": "Barbell Shrug",
+    "bodyPart": "pull",
+    "muscle": "TRAPS • PULL ACCESSORY",
+    "pattern": "shrug",
+    "defaultWeightKg": 50,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "neck",
+      "shoulder"
+    ],
+    "alternativeId": "chest_supported_row",
+    "cues": [
+      "Berdiri tegak memegang barbel di depan paha dengan genggaman selebar bahu dan lengan lurus.",
+      "Angkat bahu lurus ke atas mendekati telinga setinggi mungkin tanpa memutar bahu ke depan atau belakang.",
+      "Tahan kontraksi 1–2 detik di puncak lalu turunkan bahu secara perlahan."
+    ],
+    "youtubeId": "MlqHEfydPpE",
+    "videoUrl": "https://www.youtube.com/watch?v=MlqHEfydPpE",
+    "cues_en": [
+      "Stand upright holding a barbell in front of your thighs with a shoulder-width grip and straight arms.",
+      "Shrug your shoulders straight up toward your ears as high as possible without rolling them forward or backward.",
+      "Hold the contraction for 1°–2 seconds at the top, then lower your shoulders slowly."
+    ]
+  },
+  {
+    "id": "db_shrug",
+    "name": "Dumbbell Shrug",
+    "bodyPart": "pull",
+    "muscle": "TRAPS • PULL ACCESSORY",
+    "pattern": "shrug",
+    "defaultWeightKg": 22.5,
+    "equipment": [
+      "gym",
+      "home"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "neck",
+      "shoulder"
+    ],
+    "alternativeId": "chest_supported_row",
+    "cues": [
+      "Pegang sepasang dumbbell di samping paha dengan telapak menghadap ke dalam dan postur tegak.",
+      "Angkat bahu lurus ke arah telinga tanpa menekuk siku atau menundukkan kepala.",
+      "Tahan 1 detik di atas lalu turunkan perlahan hingga bahu rileks penuh."
+    ],
+    "youtubeId": "cJRVVxmytaM",
+    "videoUrl": "https://www.youtube.com/watch?v=cJRVVxmytaM",
+    "cues_en": [
+      "Hold a pair of dumbbells at the sides of your thighs with palms facing inward and an upright posture.",
+      "Shrug your shoulders straight up toward your ears without bending your elbows or dropping your head.",
+      "Hold for 1 second at the top, then lower slowly until your shoulders fully relax."
+    ]
+  },
+  {
+    "id": "smith_shrug",
+    "name": "Smith Shrug",
+    "bodyPart": "pull",
+    "muscle": "TRAPS • PULL ACCESSORY",
+    "pattern": "shrug",
+    "defaultWeightKg": 45,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "neck",
+      "shoulder"
+    ],
+    "alternativeId": "chest_supported_row",
+    "cues": [
+      "Berdiri tegak menghadap palang Smith Machine, genggam palang selebar bahu, dan lepaskan kait pengaman.",
+      "Angkat kedua bahu vertikal ke arah telinga dengan lengan tetap lurus dan kepala netral.",
+      "Turunkan perlahan dan kunci kembali pengait setelah set selesai."
+    ],
+    "youtubeId": "cT5_GyOXIgE",
+    "videoUrl": "https://www.youtube.com/watch?v=cT5_GyOXIgE",
+    "cues_en": [
+      "Stand upright facing the Smith Machine bar, grip it at shoulder-width, and unhook the safety catches.",
+      "Shrug both shoulders vertically toward your ears while keeping your arms straight and head neutral.",
+      "Lower slowly and re-hook the safety catches after finishing the set."
+    ]
+  },
+  {
+    "id": "assisted_dip_machine",
+    "name": "Assisted Dip Machine",
+    "bodyPart": "push",
+    "muscle": "CHEST • PUSH COMPOUND",
+    "pattern": "decline_press",
+    "defaultWeightKg": 30,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "shoulder",
+      "elbow",
+      "wrist"
+    ],
+    "alternativeId": "machine_chest_press",
+    "cues": [
+      "Pilih beban bantuan (counterweight)—semakin besar angka beban, semakin ringan beban tubuh yang diangkat.",
+      "Berlutut di bantalan penopang, genggam pegangan dip, dan turunkan tubuh terkontrol hingga siku menekuk ~90°.",
+      "Dorong pegangan ke bawah untuk kembali ke posisi atas tanpa mengayunkan kaki."
+    ],
+    "assisted": true,
+    "youtubeId": "P9CkuhCc0TE",
+    "videoUrl": "https://www.youtube.com/watch?v=P9CkuhCc0TE",
+    "cues_en": [
+      "Select the assistance weight (counterweight)—the higher the weight setting, the lighter your effective bodyweight becomes.",
+      "Kneel on the support pad, grip the dip handles, and lower your body under control until your elbows bend ~90°.",
+      "Press down through the handles to return to the top position without swinging your legs."
+    ]
+  },
+  {
+    "id": "chest_dips",
+    "name": "Chest Dips",
+    "bodyPart": "push",
+    "muscle": "CHEST • PUSH COMPOUND",
+    "pattern": "decline_press",
+    "defaultWeightKg": 0,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "shoulder",
+      "elbow",
+      "wrist"
+    ],
+    "alternativeId": "machine_chest_press",
+    "cues": [
+      "Pegang palang sejajar dip station dengan lengan lurus, lalu condongkan torso sekitar 20°–30° ke depan untuk menekankan otot dada bawah.",
+      "Tekuk siku secara perlahan dan turunkan tubuh hingga lengan atas sejajar lantai atau terasa regangan nyaman di dada.",
+      "Dorong tubuh kembali ke posisi awal sambil menjaga dada tetap condong ke depan."
+    ],
+    "youtubeId": "yN6Q1UI_xkE",
+    "videoUrl": "https://www.youtube.com/watch?v=yN6Q1UI_xkE",
+    "cues_en": [
+      "Hold the parallel dip bars with straight arms, then lean your torso forward about 20°–30° to emphasize the lower chest.",
+      "Bend your elbows slowly and lower your body until your upper arms are parallel to the floor or you feel a comfortable chest stretch.",
+      "Press your body back up to the starting position while maintaining the forward chest lean."
+    ]
+  },
+  {
+    "id": "barbell_decline_bench_press",
+    "name": "Decline Barbell Bench Press",
+    "bodyPart": "push",
+    "muscle": "CHEST • PUSH COMPOUND",
+    "pattern": "decline_press",
+    "defaultWeightKg": 50,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "shoulder",
+      "wrist"
+    ],
+    "alternativeId": "machine_chest_press",
+    "cues": [
+      "Kaitkan pergelangan kaki dengan aman pada bantalan bangku decline sebelum berbaring dan melepas palang dari rack.",
+      "Turunkan barbel terkontrol ke bagian bawah tulang dada dengan siku mengarah ~45° dari tubuh.",
+      "Dorong barbel lurus ke atas hingga lengan hampir lurus tanpa mengunci siku secara kasar."
+    ],
+    "youtubeId": "a-UFQE4oxWY",
+    "videoUrl": "https://www.youtube.com/watch?v=a-UFQE4oxWY",
+    "cues_en": [
+      "Hook your ankles securely under the decline bench pads before lying back and unracking the barbell.",
+      "Lower the barbell under control to your lower sternum with your elbows tucked ~45° from your torso.",
+      "Press the barbell straight up until your arms are nearly straight without snapping your elbows into lockout."
+    ]
+  },
+  {
+    "id": "flat-smith-bench-press",
+    "name": "Flat Smith Bench Press",
+    "bodyPart": "push",
+    "muscle": "CHEST • PUSH COMPOUND",
+    "pattern": "flat_press",
+    "defaultWeightKg": 45,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "shoulder",
+      "wrist"
+    ],
+    "alternativeId": "machine_chest_press",
+    "cues": [
+      "Posisikan bangku datar atau miring (30°–45°) di tengah Smith Machine sehingga jalur palang turun tepat di garis tengah/atas dada.",
+      "Putar pergelangan tangan untuk melepas kait pengaman, lalu turunkan palang terkontrol hingga menyentuh ringan dada.",
+      "Dorong palang ke atas mengikuti rel terpandu dan kunci kembali pengait setelah set selesai."
+    ],
+    "youtubeId": "jjYdpy5qECk",
+    "videoUrl": "https://www.youtube.com/watch?v=jjYdpy5qECk",
+    "cues_en": [
+      "Position a flat or incline bench (30°–45°) centered in the Smith Machine so the bar path aligns with your mid/upper chest.",
+      "Rotate your wrists to unhook the safety catches, then lower the bar under control until it lightly touches your chest.",
+      "Press the bar upward along the guided rails and re-hook the safety catches once the set is finished."
+    ]
+  },
+  {
+    "id": "incline-smith-bench-press",
+    "name": "Incline Smith Bench Press",
+    "bodyPart": "push",
+    "muscle": "CHEST • PUSH COMPOUND",
+    "pattern": "flat_press",
+    "defaultWeightKg": 45,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "shoulder",
+      "wrist"
+    ],
+    "alternativeId": "machine_chest_press",
+    "cues": [
+      "Posisikan bangku datar atau miring (30°–45°) di tengah Smith Machine sehingga jalur palang turun tepat di garis tengah/atas dada.",
+      "Putar pergelangan tangan untuk melepas kait pengaman, lalu turunkan palang terkontrol hingga menyentuh ringan dada.",
+      "Dorong palang ke atas mengikuti rel terpandu dan kunci kembali pengait setelah set selesai."
+    ],
+    "youtubeId": "8urE8Z8AMQ4",
+    "videoUrl": "https://www.youtube.com/watch?v=8urE8Z8AMQ4",
+    "cues_en": [
+      "Position a flat or incline bench (30°–45°) centered in the Smith Machine so the bar path aligns with your mid/upper chest.",
+      "Rotate your wrists to unhook the safety catches, then lower the bar under control until it lightly touches your chest.",
+      "Press the bar upward along the guided rails and re-hook the safety catches once the set is finished."
+    ]
+  },
+  {
+    "id": "barbell_flat_bench_press",
+    "name": "Flat Barbell Bench Press",
+    "bodyPart": "push",
+    "muscle": "CHEST • PUSH COMPOUND",
+    "pattern": "flat_press",
+    "defaultWeightKg": 50,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "shoulder",
+      "wrist"
+    ],
+    "alternativeId": "machine_chest_press",
+    "cues": [
+      "Berbaring rata di bangku dengan mata tepat di bawah palang barbel, telapak kaki menapak kuat di lantai, dan tulang belikat dirapatkan ke bangku.",
+      "Genggam barbel sedikit lebih lebar dari bahu dengan pergelangan tangan lurus (tidak menekuk ke belakang).",
+      "Turunkan barbel terkontrol ke garis tengah dada dengan siku membentuk sudut ~45° dari torso, lalu dorong kembali hingga lengan hampir lurus."
+    ],
+    "youtubeId": "4Y2ZdHCOXok",
+    "videoUrl": "https://www.youtube.com/watch?v=4Y2ZdHCOXok",
+    "cues_en": [
+      "Lie flat on the bench with your eyes directly beneath the barbell, feet planted firmly on the floor, and shoulder blades pinched into the bench.",
+      "Grip the barbell slightly wider than shoulder-width with straight wrists (avoid bending them backward).",
+      "Lower the barbell under control to your mid-chest with elbows at ~45° from your torso, then press back up until your arms are nearly straight."
+    ]
+  },
+  {
+    "id": "flat_db_press",
+    "name": "Flat Dumbbell Press",
+    "bodyPart": "push",
+    "muscle": "CHEST • PUSH COMPOUND",
+    "pattern": "flat_press",
+    "defaultWeightKg": 20,
+    "equipment": [
+      "gym",
+      "home"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "shoulder",
+      "wrist"
+    ],
+    "alternativeId": "machine_chest_press",
+    "cues": [
+      "Duduk di ujung bangku datar sambil menumpukan dumbbell di paha, lalu berbaring sambil mengayunkan dumbbell ke posisi awal di samping dada.",
+      "Rapatkan tulang belikat ke bangku, tekuk siku ~45° dari torso, dan turunkan dumbbell hingga sejajar dada.",
+      "Dorong dumbbell ke atas secara simetris tanpa membenturkan kedua beban di puncak gerakan."
+    ],
+    "youtubeId": "O7ECGhZj_Hc",
+    "videoUrl": "https://www.youtube.com/watch?v=O7ECGhZj_Hc",
+    "cues_en": [
+      "Sit on the end of a flat bench with dumbbells resting on your thighs, then lie back while kicking the dumbbells into position beside your chest.",
+      "Pinch your shoulder blades into the bench, tuck your elbows ~45° from your torso, and lower the dumbbells until level with your chest.",
+      "Press the dumbbells upward symmetrically without clanging them together at the top."
+    ]
+  },
+  {
+    "id": "barbell_incline_bench_press",
+    "name": "Incline Barbell Bench Press",
+    "bodyPart": "push",
+    "muscle": "CHEST • PUSH COMPOUND",
+    "pattern": "incline_press",
+    "defaultWeightKg": 40,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "shoulder",
+      "wrist"
+    ],
+    "alternativeId": "machine_chest_press",
+    "cues": [
+      "Atur sandaran bangku pada sudut 30°–45° di dalam rack dan posisikan mata sejajar di bawah barbel.",
+      "Genggam palang sedikit lebih lebar dari bahu, rapatkan tulang belikat, dan kencangkan otot inti.",
+      "Turunkan barbel perlahan ke dada bagian atas (di bawah tulang selangka), lalu dorong ke atas secara stabil."
+    ],
+    "youtubeId": "SrqOu55lrYU",
+    "videoUrl": "https://www.youtube.com/watch?v=SrqOu55lrYU",
+    "cues_en": [
+      "Set the bench backrest to a 30°–45° incline inside the rack and align your eyes directly beneath the barbell.",
+      "Grip the bar slightly wider than shoulder-width, squeeze your shoulder blades together, and brace your core.",
+      "Lower the barbell slowly to your upper chest (just below your collarbones), then press upward steadily."
+    ]
+  },
+  {
+    "id": "mid_cable_chest_press",
+    "name": "Mid-Cable Chest Press",
+    "bodyPart": "push",
+    "muscle": "CHEST • PUSH COMPOUND",
+    "pattern": "flat_press",
+    "defaultWeightKg": 20,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "shoulder"
+    ],
+    "alternativeId": "machine_chest_press",
+    "cues": [
+      "Atur katrol kabel sejajar tinggi dada, pegang kedua handle, dan melangkah maju satu kaki (staggered stance) untuk keseimbangan.",
+      "Dorong kedua handle ke depan dan sedikit menyatu di depan dada dengan siku ~45° dari tubuh.",
+      "Kembalikan tangan secara terkontrol hingga siku sejajar garis bahu dengan tegangan kabel tetap konstan."
+    ],
+    "youtubeId": "4Y8QgiT2-OA",
+    "videoUrl": "https://www.youtube.com/watch?v=4Y8QgiT2-OA",
+    "cues_en": [
+      "Set the cable pulleys to chest height, grab both handles, and step forward with one foot (staggered stance) for stability.",
+      "Press both handles forward and slightly together in front of your chest with elbows at ~45° from your torso.",
+      "Return your hands under control until your elbows align with your shoulders while keeping constant cable tension."
+    ]
+  },
+  {
+    "id": "db_chest_fly",
+    "name": "Dumbbell Fly",
+    "bodyPart": "push",
+    "muscle": "CHEST • PUSH ISOLATION",
+    "pattern": "chest_fly",
+    "defaultWeightKg": 10,
+    "equipment": [
+      "gym",
+      "home"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "shoulder"
+    ],
+    "alternativeId": "machine_chest_press",
+    "cues": [
+      "Berbaring di bangku datar dengan dumbbell di atas dada, telapak tangan saling berhadapan, dan siku sedikit menekuk (soft elbows).",
+      "Buka kedua lengan membentuk busur lebar ke samping hingga terasa regangan lembut pada dada (lengan sejajar bahu).",
+      "Rapatkan kembali kedua dumbbell di atas dada dengan gerakan terkontrol."
+    ],
+    "youtubeId": "QENKPHhQVi4",
+    "videoUrl": "https://www.youtube.com/watch?v=QENKPHhQVi4",
+    "cues_en": [
+      "Lie on a flat bench with dumbbells held over your chest, palms facing each other, and a slight bend in your elbows (soft elbows).",
+      "Open both arms out to the sides in a wide arc until you feel a gentle stretch across your chest (arms level with shoulders).",
+      "Bring both dumbbells back together over your chest with a controlled motion."
+    ]
+  },
+  {
+    "id": "db_pullover",
+    "name": "Dumbbell Pullover",
+    "bodyPart": "push",
+    "muscle": "CHEST • PUSH ISOLATION",
+    "pattern": "pullover",
+    "defaultWeightKg": 15,
+    "equipment": [
+      "gym",
+      "home"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "shoulder"
+    ],
+    "alternativeId": "machine_chest_press",
+    "cues": [
+      "Berbaring di bangku datar, pegang satu dumbbell dengan kedua telapak tangan menyangga pelat atas tepat di atas dada.",
+      "Jaga siku sedikit menekuk dan turunkan dumbbell perlahan ke belakang kepala hingga sejajar bangku sambil menjaga rusuk tetap terkunci.",
+      "Tarik kembali dumbbell membentuk busur ke atas dada dengan mengontraksikan otot dada dan lats."
+    ],
+    "youtubeId": "ieFKuQAGYIA",
+    "videoUrl": "https://www.youtube.com/watch?v=ieFKuQAGYIA",
+    "cues_en": [
+      "Lie on a flat bench and hold one dumbbell with both hands cupping the top plate directly above your chest.",
+      "Keep a slight bend in your elbows and slowly lower the dumbbell behind your head until level with the bench while keeping your ribs down.",
+      "Pull the dumbbell back in an arc over your chest by contracting your chest and lats."
+    ]
+  },
+  {
+    "id": "high_to_low_cable_crossover",
+    "name": "High-to-Low Cable Crossover",
+    "bodyPart": "push",
+    "muscle": "CHEST • PUSH ISOLATION",
+    "pattern": "chest_fly",
+    "defaultWeightKg": 15,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "shoulder"
+    ],
+    "alternativeId": "machine_chest_press",
+    "cues": [
+      "Pasang kedua katrol di posisi tinggi di atas kepala, pegang D-handle, dan melangkah satu kaki ke depan.",
+      "Dengan siku sedikit menekuk, tarik kedua tangan ke bawah dan menyatu di depan pinggul untuk menargetkan dada bagian bawah.",
+      "Tahan kontraksi 1 detik di titik tengah lalu kembalikan lengan perlahan hingga dada meregang."
+    ],
+    "youtubeId": "8Um35Es-ROE",
+    "videoUrl": "https://www.youtube.com/watch?v=8Um35Es-ROE",
+    "cues_en": [
+      "Set both pulleys high overhead, grip the D-handles, and step one foot forward.",
+      "With slightly bent elbows, sweep both hands downward and together in front of your hips to target the lower chest.",
+      "Hold the contraction for 1 second at the center, then return your arms slowly until your chest stretches."
+    ]
+  },
+  {
+    "id": "low_to_high_cable_fly",
+    "name": "Low-to-High Cable Fly",
+    "bodyPart": "push",
+    "muscle": "CHEST • PUSH ISOLATION",
+    "pattern": "chest_fly",
+    "defaultWeightKg": 12.5,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "shoulder"
+    ],
+    "alternativeId": "machine_chest_press",
+    "cues": [
+      "Atur kedua katrol di posisi paling bawah, genggam D-handle dengan telapak menghadap ke depan, dan berdiri stabil.",
+      "Ayunkan kedua lengan ke atas dan ke dalam membentuk huruf V hingga tangan bertemu sejajar dada atas.",
+      "Turunkan kembali beban secara terkontrol tanpa membiarkan bahu tertarik ke belakang."
+    ],
+    "youtubeId": "eQ_NBB6OBH4",
+    "videoUrl": "https://www.youtube.com/watch?v=eQ_NBB6OBH4",
+    "cues_en": [
+      "Set both pulleys to the lowest position, grip the D-handles with palms facing forward, and stand with a stable stance.",
+      "Sweep both arms upward and inward in a V shape until your hands meet at upper chest level.",
+      "Lower the load back down under control without letting your shoulders get pulled backward."
+    ]
+  },
+  {
+    "id": "pec_deck_fly_machine",
+    "name": "Pec Deck Chest Fly Machine",
+    "bodyPart": "push",
+    "muscle": "CHEST • PUSH ISOLATION",
+    "pattern": "chest_fly",
+    "defaultWeightKg": 30,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "shoulder"
+    ],
+    "alternativeId": "machine_chest_press",
+    "cues": [
+      "Sesuaikan tinggi kursi agar pegangan mesin sejajar dengan garis tengah dada dan punggung menempel penuh di sandaran.",
+      "Pegang handle atau tempelkan lengan bawah pada bantalan dengan siku sedikit menekuk.",
+      "Rapatkan kedua lengan ke depan dada, tahan kontraksi 1 detik, lalu buka kembali secara perlahan."
+    ],
+    "youtubeId": "a9vQ_hwIksU",
+    "videoUrl": "https://www.youtube.com/watch?v=a9vQ_hwIksU",
+    "cues_en": [
+      "Adjust the seat height so the machine handles align with your mid-chest and your back rests flat against the pad.",
+      "Grip the handles or rest your forearms against the pads with a slight bend in your elbows.",
+      "Bring both arms together in front of your chest, hold the contraction for 1 second, then open back up slowly."
+    ]
+  },
+  {
+    "id": "db_arnold_press",
+    "name": "Arnold Press",
+    "bodyPart": "push",
+    "muscle": "SHOULDERS • PUSH COMPOUND",
+    "pattern": "overhead_press",
+    "defaultWeightKg": 12.5,
+    "equipment": [
+      "gym",
+      "home"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "shoulder",
+      "lower_back"
+    ],
+    "alternativeId": "shoulder_press_machine",
+    "cues": [
+      "Duduk tegak dan pegang dumbbell di depan bahu atas dengan telapak tangan menghadap ke arah wajah Anda.",
+      "Saat mendorong dumbbell ke atas, putar pergelangan tangan secara halus hingga telapak menghadap ke depan di posisi puncak.",
+      "Turunkan dumbbell sambil memutar kembali telapak tangan ke posisi awal di depan bahu."
+    ],
+    "youtubeId": "ris9tKqMwgU",
+    "videoUrl": "https://www.youtube.com/watch?v=ris9tKqMwgU",
+    "cues_en": [
+      "Sit upright and hold the dumbbells in front of your upper shoulders with palms facing toward you.",
+      "As you press the dumbbells overhead, smoothly rotate your wrists so your palms face forward at the top.",
+      "Lower the dumbbells while rotating your palms back to the starting position in front of your shoulders."
+    ]
+  },
+  {
+    "id": "barbell_overhead_press",
+    "name": "Overhead Press (Military Press)",
+    "bodyPart": "push",
+    "muscle": "SHOULDERS • PUSH COMPOUND",
+    "pattern": "overhead_press",
+    "defaultWeightKg": 35,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "shoulder",
+      "lower_back",
+      "wrist",
+      "neck"
+    ],
+    "alternativeId": "shoulder_press_machine",
+    "cues": [
+      "Berdiri tegak dengan kaki selebar bahu, genggam barbel sedikit lebih lebar dari bahu, dan sandarkan palang di dada atas/bahu depan.",
+      "Kencangkan otot perut dan bokong agar punggung bawah tidak melengkung berlebihan, lalu dorong barbel lurus ke atas melewati wajah.",
+      "Setelah palang melewati kepala, dorong kepala sedikit ke depan hingga beban sejajar di atas telinga, lalu turunkan terkontrol."
+    ],
+    "youtubeId": "KP1sYz2VICk",
+    "videoUrl": "https://www.youtube.com/watch?v=KP1sYz2VICk",
+    "cues_en": [
+      "Stand upright with feet shoulder-width apart, grip the barbell slightly wider than shoulder-width, and rest it on your upper chest/front delts.",
+      "Brace your abs and glutes so your lower back does not overarch, then press the barbell straight overhead past your face.",
+      "Once the bar clears your head, shift your head slightly forward so the bar stacks directly over your ears, then lower under control."
+    ]
+  },
+  {
+    "id": "smith_shoulder_press",
+    "name": "Seated Smith Shoulder Press",
+    "bodyPart": "push",
+    "muscle": "SHOULDERS • PUSH COMPOUND",
+    "pattern": "overhead_press",
+    "defaultWeightKg": 30,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "shoulder",
+      "lower_back"
+    ],
+    "alternativeId": "shoulder_press_machine",
+    "cues": [
+      "Atur bangku tegak (80°–85°) di dalam Smith Machine sehingga palang turun tepat di depan dagu/dada atas.",
+      "Lepaskan pengait palang, turunkan beban terkontrol setinggi dagu, lalu dorong ke atas secara vertikal tanpa mengunci siku."
+    ],
+    "youtubeId": "evtRb6cPF-Q",
+    "videoUrl": "https://www.youtube.com/watch?v=evtRb6cPF-Q",
+    "cues_en": [
+      "Set an upright bench (80°–85°) inside the Smith Machine so the bar lowers directly in front of your chin/upper chest.",
+      "Unhook the bar, lower the weight under control to chin level, then press vertically overhead without locking out your elbows."
+    ]
+  },
+  {
+    "id": "shoulder_press_machine",
+    "name": "Shoulder Press Machine",
+    "bodyPart": "push",
+    "muscle": "SHOULDERS • PUSH COMPOUND",
+    "pattern": "overhead_press",
+    "defaultWeightKg": 30,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "shoulder"
+    ],
+    "alternativeId": "machine_chest_press",
+    "cues": [
+      "Atur ketinggian kursi sehingga gagang mesin berada tepat sejajar dengan bagian atas bahu Anda.",
+      "Tempelkan punggung dan kepala pada sandaran, lalu dorong gagang ke atas hingga lengan hampir lurus.",
+      "Turunkan beban secara perlahan sebelum pelat beban saling berbenturan."
+    ],
+    "youtubeId": "GcY6TZxfS0k",
+    "videoUrl": "https://www.youtube.com/watch?v=GcY6TZxfS0k",
+    "cues_en": [
+      "Adjust the seat height so the machine handles sit directly level with the tops of your shoulders.",
+      "Keep your back and head against the backrest, then press the handles overhead until your arms are nearly straight.",
+      "Lower the weight slowly before the weight stack plates touch."
+    ]
+  },
+  {
+    "id": "cable_front_raise",
+    "name": "Cable Front Raise",
+    "bodyPart": "push",
+    "muscle": "SHOULDERS • PUSH ISOLATION",
+    "pattern": "front_raise",
+    "defaultWeightKg": 7.5,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "shoulder"
+    ],
+    "alternativeId": "shoulder_press_machine",
+    "cues": [
+      "Berdiri membelakangi katrol bawah dengan tali/handle melewati di antara kedua kaki atau di samping pinggul.",
+      "Angkat lengan lurus ke depan hingga setinggi bahu sambil menjaga bahu tetap turun dan torso stabil.",
+      "Turunkan handle secara terkontrol menjaga tegangan kabel tetap aktif."
+    ],
+    "youtubeId": "vtH93qBItdk",
+    "videoUrl": "https://www.youtube.com/watch?v=vtH93qBItdk",
+    "cues_en": [
+      "Stand facing away from a low pulley with the rope/handle routed between your legs or beside your hip.",
+      "Raise your arm straight forward to shoulder height while keeping your shoulder depressed and torso stable.",
+      "Lower the handle under control while keeping constant tension on the cable."
+    ]
+  },
+  {
+    "id": "db_front_raise",
+    "name": "Dumbbell Front Raise",
+    "bodyPart": "push",
+    "muscle": "SHOULDERS • PUSH ISOLATION",
+    "pattern": "front_raise",
+    "defaultWeightKg": 7.5,
+    "equipment": [
+      "gym",
+      "home"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "shoulder"
+    ],
+    "alternativeId": "shoulder_press_machine",
+    "cues": [
+      "Berdiri tegak dengan dumbbell di depan paha, telapak menghadap tubuh, dan siku sedikit menekuk.",
+      "Angkat dumbbell lurus ke depan hingga lengan sejajar lantai (setinggi bahu) tanpa mengayunkan punggung.",
+      "Turunkan beban perlahan 2–3 detik kembali ke depan paha."
+    ],
+    "youtubeId": "sOcYlBI85hc",
+    "videoUrl": "https://www.youtube.com/watch?v=sOcYlBI85hc",
+    "cues_en": [
+      "Stand upright with dumbbells in front of your thighs, palms facing your body, and a slight bend in your elbows.",
+      "Raise the dumbbells straight forward until your arms are parallel to the floor (shoulder height) without swinging your torso.",
+      "Lower the weights slowly over 2°–3 seconds back to the front of your thighs."
+    ]
+  },
+  {
+    "id": "cable_lateral_raise",
+    "name": "Cable Lateral Raise",
+    "bodyPart": "push",
+    "muscle": "SIDE DELT • PUSH ISOLATION",
+    "pattern": "lateral_raise",
+    "defaultWeightKg": 7.5,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "shoulder"
+    ],
+    "alternativeId": "machine_chest_press",
+    "cues": [
+      "Atur katrol di posisi paling bawah, berdiri menyamping dari mesin, dan pegang D-handle dengan tangan sisi luar.",
+      "Angkat lengan ke samping hingga sejajar bahu dengan siku sedikit menekuk, lalu turunkan perlahan melawan tarikan kabel."
+    ],
+    "youtubeId": "BGw_YA3KiHs",
+    "videoUrl": "https://www.youtube.com/watch?v=BGw_YA3KiHs",
+    "cues_en": [
+      "Set the pulley to the lowest position, stand sideways to the machine, and grip the D-handle with your outside hand.",
+      "Raise your arm out to the side until level with your shoulder with a slight elbow bend, then lower slowly against the cable pull."
+    ]
+  },
+  {
+    "id": "close_grip_bench_press",
+    "name": "Close-Grip Bench Press",
+    "bodyPart": "push",
+    "muscle": "TRICEPS • PUSH COMPOUND",
+    "pattern": "flat_press",
+    "defaultWeightKg": 40,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "elbow",
+      "wrist",
+      "shoulder"
+    ],
+    "alternativeId": "tricep_rope_pushdown",
+    "cues": [
+      "Berbaring di bangku datar dan genggam barbel selebar bahu (hindari jarak tangan terlalu sempit agar pergelangan tidak tertekuk).",
+      "Turunkan barbel ke dada bagian bawah dengan menjaga siku tetap rapat di sisi tubuh.",
+      "Dorong palang lurus ke atas hingga trisep berkontraksi penuh."
+    ],
+    "youtubeId": "UYJsFzqdgK4",
+    "videoUrl": "https://www.youtube.com/watch?v=UYJsFzqdgK4",
+    "cues_en": [
+      "Lie on a flat bench and grip the barbell at shoulder-width (avoid an overly narrow grip to prevent wrist strain).",
+      "Lower the barbell to your lower chest while keeping your elbows tucked close to your sides.",
+      "Press the bar straight up until your triceps fully contract."
+    ]
+  },
+  {
+    "id": "smith_close_grip_press",
+    "name": "Smith Close-Grip Press",
+    "bodyPart": "push",
+    "muscle": "TRICEPS • PUSH COMPOUND",
+    "pattern": "flat_press",
+    "defaultWeightKg": 35,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "elbow",
+      "wrist",
+      "shoulder"
+    ],
+    "alternativeId": "tricep_rope_pushdown",
+    "cues": [
+      "Posisikan bangku datar di tengah Smith Machine dan genggam palang selebar bahu.",
+      "Turunkan palang terkontrol ke garis bawah dada dengan siku mengarah lurus di dekat rusuk.",
+      "Dorong kembali ke atas mengikuti rel mesin dengan fokus pada ekstensi siku."
+    ],
+    "youtubeId": "UYJsFzqdgK4",
+    "videoUrl": "https://www.youtube.com/watch?v=UYJsFzqdgK4",
+    "cues_en": [
+      "Position a flat bench in the center of the Smith Machine and grip the bar at shoulder-width.",
+      "Lower the bar under control to your lower chest line with elbows pointing straight alongside your ribs.",
+      "Press back up along the machine rails while focusing on elbow extension."
+    ]
+  },
+  {
+    "id": "tricep_dips",
+    "name": "Tricep Dips",
+    "bodyPart": "push",
+    "muscle": "TRICEPS • PUSH COMPOUND",
+    "pattern": "decline_press",
+    "defaultWeightKg": 0,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": true,
+    "contraindications": [
+      "shoulder",
+      "elbow",
+      "wrist"
+    ],
+    "alternativeId": "tricep_rope_pushdown",
+    "cues": [
+      "Pegang palang sejajar dip station dan pertahankan posisi tubuh tetap tegak lurus vertikal (tidak condong ke depan).",
+      "Tekuk siku ke belakang (bukan melebar ke samping) hingga sudut siku ~90°.",
+      "Dorong tubuh lurus ke atas hingga siku hampir lurus dan trisep berkontraksi."
+    ],
+    "youtubeId": "6kALZikXxLc",
+    "videoUrl": "https://www.youtube.com/watch?v=6kALZikXxLc",
+    "cues_en": [
+      "Hold the parallel dip bars and keep your torso strictly vertical (avoid leaning forward).",
+      "Bend your elbows straight back (rather than flaring out) until your elbows reach a ~90° angle.",
+      "Press your body straight up until your elbows are nearly straight and your triceps contract."
+    ]
+  },
+  {
+    "id": "db_tricep_kickback",
+    "name": "Dumbbell Tricep Kickback",
+    "bodyPart": "push",
+    "muscle": "TRICEPS • PUSH ISOLATION",
+    "pattern": "tricep_extension",
+    "defaultWeightKg": 7.5,
+    "equipment": [
+      "gym",
+      "home"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "elbow"
+    ],
+    "alternativeId": "tricep_rope_pushdown",
+    "cues": [
+      "Topang satu tangan dan lutut pada bangku, jaga punggung lurus sejajar lantai, dan angkat siku lengan kerja sejajar torso.",
+      "Luruskan lengan bawah ke belakang hingga sejajar tubuh sambil mengencangkan trisep 1 detik.",
+      "Tekuk kembali siku hingga 90° secara terkontrol tanpa mengayunkan lengan atas."
+    ],
+    "youtubeId": "m_UlDFNX4mk",
+    "videoUrl": "https://www.youtube.com/watch?v=m_UlDFNX4mk",
+    "cues_en": [
+      "Support one hand and knee on a bench, keep your back flat and parallel to the floor, and raise your working upper arm inline with your torso.",
+      "Extend your forearm straight back until aligned with your body while squeezing your tricep for 1 second.",
+      "Bend your elbow back to 90° under control without swinging your upper arm."
+    ]
+  },
+  {
+    "id": "cable_overhead_rope_extension",
+    "name": "Overhead Rope Extension",
+    "bodyPart": "push",
+    "muscle": "TRICEPS • PUSH ISOLATION",
+    "pattern": "tricep_extension",
+    "defaultWeightKg": 17.5,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "elbow",
+      "shoulder"
+    ],
+    "alternativeId": "tricep_rope_pushdown",
+    "cues": [
+      "Pasang tali pada katrol bawah atau tengah, genggam ujung tali, dan berbalik membelakangi mesin dengan satu kaki di depan.",
+      "Angkat siku ke atas di samping kepala, lalu luruskan lengan ke depan-atas hingga trisep berkontraksi maksimal.",
+      "Tekuk siku kembali di belakang kepala untuk regangan penuh otot trisep."
+    ],
+    "youtubeId": "u4sEGN7FlzQ",
+    "videoUrl": "https://www.youtube.com/watch?v=u4sEGN7FlzQ",
+    "cues_en": [
+      "Attach a rope to the low or mid pulley, grab the rope ends, and face away from the machine with one foot forward.",
+      "Raise your elbows beside your head, then extend your arms forward and upward until your triceps fully contract.",
+      "Bend your elbows back behind your head for a full tricep stretch."
+    ]
+  },
+  {
+    "id": "barbell_skullcrusher",
+    "name": "Skullcrusher (Lying Tricep Extension)",
+    "bodyPart": "push",
+    "muscle": "TRICEPS • PUSH ISOLATION",
+    "pattern": "tricep_extension",
+    "defaultWeightKg": 20,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "elbow",
+      "wrist"
+    ],
+    "alternativeId": "tricep_rope_pushdown",
+    "cues": [
+      "Berbaring di bangku datar sambil memegang EZ-bar atau barbel lurus tepat di atas bahu dengan genggaman selebar bahu.",
+      "Kunci posisi lengan atas (bahu tidak bergerak), lalu tekuk siku untuk menurunkan palang perlahan ke arah dahi atau sedikit di belakang kepala.",
+      "Luruskan kembali siku ke posisi awal menggunakan kekuatan otot trisep."
+    ],
+    "youtubeId": "S0fmDR60X-o",
+    "videoUrl": "https://www.youtube.com/watch?v=S0fmDR60X-o",
+    "cues_en": [
+      "Lie on a flat bench holding an EZ-bar or straight barbell directly above your shoulders with a shoulder-width grip.",
+      "Lock your upper arms in place (shoulders stationary), then bend your elbows to slowly lower the bar toward your forehead or slightly behind your head.",
+      "Extend your elbows back to the starting position using tricep strength."
+    ]
+  },
+  {
+    "id": "plank",
+    "name": "Plank",
+    "bodyPart": "core",
+    "muscle": "CORE & ABS • CORE FLEXION",
+    "pattern": "core_flexion",
+    "defaultWeightKg": 0,
+    "equipment": [
+      "bodyweight"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "lower_back",
+      "wrist"
+    ],
+    "alternativeId": "kneeling_cable_crunch",
+    "cues": [
+      "Topang lengan bawah pada bantalan Captain's Chair, genggam handle depan, dan tempelkan punggung rapat ke sandaran.",
+      "Angkat kedua kaki lurus (atau lutut ditekuk) hingga sejajar lantai sambil menghembuskan napas.",
+      "Turunkan kaki secara terkontrol tanpa membiarkan punggung bawah terlepas dari sandaran."
+    ],
+    "youtubeId": "u6ZelKyUM6g",
+    "videoUrl": "https://www.youtube.com/watch?v=u6ZelKyUM6g",
+    "cues_en": [
+      "Support your forearms on the Captain's Chair pads, grip the front handles, and press your back firmly against the backrest.",
+      "Raise both legs straight (or with knees bent) until parallel to the floor while exhaling.",
+      "Lower your legs under control without letting your lower back peel away from the backrest."
+    ]
+  },
+  {
+    "id": "side-plank",
+    "name": "Side Plank",
+    "bodyPart": "core",
+    "muscle": "CORE & ABS • CORE FLEXION",
+    "pattern": "core_flexion",
+    "defaultWeightKg": 0,
+    "equipment": [
+      "bodyweight"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "lower_back",
+      "wrist"
+    ],
+    "alternativeId": "kneeling_cable_crunch",
+    "cues": [
+      "Topang lengan bawah pada bantalan Captain's Chair, genggam handle depan, dan tempelkan punggung rapat ke sandaran.",
+      "Angkat kedua kaki lurus (atau lutut ditekuk) hingga sejajar lantai sambil menghembuskan napas.",
+      "Turunkan kaki secara terkontrol tanpa membiarkan punggung bawah terlepas dari sandaran."
+    ],
+    "youtubeId": "NXr4Fw8q60o",
+    "videoUrl": "https://www.youtube.com/watch?v=NXr4Fw8q60o",
+    "cues_en": [
+      "Support your forearms on the Captain's Chair pads, grip the front handles, and press your back firmly against the backrest.",
+      "Raise both legs straight (or with knees bent) until parallel to the floor while exhaling.",
+      "Lower your legs under control without letting your lower back peel away from the backrest."
+    ]
+  },
+  {
+    "id": "dead-bug",
+    "name": "Dead Bug",
+    "bodyPart": "core",
+    "muscle": "CORE & ABS • CORE FLEXION",
+    "pattern": "core_flexion",
+    "defaultWeightKg": 0,
+    "equipment": [
+      "bodyweight"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "lower_back"
+    ],
+    "alternativeId": "kneeling_cable_crunch",
+    "cues": [
+      "Topang lengan bawah pada bantalan Captain's Chair, genggam handle depan, dan tempelkan punggung rapat ke sandaran.",
+      "Angkat kedua kaki lurus (atau lutut ditekuk) hingga sejajar lantai sambil menghembuskan napas.",
+      "Turunkan kaki secara terkontrol tanpa membiarkan punggung bawah terlepas dari sandaran."
+    ],
+    "youtubeId": "o4GKiEoYClI",
+    "videoUrl": "https://www.youtube.com/watch?v=o4GKiEoYClI",
+    "cues_en": [
+      "Support your forearms on the Captain's Chair pads, grip the front handles, and press your back firmly against the backrest.",
+      "Raise both legs straight (or with knees bent) until parallel to the floor while exhaling.",
+      "Lower your legs under control without letting your lower back peel away from the backrest."
+    ]
+  },
+  {
+    "id": "bicycle-crunch",
+    "name": "Bicycle Crunch",
+    "bodyPart": "core",
+    "muscle": "CORE & ABS • CORE FLEXION",
+    "pattern": "core_flexion",
+    "defaultWeightKg": 0,
+    "equipment": [
+      "bodyweight"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "lower_back",
+      "neck"
+    ],
+    "alternativeId": "kneeling_cable_crunch",
+    "cues": [
+      "Topang lengan bawah pada bantalan Captain's Chair, genggam handle depan, dan tempelkan punggung rapat ke sandaran.",
+      "Angkat kedua kaki lurus (atau lutut ditekuk) hingga sejajar lantai sambil menghembuskan napas.",
+      "Turunkan kaki secara terkontrol tanpa membiarkan punggung bawah terlepas dari sandaran."
+    ],
+    "youtubeId": "HWX93vAoLvw",
+    "videoUrl": "https://www.youtube.com/watch?v=HWX93vAoLvw",
+    "cues_en": [
+      "Support your forearms on the Captain's Chair pads, grip the front handles, and press your back firmly against the backrest.",
+      "Raise both legs straight (or with knees bent) until parallel to the floor while exhaling.",
+      "Lower your legs under control without letting your lower back peel away from the backrest."
+    ]
+  },
+  {
+    "id": "lying-leg-raise",
+    "name": "Lying Leg Raise",
+    "bodyPart": "core",
+    "muscle": "CORE & ABS • CORE FLEXION",
+    "pattern": "core_flexion",
+    "defaultWeightKg": 0,
+    "equipment": [
+      "bodyweight"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "lower_back"
+    ],
+    "alternativeId": "kneeling_cable_crunch",
+    "cues": [
+      "Topang lengan bawah pada bantalan Captain's Chair, genggam handle depan, dan tempelkan punggung rapat ke sandaran.",
+      "Angkat kedua kaki lurus (atau lutut ditekuk) hingga sejajar lantai sambil menghembuskan napas.",
+      "Turunkan kaki secara terkontrol tanpa membiarkan punggung bawah terlepas dari sandaran."
+    ],
+    "youtubeId": "3oIpxsn6FxQ",
+    "videoUrl": "https://www.youtube.com/watch?v=3oIpxsn6FxQ",
+    "cues_en": [
+      "Support your forearms on the Captain's Chair pads, grip the front handles, and press your back firmly against the backrest.",
+      "Raise both legs straight (or with knees bent) until parallel to the floor while exhaling.",
+      "Lower your legs under control without letting your lower back peel away from the backrest."
+    ]
+  },
+  {
+    "id": "mountain-climbers",
+    "name": "Mountain Climbers",
+    "bodyPart": "core",
+    "muscle": "CORE & ABS • CORE FLEXION",
+    "pattern": "core_flexion",
+    "defaultWeightKg": 0,
+    "equipment": [
+      "bodyweight"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "lower_back",
+      "knee",
+      "ankle"
+    ],
+    "alternativeId": "kneeling_cable_crunch",
+    "cues": [
+      "Topang lengan bawah pada bantalan Captain's Chair, genggam handle depan, dan tempelkan punggung rapat ke sandaran.",
+      "Angkat kedua kaki lurus (atau lutut ditekuk) hingga sejajar lantai sambil menghembuskan napas.",
+      "Turunkan kaki secara terkontrol tanpa membiarkan punggung bawah terlepas dari sandaran."
+    ],
+    "youtubeId": "cnyTQDSE884",
+    "videoUrl": "https://www.youtube.com/watch?v=cnyTQDSE884",
+    "cues_en": [
+      "Support your forearms on the Captain's Chair pads, grip the front handles, and press your back firmly against the backrest.",
+      "Raise both legs straight (or with knees bent) until parallel to the floor while exhaling.",
+      "Lower your legs under control without letting your lower back peel away from the backrest."
+    ]
+  },
+  {
+    "id": "ab-wheel-rollout",
+    "name": "Ab Wheel Rollout",
+    "bodyPart": "core",
+    "muscle": "CORE & ABS • CORE FLEXION",
+    "pattern": "core_flexion",
+    "defaultWeightKg": 0,
+    "equipment": [
+      "gym",
+      "home"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "lower_back",
+      "wrist"
+    ],
+    "alternativeId": "kneeling_cable_crunch",
+    "cues": [
+      "Topang lengan bawah pada bantalan Captain's Chair, genggam handle depan, dan tempelkan punggung rapat ke sandaran.",
+      "Angkat kedua kaki lurus (atau lutut ditekuk) hingga sejajar lantai sambil menghembuskan napas.",
+      "Turunkan kaki secara terkontrol tanpa membiarkan punggung bawah terlepas dari sandaran."
+    ],
+    "youtubeId": "9ZCoAbI7uX0",
+    "videoUrl": "https://www.youtube.com/watch?v=9ZCoAbI7uX0",
+    "cues_en": [
+      "Support your forearms on the Captain's Chair pads, grip the front handles, and press your back firmly against the backrest.",
+      "Raise both legs straight (or with knees bent) until parallel to the floor while exhaling.",
+      "Lower your legs under control without letting your lower back peel away from the backrest."
+    ]
+  },
+  {
+    "id": "pallof-press",
+    "name": "Pallof Press",
+    "bodyPart": "core",
+    "muscle": "CORE & ABS • CORE FLEXION",
+    "pattern": "core_flexion",
+    "defaultWeightKg": 0,
+    "equipment": [
+      "gym"
+    ],
+    "isCompound": false,
+    "contraindications": [
+      "lower_back"
+    ],
+    "alternativeId": "kneeling_cable_crunch",
+    "cues": [
+      "Topang lengan bawah pada bantalan Captain's Chair, genggam handle depan, dan tempelkan punggung rapat ke sandaran.",
+      "Angkat kedua kaki lurus (atau lutut ditekuk) hingga sejajar lantai sambil menghembuskan napas.",
+      "Turunkan kaki secara terkontrol tanpa membiarkan punggung bawah terlepas dari sandaran."
+    ],
+    "youtubeId": "_2xWmYNnFS8",
+    "videoUrl": "https://www.youtube.com/watch?v=_2xWmYNnFS8",
+    "cues_en": [
+      "Support your forearms on the Captain's Chair pads, grip the front handles, and press your back firmly against the backrest.",
+      "Raise both legs straight (or with knees bent) until parallel to the floor while exhaling.",
+      "Lower your legs under control without letting your lower back peel away from the backrest."
+    ]
+  },
+  {
+    "id": "bodyweight-reverse-lunges",
+    "equipment": [
+      "bodyweight"
+    ],
+    "equipmentVariants": {
+      "home": "db_goblet_squat",
+      "bodyweight": "bodyweight_squat"
+    },
+    "name": "Bodyweight Reverse Lunges",
+    "muscle": "QUADS & GLUTES • LEG COMPOUND",
+    "bodyPart": "legs",
+    "pattern": "leg_press",
+    "isCompound": true,
+    "defaultWeightKg": 90,
+    "contraindications": [
+      "knee",
+      "ankle"
+    ],
+    "alternativeId": "seated_leg_curl",
+    "cues": [
+      "Letakkan telapak kaki selebar bahu di tengah papan pijakan.",
+      "Turunkan sled hingga lutut menekuk ~90° tanpa mengangkat pinggul bawah dari kursi.",
+      "Dorong papan ke atas melalui tumit tanpa mengunci sendi lutut secara ekstrem."
+    ],
+    "youtubeId": "xrPteyQLGAo",
+    "videoUrl": "https://www.youtube.com/watch?v=xrPteyQLGAo",
+    "cues_en": [
+      "Place your feet shoulder-width apart in the center of the footplate.",
+      "Lower the sled until your knees bend ~90° without lifting your lower hips off the seat.",
+      "Push the platform upward through your heels without forcefully locking out your knees."
+    ]
+  },
+  {
+    "id": "bodyweight-bulgarian-split-squat",
+    "equipment": [
+      "bodyweight"
+    ],
+    "equipmentVariants": {
+      "home": "db_goblet_squat",
+      "bodyweight": "bodyweight_squat"
+    },
+    "name": "Bodyweight Bulgarian Split Squat",
+    "muscle": "QUADS & GLUTES • LEG COMPOUND",
+    "bodyPart": "legs",
+    "pattern": "leg_press",
+    "isCompound": true,
+    "defaultWeightKg": 90,
+    "contraindications": [
+      "knee",
+      "ankle"
+    ],
+    "alternativeId": "seated_leg_curl",
+    "cues": [
+      "Letakkan telapak kaki selebar bahu di tengah papan pijakan.",
+      "Turunkan sled hingga lutut menekuk ~90° tanpa mengangkat pinggul bawah dari kursi.",
+      "Dorong papan ke atas melalui tumit tanpa mengunci sendi lutut secara ekstrem."
+    ],
+    "youtubeId": "vgn7bSXkgkA",
+    "videoUrl": "https://www.youtube.com/watch?v=vgn7bSXkgkA",
+    "cues_en": [
+      "Place your feet shoulder-width apart in the center of the footplate.",
+      "Lower the sled until your knees bend ~90° without lifting your lower hips off the seat.",
+      "Push the platform upward through your heels without forcefully locking out your knees."
+    ]
+  },
+  {
+    "id": "table-doorframe-inverted-row",
+    "equipment": [
+      "bodyweight"
+    ],
+    "equipmentVariants": {
+      "home": "db_one_arm_row",
+      "bodyweight": "prone_lat_sweep"
+    },
+    "name": "Table / Doorframe Inverted Row",
+    "muscle": "LATS & BACK • PULL COMPOUND",
+    "bodyPart": "pull",
+    "pattern": "lat_pulldown",
+    "isCompound": true,
+    "defaultWeightKg": 45,
+    "contraindications": [
+      "shoulder",
+      "elbow"
+    ],
+    "alternativeId": "chest_supported_row",
+    "cues": [
+      "Kunci bantalan paha dengan rapat dan busungkan dada sedikit ke atas.",
+      "Tarik palang ke arah tulang selangka dengan mengarahkan siku turun ke samping pinggang.",
+      "Tahan kontraksi 1 detik di bawah lalu kembalikan palang perlahan hingga lengan lurus penuh."
+    ],
+    "youtubeId": "eCojBl6k_HE",
+    "videoUrl": "https://www.youtube.com/watch?v=eCojBl6k_HE",
+    "cues_en": [
+      "Lock the thigh pad securely and lift your chest slightly upward.",
+      "Pull the bar toward your collarbone by driving your elbows down toward your sides.",
+      "Hold the contraction for 1 second at the bottom, then return the bar slowly until your arms are fully extended."
+    ]
+  }
+]

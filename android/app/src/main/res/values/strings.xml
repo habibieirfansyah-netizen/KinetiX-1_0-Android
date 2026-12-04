@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">KinetiX</string>
+    <string name="title_activity_main">KinetiX</string>
+    <string name="package_name">com.kinetix.fitness</string>
+    <string name="custom_url_scheme">com.kinetix.fitness</string>
+</resources>

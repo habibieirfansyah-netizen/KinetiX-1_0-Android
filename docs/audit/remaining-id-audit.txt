@@ -1,0 +1,631 @@
+
+=== HTML_STATIC (102) ===
+1. Atur profil latihan pribadimu
+2. Tujuan Utama
+3. Alat Latihan
+4. Mulai Latihan Sekarang
+5. ⚠️ Peringatan pemulihan:
+6. Kalori
+7. Jadwal Latihan
+8. Kalender Latihan & Riwayat
+9. SELESAI
+10. 🟡 Jadwal
+11. 🕒 Belum terjadi
+12. Ketuk tanggal yang sudah lewat untuk membuka log latihan.
+13. Sesi yang selesai dan rekor beban terbaik Anda.
+14. 📊 Evaluasi Sesi & Saran Progres
+15. Informasi nutrisi untuk kebugaran umum, bukan diagnosis atau perawatan medis. Konsultasikan perubahan pola makan ke tenaga kesehatan bila punya kondisi khusus.
+16. Kalori & Makro Adaptif Harian
+17. Dipersonalisasi untuk tujuan Hypertrophy
+18. Ikuti Jadwal
+19. Semua
+20. Batal Edit
+21. Ketuk log untuk melihat makanan dan makro.
+22. Profil Fisiologis & Tujuan
+23. Usia dihitung dari tanggal lahir (dikunci di Biometrik)
+24. Tujuan Utama Latihan
+25. Satuan Berat & Beban
+26. Kelipatan Beban Alat
+27. Evaluasi dasar komposisi tubuh dari tinggi dan berat badan.
+28. Filter Keamanan Cedera
+29. Riwayat Evaluasi Biometrik
+30. Ketuk evaluasi untuk melihat detail, edit, atau hapus.
+31. Evaluasi referensi komposisi tubuh, rasio pinggang-pinggul, saran sesuai tujuan
+32. Impor dari foto atau PDF
+33. Bandingkan dengan evaluasi sebelumnya. Foto diproses sementara di perangkat lalu dilepas sebelum hasil tampil.
+34. Pilih foto / PDF
+35. Pilih halaman PDF
+36. Halaman yang dibaca
+37. Proyeksi Target & Estimasi Waktu
+38. Grafik Tren & Riwayat Evaluasi
+39. Buka evaluasi untuk melihat semua variabel dan mengelola log.
+40. Reward, catatan XP, dan check-in
+41. Preferensi latihan
+42. Rencana latihan dan pengingat lokal
+43. Ekspor, pemulihan, dan hapus data
+44. Pengaturan
+45. Tema, bahasa, satuan, dan paket
+46. Ketuk tombol di bawah untuk mencoba simulasi Pro
+47. Latihan & Keselamatan
+48. Jadwal split, log set/RIR, filter cedera, timer manual.
+49. lintas sesi + analisis e1RM.
+50. Melihat riwayat sesi yang sudah tersimpan.
+51. Catat latihan lampau manual
+52. (gerakan, set, rep, beban, RIR).
+53. Target kalori & makro dasar, menu dropdown, rekap harian.
+54. BMI otomatis dari tanggal lahir, tinggi & berat + evaluasi dasar.
+55. Impor timbangan dari foto/PDF
+56. Terlatih pada profil, jadwal & nutrisi kamu (tanpa API pribadi).
+57. Laporan Evaluasi Bulanan
+58. ‹ Kembali
+59. Pengaturan Tampilan & Satuan
+60. Tema dan bahasa. Satuan beban diatur di Biometrik.
+61. Identitas & Preferensi Latihan
+62. Pengalaman latihan
+63. Durasi sesi favorit
+64. Waktu latihan favorit
+65. Cedera dan ukuran tubuh tetap privat di Biometrik, tidak tampil ke teman.
+66. XP latihan dibatasi sesuai jadwalmu
+67. 🥗 Sudah catat makan
+68. 🗓️ Sudah tinjau rencana
+69. Pengingat streak Android pukul 21.00 (perlu izin notifikasi)
+70. XP didapat dari kegiatan ini
+71. Check-in harian otomatis atau manual:
+72. Tidak ada XP dari tambah set, target kalori, atau timbang badan.
+73. Setiap gelar memberi XP satu kali; nilainya meningkat dari 25 hingga 200 XP sesuai tingkat pencapaian.
+74. Riwayat perolehan XP
+75. + Tambah
+76. Teman bersifat simulasi lokal. Tidak ada undangan atau pencarian akun nyata.
+77. Nearby demo (lokasi tidak dibaca)
+78. Bagikan status latihan ke teman (simulasi)
+79. Pesan hanya tersimpan di perangkat ini.
+80. Quest selesai saat setiap anggota mencatat satu sesi dalam rentang waktu, tidak harus bersamaan.
+81. Pilih teman simulasi untuk party (pilih satu atau lebih)
+82. Buat quest latihan mingguan
+83. Rencana latihan bersama
+84. Agenda dan reminder lokal. Belum sinkron ke kalender Android atau teman.
+85. Tandai perlu pengingat (simulasi lokal)
+86. Simpan ke agenda demo
+87. Kode demo dapat ditukar satu kali di perangkat ini.
+88. Laporan Evaluasi & Ekspor Data
+89. Data demo disimpan tanpa enkripsi di perangkat ini, tanpa akun atau sinkronisasi server.
+90. Hapus data lokal
+91. OTOT TARGET
+92. Nama Gerakan
+93. Simpan Link
+94. Salin Semua Config
+95. Tutorial Gerakan (langkah demi langkah):
+96. Konfirmasi Perubahan
+97. Semua Personal Record
+98. Pilih satu rekor untuk melihat sertifikat pencapaiannya.
+99. Konfirmasi Perubahan Profil:
+100. Evaluasi Progres
+101. Sisa Kalori & Protein
+102. Menu Gerakan
+
+=== SELECT_OPTIONS (5) ===
+1. Belum dipilih
+2. Hypertrophy (Massa Otot)
+3. Semua Tren Utama
+4. Bahasa Indonesia
+5. Rutin latihan
+
+=== ALERTS_CONFIRMS_TOASTS (0) ===
+
+=== NUTRITION_PREP (0) ===
+
+=== JS_UI_STRINGS (514) ===
+1. >Rutin latihan</option><option value=
+2. if(event.target===this) GuideModal.close()
+3. if(event.target===this) PRCelebration.closeList()
+4. if(event.target===this) PRCelebration.close()
+5. if(event.target===this) AiCoach.close()
+6. if(event.target===this) ShareCardModal.close()
+7. Beban tinggi 4–6 rep dengan pemulihan 150 detik mengoptimalkan adaptasi neuromuskular.
+8. Repetisi tinggi 15–20 dengan istirahat singkat meningkatkan kapasitas mitokondria dan ketahanan otot.
+9. Keseimbangan kalori pemeliharaan dan resistensi moderat mendukung kesehatan metabolik jangka panjang.
+10. Nyeri Bahu
+11. Smith Standing Calf Raise (dengan pijakan step)
+12. Tipe data cadangan tidak didukung.
+13. ID gerakan tidak dikenal.
+14. Identitas pengukuran tidak valid.
+15. Pilihan akses alat tidak valid.
+16. Pilihan tujuan latihan tidak valid.
+17. Latihan bareng
+18. Progres e1RM stabil (+2.4% / siklus) — belum diperlukan deload.
+19. Tren saat ini belum menyarankan koreksi baru. Target dasar tetap dipakai kecuali koreksi lama masih aktif.
+20. >Koreksi yang disarankan sudah aktif</div>
+21. >Tidak ada koreksi baru yang disarankan</div>
+22. >Kembali ke target dasar</button>
+23. Gagal memuat modul OCR:
+24. Pembacaan melebihi batas waktu. Coba foto yang lebih dekat.
+25. Otot rangka
+26. Massa otot
+27. BMI pada laporan
+28. Rasio pinggang–pinggul
+29. Lingkar pinggul
+30. Target berat dari laporan
+31. Massa lemak dan massa bebas lemak jika dijumlahkan berbeda dari berat badan. Periksa ketiga angka.
+32. Pilih foto JPG, PNG, WebP, atau PDF hingga 24 MB.
+33. Belum ada angka yang terbaca dengan pasti. Isi manual atau pilih foto yang lebih jelas.
+34. Laporan belum bisa dibaca.
+35. Coba foto lebih dekat, pilih halaman PDF yang tepat, atau isi angka di bawah.
+36. Edit hasil pengukuran lalu simpan perubahan.
+37. · dari lb
+38. >Penanda timbangan (opsional)<input class=
+39. >Selisih persentase ditulis dalam poin persentase (pp).</p><p id=
+40. >Jadikan target berat dari laporan sebagai target pribadi</label>
+41. >Simpan hasil pengukuran</button>
+42. Belum ada pengukuran sebelum tanggal ini.
+43. Pengukuran memakai timbangan berbeda. Pertimbangkan ini saat membaca selisih.
+44. Pilih tanggal pengukuran yang sudah berlangsung.
+45. Tanggal ini sudah memiliki evaluasi lain. Pilih tanggal lain atau edit evaluasi tersebut.
+46. Gabungkan dengan evaluasi
+47. Evaluasi telah berubah. Buka ulang hasilnya.
+48. tersimpan di riwayat evaluasi.
+49. >Pengukuran timbangan</div><div class=
+50. Dibandingkan dengan
+51. Target pribadi <strong>
+52. >Lepaskan target</button>
+53. Garis putus-putus menandai pergantian timbangan.
+54. >Belum ada quest event aktif.</p>
+55. Indeks Massa Tubuh berada pada rentang seimbang untuk fungsi metabolik harian.
+56. IMT di bawah 18.5; tingkatkan asupan energi dan latihan beban bertahap.
+57. IMT berada di zona sehat; fokuskan kualitas massa otot dan komposisi tubuh.
+58. IMT di atas 25.0; perhatikan rasio otot-lemak dan lingkar pinggang.
+59. Kategori obesitas menurut IMT; prioritaskan defisit kalori bertahap dan latihan terukur.
+60. BMI ${bmiInfo.bmi} (${bmiInfo.category}) — Evaluasi dasar berbasis tinggi & berat badan.
+61. Pastikan asupan protein 1.8–2.0 g/kg BB terbagi merata dalam 3–4 kali makan serta tidur 7.5–8.5 jam untuk sintesis protein otot.
+62. Peningkatan kekuatan maksimal angkatan inti (4–6 rep @ RIR 2) dengan pemulihan saraf optimal.
+63. Evaluasi kecepatan angkatan serta kestabilan sendi sebelum menaikkan beban inti.
+64. Ketahanan otot & kapasitas kerja aerobik tinggi (15–20 rep @ RIR 3) dengan istirahat singkat.
+65. Gunakan rentang 15–20 rep @ RIR 3 dengan jeda istirahat singkat (45–60 detik) untuk meningkatkan kapasitas aerobik otot.
+66. Prioritaskan kecukupan karbohidrat kompleks dan hidrasi cairan/elektrolit sebelum dan sesudah sesi latihan.
+67. Pantau kualitas pemulihan napas dan detak jantung istirahat agar tidak terjadi kelelahan kumulatif.
+68. Kecepatan, daya ledak (5–8 rep @ RIR 3), dan kelincahan gerak dengan rasio otot-lemak ideal.
+69. Latih tenaga eksplosif terkontrol (5–8 rep @ RIR 3) dengan pemulihan penuh agar kecepatan kontraksi otot tetap maksimal.
+70. Jaga rasio kekuatan terhadap berat badan tetap lincah dengan mengontrol lemak berlebih.
+71. Sisipkan pemanasan dinamis dan mobilitas sendi sebelum setiap sesi latihan.
+72. Kesehatan metabolik, kebugaran fungsional, dan komposisi tubuh seimbang jangka panjang.
+73. Pertahankan pola makan seimbang berbasis makanan utuh dan kalori di sekitar kebutuhan pemeliharaan.
+74. Kombinasikan latihan resistensi seluruh tubuh dengan aktivitas kardiovaskular ringan-sedang secara rutin.
+75. 🎯 Ubah Tujuan ke ${gp.label}?
+76. ✓ Terapkan Tujuan ${gp.label}
+77. Batal, Pertahankan Tujuan Sebelumnya
+78. 🌟 Evaluasi Progres Positif Tersimpan:
+79. 🧭 Evaluasi & Saran Kalibrasi Tersimpan:
+80. BMI atau lemak tubuh berada di atas rentang referensi umum; ini bukan diagnosis. Tinjau tren dan konsultasikan dengan tenaga kesehatan bila diperlukan.
+81. BMI berada di atas rentang referensi dewasa; interpretasikan bersama komposisi tubuh dan kondisi kesehatan.
+82. Bandingkan metrik yang memiliki referensi di bawah ini; indeks lemak visceral dan hasil BIA mengikuti skala perangkat.
+83. >Belum ada evaluasi tersimpan.</div>
+84. Edit evaluasi biometrik
+85. Kosongkan metrik BIA yang tidak tersedia.
+86. Pada mode Free, tanggal dan berat evaluasi dapat diedit.
+87. >Data timbangan BIA</div><div class=
+88. Hapus evaluasi biometrik?
+89. Hapus Evaluasi
+90. Upper Body A (Dada & Punggung)
+91. Lower Body A (Kaki & Posterior)
+92. Upper Body B (Bahu & Lengan)
+93. Lower Body B (Kaki & Core)
+94. Push A (Dada, Bahu & Tricep)
+95. Pull A (Punggung & Bicep)
+96. Push B (Dada, Bahu & Tricep)
+97. Pull B (Punggung & Bicep)
+98. 💪 Tetap Latihan: Push (Dada, Bahu & Tricep)
+99. 🏋️ Tetap Latihan: Pull (Punggung & Bicep)
+100. 🦵 Tetap Latihan: Legs (Quad, Hamstring & Calf)
+101. ✓ Tetap Istirahat (Optimal Recovery)
+102. Extra Push Session (Dada, Bahu & Tricep)
+103. Extra Pull Session (Punggung & Bicep)
+104. Ketuk tanggal yang sudah lewat untuk membuka log atau menambahkan catatan latihan manual.
+105. Ketuk tanggal lampau untuk membuka log. Catatan manual tersedia di Kinetix Pro.
+106. Latihan aktif
+107. ${DAY_FULL[dow]}, ${day} ${MONTH_NAMES[month]} — ${dayPlan.title} (sesi aktif, ketuk untuk kembali)
+108. catatan manual tersedia di Kinetix Pro
+109. ${entries.length} Personal Record tersimpan. Pilih rekor untuk membuka sertifikat.
+110. Belum ada Personal Record. Selesaikan set dengan beban terbaik untuk mulai mengumpulkan rekor.
+111. 🏅 **Milestone Tercapai!** Anda baru saja menaklukkan beban ${weightText} di ${exerciseText} untuk pertama kalinya.
+112. 🏆 **NEW MAX PR!** Anda berhasil mengangkat ${weightText} pada ${exerciseText}—rekor terberat Anda sepanjang masa!
+113. 💥 **Rekor Beban Pecah!** ${weightText} di ${exerciseText} berhasil ditaklukkan. Kekuatan Anda resmi naik level!
+114. 🚀 **Lebih Berat, Lebih Kuat!** Anda baru saja melampaui rekor lama sebesar ${deltaText} pada latihan ${exerciseText}.
+115. 👑 **Raja Beban Baru!** Angkatan ${weightText} pada ${exerciseText} kini menjadi standar kekuatan terbaru Anda.
+116. 🔥 **Tembus Batas!** Selamat, ${weightText} untuk ${exerciseText} tercatat sebagai beban tertinggi Anda!
+117. ⚡ **Kekuatan Maksimal!** Tidak ada yang bisa menghentikan Anda. PR baru ${weightText} di ${exerciseText} resmi terkunci!
+118. 🏆 **MAX PR TERSIMPAN!** Catatan terbaik Anda: ${weightText} pada ${exerciseText}. Siap jadi target berikutnya!
+119. 💥 **Pencapaian Tercatat!** ${weightText} di ${exerciseText} masih jadi bukti kekuatan Anda.
+120. 👑 **Standar Kekuatan Anda!** Rekor ${weightText} pada ${exerciseText} tersimpan rapi di riwayat.
+121. 🔥 **Top Lift Anda!** ${exerciseText} di ${weightText} — pencapaian yang layak dibanggakan!
+122. ⚡ **Achievement Terkunci!** Rekor ${weightText} di ${exerciseText} siap Anda lampaui kapan-kapan.
+123. 🏆 Rekor latihan saya: ${exerciseName} — ${shownWeight} ${unit}.\n${message}\n#Kinetix
+124. Pencapaian latihan baru
+125. Teks pencapaian disalin. Kamu bisa menempelkannya untuk dibagikan.
+126. Pembagian atau penyalinan belum tersedia di perangkat ini.
+127. Mulai latihan?
+128. Mulai latihan
+129. Belum, nanti saja
+130. Latihan Manual
+131. Sesi yang belum diselesaikan ini akan ditutup dan tidak disimpan ke riwayat latihan.
+132. Yakin ingin menghentikan latihan?
+133. Ya, hentikan latihan
+134. Lanjut latihan
+135. Gerakan pada log tersimpan akan diganti. Rep dan RIR dipertahankan; beban diatur ke nilai awal gerakan baru agar bisa diperiksa kembali.
+136. Gerakan ini sudah memiliki set selesai. Beban akan diatur ke nilai awal gerakan baru dan tanda selesai dihapus; rep dan RIR tetap dipertahankan.
+137. Ganti gerakan di log?
+138. Ganti gerakan yang sedang dicatat?
+139. Ganti Gerakan
+140. Simpan Perubahan Log
+141. Simpan Hasil Set
+142. ${EXERCISE_DB.find(e => e.id === i.exId).name}: bandingkan repetisi dan RIR pada tingkat bantuan mesin yang sama.
+143. sesi ${prevPerf.dateStr}
+144. gerakan mirip (${prevPerf.sourceMeta.name} pada ${prevPerf.dateStr}: ${UnitHelper.toDisplay(prevBestSet.w)} ${unit} ? ${prevBestSet.r} rep)
+145. }${lowRirSets.length} set di bawah target RIR ${gp.targetRir} pada <em>${affected.join(
+146. )}</em>. Hindari memaksakan failure di setiap set agar pemulihan CNS tetap terjaga.
+147. Total volume sesi ${summary.totalVolumeKg.toLocaleString(
+148. }${pct}% dibanding sesi ${previousComparable.dateStr}).
+149. \u23F8 Pause Latihan
+150. TIMER LATIHAN DIJEDA (PAUSE)
+151. \u25B6 Lanjutkan Latihan
+152. \u25B6 Mulai Latihan
+153. ⚠️ Peringatan Sains: Penambahan Set Ekstra
+154. Set ${setNumbers} berada di bawah target RIR ${gp.targetRir}${atFailure.length ?
+155. }. Jangan menaikkan repetisi atau beban. ${weighted ?
+156. Kurangi target repetisi atau pilih variasi tanpa beban yang lebih mudah.
+157. Ada set di bawah rentang ${minRep}–${maxRep} repetisi. Jangan menaikkan beban dulu; bangun repetisi ke rentang sasaran sambil menjaga RIR ${gp.targetRir}.
+158. Bandingkan repetisi dan RIR pada tingkat bantuan yang sama. Jika set terlalu berat, gunakan bantuan lebih besar.
+159. Fokus Hypertrophy: jaga fase eksentrik (turun) 2-3 detik dan regangan penuh di posisi bawah untuk memaksimalkan ketegangan mekanis.
+160. Fokus Maximal Strength: dorong fase konsentris se-eksplosif mungkin dan jaga kekakuan tubuh (bracing) tanpa memaksakan set hingga gagal.
+161. Catat angka bantuan mesin. Bantuan lebih besar membuat gerakan lebih ringan. Sesuaikan bantuan agar mendekati target RIR ${gp.targetRir}. ${goalCoachingCue}
+162. Hasil set belum lengkap; isi repetisi dan RIR aktual sebelum meminta saran.
+163. turunkan beban ke ${UnitHelper.toDisplay(suggestedSet.w)} ${State.settings.unit}
+164. pertahankan beban dan jangan menambah repetisi
+165. RIR ${rir} terlalu dekat ke failure (target ${gp.label}: RIR ${gp.targetRir}). Untuk set berikutnya, ${loadText}.${bodyweightText} ${goalCoachingCue}
+166. Eksekusi ideal untuk ${gp.label} (${r} rep @ RIR ${rir}). Pertahankan beban ${dispW} ${State.settings.unit} di set berikutnya. ${goalCoachingCue}
+167. Kembali mengisi
+168. TRANSISI ANTAR-GERAKAN (GERAKAN BERIKUTNYA TERKUNCI)
+169. ISTIRAHAT SET
+170. Belum ada set yang dicatat
+171. Kembali ke latihan
+172. belum dicatat
+173. Selesaikan latihan?
+174. Ya, simpan latihan
+175. Kembali latihan
+176. Sesi ${this.formatDuration(this.activeSession.durationSec)}: +25 XP.${earnedVoucher ?
+177. • Target: ${gp.repRange[0]}–${gp.repRange[1]} Rep @ RIR ${gp.targetRir}
+178. Durasi sesi: ${this.formatDuration(s.durationSec)}.
+179. >Belum ada gerakan. Tambahkan gerakan lalu catat set yang dilakukan.</div>
+180. >Kembali ke Rekomendasi (${escapeHTMLText(recName)})</button>
+181. >Isi kolom beban dengan angka bantuan mesin.</p>
+182. >Isi beban, rep, dan RIR sebelum menandai set selesai. Saran set berikutnya muncul setelah set dicatat.</div>
+183. >+ Tambah Set Ekstra</button>
+184. + Tambah gerakan manual
+185. ISTIRAHAT SET (SET BERIKUTNYA TERKUNCI)
+186. WAKTU ISTIRAHAT SELESAI — SILAKAN LANJUT
+187. ISTIRAHAT DILEWATI — SET TERBUKA
+188. Simpan Perubahan Makanan
+189. Hapus makanan dari log?
+190. Hapus Makanan
+191. Edit / Tambah Makanan
+192. Hapus Log
+193. Tambah log makan tanggal lain
+194. Simpan Log Manual
+195. Tanggal perlu diperiksa
+196. Log makanan diperbarui dari rincian item.
+197. Hapus rekap makan?
+198. Hapus Rekap
+199. Ketuk untuk melihat rincian makanan.
+200. Dipersonalisasi untuk ${gp.label} (${gp.protPerKg} g protein/kg)
+201. Otomatis sinkron dengan jadwal Beranda (${DAY_FULL[todayDow]} = ${isTodayTrain ?
+202. Takaran disesuaikan untuk ${State.nutrition.dayType ===
+203. ✓ Sudah Dimakan
+204. Link YouTube tidak dikenali. Pastikan formatnya youtube.com/watch?v=... atau youtu.be/...
+205. Video gagal dibuka dalam aplikasi:
+206. kesalahan tidak diketahui.
+207. Konfigurasi seluruh link YouTube berhasil disalin ke clipboard.
+208. Gagal menyalin otomatis. Cek izin clipboard browser.
+209. Pratinjau berupa gambar. Ketuk ikon putar untuk membuka video di YouTube.
+210. Perangkat sedang offline. Sambungkan internet untuk streaming YouTube.
+211. Streaming YouTube. Jika video tidak muncul di sini, ketuk
+212. Video gagal diputar. Coba sudut lain atau ikuti langkah tertulis di bawah.
+213. Model 3D · 1 repetisi · 5 detik
+214. Tutorial video tidak tersedia.
+215. Respons video tidak valid.
+216. Video belum tersedia. Pilih salah satu sudut kamera untuk memutar panduan bawaan.
+217. REKOR BEBAN PR
+218. TARGET KALORI
+219. (filter cedera aktif: ${u.injuries.join(
+220. target protein sudah terpenuhi
+221. ${base} Dari 10 titik evaluasi BIA & lingkar tubuh: Body Fat turun menuju **${u.bia?.bodyFatPct ??
+222. latihan tanpa alat
+223. latihan apa
+224. )}. Target ${goal.label}: ${repPlan}; jeda gerakan utama ${goal.compoundRest} detik.
+225. )} aktif, jadi saya pilih ${exercise.name} sebagai variasi yang lebih sesuai.
+226. Untuk akses ${equipmentName}, variasi yang tersedia adalah ${exercise.name}.
+227. ${reason}${cues} Untuk fokus ${goal.label}, mulailah dengan ${repPlan}. Hentikan set bila muncul nyeri tajam atau teknik mulai lepas.
+228. Belum ada filter cedera aktif di profil.
+229. Gerakan program saat ini tidak sedang diganti oleh filter.
+230. Push (dada, bahu, tricep)
+231. Pull (punggung, bicep)
+232. Legs (kaki, glute, betis)
+233. Untuk kondisimu sekarang:
+234. Dari program yang tersimpan:
+235. )}. Gunakan ${repPlan} dan jeda sekitar ${goal.compoundRest} detik untuk gerakan utama.
+236. Profilmu sekarang memakai ${equipmentName}. Program mengambil variasi yang cocok dari alat itu. Contoh gerakanmu: ${sample.join(
+237. )}. Pilihan akses bisa diubah di Biometrik → Akses Alat & Lokasi.
+238. sisa asupan
+239. masih perlu ${remainingProtein}g protein
+240. Dari menu camilan tersimpan, ${snack} paling mendekati sisa targetmu.
+241. target dasar
+242. Saat ini tidak ada koreksi baru yang disarankan.
+243. Dua evaluasi terakhir (${prior.date} ke ${latest.date}) berubah ${change > 0 ?
+244. Belum ada dua evaluasi untuk membandingkan tren.
+245. ${u.name}, saya bisa memakai jadwal, alat, filter cedera, evaluasi, dan log makanmu. Pertanyaan ini tentang latihan, pemulihan, progres berat, atau menu?
+246. ⏳ Menganalisis data profil Anda...
+247. Atur profil latihan pribadimu
+248. Belum dipilih
+249. Tujuan Utama
+250. Alat Latihan
+251. Mulai Latihan Sekarang
+252. Peringatan pemulihan:
+253. Turunkan intensitas 10% (RIR 3) atau batalkan sesi jika lelah.
+254. Jadwal Latihan
+255. Kalender Latihan & Riwayat
+256. 🟡 Jadwal
+257. 🕒 Belum terjadi
+258. Ketuk tanggal yang sudah lewat untuk membuka log latihan.
+259. Sesi yang selesai dan rekor beban terbaik Anda.
+260. ✕ Tidak Jadi Latihan (Kembali ke Rest Day)
+261. Tetap Latihan: Sesi Push (Dada, Bahu & Tricep)
+262. Tetap Latihan: Sesi Pull (Punggung & Bicep)
+263. Tetap Latihan: Sesi Legs (Quad, Hamstring & Calf)
+264. Science-Based Target: 8–12 Reps @ RIR 2
+265. ▶ Mulai Latihan
+266. pada gerakan untuk mengoreksi set.
+267. 📊 Evaluasi Sesi & Saran Progres
+268. ✓ Selesaikan Sesi & Kunci Log Tanggal Ini
+269. Informasi nutrisi untuk kebugaran umum, bukan diagnosis atau perawatan medis. Konsultasikan perubahan pola makan ke tenaga kesehatan bila punya kondisi khusus.
+270. Kalori & Makro Adaptif Harian
+271. Dipersonalisasi untuk tujuan Hypertrophy
+272. Ikuti Jadwal
+273. Batal Edit
+274. Ketuk log untuk melihat makanan dan makro.
+275. Profil Fisiologis & Tujuan
+276. Usia dihitung dari tanggal lahir (dikunci di Biometrik)
+277. Tujuan Utama Latihan
+278. Hypertrophy (Massa Otot)
+279. Satuan Berat & Beban
+280. Kelipatan Beban Alat
+281. Evaluasi dasar komposisi tubuh dari tinggi dan berat badan.
+282. Filter Keamanan Cedera
+283. 💾 Simpan & Evaluasi Parameter Dasar
+284. Riwayat Evaluasi Biometrik
+285. Ketuk evaluasi untuk melihat detail, edit, atau hapus.
+286. Evaluasi referensi komposisi tubuh, rasio pinggang-pinggul, saran sesuai tujuan
+287. Impor dari foto atau PDF
+288. Bandingkan dengan evaluasi sebelumnya. Foto diproses sementara di perangkat lalu dilepas sebelum hasil tampil.
+289. Pilih foto / PDF
+290. Pilih halaman PDF
+291. Halaman yang dibaca
+292. Proyeksi Target & Estimasi Waktu
+293. Grafik Tren & Riwayat Evaluasi
+294. Buka evaluasi untuk melihat semua variabel dan mengelola log.
+295. Semua Tren Utama
+296. Reward, catatan XP, dan check-in
+297. Preferensi latihan
+298. Rencana latihan dan pengingat lokal
+299. Ekspor, pemulihan, dan hapus data
+300. Tema, bahasa, satuan, dan paket
+301. Ketuk tombol di bawah untuk mencoba simulasi Pro
+302. Latihan & Keselamatan
+303. Jadwal split, log set/RIR, filter cedera, timer manual.
+304. Melihat riwayat sesi yang sudah tersimpan.
+305. Catat latihan lampau manual
+306. Target kalori & makro dasar, menu dropdown, rekap harian.
+307. BMI otomatis dari tanggal lahir, tinggi & berat + evaluasi dasar.
+308. Impor timbangan dari foto/PDF
+309. Terlatih pada profil, jadwal & nutrisi kamu (tanpa API pribadi).
+310. Laporan Evaluasi Bulanan
+311. ‹ Kembali
+312. Pengaturan Tampilan & Satuan
+313. Tema dan bahasa. Satuan beban diatur di Biometrik.
+314. Bahasa Indonesia
+315. Identitas & Preferensi Latihan
+316. Pengalaman latihan
+317. Rutin latihan
+318. Durasi sesi favorit
+319. Waktu latihan favorit
+320. Cedera dan ukuran tubuh tetap privat di Biometrik, tidak tampil ke teman.
+321. XP latihan dibatasi sesuai jadwalmu
+322. 🥗 Sudah catat makan
+323. 🗓️ Sudah tinjau rencana
+324. Pengingat streak Android pukul 21.00 (perlu izin notifikasi)
+325. XP didapat dari kegiatan ini
+326. Check-in harian otomatis atau manual:
+327. Tidak ada XP dari tambah set, target kalori, atau timbang badan.
+328. Riwayat perolehan XP
+329. Pesan hanya tersimpan di perangkat ini.
+330. Pilih teman simulasi untuk party (pilih satu atau lebih)
+331. Buat quest latihan mingguan
+332. Rencana latihan bersama
+333. Agenda dan reminder lokal. Belum sinkron ke kalender Android atau teman.
+334. Tandai perlu pengingat (simulasi lokal)
+335. Simpan ke agenda demo
+336. Laporan Evaluasi & Ekspor Data
+337. 📄 Unduh Laporan Evaluasi Bulanan (.txt)
+338. Hapus data lokal
+339. OTOT TARGET
+340. TARGET MUSCLES
+341. Nama Gerakan
+342. Tidak ditemukan
+343. Gerakan tidak ditemukan.
+344. Tidak ada data
+345. Belum ada data
+346. Tidak ada sesi. Selesaikan sesi di tab Latihan untuk mencatat riwayat.
+347. Lihat daftar semua PR
+348. Belum ada PR. Rekor akan muncul di sini.
+349. Durasi tidak dicatat
+350. Sesi tersimpan
+351. Target pribadi
+352. Personal target
+353. Lepaskan target
+354. Remove target
+355. Latihan (sesi aktif, ketuk untuk kembali)
+356. Catatan manual tersedia di Kinetix Pro
+357. ketuk untuk mencatat latihan manual
+358. Ketuk untuk Opsi
+359. Tidak ada PR
+360. Tanggal wajib unik dan berat harus lebih besar dari nol.
+361. Belum ada evaluasi tersimpan.
+362. Beban tidak boleh negatif, repetisi harus 1–100, dan RIR harus 0–10.
+363. sesi aktif, ketuk untuk kembali
+364. Buka daftar semua
+365. Personal Record tersimpan. Pilih rekor untuk membuka sertifikat.
+366. Isi beban, repetisi, dan RIR sebelum menandai set selesai. Beban 0 boleh dipakai untuk gerakan tanpa beban luar; RIR 0 juga merupakan nilai yang valid.
+367. Tandai set yang benar-benar dilakukan sebelum menyimpan sesi ke kalender.
+368. Catatan manual tanpa timer
+369. Belum ada rekap harian tersimpan.
+370. Riwayat kosong
+371. Cadangan tidak dapat diimpor
+372. Coba ekspor lagi dan pilih folder tujuan.
+373. Ekspor gagal
+374. Hapus & Mulai Ulang
+375. Penghapusan belum selesai
+376. Coba lagi untuk menghapus seluruh salinan di perangkat.
+377. Kamu (Demo)
+378. Belum ada catatan
+379. PILIH VARIASI MENU (3 PILIHAN)
+380. 💾 Simpan & Evaluasi BIA + Lingkar
+381. Status Obesitas & Metabolik: BMI berada di atas rentang referensi dewasa; interpretasikan bersama komposisi tubuh dan kondisi kesehatan.
+382. Evaluasi bersama Body Fat dan berat badan
+383. Estimasi individual; bukan rentang BIA universal
+384. Indikator proprietary perangkat, bukan standar medis
+385. ESTIMASI TARGET
+386. Ketuk untuk melihat data evaluasi
+387. Tidak ada rentang universal; dipengaruhi tinggi badan dan perangkat
+388. Ikuti rentang pada perangkat; skala tidak universal
+389. Tidak ada rentang universal untuk BIA
+390. Tidak ada rentang klinis universal untuk semua perangkat
+391. Pilih jenis kelamin biologis di profil untuk menampilkan rentang
+392. Rentang tidak tersedia
+393. Dalam rentang estimasi
+394. Gunakan acuan BMI menurut usia untuk anak/remaja
+395. Dalam rentang dewasa
+396. Build muscle while limiting excess fat (target gain: 0.25–0.4 kg/week at RIR 1–3).
+397. Perkiraan laju perubahan berat dari riwayat evaluasi:
+398. target kalori dan porsi rekomendasi
+399. berdasarkan tren tercatat; fitur ini tidak mengubah metabolisme tubuh dan tidak menambahkan makanan ke log Anda. Penyesuaian sekarang:
+400. today’s target
+401. kcal/day to the base target, bringing today’s target to about
+402. Referensi & evaluasi metrik
+403. Saran Progres untuk Mencapai Goal
+404. Parameter Dasar & Target Goal Tersimpan
+405. Target & Evaluasi Dasar
+406. Data simulasi untuk pengujian log nutrisi.
+407. Protein was below target
+408. Bahu & Lengan
+409. Dada & Punggung
+410. Kaki & Core
+411. Kaki & Posterior
+412. Below target
+413. Buka pengaturan
+414. Maksimal 3 gelar dapat dipilih.
+415. Pilih maksimal 3 gelar untuk ditampilkan di profil.
+416. Belum tercapai
+417. Data demo disimpan tanpa enkripsi di perangkat ini, tanpa akun atau sinkronisasi server.
+418. Setiap gelar memberi XP satu kali; nilainya meningkat dari 25 hingga 200 XP sesuai tingkat pencapaian.
+419. Quest selesai saat setiap anggota mencatat satu sesi dalam rentang waktu, tidak harus bersamaan.
+420. Teman bersifat simulasi lokal. Tidak ada undangan atau pencarian akun nyata.
+421. Nearby demo (lokasi tidak dibaca)
+422. Bagikan status latihan ke teman (simulasi)
+423. Kode demo dapat ditukar satu kali di perangkat ini.
+424. Sisa Kalori & Protein
+425. Pilih satu rekor untuk melihat sertifikat pencapaiannya.
+426. Semua Personal Record
+427. Salin Semua Config
+428. Konfirmasi Perubahan
+429. Konfirmasi Perubahan Profil:
+430. Simpan Link
+431. Evaluasi Progres
+432. Menu Gerakan
+433. Pilih beban dan rentang gerak yang terkendali. Hentikan latihan jika muncul nyeri tajam, kebas, pusing, atau gangguan keseimbangan.
+434. Tutorial Gerakan (langkah demi langkah):
+435. True TDEE, proyeksi & aksi jadwal otomatis
+436. lintas sesi + analisis e1RM.
+437. Bahu (cm)
+438. Dada (cm)
+439. Pinggul (cm)
+440. Current trends do not suggest a new adjustment. The base target remains in effect unless an earlier adjustment is active.
+441. Jika diterapkan:
+442. to the base target, bringing today’s target to about
+443. Koreksi yang disarankan sudah aktif
+444. Tidak ada koreksi baru yang disarankan
+445. Kembali ke target dasar
+446. Reset to Base Target
+447. Berdasarkan 10 riwayat evaluasi timbangan pintar & lingkar tubuh, lintasan progres Anda konsisten menuju zona ideal.
+448. Based on 10 smart-scale and body-circumference assessments, your progress is consistently moving toward the target zone.
+449. Target protein untuk
+450. Protein target for
+451. keseimbangan kalori
+452. Belum ada quest event aktif.
+453. Deteksi Plateau & Deload Otomatis Lintas Sesi
+454. Estimasi Target Tercapai
+455. Proyeksi Komposisi Tubuh & Waktu Target
+456. If applied: $1 kcal/day to the base target, bringing today’s target to about $2 kcal.
+457. Last review ($1): protein was $2g below target ($3g/$4g). Prioritize high-protein foods starting at breakfast today.
+458. Today’s protein intake is about $1g below your $2 target. For tomorrow, add one serving of chicken breast or one scoop of whey to breakfast.
+459. Today’s nutrition summary is recorded ($1 kcal, $2g protein). Your protein target for $3 was met—maintain 2.5 liters of hydration tomorrow.
+460. Target: $1
+461. $1 kcal/day; today’s target $2 kcal.
+462. Target: $1 Sets \u00D7 $2
+463. Carbs: ${carbs}g \u2022 Fat: ${fat}g \u2022 ${/rest/i.test(dayType) || /istirahat/i.test(dayType) ?
+464. Hapus data lokal?
+465. LAPORAN EVALUASI KINETIX
+466. Tujuan: ${State.user.goal} | Total XP: ${State.gamification.xp}
+467. Total Sesi Selesai: ${Object.keys(State.schedule.completedDates || {}).length}
+468. Laporan Evaluasi KinetiX
+469. Schema tidak dikenal.
+470. Cadangan berhasil dipulihkan
+471. >Belum memakai gelar</span>
+472. XP sesi untuk tanggal ini sudah diberikan.
+473. Sesi tersimpan tanpa XP.
+474. Check-in belum tersinkron
+475. Notifikasi Android tidak tersedia
+476. Izin notifikasi Android belum diberikan.
+477. Pengaturan pengingat gagal
+478. Izin notifikasi tidak aktif
+479. Pengingat belum tersinkron
+480. Streak Repair belum dapat digunakan
+481. Gelar GAME MASTER sudah terbuka di akun ini.
+482. Kode rahasia terverifikasi! Gelar GAME MASTER berhasil dibuka.
+483. Gelar BETA TESTER sudah terbuka di akun ini.
+484. Kode rahasia terverifikasi! Gelar BETA TESTER berhasil dibuka.
+485. Kode tidak dikenali. Periksa lalu coba lagi.
+486. Kode ini sudah pernah ditukar di perangkat ini.
+487. Voucher yang tersedia: ${availableCount} voucher akses Kinetix Pro.
+488. Sudah digunakan
+489. Ketuk untuk melihat profil
+490. >Teman tidak ditemukan.</div>
+491. Nearby demo aktif. Tidak memakai GPS atau pencarian akun. <button type=
+492. >Tambah atlet contoh</button>
+493. >Tambah teman demo dahulu</option>
+494. >Belum ada teman demo</option>
+495. >Demo: sesi tercatat</button>
+496. Menunggu semua anggota
+497. ${sess.exercises?.length || 0} gerakan
+498. >Belum ada sesi. Selesaikan sesi di tab Latihan untuk mencatat riwayat.</div>
+499. >Muat ${Math.min(this.historyPageSize, sessions.length - endIndex)} sesi lainnya</button>
+500. Kembali ke FREE
+501. >Belum ada PR. Rekor akan muncul di sini.</div>
+502. perut inti
+503. Tambahkan gerakan
+504. Salinan penyimpanan gagal dibaca
+505. Penyimpanan sebelumnya belum bisa dibaca.
+506. Gagal menyimpan
+507. Ekspor salinan untuk pemulihan
+508. menit dan detik
+509. Aktifkan atau matikan spektrum visual
+510. Ganti tampilan spektrum mono atau stereo
+511. · ketuk untuk mengganti
+512. Belum ada sesi
+513. Lihat atau edit
+514. durasi belum dicatat

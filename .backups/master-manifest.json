@@ -1,0 +1,13 @@
+﻿{
+    "milestone":  "v1.0",
+    "versionName":  "milestone-v1.0-20261203-204134",
+    "createdAt":  "2026-12-03T20:41:34+07:00",
+    "masterFile":  ".backups\\KinetiX-MASTER.html",
+    "archiveFile":  ".backups\\milestones\\milestone-v1.0-20261203-204134\\KinetiX.html",
+    "docs":  [
+                 "ARCHITECTURE.md",
+                 "CHANGELOG.md"
+             ],
+    "sha256":  "EC227255F7313C234BCEDC6BD6CD70879B4F3FAE8FB324D33613E539BBE2A19B",
+    "lines":  13058
+}

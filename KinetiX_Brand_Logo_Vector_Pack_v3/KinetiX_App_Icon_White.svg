@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512px" height="512px">
+  <rect id="App_Icon_Base" x="0" y="0" width="512" height="512" rx="112" ry="112" fill="#FFFFFF"/>
+  <g id="KinetiX_Monogram_KX" transform="translate(256, 256) scale(0.70) translate(-343.6, -220)" fill="#000000">
+    <path id="K_Vertical_Stem" d="M 100.00,100.00 L 162.00,100.00 L 162.00,340.00 L 100.00,340.00 Z"/>
+    <path id="K_Upper_Arm" d="M 236.00,100.00 L 310.00,100.00 L 162.00,289.74 L 162.00,194.87 Z"/>
+    <path id="K_Lower_Leg" d="M 216.40,220.00 L 310.00,340.00 L 236.00,340.00 L 179.40,267.44 Z"/>
+    <path id="X_Down_Right_Upper" d="M 326.00,100.00 L 400.00,100.00 L 448.60,162.31 L 411.60,209.74 Z"/>
+    <path id="X_Down_Right_Lower" d="M 464.60,277.69 L 501.60,230.26 L 587.20,340.00 L 513.20,340.00 Z"/>
+    <path id="X_Continuous_Front_Arrow" d="M 326.00,340.00 L 490.81,128.71 L 454.00,100.00 L 587.20,100.00 L 587.20,214.00 L 531.91,170.88 L 400.00,340.00 Z"/>
+  </g>
+</svg>

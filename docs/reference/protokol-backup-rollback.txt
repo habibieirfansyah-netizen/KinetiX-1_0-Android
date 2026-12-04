@@ -1,0 +1,17 @@
+====================================================================
+PROTOKOL BACKUP BERTINGKAT & ROLLBACK KINETIX
+====================================================================
+
+1. SNAPSHOT OTOMATIS SEBELUM EDIT
+   Setiap perubahan kode wajib membuat cadangan terlebih dahulu ke:
+   - .backups\KinetiX_<timestamp>_<nama-langkah>.html
+   - KinetiX.html.bak (cadangan 1 langkah terakhir)
+
+2. LIHAT SEMUA TITIK BACKUP YANG TERSIMPAN
+   Get-ChildItem .backups -Filter "*.html" | Sort-Object LastWriteTime -Descending | Format-Table Name, LastWriteTime, Length
+
+3. ROLLBACK CEPAT 1 LANGKAH TERAKHIR (KinetiX.html.bak)
+   Copy-Item KinetiX.html.bak KinetiX.html -Force; node siapkan-apk.js; npx cap sync android
+
+4. ROLLBACK KE SNAPSHOT TERTENTU DI FOLDER .backups\
+   Copy-Item ".backups\<NAMA_FILE_SNAPSHOT>.html" KinetiX.html -Force; node siapkan-apk.js; npx cap sync android

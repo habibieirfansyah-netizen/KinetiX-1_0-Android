@@ -1,0 +1,265 @@
+// Stored masses use kg. Percentage fields keep their own keys even when a scale uses the same label.
+const scaleFields = [
+  ['weightKg','Berat badan','kg',20,500,/^(?:body weight|weight|berat(?: badan)?|berat tubuh|bb)\b/],
+  ['bodyFatPct','Lemak tubuh','%',0,100,/^(?:percentage of body fat|percent body fat|body fat(?: percentage| percent| rate)?|fat (?:percentage|rate)|persentase lemak|lemak tubuh|pbf)\b/],
+  ['fatMassKg','Massa lemak','kg',0,500,/^(?:(?:body )?fat(?: mass)?|massa lemak|lemak tubuh)\b/],
+  ['leanBodyMassKg','Massa bebas lemak','kg',0,500,/^(?:remove fat w(?:eight)?|fat[- ]free (?:mass|weight)|lean (?:body )?(?:mass|weight)|massa (?:bebas|tanpa) lemak|ffm)\b/],
+  ['skeletalMuscleKg','Otot rangka','kg',0,500,/^(?:skeletal muscle(?: mass)?|massa otot rangka|otot rangka|smm)\b/],
+  ['skeletalMusclePct','Otot rangka','%',0,100,/^(?:skeletal muscle(?: rate| percentage)?|otot rangka)\b/],
+  ['muscleMassKg','Massa otot','kg',0,500,/^(?:muscle(?: mass| weight)?|massa otot)\b/],
+  ['bodyWaterKg','Air tubuh','kg',0,500,/^(?:(?:total )?body water|water (?:content|mass|weight)|air tubuh|cairan tubuh|tbw)\b/],
+  ['bodyWaterPct','Air tubuh','%',0,100,/^(?:(?:total )?body water|water (?:rate|content|percentage|ratio)|kadar air|air tubuh|tbw)\b/],
+  ['bmiReported','BMI pada laporan','kg/m²',5,150,/^(?:bmi|imt|body mass index|indeks massa tubuh)\b/],
+  ['whrReported','Rasio pinggang–pinggul','rasio',0.2,3,/^(?:waist[- /]*(?:to[- ]*)?hip(?: fat)?(?: rate| ratio)?|whr|rasio pinggang[- /]+pinggul)\b/],
+  ['waist','Lingkar pinggang','cm',1,300,/^(?:waist(?: circumference)?|lingkar pinggang)\b(?![- /]*(?:to[- ]*)?hip)/],
+  ['hip','Lingkar pinggul','cm',1,300,/^(?:hip(?: circumference)?|lingkar pinggul)\b/],
+  ['bmrKcal','Metabolisme basal','kkal',100,20000,/^(?:basal metabolic(?: rate| metabolism)?|basal metabolism|bmr|metabolisme basal)\b/],
+  ['visceralFat','Tingkat lemak viseral','level',0,100,/^(?:visceral fat(?: level| rating| index)?|lemak vise?ral|lemak vis[ck]eral)\b/],
+  ['physicalAge','Usia fisik menurut alat','th',1,150,/^(?:physical age|body age|usia (?:fisik|tubuh))\b/],
+  ['metabolicAge','Usia metabolik menurut alat','th',1,150,/^(?:metabolic age|usia metabolik)\b/],
+  ['targetWeightKg','Target berat dari laporan','kg',20,500,/^(?:target (?:body )?weight|standard weight|berat target|target berat(?: badan)?)\b/],
+  ['boneMassKg','Massa tulang','kg',0,100,/^(?:bone mass|massa tulang)\b/],
+  ['proteinPct','Protein tubuh','%',0,100,/^(?:protein(?: rate| percentage)?|protein tubuh)\b/],
+  ['subFatPct','Lemak subkutan','%',0,100,/^(?:subcutaneous fat|lemak subkutan)\b/],
+  ...[['neck','Leher','neck'],['shoulder','Bahu','shoulder'],['chest','Dada','chest'],['bicep','Bisep','biceps?'],['thigh','Paha','thigh'],['calf','Betis','calf']].map(([key,label,en])=>[key,'Lingkar '+label.toLowerCase(),'cm',1,300,new RegExp('^(?:'+en+' circumference|lingkar '+label.toLowerCase()+')\\b')])
+];
+const ScaleData = {
+  isLength(key) { return ['neck','shoulder','chest','waist','hip','bicep','thigh','calf'].includes(key); },
+  container(item,key) { return key==='weightKg' ? item : this.isLength(key) ? item.measurements : item.bia; },
+  get(item,key) {
+    const value = item && this.container(item,key)?.[key];
+    return Number.isFinite(value) ? value : null;
+  },
+  parse(text) {
+    const values={}, units={}, ambiguous=new Set();
+    let date='',time='';
+    for (const raw of text.split(/\r?\n/)) {
+      const line=raw.toLowerCase().normalize('NFKC').replace(/[‐‑–—]/g,'-').replace(/^[\s|!:*.•]+/,'').trim();
+      const stamp=line.match(/(?:^|date|tanggal|time|waktu)\s*[:=]?\s*(20\d\d)[-/.](\d{1,2})[-/.](\d{1,2})\b/);
+      if (stamp) date=stamp[1]+'-'+stamp[2].padStart(2,'0')+'-'+stamp[3].padStart(2,'0');
+      const clock=line.match(/(?:time|waktu|\d{4}[-/.]\d{1,2}[-/.]\d{1,2})[\s:]+([01]?\d|2[0-3]):([0-5]\d)\b/);
+      if (clock) time=clock[1].padStart(2,'0')+':'+clock[2];
+      for (const [key,,unit,min,max,label] of scaleFields) {
+        const prefix=line.match(label);
+        if (!prefix) continue;
+        // Ignore printed ranges and instructions, including the target/control section of many reports.
+        const tail=line.slice(prefix[0].length).replace(/\((?:normal|ref|std|referensi)[^)]*\).*$/,'').split(/\b(?:normal|range|reference|referensi)\b/)[0];
+        if (/\d\s*(?:-|~|s\/d)\s*\d|%[a-z]|@/.test(tail) || /\b(?:control|kontrol|recommended|score|ideal range)\b/.test(tail)) continue;
+        const cleaned=tail.replace(/kg\s*\/\s*m(?:\^?2)?/g,' ').replace(/\b(?:percentage|percent|pct)\b/g,'%');
+        const beforeNumber=cleaned.split(/[+-]?\d/,1)[0].replace(/\b(?:kg|lb|lbs|cm|kcal|kkal|years?|tahun|level|mass|index)\b/g,'');
+        if (/[a-z]/.test(beforeNumber)) continue;
+        const nums=[...cleaned.matchAll(/[+-]?\d+(?:[.,]\d+)?/g)];
+        if (nums.length!==1 || ambiguous.has(key)) continue;
+        const token=nums[0][0];
+        let n=Number(key==='bmrKcal' && /^\d[.,]\d{3}$/.test(token) ? token.replace(/[.,]/,'') : token.replace(',','.')), sourceUnit=unit;
+        const mass=cleaned.match(/(?:\b|\d)\s*(kg|lbs?|kilos?|kilograms?)\b/);
+        const percent=cleaned.includes('%') || /(?:percent|rate|persentase)\b/.test(prefix[0]);
+        if (unit==='kg') {
+          if (!mass || percent) continue;
+          if (mass[1].startsWith('lb')) {sourceUnit='lb';n*=0.45359237;}
+        } else if (unit==='%') {
+          if (mass || !percent) continue;
+        } else if (unit==='cm') {
+          if (!/cm\b/.test(cleaned)) continue;
+        } else if (mass || cleaned.includes('%') || (unit==='level' && /cm|area|luas/.test(cleaned))) continue;
+        if (!Number.isFinite(n) || n<min || n>max) continue;
+        n=Math.round(n*1000)/1000;
+        if (values[key]!=null && values[key]!==n) {delete values[key];delete units[key];ambiguous.add(key);continue;}
+        values[key]=n;units[key]=sourceUnit;
+      }
+    }
+    return {values,units,date,time};
+  },
+  checks(v) {
+    const notes=[], w=v.weightKg;
+    if (w>0) {
+      if (v.leanBodyMassKg!=null && v.fatMassKg!=null && Math.abs(v.leanBodyMassKg+v.fatMassKg-w)>Math.max(.3,w*.01))
+        notes.push('Massa lemak dan massa bebas lemak jika dijumlahkan berbeda dari berat badan. Periksa ketiga angka.');
+      for (const [mass,pct,label] of [['fatMassKg','bodyFatPct','lemak'],['bodyWaterKg','bodyWaterPct','air tubuh']]) {
+        if (v[mass]!=null && v[pct]!=null && Math.abs(v[mass]/w*100-v[pct])>1)
+          notes.push('Angka kg dan persentase '+label+' kurang selaras. Periksa satuannya.');
+      }
+    }
+    return notes;
+  },
+  validDate(d) {return /^\d{4}-\d\d-\d\d$/.test(d) && Number.isFinite(Date.parse(d+'T00:00:00Z')) && new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;},
+  prior(date, history, exclude) {return history.filter(item=>item!==exclude && item.date<date).sort((a,b)=>b.date.localeCompare(a.date))[0];},
+  display(v) {return Number.isFinite(v) ? v.toLocaleString('id-ID',{maximumFractionDigits:2}) : '—';},
+  delta(v,p,unit) {
+    if (v==null || p==null) return '—';
+    const d=Math.round((v-p)*100)/100;
+    return (d>0?'+':'')+this.display(d)+(unit==='%'?' pp':'');
+  }
+};
+
+// Runs in a disposable frame. All executable resources and OCR data ship with the app.
+window.addEventListener('securitypolicyviolation', e=>parent.postMessage({error:'Pembaca lokal diblokir oleh browser ('+e.violatedDirective+').'},'*'));
+window.addEventListener('error',e=>parent.postMessage({error:String(e.message || 'Pembaca lokal terhenti.')},'*'));
+window.addEventListener('message', async function receive(event) {
+  if (event.source !== parent || !event.data?.file) return;
+  window.removeEventListener('message', receive);
+  const { file, assets, pageNumber } = event.data;
+  const send = message => parent.postMessage(message, '*');
+  const urls = [];
+  const canvases = [];
+  let pdfTask, bitmap, worker;
+  function url(key) {
+    const address = URL.createObjectURL(new Blob([assets[key]], {type:'text/javascript'}));
+    urls.push(address);
+    return address;
+  }
+  function surface(width, height) {
+    const result = document.createElement('canvas');
+    result.width = Math.max(1, Math.ceil(width));
+    result.height = Math.max(1, Math.ceil(height));
+    canvases.push(result);
+    return result;
+  }
+  function straighten(source) {
+    // Deskew using text-line projection, including narrow receipts on a white PDF page.
+    const ratio = Math.min(1, 820 / Math.max(source.width, source.height));
+    const small = surface(source.width * ratio, source.height * ratio);
+    const ctx = small.getContext('2d', {willReadFrequently:true});
+    ctx.fillStyle = 'white'; ctx.fillRect(0, 0, small.width, small.height);
+    ctx.drawImage(source, 0, 0, small.width, small.height);
+    const pixels = ctx.getImageData(0, 0, small.width, small.height).data;
+    const dark = [];
+    for (let y = 0; y < small.height; y++) {
+      for (let x = 0; x < small.width; x++) {
+        const i = (y * small.width + x) * 4;
+        if ((pixels[i] + 2 * pixels[i+1] + pixels[i+2]) / 4 < 130) dark.push(x, y);
+      }
+    }
+    if (dark.length < 100 || dark.length > 500000) return source;
+    function score(angle) {
+      const r = angle * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+      const rows = new Uint16Array(2400);
+      for (let i = 0; i < dark.length; i += 2) rows[1000 + Math.round(s * dark[i] + c * dark[i+1])]++;
+      let n = 0;
+      for (let i = 1; i < rows.length; i++) n += (rows[i] - rows[i-1]) ** 2;
+      return n;
+    }
+    let angle = 0, best = score(0);
+    for (let a = -46; a <= 46; a += 2) {
+      const n = score(a);
+      if (n > best) { best = n; angle = a; }
+    }
+    const coarse = angle;
+    for (let a = coarse-1.75; a <= coarse+1.75; a += 0.25) {
+      const n = score(a);
+      if (n > best) { best = n; angle = a; }
+    }
+    const r = angle * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+    let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+    for (let i = 0; i < dark.length; i += 2) {
+      const x = (c * dark[i] - s * dark[i+1]) / ratio;
+      const y = (s * dark[i] + c * dark[i+1]) / ratio;
+      left = Math.min(left,x); right = Math.max(right,x); top = Math.min(top,y); bottom = Math.max(bottom,y);
+    }
+    const margin = 18 / ratio, out = surface(right-left+2*margin, bottom-top+2*margin);
+    const draw = out.getContext('2d'); draw.fillStyle = 'white'; draw.fillRect(0,0,out.width,out.height);
+    draw.setTransform(c,s,-s,c,margin-left,margin-top); draw.drawImage(source,0,0);
+    return out;
+  }
+  async function recognize(source) {
+    send({stage:'ocr-start'});
+    const script = document.createElement('script');
+    await new Promise((resolve,reject) => {script.onload=resolve; script.onerror=reject; script.src=url('tess'); document.head.append(script);});
+    let fail;
+    const failure = new Promise((_,reject) => { fail=reject; });
+    const init = Tesseract.createWorker([{code:'eng', data:assets.lang}], 1, {
+        workerPath:url('worker'), workerBlobURL:false, corePath:url('core')+'#core.js', cacheMethod:'none',
+        errorHandler:fail, logger:m => {
+          if (m.status === 'recognizing text') send({progress:Math.round(m.progress*100)});
+          else send({stage:m.status});
+        }
+      });
+    const work = init.then(async instance => {
+        worker = instance;
+        await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
+        const aligned=straighten(source);
+        const ratio=Math.min(1,500/Math.max(aligned.width,aligned.height));
+        const preview=surface(aligned.width*ratio,aligned.height*ratio);
+        preview.getContext('2d').drawImage(aligned,0,0,preview.width,preview.height);
+        const thumb=await createImageBitmap(preview);
+        parent.postMessage({preview:thumb},'*',[thumb]);
+        const result=(await worker.recognize(aligned,{}, {blocks:true,text:true})).data;
+        const lines=(result.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines));
+        if (!lines.length) return result.text;
+        const output=[];
+        for (const line of lines) {
+          let text=line.text.trim();
+          // A second, constrained reading of a damaged number uses its original pixels.
+          const match=text.match(/^(water content|basal metabolic(?: rate)?)\b/i);
+          if (match && /[@%]\w|\d[%@]\d/i.test(text)) {
+            const numeric=(line.words||[]).filter(w=>/\d/.test(w.text));
+            if (numeric.length===1) {
+              const {x0,y0,x1,y1}=numeric[0].bbox;
+              const area=surface((x1-x0+12)*2,(y1-y0+12)*2), ctx=area.getContext('2d');
+              ctx.fillStyle='white';ctx.fillRect(0,0,area.width,area.height);
+              ctx.drawImage(aligned,x0-6,y0-6,x1-x0+12,y1-y0+12,0,0,area.width,area.height);
+              await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:'0123456789.,kgcal%'});
+              const retry=(await worker.recognize(area)).data;
+              const token=retry.text.trim();
+              // A reread may restore a unit or glyph but must agree with every legible digit.
+              const visible=numeric[0].text.replace(/[^\d.,@]/g,'').replace(/[.,]/g,'[.,]').replace(/@/g,'\\d');
+              if (retry.confidence>=65 && new RegExp('^'+visible+'(?:kg|kcal)$','i').test(token))
+                text=match[1]+' '+token;
+            }
+          }
+          output.push(text);
+        }
+        return output.join('\n');
+    });
+    return Promise.race([work,failure]);
+  }
+  try {
+    let source, text = '';
+    if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
+      const pdfjs = await import(url('pdf'));
+      send({stage:'pdf-open'});
+      pdfjs.GlobalWorkerOptions.workerSrc = url('pdfworker');
+      pdfTask = pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,
+        useSystemFonts:true,disableFontFace:true,useWasm:false,maxImageSize:50000000,canvasMaxAreaInBytes:24000000});
+      const doc = await pdfTask.promise;
+      send({stage:'pdf-page'});
+      if (!Number.isInteger(pageNumber) || pageNumber < 1 || pageNumber > doc.numPages) throw Error('Halaman PDF tersedia dari 1 sampai '+doc.numPages+'.');
+      const page = await doc.getPage(pageNumber);
+      const content = await page.getTextContent();
+      send({stage:'pdf-text'});
+      let lastY;
+      for (const item of content.items) {
+        if (!item.str) continue;
+        const y = item.transform[5];
+        text += (lastY === undefined || Math.abs(y-lastY) > 2 ? '\n' : ' ') + item.str;
+        lastY = item.hasEOL ? undefined : y;
+      }
+      // A scanned page can have a searchable date/header and the measurements in a photo.
+      const ops=await page.getOperatorList();
+      const imageOps=[pdfjs.OPS.paintImageXObject,pdfjs.OPS.paintInlineImageXObject,pdfjs.OPS.paintImageXObjectRepeat];
+      if (!Object.keys(ScaleData.parse(text).values).length || (ops.fnArray.some(op=>imageOps.includes(op)) && Object.keys(ScaleData.parse(text).values).length<3)) {
+        const base = page.getViewport({scale:1});
+        const view = page.getViewport({scale:4000/Math.max(base.width,base.height)});
+        source = surface(view.width,view.height);
+        await page.render({canvasContext:source.getContext('2d'),viewport:view,intent:'print'}).promise;
+        send({stage:'pdf-rendered'});
+      }
+    } else {
+      bitmap = await createImageBitmap(file);
+      const scale = Math.min(1,4000/Math.max(bitmap.width,bitmap.height));
+      source = surface(bitmap.width*scale, bitmap.height*scale);
+      const ctx=source.getContext('2d'); ctx.fillStyle='white'; ctx.fillRect(0,0,source.width,source.height);
+      ctx.drawImage(bitmap,0,0,source.width,source.height); bitmap.close(); bitmap=null;
+    }
+    if (source) text += '\n'+await recognize(source);
+    send({text});
+  } catch (e) {
+    send({error:String(e?.message || e).slice(0,200)});
+  } finally {
+    if (bitmap) bitmap.close();
+    if (worker) await worker.terminate();
+    if (pdfTask) await pdfTask.destroy().catch(()=>{});
+    canvases.forEach(c=>{c.width=0; c.height=0;});
+    urls.forEach(address=>URL.revokeObjectURL(address));
+  }
+});
