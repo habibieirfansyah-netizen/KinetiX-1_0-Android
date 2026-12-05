@@ -32,7 +32,7 @@ function extractBlock(source, signature) {
 
 const kxCloneCode = extractBlock(mainScript, 'function kxClone(');
 const confirmFinishCode = extractBlock(mainScript, 'confirmFinishSession() {');
-const resolveExerciseCode = extractBlock(mainScript, '_resolveExercise(exId, targetBodyPart)');
+const resolveExerciseCode = extractBlock(mainScript, '_resolveExercise(exId,');
 
 // 2. Uji kxClone (objek bersarang, Date, & referensi sirkular)
 const ctxClone = { WeakMap, Date, Array, Object };
@@ -51,6 +51,7 @@ let xpCalls = 0;
 let storageShouldFail = false;
 const ctxSession = {
   WeakMap, Date, Array, Object,
+  EXERCISE_MAP: new Map(),
   EXERCISE_DB: [{ id: 'bench_press', name: 'Bench Press', assisted: false }],
   TimeEngine: { getTodayStr: () => '2026-12-03' },
   BiometricEngine: { getGoalProfile: () => ({ repRange: [8, 12], targetRir: 2 }) },
@@ -62,7 +63,7 @@ const ctxSession = {
     getWorkoutNoRewardReason: () => 'Durasi < 20 menit'
   },
   SocialEngine: { recordWorkout: () => {} },
-  PhoneStore: { ready: true, last: 'init', native: null },
+  PhoneStore: { ready: true, last: 'init', native: null, save() { this.last = storageShouldFail ? '' : 'saved'; } },
   SyncEngine: {
     markDirty: () => {
       ctxSession.PhoneStore.last = storageShouldFail ? '' : '{"ok":true}';
@@ -128,6 +129,8 @@ vm.createContext(ctxResolve);
 vm.runInContext(exercisesJs, ctxResolve);
 if (!ctxResolve.EXERCISE_DB && ctxResolve.window.EXERCISE_DB) ctxResolve.EXERCISE_DB = ctxResolve.window.EXERCISE_DB;
 vm.runInContext(`
+  const EXERCISE_DB = window.__KX_EXERCISE_DB__;
+  const EXERCISE_MAP = new Map(EXERCISE_DB.map(ex => [ex.id, ex]));
   const resolverObj = { ${resolveExerciseCode} };
   function runResolve(id, part) { return resolverObj._resolveExercise(id, part); }
 `, ctxResolve);

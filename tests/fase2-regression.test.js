@@ -28,28 +28,10 @@ function extractBlock(source, signature) {
   throw new Error(`Kurung kurawal tutup tidak seimbang: ${signature}`);
 }
 
-function extractIife(source, signature) {
-  const start = source.indexOf(signature);
-  assert.notStrictEqual(start, -1, `Signature IIFE tidak ditemukan: ${signature}`);
-  const braceStart = source.indexOf('{', start);
-  let depth = 0;
-  for (let i = braceStart; i < source.length; i++) {
-    if (source[i] === '{') depth++;
-    else if (source[i] === '}') {
-      depth--;
-      if (depth === 0) {
-        const semi = source.indexOf(';', i);
-        return source.slice(start, semi + 1);
-      }
-    }
-  }
-  throw new Error(`Kurung kurawal IIFE tidak seimbang: ${signature}`);
-}
-
 const safeUrlCode = extractBlock(mainScript, 'function isSafeImageDataUrl(');
-const sanitizeCode = extractBlock(mainScript, 'function sanitizeStateValue(');
+const sanitizeCode = mainScript.slice(mainScript.indexOf('function sanitizeStateValue('), mainScript.indexOf('function mergeSafeState('));
 const phoneStoreCode = extractBlock(mainScript, 'const PhoneStore={');
-const debouncerCode = extractIife(mainScript, '(function initStorageDebouncer()');
+const debouncerCode = mainScript.slice(mainScript.indexOf('(function initStorageDebouncer()'), mainScript.indexOf('/* #END_MODULE: PERF_STORAGE_DEBOUNCER'));
 
 // Uji Temuan 03 & 05: avatarDataUrl > 5000 char dipertahankan, XSS/string rusak ditolak, dan >730 log makan tidak terpotong
 const ctxSan = { Error, Number, Math, Array, Object, String, Boolean };
@@ -86,16 +68,16 @@ const ctxStore = {
   Storage: FakeStorage,
   localStorage: ls,
   Map, Array, Date, JSON, String, Number, Boolean, Promise, Error,
-  setTimeout, clearTimeout,
+  setTimeout, clearTimeout, performance, addEventListener() {},
   StorageVault: { KEY: 'kinetix_prod_state_v1' },
   WorkoutEngine: { activeSession: null, stopwatchRunning: false },
   TimerEngine: { isRunning: false },
   State: { user: { name: 'Uji' }, schedule: { completedDates: {} }, storageRevision: '0' },
-  document: { hidden: false, getElementById: (id) => (id === 'sync-text' ? syncEl : null) }
+  document: { addEventListener() {}, hidden: false, getElementById: (id) => (id === 'sync-text' ? syncEl : null) }
 };
 ctxStore.window = ctxStore;
 vm.createContext(ctxStore);
-vm.runInContext(phoneStoreCode + ';\n' + debouncerCode, ctxStore);
+vm.runInContext(phoneStoreCode + ';globalThis.PhoneStore=PhoneStore;\n' + debouncerCode, ctxStore);
 
 (async () => {
   ctxStore.PhoneStore.ready = true;
@@ -106,7 +88,7 @@ vm.runInContext(phoneStoreCode + ';\n' + debouncerCode, ctxStore);
   ctxStore.State.user.name = bigPayload + '-A';
   ctxStore.PhoneStore.save();
   assert.strictEqual(syncEl.textContent, 'Menyimpan\u2026', 'Saat masih antre di debouncer, status tidak boleh sudah Tersimpan');
-  ctxStore.window.__kxStorageHook.flushAll();
+  ctxStore.PhoneStore.flush();
   assert.strictEqual(syncEl.textContent, 'Tersimpan');
 
   // Kondisi B: WebView kuota penuh saat flush (non-native) -> status harus 'Gagal menyimpan' & antrean gagal tercatat
@@ -114,9 +96,9 @@ vm.runInContext(phoneStoreCode + ';\n' + debouncerCode, ctxStore);
   ctxStore.State.user.name = bigPayload + '-B';
   ctxStore.PhoneStore.save();
   assert.strictEqual(syncEl.textContent, 'Menyimpan\u2026');
-  ctxStore.window.__kxStorageHook.flushAll();
+  ctxStore.PhoneStore.flush();
   assert.strictEqual(syncEl.textContent, 'Gagal menyimpan');
-  assert.strictEqual(ctxStore.window.__kxStorageHook.hasFailed('kinetix_prod_state_v1'), true);
+  assert.ok(!diskMap.get('kinetix_prod_state_v1').includes('-B'));
   assert.strictEqual(ctxStore.PhoneStore.last, '', 'PhoneStore.last harus di-reset agar pengguna bisa mencoba ulang');
 
   // Kondisi C: Native aktif, WebView gagal tapi Native berhasil -> 'Tersimpan di perangkat'
@@ -127,7 +109,7 @@ vm.runInContext(phoneStoreCode + ';\n' + debouncerCode, ctxStore);
   nativeShouldFail = false;
   ctxStore.State.user.name = bigPayload + '-C';
   ctxStore.PhoneStore.save();
-  ctxStore.window.__kxStorageHook.flushAll();
+  ctxStore.PhoneStore.flush();
   await ctxStore.PhoneStore.queue;
   assert.strictEqual(syncEl.textContent, 'Tersimpan di perangkat');
 
@@ -136,7 +118,7 @@ vm.runInContext(phoneStoreCode + ';\n' + debouncerCode, ctxStore);
   nativeShouldFail = true;
   ctxStore.State.user.name = bigPayload + '-D';
   ctxStore.PhoneStore.save();
-  ctxStore.window.__kxStorageHook.flushAll();
+  ctxStore.PhoneStore.flush();
   await ctxStore.PhoneStore.queue;
   assert.strictEqual(syncEl.textContent, 'Tersimpan di WebView');
 
@@ -145,7 +127,7 @@ vm.runInContext(phoneStoreCode + ';\n' + debouncerCode, ctxStore);
   nativeShouldFail = true;
   ctxStore.State.user.name = bigPayload + '-E';
   ctxStore.PhoneStore.save();
-  ctxStore.window.__kxStorageHook.flushAll();
+  ctxStore.PhoneStore.flush();
   await ctxStore.PhoneStore.queue;
   assert.strictEqual(syncEl.textContent, 'Gagal menyimpan');
 

@@ -2676,13 +2676,13 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
         </div>
       </div>
       <div class="input-group">
-        <label class="input-label" for="onboard-name">Nama Panggilan</label>
-        <input id="onboard-name" class="input-field" maxlength="40" placeholder="Masukkan nama Anda" />
+        <label class="input-label" for="onboard-name">Nama Panggilan (wajib)</label>
+        <input required id="onboard-name" class="input-field" maxlength="40" placeholder="Masukkan nama Anda" />
       </div>
       <div class="grid-2">
         <div class="input-group">
-          <label class="input-label" for="onboard-dob">Tanggal Lahir</label>
-          <input id="onboard-dob" type="date" class="input-field" value="" />
+          <label class="input-label" for="onboard-dob">Tanggal Lahir (wajib)</label>
+          <input required id="onboard-dob" type="date" class="input-field" value="" />
         </div>
         <div class="input-group">
           <label class="input-label" for="onboard-sex">Jenis Kelamin</label>
@@ -2695,20 +2695,20 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
       <div class="input-group">
         <label class="input-label" for="onboard-goal">Tujuan Utama</label>
         <select id="onboard-goal" class="select-field">
-          <option value="hypertrophy">Hypertrophy</option>
-          <option value="fatloss">Fat Loss</option>
-          <option value="strength">Maximal Strength</option>
-          <option value="endurance">Endurance</option>
-          <option value="athletic">Athletic Power</option>
+          <option value="hypertrophy">Bangun otot</option>
+          <option value="fatloss">Kurangi lemak</option>
+          <option value="strength">Tambah kekuatan</option>
+          <option value="endurance">Tingkatkan daya tahan</option>
+          <option value="athletic">Tingkatkan daya ledak</option>
         </select>
       </div>
       <div class="grid-3">
         <div class="input-group">
-          <label class="input-label" for="onboard-height">Tinggi (cm)</label>
+          <label class="input-label" for="onboard-height">Tinggi (cm) (opsional)</label>
           <input id="onboard-height" type="number" class="input-field" value="" min="120" max="230" />
         </div>
         <div class="input-group">
-          <label class="input-label" for="onboard-weight">Berat (kg)</label>
+          <label class="input-label" for="onboard-weight">Berat (kg) (opsional)</label>
           <input id="onboard-weight" type="number" step="0.1" class="input-field" value="" min="30" max="250" />
         </div>
         <div class="input-group">
@@ -2971,7 +2971,8 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
               <div id="wo-summary-content" style="font-size:12px; color:var(--text-secondary); display:flex; flex-direction:column; gap:8px;"></div>
             </div>
 
-          <div id="exercise-list-container" style="display:flex; flex-direction:column; gap:14px;"></div>
+          <p class="card-sub">RIR 2 artinya kamu masih sanggup dua repetisi lagi.</p>
+        <div id="exercise-list-container" style="display:flex; flex-direction:column; gap:14px;"></div>
 
           <div class="card" id="wo-finish-card">
             <button type="button" class="btn btn-primary btn-full" id="btn-finish-workout" onclick="WorkoutEngine.finishSession()">
@@ -4246,6 +4247,11 @@ const EXERCISE_ALIASES = {"barbell_flat_bench_press": "Flat Barbell Bench Press"
       return String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
     }
 
+    function isSafeImageDataUrl(value) {
+      return typeof value === 'string' && value.length <= 8000000 &&
+        /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/i.test(value);
+    }
+
     function sanitizeStateValue(value, depth = 0, budget = { nodes: 0 }) {
       budget.nodes += 1;
       if (budget.nodes > (budget.limit ?? 50000) || depth > 24) throw new Error('Cadangan terlalu kompleks.');
@@ -4260,7 +4266,8 @@ const EXERCISE_ALIASES = {"barbell_flat_bench_press": "Flat Barbell Bench Press"
         const clean = {};
         Object.keys(value).slice(0, 5000).forEach(key => {
           if (!/^[a-zA-Z0-9_-]{1,80}$/.test(key) || ['__proto__', 'prototype', 'constructor'].includes(key)) return;
-          clean[key] = sanitizeStateValue(value[key], depth + 1, budget);
+          if (key === 'avatarDataUrl') clean[key] = isSafeImageDataUrl(value[key]) ? value[key] : '';
+          else clean[key] = sanitizeStateValue(value[key], depth + 1, budget);
         });
         return clean;
       }
@@ -4414,9 +4421,9 @@ const EXERCISE_ALIASES = {"barbell_flat_bench_press": "Flat Barbell Bench Press"
       if (!['kg', 'lbs'].includes(state.settings.unit)) state.settings.unit = 'kg';
       if (!['default-dark', 'default-light', 'default-system', 'default-amoled', 'default-crimson', 'default-nord', 'dark', 'light', 'system', 'winamp-amber', 'winamp-cobalt'].includes(state.settings.theme)) state.settings.theme = 'dark';
       if (!['home', 'workout', 'nutrition', 'biometric', 'profile'].includes(state.activeTab)) state.activeTab = 'home';
-      state.user.progressHistory = (state.user.progressHistory || []).slice(-500);
+      state.user.progressHistory = (state.user.progressHistory || []);
       state.nutrition.customFoods = (state.nutrition.customFoods || []).slice(-500);
-      state.nutrition.dailyHistory = (state.nutrition.dailyHistory || []).slice(-730).map(item => {
+      state.nutrition.dailyHistory = (state.nutrition.dailyHistory || []).map(item => {
         const record = item && typeof item === 'object' ? item : {};
         return { ...record, meals: Array.isArray(record.meals) ? record.meals.slice(0, 100) : [] };
       });
@@ -8173,11 +8180,12 @@ const QuestEngine = {
           SocialEngine.recordWorkout(dateStr);
           SyncEngine.markDirty();
 
+          this.activeSession = sessionDraft;
+          PhoneStore.save(true);
           if (typeof PhoneStore !== 'undefined' && PhoneStore.ready && PhoneStore.last === '' && !PhoneStore.native) {
             throw new Error('Penyimpanan lokal gagal menyimpan sesi latihan.');
           }
 
-          this.activeSession = sessionDraft;
           this.resetStopwatchManual();
           TimerEngine.stopSilent();
           try {
@@ -8368,12 +8376,12 @@ const QuestEngine = {
             const valW = hasW ? dispW : '';
             const valR = hasR ? st.r : '';
             const valRir = hasRir ? st.rir : '';
-            const btnSymbol = st.done ? '✓' : (blockedByTimer && prevExerciseDone && prevSetDone ? '⏳' : (isLocked ? '🔒' : '✓'));
+            const btnSymbol = st.done ? '✓' : (blockedByTimer && prevExerciseDone && prevSetDone ? '⏳' : (isLocked ? '🔒' : '○'));
 
             setsHtml += `
               <div class="set-row ${isLocked ? 'locked' : ''} ${st.done ? 'done-row' : ''}">
                 <div style="text-align:center; font-weight:800; font-size:12px;">${setIdx + 1}${st.isExtra ? '+' : ''}</div>
-                <input type="number" min="0" step="0.5" inputmode="decimal" placeholder="Kosong" data-empty="${valW === '' ? '1' : '0'}" aria-label="Set ${setIdx + 1} Beban (${State.settings.unit}) (${State.settings.unit})" class="set-input tabular" value="${valW}" ${isLocked || s.readOnly || st.done ? 'disabled' : ''}
+                <input type="number" min="0" step="0.5" inputmode="decimal" placeholder="Kosong" data-empty="${valW === '' ? '1' : '0'}" aria-label="Set ${setIdx + 1} Beban (${State.settings.unit})" class="set-input tabular" value="${valW}" ${isLocked || s.readOnly || st.done ? 'disabled' : ''}
                   onfocus="WorkoutEngine.markSetInputTouched(${exIdx}, ${setIdx}, 'w', this)" oninput="WorkoutEngine.updateSetInput(${exIdx}, ${setIdx}, 'w', this.value)" />
                 <input type="number" min="1" max="100" step="1" inputmode="numeric" placeholder="Kosong" data-empty="${valR === '' ? '1' : '0'}" aria-label="Set ${setIdx + 1} Repetisi" class="set-input tabular" value="${valR}" ${isLocked || s.readOnly || st.done ? 'disabled' : ''}
                   onfocus="WorkoutEngine.markSetInputTouched(${exIdx}, ${setIdx}, 'r', this)" oninput="WorkoutEngine.updateSetInput(${exIdx}, ${setIdx}, 'r', this.value)" />
@@ -10246,6 +10254,21 @@ const QuestEngine = {
        ========================================================================= */
     const LocalizationEngine = (() => {
       const translations = {
+        'Menyimpan…': 'Saving…',
+        'Tersimpan di perangkat': 'Saved on device',
+        'Tersimpan di WebView': 'Saved in local web storage',
+        'Gagal menyimpan': 'Save failed',
+        "Nama Panggilan (wajib)": "Nickname (required)",
+        "Tanggal Lahir (wajib)": "Date of birth (required)",
+        "Tinggi (cm) (opsional)": "Height (cm) (optional)",
+        "Berat (kg) (opsional)": "Weight (kg) (optional)",
+        "Bangun otot": "Build muscle",
+        "Kurangi lemak": "Lose fat",
+        "Tambah kekuatan": "Build strength",
+        "Tingkatkan daya tahan": "Improve endurance",
+        "Tingkatkan daya ledak": "Improve explosive power",
+        "RIR 2 artinya kamu masih sanggup dua repetisi lagi.": "RIR 2 means you could still do two more reps.",
+
         'Atur profil latihan pribadimu': 'Set up your personal training profile',
         'Nama Panggilan': 'Nickname',
         'Tanggal Lahir': 'Date of birth',
@@ -12144,7 +12167,7 @@ const QuestEngine = {
         overlay.setAttribute('aria-label', 'Foto profil layar penuh');
         overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(4,7,14,0.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;flex-direction:column;justify-content:space-between;padding:calc(16px + env(safe-area-inset-top, 0px)) 18px calc(22px + env(safe-area-inset-bottom, 0px)) 18px;';
 
-        const validPhoto = (typeof photo === 'string' && photo.startsWith('data:image/')) ? photo : '';
+        const validPhoto = isSafeImageDataUrl(photo) ? photo : '';
         const centerHtml = validPhoto
           ? `<div style="display:flex;flex-direction:column;align-items:center;gap:14px;">
                <img src="${validPhoto}" alt="Foto profil" onerror="State.user.avatarDataUrl='';SyncEngine.markDirty();ProfileAvatarEngine.closeFull();App.renderAll();" style="max-width:92vw;max-height:66vh;width:auto;height:auto;border-radius:18px;object-fit:contain;box-shadow:0 20px 54px rgba(0,0,0,0.7);border:2px solid rgba(255,255,255,0.14);" />
@@ -12687,7 +12710,7 @@ const QuestEngine = {
         const nameInput = document.getElementById('profile-display-name');
         if (nameInput && nameInput.value !== State.user.name) nameInput.value = State.user.name;
         const initials = String(State.user.name || 'K').trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toUpperCase() || 'K';
-        const validAvatar = (typeof State.user?.avatarDataUrl === 'string' && State.user.avatarDataUrl.startsWith('data:image/'))
+        const validAvatar = isSafeImageDataUrl(State.user?.avatarDataUrl)
           ? State.user.avatarDataUrl
           : '';
         if (State.user?.avatarDataUrl && !validAvatar) {
@@ -13268,6 +13291,8 @@ const QuestEngine = {
 
         document.querySelectorAll('.nav-btn').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.tab === tabName);
+          if (btn.dataset.tab === tabName) btn.setAttribute('aria-current', 'page');
+          else btn.removeAttribute('aria-current');
         });
 
         requestAnimationFrame(() => {
@@ -13722,7 +13747,11 @@ document.addEventListener('selectstart',e=>{if(!e.target.closest?.('input,textar
 document.addEventListener('copy',e=>{if(!document.activeElement?.matches?.('input,textarea'))e.preventDefault();});
 
 const PhoneStore={
-  ready:false,last:'',revision:0,native:null,queue:Promise.resolve(),missing:false,timer:null,dirty:false,
+  ready:false,last:'',revision:0,native:null,queue:Promise.resolve(),missing:false,timer:null,dirty:false,firstEditAt:0,writeId:0,persistedStatus:"Tersimpan",
+  setStatus(message) {
+    const el=document.getElementById("sync-text");
+    if(el && el.textContent!==message) el.textContent=message;
+  },
   async load() {
     this.native=window.Capacitor?.Plugins?.KinetixDisk;
     const candidates=[];
@@ -13757,9 +13786,12 @@ const PhoneStore={
   save(immediate=false) {
     if(!this.ready)return;
     if(immediate===true){this.flush();return;}
+    if(!this.dirty)this.setStatus('Menyimpan…');
     this.dirty=true;
-    if(this.timer)return;
-    this.timer=setTimeout(()=>{this.timer=null;this.flush();},220);
+    const now=performance.now();
+    if(this.timer===null)this.firstEditAt=now;
+    else clearTimeout(this.timer);
+    this.timer=setTimeout(()=>this.flush(),Math.max(0,Math.min(220,900-(now-this.firstEditAt))));
   },
   flush() {
     if(this.timer){clearTimeout(this.timer);this.timer=null;}
@@ -13774,20 +13806,27 @@ const PhoneStore={
     if(this.last && data.replace('"storageRevision":"'+nextRev+'"','"storageRevision":"'+prevRev+'"')===this.last){
       State.storageRevision=prevRev;
       this.dirty=false;
+      this.setStatus(this.persistedStatus);
       return;
     }
     this.revision+=1;
     this.last=data;
     this.dirty=false;
+    const id=++this.writeId;
     let localOK=true;
-    try{localStorage.setItem(StorageVault.KEY,data);}catch(_){localOK=false;this.last='';}
-    const status=document.getElementById('sync-text');
-    if(status)status.textContent=localOK?'Tersimpan':'Menyimpan…';
+    try {localStorage.setItem(StorageVault.KEY,data);} catch(_){localOK=false;}
+    this.persistedStatus=localOK?'Tersimpan':(this.native?'Menyimpan…':'Gagal menyimpan');
+    if(!localOK && !this.native)this.last='';
+    this.setStatus(this.persistedStatus);
     if(this.native){
-      this.queue=this.queue.catch(()=>{}).then(()=>this.native.write({data})).then(()=>{
-        if(data===this.last && status)status.textContent='Tersimpan';
-      }).catch(()=>{this.last='';if(status)status.textContent=localOK?'Tersimpan di WebView':'Gagal menyimpan';});
-    } else if(!localOK && status)status.textContent='Gagal menyimpan';
+      const complete=(nativeOK)=>{
+        if(id!==this.writeId)return;
+        if(!nativeOK)this.last='';
+        this.persistedStatus=nativeOK?(localOK?'Tersimpan':'Tersimpan di perangkat'):(localOK?'Tersimpan di WebView':'Gagal menyimpan');
+        if(!this.dirty)this.setStatus(this.persistedStatus);
+      };
+      this.queue=this.queue.catch(()=>{}).then(()=>this.native.write({data})).then(()=>complete(true),()=>complete(false));
+    }
   },
   restoreWorkout(){
     const draft=State.workoutDraft;
@@ -14519,6 +14558,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
         }
         const k = String(key);
         const v = String(value);
+        if (k === StorageVault.KEY) return origSetItem.call(this, k, v);
         // Hanya debounce payload JSON besar (>1 KB); key kecil langsung sinkron
         if (v.length > 1024 && (v.charCodeAt(0) === 123 || v.charCodeAt(0) === 91)) {
           pending.set(k, v);
@@ -15681,13 +15721,14 @@ tesseract.js-core
 
         function init() {
           const origSwitchTab = App.switchTab.bind(App);
-          App.switchTab = function (tabName) {
-            origSwitchTab(tabName);
+          App.switchTab = function (tabName, options) {
+            const result = origSwitchTab(tabName, options);
             if (tabName === 'workout') {
-              syncWorkoutEntryOnTabOpen();
+              if (!options?.showWorkoutHistory) syncWorkoutEntryOnTabOpen();
               resetWorkoutViewport();
               requestAnimationFrame(resetWorkoutViewport);
             }
+            return result;
           };
 
           if (typeof WorkoutEngine !== 'undefined' && typeof WorkoutEngine.render === 'function') {

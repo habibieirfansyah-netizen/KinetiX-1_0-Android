@@ -1,0 +1,53 @@
+<!doctype html><meta charset="utf-8"><title>KinetiX calendar regression</title>
+<pre id="result">Running</pre><iframe id="app" style="width:393px;height:852px"></iframe>
+<script>
+const frame = document.querySelector('#app');
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+const report = document.querySelector('#result');
+async function loaded(url) {
+  await new Promise(resolve => { frame.onload = resolve; frame.src = url; });
+  await wait(400);
+}
+function check(condition, message) {
+  if (!condition) throw Error(message);
+  report.textContent += '\nPASS ' + message;
+}
+async function run(){
+  const url = '../KinetiX.html';
+  await loaded(url);
+  let w = frame.contentWindow;
+  if (w.eval('State.accountCreated')) throw Error('Use a fresh test origin or browser profile.');
+  const d = w.document;
+  d.querySelector('#onboard-name').value = 'Calendar QA';
+  d.querySelector('#onboard-dob').value = '1994-01-01';
+  d.querySelector('#auth-screen .btn-primary').click();
+  await wait(250);
+  check(w.eval('State.isLoggedIn'), 'Onboarding');
+  w.eval('State.isPro=true');
+  for (const [day,kg] of [['2025-10-17',45],['2025-10-18',50]]) {
+    w.eval("WorkoutEngine.startManualSession('" + day + "',true);WorkoutEngine.addManualExercise(EXERCISE_DB[0].id);WorkoutEngine.updateManualDuration(21)");
+    const row = d.querySelector('#exercise-list-container .set-row');
+    [kg,10,2].forEach((v,i) => {const el=row.querySelectorAll('input')[i];el.value=v; el.dispatchEvent(new w.Event('input',{bubbles:true}));});
+    row.querySelector('.check-btn').click();
+    d.querySelector('#btn-finish-workout').click();
+    d.querySelector('#decision-actions .btn-primary').click();
+    await wait(400);
+    check(w.eval("State.schedule.completedDates['"+day+"']?.exercises[0].sets[0].w")===kg,'Saved '+kg);
+  }
+  await loaded(url);
+  w = frame.contentWindow;
+  for(const [day,kg] of [['2025-10-17',45],['2025-10-18',50]]){
+    const d=w.document;
+    d.querySelector('.nav-btn[data-tab=home]').click();
+    w.eval('ScheduleEngine.calMonth=9;ScheduleEngine.calYear=2025;ScheduleEngine.renderCalendar()');
+    d.querySelector('.cal-cell[data-date="'+day+'"]').click();
+    await wait(120);
+    check(w.eval('WorkoutEngine.displayedSession?.dateStr')===day,'Calendar date '+day);
+    const input=d.querySelector('#exercise-list-container .set-row input');
+    check(input?.disabled && Number(input.value)===kg,'Read-only set '+kg);
+    check(d.querySelector('.nav-btn[aria-current="page"]')?.dataset.tab==='workout','Workout navigation');
+  }
+  report.textContent += '\nCOMPLETE';
+}
+run().catch(error=>{report.textContent+='\nFAIL '+error.message;});
+</script>

@@ -26,7 +26,8 @@ var sb = {
     getElementById: function (id) {
       if (id === 'session-stopwatch-display') return { textContent: '01:05:30' };
       if (id === 'stopwatch-status-label') return { textContent: 'TIMER LATIHAN BERJALAN' };
-      if (id === 'rest-timer-box') return { classList: { contains: function () { return false; } }, querySelectorAll: function () { return []; } };
+      if (id === 'rest-timer-box') return { style: {}, dataset: {}, classList: { contains: function () { return false; } }, querySelectorAll: function () { return []; } };
+      if (id === 'timer-pause-btn') return { textContent: 'Jeda' };
       if (id === 'timer-display') return { textContent: '01:30' };
       if (id === 'timer-status-text') return { textContent: 'ISTIRAHAT BERJALAN' };
       if (id === 'wo-title') return { textContent: 'Push A (Chest, Shoulders & Triceps)' };
