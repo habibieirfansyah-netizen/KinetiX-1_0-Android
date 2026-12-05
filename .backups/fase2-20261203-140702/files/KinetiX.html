@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
@@ -2471,7 +2471,7 @@ html[data-skin=winamp] .card-pro{animation:none!important}
         <div class="card profile-detail-content hidden" data-profile-content="calendar">
           <div class="card-header"><div><span class="badge badge-info">KALENDER OLAHRAGA</span><div class="card-title" style="margin-top:5px;">Rencana latihan bersama</div><div class="card-sub">Agenda dan reminder lokal. Belum sinkron ke kalender Android atau teman.</div></div></div>
           <div class="profile-form-grid">
-            <div class="input-group"><label class="input-label" for="group-event-title">Nama agenda</label><input id="group-event-title" class="input-field" maxlength="60" value="Latihan bareng" /></div>
+            <div class="input-group"><label class="input-label" for="group-event-title">Nama agenda</label><input id="group-event-title" class="input-field" maxlength="60" value="Latihan bareng" data-en-default="Group workout" /></div>
             <div class="input-group"><label class="input-label" for="group-event-date">Tanggal</label><input id="group-event-date" class="input-field" type="date" /></div>
             <div class="input-group"><label class="input-label" for="group-event-time">Waktu</label><input id="group-event-time" class="input-field" type="time" value="18:00" /></div>
             <div class="input-group"><label class="input-label" for="group-event-friend">Teman demo</label><select id="group-event-friend" class="select-field"></select></div>
@@ -9106,7 +9106,98 @@ const QuestEngine = {
       const attributeState = new WeakMap();
       const attributes = ['placeholder', 'title', 'aria-label', 'aria-description'];
       const skipTextTags = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE']);
+      const __extraEnDict = {
+        'Mengisi jadwal latihan 6-7 hari memicu peringatan CNS': 'Scheduling 6\u20137 training days triggers a CNS warning',
+        'Manual (Pilih di Kalender)': 'Manual (Choose on Calendar)',
+        '\ud83e\ude7a Saran Mode Manual:': '\ud83e\ude7a Manual Mode Advisory:',
+        'Saran Mode Manual:': 'Manual Mode Advisory:',
+        'Disarankan berkonsultasi dengan': 'We recommend consulting a',
+        'tenaga medis / personal trainer': 'healthcare professional / personal trainer',
+        'agar struktur latihan, beban, dan pemulihan tetap sesuai dengan tujuan Anda.': 'so your workout structure, load, and recovery stay aligned with your goals.',
+        'Saran Mode Jadwal Manual': 'Manual Schedule Mode Advisory',
+        'Pada mode': 'In',
+        'Manual': 'Manual',
+        ', pemilihan paket dan frekuensi latihan diatur sepenuhnya oleh Anda.': 'mode, workout package selection and training frequency are fully controlled by you.',
+        'Untuk menghindari ketimpangan volume otot atau risiko cedera, Anda disarankan': 'To avoid muscle volume imbalances or injury risk, we recommend',
+        'berkonsultasi dengan tenaga medis atau personal trainer': 'consulting a healthcare professional or personal trainer',
+        'agar program latihan tetap terstruktur sesuai kondisi fisik dan tujuan latihan Anda.': 'so your training program stays well-structured for your physical condition and fitness goals.',
+        'Mengerti & Aktifkan Manual': 'Got It & Enable Manual',
+        'Push (Dada, Bahu & Tricep)': 'Push (Chest, Shoulders & Triceps)',
+        'Pull (Punggung & Bicep)': 'Pull (Back & Biceps)',
+        'Legs (Quad, Hamstring & Calf)': 'Legs (Quads, Hamstrings & Calves)',
+        'Leg (Quad, Hamstring, Glute & Betis)': 'Legs (Quads, Hamstrings, Glutes & Calves)',
+        'Upper (Tubuh Bagian Atas)': 'Upper Body (Chest, Back & Shoulders)',
+        'Lower (Tubuh Bagian Bawah)': 'Lower Body (Legs & Core)',
+        'Full Body (Seluruh Tubuh)': 'Full Body (Total Body & Stability)',
+        'Catatan manual tanpa timer': 'Manual entry without timer',
+        'Durasi sesi:': 'Session duration:',
+        'Belum dicatat (input manual)': 'Not recorded (manual entry)',
+        '(input manual)': '(manual entry)',
+        'Pilih gerakan apa pun dari katalog. Kamu bisa menggabungkan beberapa variasi dalam satu sesi.': 'Select any exercises from the catalog. You can combine multiple variations in one session.',
+        'DURASI LATIHAN LAMPAU (MENIT)': 'PAST WORKOUT DURATION (MINUTES)',
+        'Durasi latihan lampau (menit)': 'Past workout duration (minutes)',
+        'Isi perkiraan durasi sebenarnya. XP latihan hanya diberikan jika durasi minimal 20 menit.': 'Enter the estimated actual duration. Workout XP is awarded only for sessions of at least 20 minutes.',
+        '\u2713 Simpan Latihan Manual ke Riwayat': '\u2713 Save Manual Workout to History',
+        'Durasi tidak dicatat': 'Duration not recorded',
+        'Durasi tidak dicatat pada latihan lampau manual.': 'Duration was not recorded for this manual past workout.',
+        'Belum mendapat XP: sesi harus berlangsung minimal 20 menit.': 'No XP earned yet: sessions must last at least 20 minutes.',
+        'Manajemen Kelelahan:': 'Fatigue Management:',
+        '. Hindari memaksakan failure di setiap set agar pemulihan CNS tetap terjaga.': '. Avoid pushing to failure on every set so CNS recovery stays on track.',
+        'Target Beban Sesi Berikutnya:': 'Next Session Target Loads:',
+        '(Pertahankan)': '(Maintain)',
+        'Pertahankan': 'Maintain',
+        '(Naikkan beban)': '(Increase load)',
+        'Naikkan beban': 'Increase load',
+        '(Turunkan beban)': '(Reduce load)',
+        'Turunkan beban': 'Reduce load',
+        'pertahankan beban dan jangan menambah repetisi': 'keep the same weight and do not add reps',
+        'Fokus Hypertrophy: jaga fase eksentrik (turun) 2-3 detik dan regangan penuh di posisi bawah untuk memaksimalkan ketegangan mekanis.': 'Hypertrophy Focus: keep a 2\u20133 second eccentric (lowering) phase and full stretch at the bottom to maximize mechanical tension.',
+        'Fokus Fat Loss: pertahankan intensitas beban untuk menjaga massa otot dan patuhi timer istirahat agar densitas kalori tetap optimal.': 'Fat Loss Focus: maintain lifting intensity to preserve muscle mass and follow rest timers for optimal calorie density.',
+        'Fokus Strength: fokus pada akselerasi maksimal saat mengangkat beban dan jaga stabilitas core di setiap repetisi.': 'Strength Focus: focus on maximum bar speed during the concentric phase and keep core stability on every rep.',
+        'Fokus Endurance: jaga ritme napas dan tempo konstan untuk meningkatkan toleransi laktat serta kapasitas kerja otot.': 'Endurance Focus: maintain steady breathing and tempo to improve lactate tolerance and muscular work capacity.',
+        'Fokus Athletic Power: utamakan kecepatan gerak puncak; hentikan set segera jika kecepatan dorongan mulai melambat.': 'Athletic Power Focus: prioritize peak movement speed; stop the set as soon as concentric speed slows down.',
+        'Latihan bareng': 'Group workout',
+        'Belum ada agenda latihan bersama.': 'No group workout events yet.',
+        'Buka nutrisi': 'Open Nutrition',
+        'Buka latihan': 'Open Workout',
+        'Buka biometrik': 'Open Biometrics',
+        'Buka jadwal': 'Open Schedule',
+        'Buka profil': 'Open Profile',
+        'Belum memakai gelar (Tekan untuk lihat gelar)': 'No titles equipped (Tap to view titles)',
+        'Pilih Kondisi Cedera (Bisa > 1)...': 'Select Injury Conditions (Multiple)...',
+        '\u2610 Nyeri Bahu': '\u2610 Shoulder Pain',
+        '\u2610 Punggung Bawah': '\u2610 Lower Back',
+        '\u2610 Lutut': '\u2610 Knee',
+        '\u2610 Pergelangan Tangan': '\u2610 Wrist',
+        '\u2610 Siku': '\u2610 Elbow',
+        '\u2610 Leher': '\u2610 Neck',
+        '\u2610 Pergelangan Kaki': '\u2610 Ankle'
+      };
+      Object.keys(__extraEnDict).forEach(k => {
+        translations[k] = __extraEnDict[k];
+        translationsLower[k.toLocaleLowerCase('id')] = __extraEnDict[k];
+      });
       const patterns = [
+        [/^Latihan Manual (?:Hari Ini|Today):\s*(.+?)\s*[\u2014\u2013-]\s*Ketuk Detail$/i, (_, pkg) => `Today\u2019s Manual Workout: ${translations[pkg] || translationsLower[pkg.toLocaleLowerCase('id')] || pkg} \u2014 Tap for Details`],
+        [/^Mengisi jadwal latihan (\d+[-\u2013]\d+) hari memicu peringatan CNS$/, 'Scheduling $1 training days triggers a CNS warning'],
+        [/^(.+?)\s*\u2022\s*Durasi\s+(.+)$/, '$1 \u2022 Duration $2'],
+        [/^Durasi\s+(.+)$/, 'Duration $1'],
+        [/^Durasi sesi:\s*([^.]+)\.\s*Belum mendapat XP:\s*sesi harus berlangsung minimal 20 menit\.$/, 'Session duration: $1. No XP earned yet: sessions must last at least 20 minutes.'],
+        [/^Durasi sesi:\s*(.+)$/, 'Session duration: $1'],
+        [/^Durasi manual:\s*([^.]+)\.(.*)$/, 'Manual duration: $1.$2'],
+        [/^Tanggal:\s*(\d{4}-\d{2}-\d{2})\s*\u2022\s*(\d+)\s*(?:Gerakan|exercises?)(.*)$/i, (_, d, c, rest) => `Date: ${d} \u2022 ${c} Exercises${rest.replace(/Catatan manual tanpa timer/i, 'Manual entry without timer')}`],
+        [/^Tambah gerakan untuk tanggal\s+(\d{4}-\d{2}-\d{2})$/, 'Add exercises for $1'],
+        [/^(.+):\s*baseline baru tercatat\s*\(([\d.,]+)\s*(kg|lbs)\s*\u00d7\s*(\d+)\s*rep\s*@\s*RIR\s*(\d+)\)\.$/, '$1: new baseline recorded ($2 $3 \u00d7 $4 reps @ RIR $5).'],
+        [/^Audit Tujuan \(([^)]+)\):$/, 'Goal Audit ($1):'],
+        [/^(\d+)% set berada di zona repetisi ideal \(([^)]+) rep\) dengan rerata RIR ([\d.]+) \(target RIR (\d+)\)\.$/, '$1% of sets were in the ideal rep zone ($2 reps) with an average RIR of $3 (target RIR $4).'],
+        [/^(?:(\d+) set menyentuh RIR 0 \(failure\) dan )?(\d+) set di bawah target RIR (\d+) pada$/, (_, f, l, r) => `${f ? `${f} set(s) hit RIR 0 (failure) and ` : ''}${l} set(s) below target RIR ${r} on`],
+        [/^\u2022?\s*(.+):\s*terakhir\s*([\d.,]+)\s*(kg|lbs)\s*\u00d7\s*(\d+)\s*rep\s*\u2192\s*sesi berikutnya$/, '\u2022 $1: last $2 $3 \u00d7 $4 reps \u2192 next session'],
+        [/^Saran untuk Set (\d+):$/, 'Advice for Set $1:'],
+        [/^RIR (\d+) terlalu dekat ke failure \(target ([^:]+): RIR (\d+)\)\. Untuk set berikutnya, (.+?)\. (.+)$/, (_, rir, goal, trir, action, focus) => `RIR ${rir} is too close to failure (target ${goal}: RIR ${trir}). For the next set, ${translations[action] || translationsLower[action.toLocaleLowerCase('id')] || action}. ${translations[focus] || translationsLower[focus.toLocaleLowerCase('id')] || focus}`],
+        [/^Beban ([\d.,]+) (kg|lbs) \u2022 (\d+) rep \u2022 target RIR (\d+)$/, 'Weight $1 $2 \u2022 $3 reps \u2022 target RIR $4'],
+        [/^Membuka aplikasi otomatis dihitung sebagai check-in dan memberi (\d+) XP\.$/, 'Opening the app automatically counts as a check-in and awards $1 XP.'],
+        [/^(\d+) Cedera Dipilih$/, (_, n) => `${n} ${n === '1' ? 'Injury' : 'Injuries'} Selected`],
+        [/^(\u2610\s*)(.+)$/, (_, box, label) => `${box}${translations[label] || translationsLower[label.toLocaleLowerCase('id')] || label}`],
         [/^Halo, (.+)$/, 'Hello, $1'],
         [/^(\d+) Log$/, '$1 Entries'],
         [/^Menampilkan ([\d.,]+) dari ([\d.,]+) (sesi|log)$/, (_, shown, total, kind) => `Showing ${shown} of ${total} ${kind === 'sesi' ? 'sessions' : 'entries'}`],

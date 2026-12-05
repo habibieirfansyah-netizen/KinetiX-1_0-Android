@@ -2,7 +2,7 @@
 <html lang="id" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="kinetix-tutorial-api" content="" />
   <title>KinetiX</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEycHgiIGhlaWdodD0iNTEycHgiPgogIDxyZWN0IGlkPSJBcHBfSWNvbl9CYXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgcnk9IjExMiIgZmlsbD0iIzAwMDAwMCIvPgogIDxnIGlkPSJLaW5ldGlYX01vbm9ncmFtX0tYIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNTYsIDI1Nikgc2NhbGUoMC43MCkgdHJhbnNsYXRlKC0zNDMuNiwgLTIyMCkiIGZpbGw9IiNGRkZGRkYiPgogICAgPHBhdGggaWQ9IktfVmVydGljYWxfU3RlbSIgZD0iTSAxMDAuMDAsMTAwLjAwIEwgMTYyLjAwLDEwMC4wMCBMIDE2Mi4wMCwzNDAuMDAgTCAxMDAuMDAsMzQwLjAwIFoiLz4KICAgIDxwYXRoIGlkPSJLX1VwcGVyX0FybSIgZD0iTSAyMzYuMDAsMTAwLjAwIEwgMzEwLjAwLDEwMC4wMCBMIDE2Mi4wMCwyODkuNzQgTCAxNjIuMDAsMTk0Ljg3IFoiLz4KICAgIDxwYXRoIGlkPSJLX0xvd2VyX0xlZyIgZD0iTSAyMTYuNDAsMjIwLjAwIEwgMzEwLjAwLDM0MC4wMCBMIDIzNi4wMCwzNDAuMDAgTCAxNzkuNDAsMjY3LjQ0IFoiLz4KICAgIDxwYXRoIGlkPSJYX0Rvd25fUmlnaHRfVXBwZXIiIGQ9Ik0gMzI2LjAwLDEwMC4wMCBMIDQwMC4wMCwxMDAuMDAgTCA0NDguNjAsMTYyLjMxIEwgNDExLjYwLDIwOS43NCBaIi8+CiAgICA8cGF0aCBpZD0iWF9Eb3duX1JpZ2h0X0xvd2VyIiBkPSJNIDQ2NC42MCwyNzcuNjkgTCA1MDEuNjAsMjMwLjI2IEwgNTg3LjIwLDM0MC4wMCBMIDUxMy4yMCwzNDAuMDAgWiIvPgogICAgPHBhdGggaWQ9IlhfQ29udGludW91c19Gcm9udF9BcnJvdyIgZD0iTSAzMjYuMDAsMzQwLjAwIEwgNDkwLjgxLDEyOC43MSBMIDQ1NC4wMCwxMDAuMDAgTCA1ODcuMjAsMTAwLjAwIEwgNTg3LjIwLDIxNC4wMCBMIDUzMS45MSwxNzAuODggTCA0MDAuMDAsMzQwLjAwIFoiLz4KICA8L2c+Cjwvc3ZnPg==" />
@@ -467,6 +467,10 @@
       flex-direction: column;
       align-items: center;
       gap: 3px;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
     }
     .day-chip.active-train {
       background: var(--accent-soft);
@@ -1160,6 +1164,26 @@ html:has(.tier-pill.is-pro) .tab-view:not(.hidden) > .card,
 html:has(.tier-pill.is-pro) .tab-view:not(.hidden) > .stack > .card {
   animation: none !important;
 }
+
+/* Pangkas blank spot berlebih di bagian bawah setiap menu tab */
+html.kx-ios .app-shell,
+.app-shell {
+  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px) + var(--ios-kb-offset, 0px)) !important;
+}
+
+html.kx-ios .main-content,
+.main-content {
+  padding-bottom: 10px !important;
+}
+
+html.kx-ios .tab-view:not(.hidden) {
+  padding-bottom: 4px !important;
+}
+
+html.kx-ios .ai-fab,
+.ai-fab {
+  bottom: calc(66px + env(safe-area-inset-bottom, 0px)) !important;
+}
 </style>
 <style id="classic-amp-theme" media="not all">
 /* Classic Amp surfaces, type and controls. Screen colours stay constant across metal finishes. */
@@ -1388,12 +1412,74 @@ button,input,textarea,select,option,optgroup {font-family:var(--font-sans)}
 }
 .nav-icon canvas.amp-pixel { display: block !important; width: 15px !important; height: 15px !important; image-rendering: pixelated; }
 .profile-menu-icon canvas.amp-pixel { display: block !important; width: 14px !important; height: 14px !important; image-rendering: pixelated; }
+
+/* Pangkas blank spot berlebih di bagian bawah setiap menu tab */
+html.kx-ios .app-shell,
+.app-shell {
+  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px) + var(--ios-kb-offset, 0px)) !important;
+}
+
+html.kx-ios .main-content,
+.main-content {
+  padding-bottom: 10px !important;
+}
+
+html.kx-ios .tab-view:not(.hidden) {
+  padding-bottom: 4px !important;
+}
+
+html.kx-ios .ai-fab,
+.ai-fab {
+  bottom: calc(66px + env(safe-area-inset-bottom, 0px)) !important;
+}
 </style>
 <style>
 html:not([data-skin="winamp"]) :is(.amp-title,.amp-display,.amp-equalizer,.amp-transport .amp-key,.amp-rail,.amp-sim,.amp-pixel,.amp-theme-picker) {display:none!important}
 html:not([data-skin="winamp"]) .amp-scroll {display:contents}
+
+/* Pangkas blank spot berlebih di bagian bawah setiap menu tab */
+html.kx-ios .app-shell,
+.app-shell {
+  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px) + var(--ios-kb-offset, 0px)) !important;
+}
+
+html.kx-ios .main-content,
+.main-content {
+  padding-bottom: 10px !important;
+}
+
+html.kx-ios .tab-view:not(.hidden) {
+  padding-bottom: 4px !important;
+}
+
+html.kx-ios .ai-fab,
+.ai-fab {
+  bottom: calc(66px + env(safe-area-inset-bottom, 0px)) !important;
+}
 </style>
-<style>dialog.phone-picker{box-sizing:border-box;width:min(92vw,430px);max-height:76dvh;overflow:auto;background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border-subtle);border-radius:var(--radius-card);padding:14px}dialog.phone-picker::backdrop{background:#0009}.phone-picker header{display:flex;align-items:center;justify-content:space-between;gap:8px}.phone-picker input{width:100%;margin:10px 0}.phone-picker .picker-results{display:grid;gap:4px}.phone-picker .option{text-align:left;min-height:44px}.phone-picker small{display:block}.phone-picker [aria-current=true]{outline:2px solid var(--accent);outline-offset:-2px}html[data-skin=winamp] .phone-picker{border-radius:0;box-shadow:var(--amp-raised);background:var(--amp-metal)}#guide-modal [hidden]{display:none!important}</style>
+<style>dialog.phone-picker{box-sizing:border-box;width:min(92vw,430px);max-height:76dvh;overflow:auto;background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border-subtle);border-radius:var(--radius-card);padding:14px}dialog.phone-picker::backdrop{background:#0009}.phone-picker header{display:flex;align-items:center;justify-content:space-between;gap:8px}.phone-picker input{width:100%;margin:10px 0}.phone-picker .picker-results{display:grid;gap:4px}.phone-picker .option{text-align:left;min-height:44px}.phone-picker small{display:block}.phone-picker [aria-current=true]{outline:2px solid var(--accent);outline-offset:-2px}html[data-skin=winamp] .phone-picker{border-radius:0;box-shadow:var(--amp-raised);background:var(--amp-metal)}#guide-modal [hidden]{display:none!important}
+
+
+/* Pangkas blank spot berlebih di bagian bawah setiap menu tab */
+html.kx-ios .app-shell,
+.app-shell {
+  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px) + var(--ios-kb-offset, 0px)) !important;
+}
+
+html.kx-ios .main-content,
+.main-content {
+  padding-bottom: 10px !important;
+}
+
+html.kx-ios .tab-view:not(.hidden) {
+  padding-bottom: 4px !important;
+}
+
+html.kx-ios .ai-fab,
+.ai-fab {
+  bottom: calc(66px + env(safe-area-inset-bottom, 0px)) !important;
+}
+</style>
 <style id="kx-polish">
 /* ===== KinetiX polish v1.2 ===== */
 /* 5. Teks tidak bisa diseleksi / disalin; kolom input tetap bisa */
@@ -1566,7 +1652,25 @@ html[data-skin=winamp] .card-pro{animation:none!important}
 .nw{white-space:nowrap}
 .profile-menu-group+.profile-menu-group,.profile-hero+.profile-menu-group{margin-top:12px}
 
+/* Pangkas blank spot berlebih di bagian bawah setiap menu tab */
+html.kx-ios .app-shell,
+.app-shell {
+  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px) + var(--ios-kb-offset, 0px)) !important;
+}
 
+html.kx-ios .main-content,
+.main-content {
+  padding-bottom: 10px !important;
+}
+
+html.kx-ios .tab-view:not(.hidden) {
+  padding-bottom: 4px !important;
+}
+
+html.kx-ios .ai-fab,
+.ai-fab {
+  bottom: calc(66px + env(safe-area-inset-bottom, 0px)) !important;
+}
 </style>
   <script src="data/i18n.data.js"></script>
   <script src="data/exercises.data.js"></script>
@@ -1594,6 +1698,728 @@ html[data-skin=winamp] .card-pro{animation:none!important}
       } catch (_) {}
     })();
   </script>
+  <!-- Native iOS WebView layout. Keep Android and standalone web styling independent. -->
+  <script>
+    if (window.Capacitor?.getPlatform?.() === 'ios' || location.protocol === 'capacitor:') {
+      document.documentElement.classList.add('kx-ios');
+    }
+  </script>
+  <style id="kx-ios-fit">
+    html.kx-ios {
+      --kx-safe-top: env(safe-area-inset-top, 0px);
+      --kx-safe-bottom: env(safe-area-inset-bottom, 0px);
+      --kx-safe-left: env(safe-area-inset-left, 0px);
+      --kx-safe-right: env(safe-area-inset-right, 0px);
+      scroll-padding-block: calc(var(--topbar-height, 60px) + 8px) calc(84px + var(--kx-safe-bottom));
+    }
+    .kx-ios .app-shell {
+      min-width: 0;
+      min-height: 100dvh;
+      padding-bottom: calc(88px + var(--kx-safe-bottom));
+    }
+    .kx-ios #auth-screen {
+      padding: max(20px, var(--kx-safe-top)) max(16px, var(--kx-safe-right))
+               max(20px, var(--kx-safe-bottom)) max(16px, var(--kx-safe-left)) !important;
+    }
+    html.kx-ios .topbar {
+      padding: calc(8px + var(--kx-safe-top)) max(12px, var(--kx-safe-right))
+               8px max(12px, var(--kx-safe-left)) !important;
+      flex-wrap: wrap;
+    }
+    html.kx-ios .main-content {
+      min-width: 0;
+      padding-inline: max(12px, var(--kx-safe-left)) max(12px, var(--kx-safe-right)) !important;
+    }
+    .kx-ios .bottom-nav {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      padding: 4px max(4px, var(--kx-safe-right)) calc(4px + var(--kx-safe-bottom)) max(4px, var(--kx-safe-left));
+    }
+    .kx-ios .nav-btn {
+      min-width: 0;
+      min-height: 44px;
+      justify-content: center;
+      overflow-wrap: anywhere;
+    }
+    .kx-ios :is(.tab-view, .card, .stack, .stat-box, .input-group, .card-header > *, .modal-sheet) {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .kx-ios :is(.card-header, #wo-stopwatch-bar, .timer-banner, .profile-inline) {
+      flex-wrap: wrap;
+    }
+    .kx-ios .card-header > div:first-child {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+    .kx-ios :is(.card-title, .card-sub, .stat-val, .btn, .input-label, .inline-advice) {
+      overflow-wrap: anywhere;
+    }
+    .kx-ios :is(.btn, .card-header .badge) {
+      max-width: 100%;
+      white-space: normal;
+    }
+    .kx-ios :is(.input-field, .select-field, .set-input) {
+      min-width: 0;
+      max-width: 100%;
+      min-height: 44px;
+      font-size: max(16px, 1rem);
+    }
+    .kx-ios :is(.btn, .check-btn, .phone-picker header button) {
+      min-height: 44px;
+    }
+    .kx-ios :is(.set-header-row, .set-row) {
+      grid-template-columns: 2rem repeat(3, minmax(0, 1fr)) 44px;
+    }
+    .kx-ios .check-btn { width: 44px; }
+    .kx-ios :is(.week-strip, .cal-grid) { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .kx-ios :is(.day-chip, .cal-cell) { min-width: 0; }
+    .kx-ios .modal-backdrop {
+      padding: max(12px, var(--kx-safe-top)) max(12px, var(--kx-safe-right))
+               max(12px, var(--kx-safe-bottom)) max(12px, var(--kx-safe-left));
+    }
+    .kx-ios .modal-sheet {
+      max-height: min(88dvh, calc(100dvh - max(12px, var(--kx-safe-top)) - max(12px, var(--kx-safe-bottom))));
+    }
+    .kx-ios :is(.card, .modal-sheet) :is(canvas, img, video) { max-width: 100%; }
+    @media (max-width: 440px) {
+      .kx-ios .grid-3 {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+      }
+      .kx-ios :is(#auth-screen .grid-2, .grid-3:has(> .input-group), .profile-form-grid) {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+      }
+      .kx-ios #auth-screen .grid-3 > .input-group:last-child,
+      .kx-ios .manual-picker-controls { grid-column: 1 / -1; }
+      .kx-ios .manual-picker-controls { grid-template-columns: minmax(0, 1fr); }
+    }
+    /* A short landscape viewport or focused set field needs room to scroll. */
+    @media (max-height: 500px) {
+      .kx-ios .wo-sticky-timers { position: static; }
+    }
+    .kx-ios #view-workout:has(.set-input:focus, .input-field:focus) .wo-sticky-timers { position: static; }
+  
+/* ============================================================================
+   #MODULE: IOS_17_HIG_PRESENTATION_LAYER (iPhone 14 Pro • 393×852pt)
+   ============================================================================ */
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+  --ios-tap-min: 44px;
+  --ios-kb-offset: 0px;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* 1. Navigasi Topbar & Tab Bar ala iOS Translucent */
+.topbar {
+  background: var(--bg-glass) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 0.5px solid var(--border-subtle);
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px 16px !important;
+}
+
+.topbar .btn,
+.topbar button,
+.card-header .btn,
+.exercise-card-actions .btn {
+  min-height: var(--ios-tap-min);
+  min-width: var(--ios-tap-min);
+  padding-inline: 12px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.bottom-nav {
+  background: var(--bg-glass) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  backdrop-filter: saturate(180%) blur(22px);
+  border-top: 0.5px solid var(--border-subtle);
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)) 8px !important;
+  min-height: calc(56px + env(safe-area-inset-bottom, 0px));
+  z-index: 50;
+}
+
+.nav-btn {
+  min-height: 46px;
+  min-width: 44px;
+  border-radius: 12px;
+  position: relative;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.nav-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+html[data-theme="light"] .nav-btn.active {
+  background: rgba(24, 34, 50, 0.12);
+  color: #10151E;
+}
+
+/* Indikator aktif non-warna (garis kapsul atas + teks tebal) untuk aksesibilitas */
+.nav-btn.active::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  width: 22px;
+  height: 3px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.app-shell {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px) + var(--ios-kb-offset)) !important;
+}
+
+.ai-fab {
+  min-height: 44px;
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  border-radius: 999px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34);
+}
+
+/* 2. Hierarki Visual & Grouped Inset Cards */
+.card, .profile-menu-group {
+  border-radius: 16px;
+  border: 0.5px solid var(--border-subtle);
+}
+
+.btn {
+  min-height: var(--ios-tap-min);
+  border-radius: 12px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  touch-action: manipulation;
+}
+
+.btn-primary {
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+
+/* Focus ring jelas untuk VoiceOver / Keyboard iOS */
+:is(button, input, select, textarea, a, [tabindex]):focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 3. Layar Latihan (Prioritas Utama iPhone 14 Pro) */
+#view-workout .card-header {
+  align-items: flex-start;
+  gap: 10px;
+}
+
+#view-workout .card-header > div {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+#view-workout .card-header h2,
+#view-workout .card-header h3 {
+  overflow-wrap: break-word;
+  word-break: normal;
+  white-space: normal;
+  line-height: 1.3;
+}
+
+.wo-sticky-timers {
+  top: calc(var(--topbar-height, 64px) + 4px);
+  background: var(--bg-glass) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+  border-radius: 16px !important;
+  border: 0.5px solid var(--border-subtle) !important;
+  padding: 10px 12px !important;
+  gap: 8px !important;
+}
+
+#wo-stopwatch-bar,
+#rest-timer-box {
+  min-height: 52px;
+  border-radius: 12px;
+}
+
+#rest-timer-box button {
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: 10px;
+}
+
+/* Baris Set: 16px font mencegah auto-zoom Safari/WKWebView iOS, min-height 44pt tap target */
+.set-header-row {
+  grid-template-columns: 32px repeat(3, minmax(0, 1fr)) 46px;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.set-row {
+  grid-template-columns: 32px repeat(3, minmax(0, 1fr)) 46px;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 14px;
+  scroll-margin-top: 190px;
+  scroll-margin-bottom: 140px;
+}
+
+.set-input {
+  min-height: 44px;
+  font-size: 16px !important;
+  font-weight: 700;
+  padding: 8px 3px;
+  border-radius: 10px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+/* Pembeda tegas nilai kosong vs angka 0 */
+.set-input:placeholder-shown {
+  border-style: dashed;
+  background: var(--bg-surface-2);
+  font-weight: 500;
+}
+
+.set-input:not(:placeholder-shown) {
+  border-style: solid;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.set-input::placeholder {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  opacity: 0.85;
+}
+
+.check-btn {
+  width: 46px;
+  height: 44px;
+  border-radius: 11px;
+  font-size: 16px;
+  font-weight: 800;
+  touch-action: manipulation;
+}
+
+#wo-finish-card {
+  position: sticky;
+  bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  background: var(--bg-glass) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.22);
+}
+
+/* 4. Form, Input Umum & Picker Sheet ala iOS */
+.input-field, .select-field {
+  min-height: 44px;
+  font-size: 16px !important;
+  border-radius: 12px;
+}
+
+.modal-backdrop {
+  align-items: center !important;
+  justify-content: center !important;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px)) 16px !important;
+}
+
+.modal-sheet {
+  border-radius: 22px !important;
+  max-height: 84dvh;
+  margin: auto;
+  padding: 18px 16px !important;
+  position: relative;
+}
+
+.modal-sheet::before {
+  display: none !important;
+}
+
+dialog.phone-picker {
+  width: min(100%, 430px);
+  max-width: 100%;
+  margin: auto auto 0 auto;
+  border: 0.5px solid var(--border-subtle);
+  border-radius: 22px 22px 0 0;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  padding: 12px 16px calc(18px + env(safe-area-inset-bottom, 0px)) 16px;
+  max-height: 86dvh;
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.48);
+}
+
+dialog.phone-picker::backdrop {
+  background: rgba(0, 0, 0, 0.58);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+dialog.phone-picker header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 0.5px solid var(--border-subtle);
+}
+
+dialog.phone-picker header strong {
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  flex: 1 1 auto;
+}
+
+dialog.phone-picker .picker-results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  max-height: 62dvh;
+  padding-top: 4px;
+}
+
+dialog.phone-picker .option {
+  min-height: 46px;
+  justify-content: space-between;
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: 12px;
+}
+
+dialog.phone-picker .option[aria-current="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+
+dialog.phone-picker .option[aria-current="true"]::after {
+  content: "✓";
+  font-weight: 900;
+  color: var(--accent);
+  margin-left: 8px;
+}
+
+/* 5. Dynamic Type & Reduce Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .tab-view:not(.hidden), .modal-sheet, dialog.phone-picker {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* ============================================================================
+   #MODULE: IOS_FINAL_LAYOUT_COMPACTION_AND_CENTERING
+   ============================================================================ */
+html.kx-ios .card-header > div:first-child,
+.card-header > div:first-child {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+}
+
+html.kx-ios .card-pro .card-header,
+html.kx-ios #view-nutrition .card-header,
+html.kx-ios #pro-trend-history-card .card-header,
+html.kx-ios .card-header:has(>#day-type-select),
+html.kx-ios .card-header:has(#btn-fill-sample-bia) {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  margin-bottom: 10px !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+html.kx-ios .card-pro .card-header > div,
+html.kx-ios #view-nutrition .card-header > div,
+html.kx-ios #pro-trend-history-card .card-header > div {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  height: auto !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+}
+
+html.kx-ios #btn-fill-sample-bia,
+html.kx-ios #view-nutrition #day-type-select,
+html.kx-ios #pro-trend-history-card #chart-metric-select {
+  width: 100% !important;
+  flex: 0 0 auto !important;
+}
+
+/* Rapatkan kotak Pro (Kalibrasi True TDEE & Proyeksi Target) */
+html.kx-ios .pro-blur-wrap {
+  min-height: 96px !important;
+  height: auto !important;
+  margin-top: 2px !important;
+}
+
+html.kx-ios .pro-blur-content {
+  min-height: 84px !important;
+  height: auto !important;
+}
+
+html.kx-ios .pro-overlay-cta {
+  position: relative !important;
+  inset: auto !important;
+  padding: 12px 14px !important;
+  gap: 8px !important;
+  border-radius: 12px !important;
+}
+
+html.kx-ios .pro-blur-wrap:has(.pro-overlay-cta) .pro-blur-content {
+  position: absolute !important;
+  inset: 0 !important;
+}
+
+/* Pusatkan semua modal & dialog tepat di tengah layar (center) */
+html.kx-ios .modal-backdrop,
+.modal-backdrop {
+  align-items: center !important;
+  justify-content: center !important;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px)) 16px !important;
+}
+
+html.kx-ios .modal-sheet,
+html.kx-ios .pr-celebration-sheet,
+html.kx-ios .pr-list-sheet {
+  margin: auto !important;
+  align-self: center !important;
+  height: auto !important;
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 32px) !important;
+}
+
+html.kx-ios dialog.phone-picker {
+  inset: 0 !important;
+  margin: auto !important;
+  height: fit-content !important;
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 32px) !important;
+}
+
+/* ============================================================================
+   #MODULE: IOS_VISUAL_POLISH_CENTER_MODALS_AND_COMPACT_CARDS
+   ============================================================================ */
+.modal-backdrop {
+  align-items: center !important;
+  justify-content: center !important;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px)) 16px !important;
+}
+
+.modal-sheet,
+.pr-celebration-sheet,
+.pr-list-sheet {
+  margin: auto !important;
+  align-self: center !important;
+}
+
+.pr-celebration-sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px);
+}
+
+dialog.phone-picker {
+  margin: auto !important;
+  border-radius: 20px !important;
+  width: min(calc(100vw - 32px), 410px) !important;
+  max-height: 78dvh !important;
+  padding: 14px 16px !important;
+}
+
+/* Hilangkan blank spot berlebih di dalam kartu Nutrisi, Biometrik, dan Kartu Pro */
+.card-header {
+  margin-bottom: 8px !important;
+  gap: 8px !important;
+}
+
+.card-pro .card-header {
+  margin-bottom: 6px !important;
+}
+
+.pro-blur-wrap {
+  min-height: 0 !important;
+  margin-top: 4px !important;
+}
+
+.pro-blur-content {
+  min-height: 0 !important;
+}
+
+.pro-overlay-cta {
+  padding: 12px !important;
+  gap: 6px !important;
+}
+
+#view-nutrition .card-header {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+#view-nutrition #day-type-select {
+  width: 100% !important;
+}
+
+#view-biometric .scale-import {
+  margin-top: 6px !important;
+  padding: 12px !important;
+  gap: 8px !important;
+}
+
+/* ============================================================================
+   #MODULE: IOS_TOPBAR_PILL_AND_BOTTOM_SPACE_FIX
+   ============================================================================ */
+html.kx-ios .topbar .tier-pill,
+.topbar button.tier-pill,
+.tier-pill {
+  min-height: 28px !important;
+  height: 28px !important;
+  min-width: 0 !important;
+  padding: 0 11px !important;
+  border-radius: 999px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+html.kx-ios .topbar .sync-pill,
+.sync-pill {
+  min-height: 28px !important;
+  height: 28px !important;
+  padding: 0 10px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+/* Pangkas blank spot berlebih di bagian bawah setiap menu tab */
+html.kx-ios .app-shell,
+.app-shell {
+  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px) + var(--ios-kb-offset, 0px)) !important;
+}
+
+html.kx-ios .main-content,
+.main-content {
+  padding-bottom: 10px !important;
+}
+
+html.kx-ios .tab-view:not(.hidden) {
+  padding-bottom: 4px !important;
+}
+
+html.kx-ios .ai-fab,
+.ai-fab {
+  bottom: calc(66px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* ============================================================================
+   #MODULE: IOS_FINAL_BOTTOM_AND_NUT_HEADER_FIX
+   ============================================================================ */
+html, body {
+  padding-bottom: 0 !important;
+}
+
+html.kx-ios .app-shell,
+.app-shell {
+  min-height: 100dvh !important;
+  padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px) + var(--ios-kb-offset, 0px)) !important;
+}
+
+html.kx-ios .main-content,
+.main-content {
+  padding-bottom: 6px !important;
+}
+
+html.kx-ios .tab-view:not(.hidden),
+.tab-view:not(.hidden) {
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+html.kx-ios .ai-fab,
+.ai-fab {
+  bottom: calc(60px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* Sejajarkan 0 LOG & + Log Tanggal Lain pada kartu Rekap Harian Makanan */
+html.kx-ios #view-nutrition .card-header:has(#nut-history-badge),
+#view-nutrition .card-header:has(#nut-history-badge) {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+}
+
+html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) > div:last-child,
+#view-nutrition .card-header:has(#nut-history-badge) > div:last-child {
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+}
+
+html.kx-ios #nut-history-badge,
+#nut-history-badge {
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+}
+
+html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
+#view-nutrition .card-header:has(#nut-history-badge) .btn {
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+}
+</style>
     <style id="cal-manual-clickable">
       .cal-cell[data-date] { cursor: pointer; pointer-events: auto !important; }
       .cal-cell.planned { background: var(--warning-soft, rgba(234, 179, 8, 0.16)) !important; border-color: var(--warning, #eab308) !important; }
@@ -1661,13 +2487,22 @@ html[data-skin=winamp] .card-pro{animation:none!important}
         top: 0px !important;
         z-index: 25 !important;
         margin-top: 0 !important;
-        padding-top: 6px !important;
-        padding-bottom: 6px !important;
-        background: var(--bg-app, var(--bg-primary, #0b0f17)) !important;
-        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+        padding: 12px !important;
+        border-radius: var(--radius-card, 16px) !important;
+        border: 1px solid var(--border-subtle) !important;
+        background: var(--bg-surface) !important;
+        color: var(--text-primary) !important;
+        box-shadow: var(--shadow-card) !important;
       }
-
-      /* 2. Penguncian scroll latar belakang saat popup/modal terbuka */
+      html[data-skin=winamp] #wo-sticky-timers,
+      html[data-skin=winamp] .wo-sticky-timers {
+        border-radius: 0 !important;
+        background: var(--amp-metal, var(--bg-surface)) !important;
+      }
+      #wo-locked-banner {
+        color: var(--text-primary) !important;
+      }
+/* 2. Penguncian scroll latar belakang saat popup/modal terbuka */
       html.kinetix-modal-open,
       body.kinetix-modal-open,
       body.kinetix-modal-open #main-app,
@@ -1724,6 +2559,104 @@ html[data-skin=winamp] .card-pro{animation:none!important}
         margin-bottom: 0 !important;
       }
     </style>
+
+<style id="kinetix-ui-polish-v2">
+  /* 1. Semua dropdown PhonePicker: teks rata kiri, centang di kanan dalam 1 baris */
+  dialog.phone-picker .option {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    text-align: left !important;
+    min-height: 46px !important;
+    padding: 10px 14px !important;
+    line-height: 1.3 !important;
+  }
+  dialog.phone-picker .option .picker-opt-body {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 2px !important;
+    text-align: left !important;
+  }
+  dialog.phone-picker .option .picker-opt-label {
+    display: block !important;
+    width: 100% !important;
+    text-align: left !important;
+    overflow-wrap: anywhere !important;
+  }
+  dialog.phone-picker .option[aria-current="true"]::after {
+    content: "\2713" !important;
+    flex: none !important;
+    margin-left: auto !important;
+    font-weight: 900 !important;
+    font-size: 15px !important;
+    line-height: 1 !important;
+    color: var(--accent) !important;
+  }
+
+  /* 2. Dropdown Filter Keamanan Cedera: seragam rata kiri + centang kanan, merah saat dipilih */
+  dialog.phone-picker .option.injury-multi-opt {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    text-align: left !important;
+  }
+  dialog.phone-picker .option.injury-multi-opt span {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    display: block !important;
+    text-align: left !important;
+    line-height: 1.3 !important;
+  }
+  dialog.phone-picker .option.injury-multi-opt[aria-current="true"] {
+    border-color: var(--danger) !important;
+    color: var(--danger) !important;
+    background: rgba(239, 68, 68, 0.10) !important;
+    font-weight: 700 !important;
+  }
+  dialog.phone-picker .option.injury-multi-opt[aria-current="true"]::after {
+    color: var(--danger) !important;
+  }
+
+  /* 3. Pro Card Overlay: tinggi otomatis mengikuti konten agar teks & tombol tidak terpotong */
+  .pro-blur-wrap {
+    position: relative !important;
+    overflow: hidden !important;
+    border-radius: 14px !important;
+    min-height: 104px !important;
+    height: auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin-top: 4px !important;
+  }
+  .pro-blur-wrap:has(.pro-overlay-cta) .pro-blur-content {
+    position: absolute !important;
+    inset: 0 !important;
+    min-height: 100% !important;
+    height: 100% !important;
+  }
+  .pro-overlay-cta {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    min-height: 104px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding: 14px 16px !important;
+    gap: 8px !important;
+    box-sizing: border-box !important;
+    line-height: 1.35 !important;
+  }
+</style>
 </head>
 <body>
 
@@ -1823,6 +2756,9 @@ html[data-skin=winamp] .card-pro{animation:none!important}
         <!-- Notifikasi Pembaruan Biometrik >= 30 Hari -->
         <div id="home-bio-30d-alert" class="hidden" style="background:var(--warning-soft); border:1px solid var(--warning); border-radius:14px; padding:11px 13px; font-size:12px;"></div>
 
+        <!-- Notifikasi Tinggi & Berat Badan Belum Diisi -->
+        <div id="home-missing-hw-alert" class="hidden" style="background:var(--warning-soft); border:1px solid var(--warning); border-radius:14px; padding:11px 13px; font-size:12px;"></div>
+
         <div class="card">
           <div class="card-header">
             <div>
@@ -1874,11 +2810,8 @@ html[data-skin=winamp] .card-pro{animation:none!important}
 
         <!-- Jadwal Mingguan -->
         <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">Jadwal Latihan</div>
-              <div class="card-sub" id="schedule-card-sub">Mengisi jadwal latihan 6-7 hari memicu peringatan CNS</div>
-            </div>
+          <div class="card-header" style="margin-bottom:4px;">
+            <div class="card-title">Jadwal Latihan</div>
             <select id="freq-select" class="select-field" style="width:auto; min-width:178px; max-width:62%; padding:6px 28px 6px 10px; font-weight:700; font-size:13px !important; color:var(--text-primary) !important; -webkit-text-fill-color:var(--text-primary) !important; opacity:1 !important;" onchange="ScheduleEngine.requestFrequencyChange(this.value)">
               <option value="manual" selected>Manual (Pilih di Kalender)</option>
               <option value="2">2x / Minggu</option>
@@ -1889,6 +2822,7 @@ html[data-skin=winamp] .card-pro{animation:none!important}
               <option value="7">7x / Minggu</option>
             </select>
           </div>
+          <div class="card-sub" id="schedule-card-sub" style="margin-bottom:10px; line-height:1.45;">Ketuk hari untuk ganti aktif/istirahat dan tahan hari untuk melihat gerakannya. 6–7 hari memicu peringatan CNS.</div>
           <div id="manual-medical-advisory" class="hidden" style="background:var(--bg-surface-2); border:1px solid var(--border-subtle); border-radius:12px; padding:10px 12px; margin-bottom:10px; font-size:12px; color:var(--text-secondary); line-height:1.45;">
             🩺 <strong>Saran Mode Manual:</strong> Disarankan berkonsultasi dengan <strong>tenaga medis / personal trainer</strong> agar struktur latihan, beban, dan pemulihan tetap sesuai dengan tujuan Anda.
           </div>
@@ -2224,7 +3158,7 @@ html[data-skin=winamp] .card-pro{animation:none!important}
             </div>
             <div class="input-group">
               <label class="input-label">Kelipatan Beban Alat</label>
-              <select id="set-increment" class="select-field" onchange="SettingsEngine.update('increment', parseFloat(this.value))"></select>
+              <select id="set-increment" aria-label="Kelipatan Beban Alat" class="select-field" onchange="SettingsEngine.update('increment', parseFloat(this.value))"><option value="1.25">1.25 kg</option><option value="2.5" selected>2.5 kg</option><option value="5">5 kg</option></select>
             </div>
           </div>
 
@@ -2618,7 +3552,7 @@ html[data-skin=winamp] .card-pro{animation:none!important}
         <div class="card profile-detail-content hidden" data-profile-content="calendar">
           <div class="card-header"><div><span class="badge badge-info">KALENDER OLAHRAGA</span><div class="card-title" style="margin-top:5px;">Rencana latihan bersama</div><div class="card-sub">Agenda dan reminder lokal. Belum sinkron ke kalender Android atau teman.</div></div></div>
           <div class="profile-form-grid">
-            <div class="input-group"><label class="input-label" for="group-event-title">Nama agenda</label><input id="group-event-title" class="input-field" maxlength="60" value="Latihan bareng" /></div>
+            <div class="input-group"><label class="input-label" for="group-event-title">Nama agenda</label><input id="group-event-title" class="input-field" maxlength="60" value="Latihan bareng" data-en-default="Group workout" data-en-default="Group workout" /></div>
             <div class="input-group"><label class="input-label" for="group-event-date">Tanggal</label><input id="group-event-date" class="input-field" type="date" /></div>
             <div class="input-group"><label class="input-label" for="group-event-time">Waktu</label><input id="group-event-time" class="input-field" type="time" value="18:00" /></div>
             <div class="input-group"><label class="input-label" for="group-event-friend">Teman demo</label><select id="group-event-friend" class="select-field"></select></div>
@@ -2670,13 +3604,13 @@ html[data-skin=winamp] .card-pro{animation:none!important}
     </main>
 
     <!-- FLOATING AI COACH BUTTON -->
-    <button type="button" class="ai-fab" id="ai-fab-btn" onclick="AiCoach.open()">
+    <button type="button" class="ai-fab" id="ai-fab-btn" aria-label="Buka AI Coach" onclick="AiCoach.open()">
       <span>✨</span>
       <span>AI Coach</span>
     </button>
 
     <!-- BOTTOM NAVIGATION BAR -->
-    <nav class="bottom-nav">
+    <nav class="bottom-nav" role="tablist" aria-label="Navigasi Utama">
       <button type="button" class="nav-btn active" data-tab="home" onclick="App.switchTab('home')">
         <span class="nav-icon">🏠</span><span>Beranda</span>
       </button>
@@ -3675,7 +4609,7 @@ const EXERCISE_ALIASES = {"barbell_flat_bench_press": "Flat Barbell Bench Press"
         if (missing.length) {
           DecisionModal.open(
             'Data Wajib Belum Lengkap',
-            `<p>Silakan lengkapi data wajib berikut sebelum melanjutkan: <strong>${missing.join(', ')}</strong>.</p><p style="margin-top:6px;">Tinggi dan berat badan boleh dikosongkan sekarang lalu diisi di tab <strong>Biometrik</strong>.</p>`,
+            `<p>Silakan lengkapi data wajib berikut sebelum melanjutkan: <strong>${escapeHTMLText(missing.join(', '))}</strong>.</p><p style="margin-top:6px;">Tinggi dan berat badan boleh dikosongkan sekarang lalu diisi di tab <strong>Biometrik</strong>.</p>`,
             [{ label: 'Lengkapi Sekarang', cls: 'btn-primary' }]
           );
           return;
@@ -4229,9 +5163,9 @@ const QuestEngine = {
 /* end scale & quest features */
     const BiometricEngine = {
       getAgeFromDob(dobStr) {
-        if (!dobStr) return 28;
+        if (!dobStr) return null;
         const b = new Date(dobStr + 'T00:00:00');
-        if (isNaN(b.getTime())) return 28;
+        if (isNaN(b.getTime())) return null;
         const now = TimeEngine.now;
         let age = now.getFullYear() - b.getFullYear();
         const m = now.getMonth() - b.getMonth();
@@ -4480,7 +5414,7 @@ const QuestEngine = {
         const previousEquipment = u.equipment || 'gym';
         u.equipment = document.getElementById('bio-equip').value;
         if (u.equipment !== previousEquipment) WorkoutEngine.activeSession = null;
-        u.heightCm = parseFloat(document.getElementById('bio-height').value) || 172;
+        const hVal = parseFloat(document.getElementById('bio-height').value); u.heightCm = (!isNaN(hVal) && hVal > 0) ? hVal : null;
         const w = parseFloat(document.getElementById('bio-weight').value);
         if (!isNaN(w) && w > 0) u.weightKg = UnitHelper.toKg(w);
 
@@ -5099,7 +6033,16 @@ const QuestEngine = {
         const freq = parseInt(val) || 4;
         if (freq >= 6) {
           this._promptSixSevenWarning(freq, () => this.applyFrequency(freq), () => {
-            document.getElementById('freq-select').value = State.schedule.isManualMode ? 'manual' : String(State.schedule.freqPerWeek || 'manual');
+            const _freqEl = document.getElementById('freq-select');
+        if (_freqEl) {
+          const targetVal = State.schedule.isManualMode ? 'manual' : (State.schedule.freqPerWeek ? String(State.schedule.freqPerWeek) : 'manual');
+          _freqEl.value = targetVal;
+          const optIdx = [..._freqEl.options].findIndex(o => o.value === targetVal);
+          if (optIdx >= 0) {
+            _freqEl.selectedIndex = optIdx;
+            [..._freqEl.options].forEach((o, idx) => { o.selected = (idx === optIdx); });
+          }
+        }
           });
         } else {
           this.applyFrequency(freq);
@@ -5115,7 +6058,7 @@ const QuestEngine = {
         ScheduleEngine._calDirty = true;
         if (typeof App !== 'undefined') {
           if (typeof App.markTabDirty === 'function') { App.markTabDirty('home'); App.markTabDirty('workout'); }
-          else if (App._dirtyTabs && typeof App._dirtyTabs === 'object') { App._dirtyTabs.home = true; App._dirtyTabs.workout = true; }
+          else if (App._tabDirty && typeof App._tabDirty === 'object') { App._tabDirty.home = true; App._tabDirty.workout = true; }
         }
         SyncEngine.markDirty();
         App._refreshScheduleFast();
@@ -5169,7 +6112,7 @@ const QuestEngine = {
       },
 
       handleTodayButton() {
-        if (State.schedule.isManualMode) { const t = TimeEngine.getTodayStr(); if (ManualScheduleController.getEntry(t)) ManualScheduleController.openSavedDetail(t); else ManualScheduleController.openDayPicker(t); return; }
+        if (State.schedule.isManualMode) { const t = TimeEngine.getTodayStr(); if (State.schedule.completedDates?.[t]) { WorkoutEngine.openCompletedHistory(t); return; } if (ManualScheduleController.getEntry(t)) ManualScheduleController.openSavedDetail(t); else ManualScheduleController.openDayPicker(t); return; }
         const todayStr = TimeEngine.getTodayStr();
         const dow = TimeEngine.now.getDay();
         const session = WorkoutEngine.activeSession;
@@ -5307,14 +6250,23 @@ const QuestEngine = {
       },
 
       render() {
-        document.getElementById('freq-select').value = State.schedule.isManualMode ? 'manual' : String(State.schedule.freqPerWeek || 'manual');
+        const _freqEl = document.getElementById('freq-select');
+        if (_freqEl) {
+          const targetVal = State.schedule.isManualMode ? 'manual' : (State.schedule.freqPerWeek ? String(State.schedule.freqPerWeek) : 'manual');
+          _freqEl.value = targetVal;
+          const optIdx = [..._freqEl.options].findIndex(o => o.value === targetVal);
+          if (optIdx >= 0) {
+            _freqEl.selectedIndex = optIdx;
+            [..._freqEl.options].forEach((o, idx) => { o.selected = (idx === optIdx); });
+          }
+        }
         this._renderSixSevenInlineWarning();
 
         const subEl = document.getElementById('schedule-card-sub');
         if (subEl) {
           subEl.textContent = State.schedule.isManualMode
             ? 'Mengisi jadwal latihan 6-7 hari memicu peringatan CNS'
-            : 'Ketuk hari untuk ganti aktif/istirahat. 6–7 hari memicu peringatan CNS.';
+            : 'Ketuk hari untuk ganti aktif/istirahat dan tahan hari untuk melihat gerakannya. 6–7 hari memicu peringatan CNS.';
         }
         const advEl = document.getElementById('manual-medical-advisory');
         if (advEl) advEl.classList.toggle('hidden', !State.schedule.isManualMode);
@@ -5356,11 +6308,105 @@ const QuestEngine = {
           strip.classList.remove('hidden');
           strip.style.display = '';
         }
+        if (!this.previewDayPlan) {
+          this.previewDayPlan = (dayIdx) => {
+            const sorted = [...State.schedule.activeDays].sort((a, b) => a - b);
+            const slotIdx = sorted.indexOf(dayIdx);
+            const dayName = (Array.isArray(DAY_FULL) && DAY_FULL[dayIdx]) || (Array.isArray(DAY_NAMES) && DAY_NAMES[dayIdx]) || `Hari ${dayIdx}`;
+            if (slotIdx < 0) {
+              DecisionModal.open(
+                `${dayName} • REST (Hari Istirahat)`,
+                '<p>Hari ini dijadwalkan sebagai <strong>hari istirahat (Rest Day)</strong> untuk pemulihan otot dan sistem saraf pusat (CNS).</p><p style="margin-top:6px; color:var(--text-secondary);">Ketuk singkat hari ini jika ingin mengubahnya menjadi hari latihan.</p>',
+                [{ label: 'Tutup', cls: 'btn-primary', onClick: () => {} }]
+              );
+              return;
+            }
+            const plan = this.getSplitPlanForSlot(slotIdx);
+            const rawIds = WorkoutEngine.getExercisesForBodyPart(plan.bodyPart);
+            const equipLabel = { gym: 'Gym Lengkap', dumbbell: 'Dumbbell', bodyweight: 'Bodyweight' }[State.user?.equipment] || (State.user?.equipment || 'Gym');
+            const usedIds = new Set();
+            const itemsHtml = rawIds.map((id, idx) => {
+              const resolved = WorkoutEngine._resolveExercise(id, plan.bodyPart, usedIds);
+              if (resolved?.meta?.id) usedIds.add(resolved.meta.id);
+              const meta = resolved?.meta || EXERCISE_MAP.get(id) || { id, name: id, muscle: '' };
+              const subNote = resolved?.substitutedFrom
+                ? `<div style="font-size:10px; color:var(--warning); margin-top:2px;">Disesuaikan dari ${escapeHTMLText(resolved.substitutedFrom)} (${resolved.substitutionReason === 'injury' ? 'proteksi cedera' : 'alat'})</div>`
+                : '';
+              return `<div style="display:flex; align-items:flex-start; gap:8px; padding:8px 10px; border:1px solid var(--border-subtle); border-radius:10px; background:var(--bg-surface-2);">
+                <span class="badge badge-info" style="flex-shrink:0; margin-top:1px;">${idx + 1}</span>
+                <div style="min-width:0; flex:1;">
+                  <div style="font-weight:700; font-size:12px;">${escapeHTMLText(meta.name)}</div>
+                  <div style="font-size:10px; color:var(--text-secondary); margin-top:1px;">${escapeHTMLText(meta.muscle || plan.bodyPart.toUpperCase())} • 3 Set</div>
+                  ${subNote}
+                </div>
+              </div>`;
+            }).join('');
+
+            DecisionModal.open(
+              `${dayName} • ${plan.code}`,
+              `<div style="font-size:12px; font-weight:700; margin-bottom:2px;">${escapeHTMLText(plan.title)}</div>
+               <div style="font-size:11px; color:var(--text-secondary); margin-bottom:10px;">Daftar gerakan otomatis sesuai profil alat (<strong>${escapeHTMLText(equipLabel)}</strong>):</div>
+               <div style="display:flex; flex-direction:column; gap:6px; max-height:240px; overflow-y:auto;">${itemsHtml}</div>`,
+              [{ label: 'Tutup', cls: 'btn-primary', onClick: () => {} }]
+            );
+          };
+        }
+
         if (!strip._delegated) {
           strip._delegated = true;
+          let pressTimer = null;
+          let longPressed = false;
+          let pressDay = null;
+          let startX = 0;
+          let startY = 0;
+
+          const clearPress = () => {
+            if (pressTimer) {
+              clearTimeout(pressTimer);
+              pressTimer = null;
+            }
+          };
+
+          strip.onpointerdown = (e) => {
+            const chip = e.target.closest('.day-chip');
+            if (!chip) return;
+            const d = Number(chip.dataset.day);
+            if (!Number.isInteger(d)) return;
+            clearPress();
+            longPressed = false;
+            pressDay = d;
+            startX = e.clientX || 0;
+            startY = e.clientY || 0;
+            pressTimer = setTimeout(() => {
+              pressTimer = null;
+              longPressed = true;
+              if (navigator.vibrate) { try { navigator.vibrate(18); } catch (_) {} }
+              this.previewDayPlan(d);
+            }, 430);
+          };
+
+          strip.onpointermove = (e) => {
+            if (!pressTimer) return;
+            if (Math.abs((e.clientX || 0) - startX) > 10 || Math.abs((e.clientY || 0) - startY) > 10) {
+              clearPress();
+            }
+          };
+
+          strip.onpointerup = () => clearPress();
+          strip.onpointercancel = () => clearPress();
+          strip.oncontextmenu = (e) => {
+            if (e.target.closest('.day-chip')) e.preventDefault();
+          };
+
           strip.onclick = (e) => {
             const chip = e.target.closest('.day-chip');
             if (!chip) return;
+            if (longPressed) {
+              longPressed = false;
+              e.preventDefault();
+              e.stopPropagation();
+              return;
+            }
             const d = Number(chip.dataset.day);
             if (Number.isInteger(d)) this.toggleDay(d);
           };
@@ -5392,7 +6438,7 @@ const QuestEngine = {
         ScheduleEngine._calDirty = true;
         if (typeof App !== 'undefined') {
           if (typeof App.markTabDirty === 'function') { App.markTabDirty('home'); App.markTabDirty('workout'); }
-          else if (App._dirtyTabs && typeof App._dirtyTabs === 'object') { App._dirtyTabs.home = true; App._dirtyTabs.workout = true; }
+          else if (App._tabDirty && typeof App._tabDirty === 'object') { App._tabDirty.home = true; App._tabDirty.workout = true; }
         }
           return;
         }
@@ -5404,7 +6450,7 @@ const QuestEngine = {
           this.calMonth = now.getMonth();
         }
         const completedKeys = Object.keys(State.schedule.completedDates || {});
-        const activeSessKey = WorkoutEngine.activeSession && !WorkoutEngine.activeSession.readOnly ? WorkoutEngine.activeSession.dateStr : '';
+        const activeSessKey = WorkoutEngine.isSessionStarted() ? `${WorkoutEngine.activeSession.dateStr}:1` : '';
         const manualRev = State.schedule._manualRev || 0; const cacheKey = `${this.calYear}-${this.calMonth}|${TimeEngine.getTodayStr()}|${State.isPro ? 1 : 0}|${State.schedule.isManualMode ? 1 : 0}|${State.schedule.activeDays.join(',')}|${manualRev}|${activeSessKey}|${completedKeys.length}|${completedKeys[completedKeys.length - 1] || ''}`;
         if (!force && !this._calDirty && this._calCacheKey === cacheKey && grid.children.length > 0) {
           return;
@@ -5475,7 +6521,7 @@ const QuestEngine = {
           const dateStr = `${ymPrefix}${String(day).padStart(2, '0')}`;
           const dow = (firstDay + day - 1) % 7;
           const completed = State.schedule.completedDates[dateStr];
-          const activeSession = WorkoutEngine.activeSession && !WorkoutEngine.activeSession.readOnly && WorkoutEngine.activeSession.dateStr === dateStr
+          const activeSession = WorkoutEngine.isSessionStarted() && WorkoutEngine.activeSession.dateStr === dateStr
             ? WorkoutEngine.activeSession
             : null;
           const isManualMode = Boolean(State.schedule.isManualMode);
@@ -5788,7 +6834,7 @@ const QuestEngine = {
           ScheduleEngine._calDirty = true;
           if (typeof App !== 'undefined') {
             if (typeof App.markTabDirty === 'function') { App.markTabDirty('home'); App.markTabDirty('workout'); }
-            else if (App._dirtyTabs && typeof App._dirtyTabs === 'object') { App._dirtyTabs.home = true; App._dirtyTabs.workout = true; }
+            else if (App._tabDirty && typeof App._tabDirty === 'object') { App._tabDirty.home = true; App._tabDirty.workout = true; }
           }
           App._refreshScheduleFast();
         };
@@ -5810,7 +6856,7 @@ const QuestEngine = {
         ScheduleEngine._calDirty = true;
         if (typeof App !== 'undefined') {
           if (typeof App.markTabDirty === 'function') { App.markTabDirty('home'); App.markTabDirty('workout'); }
-          else if (App._dirtyTabs && typeof App._dirtyTabs === 'object') { App._dirtyTabs.home = true; App._dirtyTabs.workout = true; }
+          else if (App._tabDirty && typeof App._tabDirty === 'object') { App._tabDirty.home = true; App._tabDirty.workout = true; }
         }
         App._refreshScheduleFast();
       },
@@ -6237,14 +7283,19 @@ const QuestEngine = {
         );
       },
 
-      _resolveExercise(exId, targetBodyPart) {
+      _resolveExercise(exId, targetBodyPart, usedIds = null) {
         const base = EXERCISE_MAP.get(exId) || EXERCISE_DB[0];
         const equipment = State.user.equipment || 'gym';
         const userInj = State.user.injuries || [];
-        const supportsEquipment = exercise => (exercise.equipment || ['gym']).includes(equipment);
+        const supportsEquipment = exercise => {
+          const eq = exercise.equipment || ['gym'];
+          if (equipment === 'gym') return true;
+          return eq.includes(equipment);
+        };
         const matchesBodyPart = exercise => !targetBodyPart || targetBodyPart === 'full' ||
           (targetBodyPart === 'upper' ? ['push', 'pull'].includes(exercise.bodyPart) : exercise.bodyPart === targetBodyPart);
         const injuryConflict = exercise => Boolean(exercise?.contraindications?.some(c => userInj.includes(c)));
+        const isNotDuplicate = exercise => !usedIds || !usedIds.has(exercise.id);
         const getConflictReasons = exercise => {
           const reasons = [];
           if (!exercise) return ['unavailable'];
@@ -6254,21 +7305,24 @@ const QuestEngine = {
           return reasons;
         };
         const isSafe = exercise => Boolean(exercise) && supportsEquipment(exercise) && matchesBodyPart(exercise) &&
-          !injuryConflict(exercise);
+          !injuryConflict(exercise) && isNotDuplicate(exercise);
 
         const mappedId = base.equipmentVariants?.[equipment];
-        const requested = (mappedId && EXERCISE_MAP.get(mappedId)) || (supportsEquipment(base) ? base : null);
+        const mappedCandidate = mappedId ? EXERCISE_MAP.get(mappedId) : null;
+        const validMapped = mappedCandidate && matchesBodyPart(mappedCandidate) ? mappedCandidate : null;
+        const requested = validMapped || (supportsEquipment(base) ? base : null);
 
         if (isSafe(requested)) {
           return { meta: requested, substitutedFrom: null, substitutionReason: null, unresolved: false, conflictReasons: [], matchedInjuries: [] };
         }
 
-        const primaryRef = requested || base;
-        const injuryTriggered = injuryConflict(primaryRef) || injuryConflict(base);
+        const primaryRef = base;
+        const injuryTriggered = injuryConflict(base) || (requested ? injuryConflict(requested) : false);
         const altId = (requested && requested.alternativeId) || base.alternativeId;
         const altBase = altId && EXERCISE_MAP.get(altId);
         const mappedAltId = altBase?.equipmentVariants?.[equipment];
-        const alt = (mappedAltId && EXERCISE_MAP.get(mappedAltId)) || altBase;
+        const altCandidate = mappedAltId ? EXERCISE_MAP.get(mappedAltId) : null;
+        const alt = (altCandidate && matchesBodyPart(altCandidate) ? altCandidate : null) || altBase;
         if (isSafe(alt)) {
           return {
             meta: alt,
@@ -6281,6 +7335,20 @@ const QuestEngine = {
         }
 
         const preferredBodyPart = targetBodyPart && targetBodyPart !== 'full' ? targetBodyPart : primaryRef.bodyPart;
+        const baseMuscle = (primaryRef.muscle || '').split('•')[0].trim().toLowerCase();
+        const sameMuscle = EXERCISE_DB.find(e => e.id !== primaryRef.id && e.bodyPart === preferredBodyPart &&
+          (e.muscle || '').split('•')[0].trim().toLowerCase() === baseMuscle && isSafe(e));
+        if (sameMuscle) {
+          return {
+            meta: sameMuscle,
+            substitutedFrom: primaryRef.name,
+            substitutionReason: injuryTriggered ? 'injury' : 'equipment',
+            unresolved: false,
+            conflictReasons: [],
+            matchedInjuries: []
+          };
+        }
+
         const samePart = EXERCISE_DB.find(e => e.id !== primaryRef.id && e.bodyPart === preferredBodyPart && isSafe(e));
         if (samePart) {
           return {
@@ -6330,8 +7398,10 @@ const QuestEngine = {
       openCustomSplit(code, title, rawIds, dateStr, isExtraRestOverride, bodyPart = 'full') {
         const gp = BiometricEngine.getGoalProfile();
         const penalty = Boolean(State.schedule.restDayPenaltyFlag || isExtraRestOverride);
+        const usedIds = new Set();
         const exercises = rawIds.map(id => {
-          const resolved = this._resolveExercise(id, bodyPart);
+          const resolved = this._resolveExercise(id, bodyPart, usedIds);
+          if (resolved?.meta?.id) usedIds.add(resolved.meta.id);
           const ex = resolved.meta;
           return {
             exId: ex.id,
@@ -6360,6 +7430,7 @@ const QuestEngine = {
           durationSec: 0,
           penaltyApplied: penalty,
           manualSession: false,
+          started: false,
           exercises
         };
 
@@ -6390,7 +7461,17 @@ const QuestEngine = {
         return this.stopwatchRunning;
       },
 
-      startManualSession(dateStr) {
+      isSessionStarted(session = this.activeSession) {
+        if (!session || session.readOnly) return false;
+        if (session.manualSession) return true;
+        if (session.started) return true;
+        if (this.stopwatchRunning && this.activeSession === session) return true;
+        if ((session.durationSec || 0) > 0) return true;
+        if (Array.isArray(session.exercises) && session.exercises.some(ex => Array.isArray(ex.sets) && ex.sets.some(s => s.done))) return true;
+        return false;
+      },
+
+      startManualSession(dateStr, confirmed = false) {
         if (!dateStr || dateStr >= TimeEngine.getTodayStr() || State.schedule.completedDates[dateStr]) return;
         if (!State.isPro) {
           DecisionModal.open(
@@ -6403,6 +7484,29 @@ const QuestEngine = {
           );
           return;
         }
+        if (!confirmed) {
+          const [yy, mm, dd] = String(dateStr).split('-').map(Number);
+          const readableDate = (yy && mm && dd && Array.isArray(MONTH_NAMES) && MONTH_NAMES[mm - 1])
+            ? `${dd} ${MONTH_NAMES[mm - 1]} ${yy}`
+            : dateStr;
+          DecisionModal.open(
+            'Isi Catatan Latihan Manual?',
+            `<p>Anda memilih tanggal <strong>${readableDate}</strong>. Lanjutkan masuk ke menu latihan untuk mengisi catatan latihan manual pada tanggal ini?</p>`,
+            [
+              {
+                label: 'Ya, Lanjut Isi Manual',
+                cls: 'btn-primary',
+                onClick: () => this.startManualSession(dateStr, true)
+              },
+              {
+                label: 'Batal',
+                cls: 'btn-secondary',
+                onClick: () => {}
+              }
+            ]
+          );
+          return;
+        }
         this.resetStopwatchManual();
         TimerEngine.stopSilent();
         this.activeSession = {
@@ -6411,12 +7515,17 @@ const QuestEngine = {
           splitTitle: 'Latihan Manual',
           bodyPart: 'full',
           manualSession: true,
+          started: true,
           readOnly: false,
           isExtraRestSession: false,
           durationSec: 0,
           penaltyApplied: false,
           exercises: []
         };
+        if (typeof ScheduleEngine !== 'undefined') {
+          ScheduleEngine._calDirty = true;
+          ScheduleEngine.renderCalendar();
+        }
         App.switchTab('workout');
         this.render();
       },
@@ -6704,6 +7813,7 @@ const QuestEngine = {
           clearInterval(this.stopwatchInterval);
           this.stopwatchRunning = false;
         } else {
+          this.activeSession.started = true;
           this.stopwatchRunning = true;
           this.stopwatchInterval = setInterval(() => {
             if (this.stopwatchRunning && this.activeSession && !this.activeSession.readOnly) {
@@ -6713,6 +7823,10 @@ const QuestEngine = {
           }, 1000);
         }
         this.updateStopwatchUI();
+        if (typeof ScheduleEngine !== 'undefined') {
+          ScheduleEngine._calDirty = true;
+          ScheduleEngine.renderCalendar();
+        }
       },
 
       updateStopwatchUI() {
@@ -7259,13 +8373,13 @@ const QuestEngine = {
             setsHtml += `
               <div class="set-row ${isLocked ? 'locked' : ''} ${st.done ? 'done-row' : ''}">
                 <div style="text-align:center; font-weight:800; font-size:12px;">${setIdx + 1}${st.isExtra ? '+' : ''}</div>
-                <input type="number" min="0" step="0.5" placeholder="-" aria-label="Beban set ${setIdx + 1} (${State.settings.unit})" class="set-input tabular" value="${valW}" ${isLocked || s.readOnly || st.done ? 'disabled' : ''}
+                <input type="number" min="0" step="0.5" inputmode="decimal" placeholder="Kosong" data-empty="${valW === '' ? '1' : '0'}" aria-label="Set ${setIdx + 1} Beban (${State.settings.unit}) (${State.settings.unit})" class="set-input tabular" value="${valW}" ${isLocked || s.readOnly || st.done ? 'disabled' : ''}
                   onfocus="WorkoutEngine.markSetInputTouched(${exIdx}, ${setIdx}, 'w', this)" oninput="WorkoutEngine.updateSetInput(${exIdx}, ${setIdx}, 'w', this.value)" />
-                <input type="number" min="1" max="100" step="1" placeholder="-" aria-label="Repetisi set ${setIdx + 1}" class="set-input tabular" value="${valR}" ${isLocked || s.readOnly || st.done ? 'disabled' : ''}
+                <input type="number" min="1" max="100" step="1" inputmode="numeric" placeholder="Kosong" data-empty="${valR === '' ? '1' : '0'}" aria-label="Set ${setIdx + 1} Repetisi" class="set-input tabular" value="${valR}" ${isLocked || s.readOnly || st.done ? 'disabled' : ''}
                   onfocus="WorkoutEngine.markSetInputTouched(${exIdx}, ${setIdx}, 'r', this)" oninput="WorkoutEngine.updateSetInput(${exIdx}, ${setIdx}, 'r', this.value)" />
-                <input type="number" min="0" max="10" step="1" placeholder="-" aria-label="RIR set ${setIdx + 1}" class="set-input tabular" value="${valRir}" ${isLocked || s.readOnly || st.done ? 'disabled' : ''}
+                <input type="number" min="0" max="10" step="1" inputmode="numeric" placeholder="Kosong" data-empty="${valRir === '' ? '1' : '0'}" aria-label="Set ${setIdx + 1} RIR" class="set-input tabular" value="${valRir}" ${isLocked || s.readOnly || st.done ? 'disabled' : ''}
                   onfocus="WorkoutEngine.markSetInputTouched(${exIdx}, ${setIdx}, 'rir', this)" oninput="WorkoutEngine.updateSetInput(${exIdx}, ${setIdx}, 'rir', this.value)" />
-                <button type="button" class="check-btn ${st.done ? 'checked' : ''}" ${isLocked || s.readOnly ? 'disabled' : ''}
+                <button type="button" class="check-btn ${st.done ? 'checked' : ''}" aria-label="${st.done ? `Batalkan selesai Set ${setIdx + 1}` : `Tandai Set ${setIdx + 1} selesai`}" aria-pressed="${Boolean(st.done)}" ${isLocked || s.readOnly ? 'disabled' : ''}
                   onclick="WorkoutEngine.toggleSet(${exIdx}, ${setIdx})">${btnSymbol}</button>
               </div>`;
 
@@ -7333,6 +8447,25 @@ const QuestEngine = {
     /* =========================================================================
        #MODULE: TIMER_ENGINE
        ========================================================================= */
+    (function initIosKeyboardAwareLayout() {
+      if (!window.visualViewport) return;
+      const onViewportChange = () => {
+        const vv = window.visualViewport;
+        const kbHeight = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+        document.documentElement.style.setProperty('--ios-kb-offset', kbHeight + 'px');
+        const finishCard = document.getElementById('wo-finish-card');
+        const bottomNav = document.querySelector('.bottom-nav');
+        if (kbHeight > 120) {
+          if (bottomNav) bottomNav.style.display = 'none';
+          if (finishCard) finishCard.style.bottom = (kbHeight + 8) + 'px';
+        } else {
+          if (bottomNav) bottomNav.style.display = '';
+          if (finishCard) finishCard.style.bottom = '';
+        }
+      };
+      window.visualViewport.addEventListener('resize', onViewportChange);
+      window.visualViewport.addEventListener('scroll', onViewportChange);
+    })();
     (function syncTopbarHeight() {
       const update = () => {
         const tb = document.querySelector('.topbar');
@@ -9442,7 +10575,66 @@ const QuestEngine = {
         'Atur Link YouTube': 'Set YouTube Link',
         'Tutup': 'Close',
         'Simpan': 'Save',
-        'Batal': 'Cancel',
+                'Batal': 'Cancel',
+        'Saran Mode Jadwal Manual': 'Manual Schedule Mode Advisory',
+        'Pada mode': 'In',
+        'Manual': 'Manual',
+        ', pemilihan paket dan frekuensi latihan diatur sepenuhnya oleh Anda.': 'mode, workout package selection and training frequency are fully controlled by you.',
+        'Untuk menghindari ketimpangan volume otot atau risiko cedera, Anda disarankan': 'To avoid muscle volume imbalances or injury risk, we recommend',
+        'berkonsultasi dengan tenaga medis atau personal trainer': 'consulting a healthcare professional or personal trainer',
+        'agar program latihan tetap terstruktur sesuai kondisi fisik dan tujuan latihan Anda.': 'so your training program stays well-structured for your physical condition and fitness goals.',
+        'Mengerti & Aktifkan Manual': 'Got It & Enable Manual',
+        'Push (Dada, Bahu & Tricep)': 'Push (Chest, Shoulders & Triceps)',
+        'Pull (Punggung & Bicep)': 'Pull (Back & Biceps)',
+        'Legs (Quad, Hamstring & Calf)': 'Legs (Quads, Hamstrings & Calves)',
+        'Leg (Quad, Hamstring, Glute & Betis)': 'Legs (Quads, Hamstrings, Glutes & Calves)',
+        'Upper (Tubuh Bagian Atas)': 'Upper Body (Chest, Back & Shoulders)',
+        'Lower (Tubuh Bagian Bawah)': 'Lower Body (Legs & Core)',
+        'Full Body (Seluruh Tubuh)': 'Full Body (Total Body & Stability)',
+        'Catatan manual tanpa timer': 'Manual entry without timer',
+        'Durasi sesi:': 'Session duration:',
+        'Belum dicatat (input manual)': 'Not recorded (manual entry)',
+        '(input manual)': '(manual entry)',
+        'Pilih gerakan apa pun dari katalog. Kamu bisa menggabungkan beberapa variasi dalam satu sesi.': 'Select any exercises from the catalog. You can combine multiple variations in one session.',
+        'DURASI LATIHAN LAMPAU (MENIT)': 'PAST WORKOUT DURATION (MINUTES)',
+        'Durasi latihan lampau (menit)': 'Past workout duration (minutes)',
+        'Isi perkiraan durasi sebenarnya. XP latihan hanya diberikan jika durasi minimal 20 menit.': 'Enter the estimated actual duration. Workout XP is awarded only for sessions of at least 20 minutes.',
+        '\u2713 Simpan Latihan Manual ke Riwayat': '\u2713 Save Manual Workout to History',
+        'Durasi tidak dicatat': 'Duration not recorded',
+        'Durasi tidak dicatat pada latihan lampau manual.': 'Duration was not recorded for this manual past workout.',
+        'Belum mendapat XP: sesi harus berlangsung minimal 20 menit.': 'No XP earned yet: sessions must last at least 20 minutes.',
+        'Manajemen Kelelahan:': 'Fatigue Management:',
+        '. Hindari memaksakan failure di setiap set agar pemulihan CNS tetap terjaga.': '. Avoid pushing to failure on every set so CNS recovery stays on track.',
+        'Target Beban Sesi Berikutnya:': 'Next Session Target Loads:',
+        '(Pertahankan)': '(Maintain)',
+        'Pertahankan': 'Maintain',
+        '(Naikkan beban)': '(Increase load)',
+        'Naikkan beban': 'Increase load',
+        '(Turunkan beban)': '(Reduce load)',
+        'Turunkan beban': 'Reduce load',
+        'pertahankan beban dan jangan menambah repetisi': 'keep the same weight and do not add reps',
+        'Fokus Hypertrophy: jaga fase eksentrik (turun) 2-3 detik dan regangan penuh di posisi bawah untuk memaksimalkan ketegangan mekanis.': 'Hypertrophy Focus: keep a 2\u20133 second eccentric (lowering) phase and full stretch at the bottom to maximize mechanical tension.',
+        'Fokus Fat Loss: pertahankan intensitas beban untuk menjaga massa otot dan patuhi timer istirahat agar densitas kalori tetap optimal.': 'Fat Loss Focus: maintain lifting intensity to preserve muscle mass and follow rest timers for optimal calorie density.',
+        'Fokus Strength: fokus pada akselerasi maksimal saat mengangkat beban dan jaga stabilitas core di setiap repetisi.': 'Strength Focus: focus on maximum bar speed during the concentric phase and keep core stability on every rep.',
+        'Fokus Endurance: jaga ritme napas dan tempo konstan untuk meningkatkan toleransi laktat serta kapasitas kerja otot.': 'Endurance Focus: maintain steady breathing and tempo to improve lactate tolerance and muscular work capacity.',
+        'Fokus Athletic Power: utamakan kecepatan gerak puncak; hentikan set segera jika kecepatan dorongan mulai melambat.': 'Athletic Power Focus: prioritize peak movement speed; stop the set as soon as concentric speed slows down.',
+        'Latihan bareng': 'Group workout',
+        'Belum ada agenda latihan bersama.': 'No group workout events yet.',
+        'Hapus': 'Delete',
+        'Buka nutrisi': 'Open Nutrition',
+        'Buka latihan': 'Open Workout',
+        'Buka biometrik': 'Open Biometrics',
+        'Buka jadwal': 'Open Schedule',
+        'Buka profil': 'Open Profile',
+        'Belum memakai gelar (Tekan untuk lihat gelar)': 'No titles equipped (Tap to view titles)',
+        'Pilih Kondisi Cedera (Bisa > 1)...': 'Select Injury Conditions (Multiple)...',
+        '\u2610 Nyeri Bahu': '\u2610 Shoulder Pain',
+        '\u2610 Punggung Bawah': '\u2610 Lower Back',
+        '\u2610 Lutut': '\u2610 Knee',
+        '\u2610 Pergelangan Tangan': '\u2610 Wrist',
+        '\u2610 Siku': '\u2610 Elbow',
+        '\u2610 Leher': '\u2610 Neck',
+        '\u2610 Pergelangan Kaki': '\u2610 Ankle',
         'Hapus': 'Delete',
         'Lanjut': 'Continue',
         'Selesai': 'Done',
@@ -9700,7 +10892,199 @@ const QuestEngine = {
         'Referensi & evaluasi metrik': 'Metric References & Assessment',
         'Rangkuman Metrik:': 'Metric Summary:',
         'Saran Progres untuk Mencapai Goal': 'Progress Suggestions for Your Goal',
-        'Parameter Dasar & Target Goal Tersimpan': 'Basic Metrics & Goal Targets Saved',
+                'Parameter Dasar & Target Goal Tersimpan': 'Basic Metrics & Goal Targets Saved',
+        'Mengisi jadwal latihan 6-7 hari memicu peringatan CNS': 'Scheduling 6–7 training days triggers a CNS warning',
+        'Manual (Pilih di Kalender)': 'Manual (Choose on Calendar)',
+        'Saran Mode Manual:': 'Manual Mode Advisory:',
+        'Disarankan berkonsultasi dengan': 'We recommend consulting a',
+        'tenaga medis / personal trainer': 'healthcare professional / personal trainer',
+        'agar struktur latihan, beban, dan pemulihan tetap sesuai dengan tujuan Anda.': 'so your workout structure, load, and recovery stay aligned with your goals.',
+        '📋 MODE JADWAL MANUAL': '📋 MANUAL SCHEDULE MODE',
+        'Belum Ada Jadwal Latihan Hari Ini': 'No Workout Scheduled Today',
+        'Anda belum memilih paket latihan untuk hari ini. Pilih paket dan gerakan terlebih dahulu untuk memulai sesi latihan.': 'You haven’t selected a workout package for today. Choose a package and exercises first to start your session.',
+        '▶ Mulai Latihan Hari Ini': '▶ Start Today’s Workout',
+        'Mode Manual Aktif — Ketuk Tanggal di Kalender untuk Pilih Latihan': 'Manual Mode Active — Tap a Date on the Calendar to Choose a Workout',
+        'Mode Manual: Ketuk tanggal mana saja di kalender untuk memilih paket & gerakan latihan.': 'Manual Mode: Tap any date on the calendar to choose a workout package & exercises.',
+        'Pilih latihan': 'Choose workout',
+        'Latihan aktif': 'Active workout',
+        'Dada, Bahu & Tricep': 'Chest, Shoulders & Triceps',
+        'Punggung & Bicep': 'Back & Biceps',
+        'Quad, Hamstring, Glute & Betis': 'Quads, Hamstrings, Glutes & Calves',
+        'Tubuh Bagian Atas (Dada, Punggung, Bahu)': 'Upper Body (Chest, Back, Shoulders)',
+        'Tubuh Bagian Bawah (Kaki & Core)': 'Lower Body (Legs & Core)',
+        'Seluruh Tubuh & Stabilitas': 'Full Body & Stability',
+        '1. Pilih Paket Latihan:': '1. Choose Workout Package:',
+        '2. Gerakan yang Akan Dilakukan:': '2. Exercises to Perform:',
+        'Mau Latihan apa hari ini?': 'What workout would you like to do today?',
+        'Simpan Jadwal': 'Save Schedule',
+        'Hapus Jadwal': 'Delete Schedule',
+        'Hapus Jadwal Rencana': 'Delete Planned Schedule',
+        'Set Latihan Manual (Hari Terlewat)': 'Set Manual Workout (Missed Day)',
+        'Set Latihan Manual': 'Set Manual Workout',
+        'Tanggal terlewat:': 'Missed date:',
+        'Gunakan': 'Use',
+        'untuk mencatat riwayat latihan pada tanggal ini.': 'to log workout history on this date.',
+        'Detail Jadwal Latihan': 'Workout Schedule Details',
+        'Mulai Latihan Ini': 'Start This Workout',
+        'Ubah Paket / Gerakan': 'Change Package / Exercises',
+        'Jadwal ini untuk tanggal mendatang (': 'This schedule is for an upcoming date (',
+        '). Sesi latihan hanya dapat dimulai pada hari-H.': '). Workout sessions can only be started on the scheduled day.',
+        'Saran Mode Jadwal Manual': 'Manual Schedule Mode Advisory',
+        'Pada mode': 'In',
+        'Manual': 'Manual',
+        ', pemilihan paket dan frekuensi latihan diatur sepenuhnya oleh Anda.': 'mode, workout package selection and training frequency are fully controlled by you.',
+        'Untuk menghindari ketimpangan volume otot atau risiko cedera, Anda disarankan': 'To avoid muscle volume imbalances or injury risk, we recommend',
+        'berkonsultasi dengan tenaga medis atau personal trainer': 'consulting a healthcare professional or personal trainer',
+        'agar program latihan tetap terstruktur sesuai kondisi fisik dan tujuan latihan Anda.': 'so your training program stays well-structured for your physical condition and fitness goals.',
+        'Mengerti & Aktifkan Manual': 'Got It & Enable Manual',
+        'Anda menjadwalkan latihan manual': 'You scheduled manual workouts',
+        '. Sisipkan hari istirahat agar sistem saraf pusat (CNS) dan otot pulih optimal.': '. Include rest days so your central nervous system (CNS) and muscles recover optimally.',
+        'Pilih Bulan & Tahun': 'Select Month & Year',
+        'Bulan Ini': 'This Month',
+        'Bulan Sebelumnya': 'Previous Month',
+        'Bulan sebelumnya': 'Previous month',
+        'Bulan Berikutnya': 'Next Month',
+        'Bulan berikutnya': 'Next month',
+        'Ketuk untuk pilih bulan & tahun': 'Tap to select month & year',
+        '🛌 Hari Ini Jadwal Istirahat (Rest Day)': '🛌 Today Is a Scheduled Rest Day',
+        'Berdasarkan jadwal mingguan Anda, hari ini adalah waktu pemulihan otot dan sistem saraf pusat (CNS).': 'Based on your weekly schedule, today is a recovery day for your muscles and central nervous system (CNS).',
+        'Jika Anda tetap ingin berlatih hari ini, sistem akan mengaktifkan': 'If you still want to train today, the system will enable the',
+        'Protokol Pemulihan (-10% beban & target RIR 3)': 'Recovery Protocol (-10% load & target RIR 3)',
+        'agar terhindar dari': 'to help prevent',
+        '. Pilih fokus sesi tambahan:': '. Choose an extra session focus:',
+        '💪 Tetap Latihan: Push (Dada, Bahu & Tricep)': '💪 Train Anyway: Push (Chest, Shoulders & Triceps)',
+        '🏋️ Tetap Latihan: Pull (Punggung & Bicep)': '🏋️ Train Anyway: Pull (Back & Biceps)',
+        '🦵 Tetap Latihan: Legs (Quad, Hamstring & Calf)': '🦵 Train Anyway: Legs (Quads, Hamstrings & Calves)',
+        'Menjadwalkan latihan': 'Scheduling workouts',
+        'menyisakan sangat sedikit atau tanpa hari istirahat penuh.': 'leaves very few or no full rest days.',
+        'Pisahkan kelompok otot (Push / Pull / Legs), jaga intensitas di RIR 2–3, tidur 7.5–8.5 jam, dan lakukan': 'Split muscle groups (Push / Pull / Legs), keep intensity at RIR 2–3, sleep 7.5–8.5 hours, and take a',
+        'tiap 4–6 minggu.': 'every 4–6 weeks.',
+        '⏸ Pause Latihan': '⏸ Pause Workout',
+        '▶ Lanjutkan Latihan': '▶ Resume Workout',
+        'Belum selesai': 'Not completed',
+        'Beban tidak boleh negatif, repetisi harus 0–100, dan RIR harus 0–10.': 'Weight cannot be negative, reps must be 0–100, and RIR must be 0–10.',
+        'Sesi': 'Session',
+        'siap. Timer latihan baru berjalan setelah kamu menekan tombol mulai.': 'is ready. The workout timer starts only after you tap Start.',
+        'Catatan Latihan Tanggal Lampau • Pro': 'Past-Date Workout Log • Pro',
+        'Mencatat latihan yang terlewat secara manual adalah fitur Kinetix Pro. Kamu dapat memilih gerakan dan mengisi set, repetisi, beban, serta RIR untuk tanggal tersebut.': 'Manually logging missed workouts is a KinetiX Pro feature. You can choose exercises and enter sets, reps, weight, and RIR for that date.',
+        'Kembali ke status hari istirahat dan tutup pilihan sesi latihan hari ini?': 'Return to rest day status and close today’s workout session options?',
+        'Yakin ingin menyimpan sesi latihan ini ke riwayat?': 'Are you sure you want to save this workout session to your history?',
+        'Durasi tercatat:': 'Recorded duration:',
+        'XP latihan diberikan jika durasi mencapai minimal 20 menit. Hasil latihan masih dapat dikoreksi dari riwayat.': 'Workout XP is awarded when duration is at least 20 minutes. Results can still be edited in History.',
+        'Salinan sesi latihan tidak valid.': 'Invalid workout session copy.',
+        'Gagal menyiapkan salinan riwayat sesi.': 'Failed to prepare session history copy.',
+        'Penyimpanan lokal gagal menyimpan sesi latihan.': 'Local storage failed to save the workout session.',
+        'Gagal menyimpan sesi latihan': 'Failed to Save Workout Session',
+        'Sesi belum dikunci karena penyimpanan gagal:': 'Session was not locked because saving failed:',
+        '. Periksa ruang penyimpanan perangkat lalu coba simpan kembali.': '. Check device storage space and try saving again.',
+        '✓ Simpan Latihan Manual ke Riwayat': '✓ Save Manual Workout to History',
+        '⏱ Durasi sesi:': '⏱ Session duration:',
+        'Belum dicatat (input manual)': 'Not recorded (manual entry)',
+        '(input manual)': '(manual entry)',
+        'Beban × repetisi': 'Weight × reps',
+        'Pilih gerakan apa pun dari katalog. Kamu bisa menggabungkan beberapa variasi dalam satu sesi.': 'Select any exercises from the catalog. You can combine multiple variations in one session.',
+        'Durasi latihan lampau (menit)': 'Past workout duration (minutes)',
+        'Isi perkiraan durasi sebenarnya. XP latihan hanya diberikan jika durasi minimal 20 menit.': 'Enter the estimated actual duration. Workout XP is awarded only for sessions of at least 20 minutes.',
+        'alat tidak tersedia pada profil saat ini': 'equipment unavailable in current profile',
+        'Isi kolom beban dengan angka bantuan mesin.': 'Enter the machine assistance value in the weight field.',
+        '+ Tambah Set Ekstra': '+ Add Extra Set',
+        'WAKTU ISTIRAHAT SELESAI — SILAKAN LANJUT': 'REST TIME COMPLETE — READY FOR NEXT SET',
+        'ISTIRAHAT DILEWATI — SET TERBUKA': 'REST SKIPPED — SET UNLOCKED',
+        'Menambah set di luar volume terprogram meningkatkan risiko': 'Adding sets beyond programmed volume increases the risk of',
+        'Lakukan set tambahan ini dengan tempo terkontrol dan sisakan minimal': 'Perform this extra set with controlled tempo and keep at least',
+        'Seluruh gerakan sesi telah disesuaikan. Jika muncul rasa nyeri tajam saat pemanasan sesi berikutnya, segera gunakan tombol': 'All session exercises have been adjusted. If sharp pain occurs during your next warm-up, immediately use the',
+        'Cari pengganti gerakan': 'Find exercise substitute',
+        'Target Beban Sesi Berikutnya:': 'Next Session Target Loads:',
+        'Sesi berbasis bodyweight tanpa beban eksternal; progres diukur dari konsistensi repetisi dan RIR.': 'Bodyweight session without external load; progress is tracked via rep consistency and RIR.',
+        'Fokus Hypertrophy: jaga fase eksentrik (turun) 2-3 detik dan regangan penuh di posisi bawah untuk memaksimalkan ketegangan mekanis.': 'Hypertrophy Focus: keep a 2–3 second eccentric (lowering) phase and full stretch at the bottom to maximize mechanical tension.',
+        'Fokus Fat Loss: pertahankan intensitas beban untuk menjaga massa otot dan patuhi timer istirahat agar densitas kalori tetap optimal.': 'Fat Loss Focus: maintain lifting intensity to preserve muscle mass and follow rest timers for optimal calorie density.',
+        'Fokus Endurance: jaga ritme napas dan tempo konstan untuk meningkatkan toleransi laktat serta kapasitas kerja otot.': 'Endurance Focus: maintain steady breathing and tempo to improve lactate tolerance and muscular work capacity.',
+        'Fokus Athletic Power: utamakan kecepatan gerak puncak; hentikan set segera jika kecepatan dorongan mulai melambat.': 'Athletic Power Focus: prioritize peak movement speed; stop the set as soon as concentric speed slows down.',
+        'Jaga teknik bersih dan kontrol penuh di setiap repetisi.': 'Maintain clean form and full control on every rep.',
+        'Karena tanpa beban luar, kurangi target repetisi satu langkah atau pilih variasi yang lebih mudah.': 'Since this uses bodyweight only, reduce target reps by one step or choose an easier variation.',
+        'pertahankan beban dan jangan menambah repetisi': 'keep the same weight and do not add reps',
+        'Pencapaian latihan baru': 'New workout achievement',
+        'Anda berhasil mengangkat beban baru pada gerakan latihan—rekor terberat Anda sepanjang masa!': 'You lifted a new weight on this exercise—your heaviest all-time record!',
+        'Entri makanan ini akan dihapus dari asupan hari ini.': 'This food entry will be removed from today’s intake.',
+        'Konfirmasi Simpan Rekap Nutrisi': 'Confirm Save Nutrition Summary',
+        'Apakah seluruh makanan hari ini sudah tercatat dengan benar? Sistem akan menyimpan rekap harian dan menyusun evaluasi nutrisi untuk esok hari.': 'Have all meals for today been logged accurately? The system will save your daily summary and generate nutrition guidance for tomorrow.',
+        'Ya, Simpan Rekap': 'Yes, Save Summary',
+        'Rincian makanan tidak tersedia pada log lama ini. Tambahkan item makanan saat mengedit agar rinciannya tersimpan.': 'Food item details are unavailable for this older log. Add food items while editing to save item-level details.',
+        'Makanan yang tercatat': 'Logged Foods',
+        'Catat satu makanan yang terlupa. Masukkan makro dari label atau estimasi yang kamu miliki.': 'Log a missed meal. Enter macros from the nutrition label or your estimate.',
+        'Tanggal (hari ini atau sebelumnya)': 'Date (today or earlier)',
+        'Log makanan ditambahkan secara manual.': 'Food log added manually.',
+        'Hapus item': 'Delete item',
+        'Bahan atau porsi': 'Ingredient or portion',
+        'Edit rincian log makan': 'Edit Food Log Details',
+        'Total kalori dan makro dihitung ulang dari item di bawah. Log lama tanpa rincian akan ditampilkan sebagai satu item agregat yang dapat kamu ganti.': 'Total calories and macros are recalculated from the items below. Older logs without item details appear as a single aggregated item you can replace.',
+        'Jenis hari': 'Day type',
+        '+ Tambah makanan': '+ Add Food',
+        'Rekap harian ini akan dihapus dari riwayat.': 'This daily summary will be deleted from history.',
+        'Defisit moderat (-420 kkal) dengan protein tinggi (2.2 g/kg) menjaga massa otot saat lemak turun.': 'A moderate deficit (-420 kcal) with high protein (2.2 g/kg) preserves muscle mass during fat loss.',
+        'Beban tinggi 4–6 rep dengan pemulihan 150 detik mengoptimalkan adaptasi neuromuskular.': 'Heavy loads for 4–6 reps with 150-second rests optimize neuromuscular adaptation.',
+        'Repetisi tinggi 15–20 dengan istirahat singkat meningkatkan kapasitas mitokondria dan ketahanan otot.': 'High reps (15–20) with short rests boost mitochondrial capacity and muscular endurance.',
+        'Keseimbangan kalori pemeliharaan dan resistensi moderat mendukung kesehatan metabolik jangka panjang.': 'Maintenance calorie balance and moderate resistance training support long-term metabolic health.',
+        'Smith Standing Calf Raise (dengan pijakan step)': 'Smith Standing Calf Raise (with step platform)',
+        'Campurkan oat, susu/whey, dan biji chia dengan 200 ml air dingin dalam wadah tertutup, simpan di kulkas semalaman.': 'Mix oats, milk/whey, and chia seeds with 200 ml cold water in a sealed container and refrigerate overnight.',
+        'Iris apel merah tipis dan cocolkan dengan selai kacang murni sebagai camilan sore.': 'Slice a red apple thinly and dip in pure peanut butter as an afternoon snack.',
+        'Belum Diatur': 'Not Set',
+        'Tanggal Lahir / Umur': 'Date of Birth / Age',
+        'Data Wajib Belum Lengkap': 'Required Information Incomplete',
+        'Tinggi dan berat badan boleh dikosongkan sekarang lalu diisi di tab': 'Height and weight can be left blank now and filled in later on the',
+        'Lingkar pinggang': 'Waist circumference',
+        'Membaca laporan di perangkat…': 'Reading report on device…',
+        'Coba foto lebih dekat atau isi angka di bawah.': 'Try taking a closer photo or enter the values below.',
+        '· dari lb': '· from lb',
+        'Tanggal ukur': 'Measurement date',
+        '· cek tanggal hari ini': '· verify today’s date',
+        'Jadikan target berat dari laporan sebagai target pribadi': 'Set target weight from report as personal goal',
+        'Simpan hasil pengukuran': 'Save Measurement Results',
+        'Tanggal ini sudah memiliki evaluasi. Angka yang terisi di sini akan memperbarui variabel yang sama. Variabel lain dalam evaluasi lama tetap tersimpan.': 'This date already has an assessment. Values entered here will update matching metrics, while other metrics from the previous entry remain saved.',
+        'Mengubah tujuan utama latihan akan langsung mempersonalisasi parameter berikut:': 'Changing your primary training goal will immediately personalize the following parameters:',
+        'Program Latihan:': 'Training Program:',
+        'dengan waktu istirahat': 'with rest periods of',
+        'Kalori disesuaikan (': 'Calories adjusted (',
+        ', dan filter menu prioritas otomatis aktif.': ', and priority meal filters are automatically enabled.',
+        'Seluruh riwayat angkatan beban dan rekor PR Anda': 'All of your lifting history and PR records',
+        'dan tidak berubah.': 'and remain unchanged.',
+        'Konfirmasi Simpan Evaluasi BIA': 'Confirm Save BIA Assessment',
+        'Ya, Simpan & Evaluasi': 'Yes, Save & Assess',
+        '⚠️ Data Biometrik Belum Lengkap:': '⚠️ Biometric Data Incomplete:',
+        'Tinggi badan atau berat badan belum diatur sehingga aplikasi belum dapat mempersonalisasi tujuan latihan, target kalori, dan beban yang disarankan.': 'Height or weight has not been set, so the app cannot yet personalize your training goal, calorie targets, or recommended loads.',
+        'Sudah lebih dari 1 bulan sejak evaluasi terakhir. Perbarui parameter agar target kalori & beban tetap akurat.': 'It has been over 1 month since your last assessment. Update your metrics to keep calorie and load targets accurate.',
+        'Impor hasil timbangan dari foto atau PDF, 12 metrik BIA, 8 lingkar tubuh, dan grafik perbandingan tersedia di Kinetix Pro.': 'Import scale results from photo or PDF, 12 BIA metrics, 8 body circumferences, and comparison charts are available in KinetiX Pro.',
+        'Di bawah normal': 'Below normal',
+        'Di atas normal': 'Above normal',
+        'Lingkar tubuh': 'Body circumferences',
+        'Lingkar tubuh (cm)': 'Body circumferences (cm)',
+        'Evaluasi ini akan dihapus dari daftar tren. Jika ini evaluasi terbaru, profil akan kembali memakai data dari evaluasi sebelumnya.': 'This assessment will be removed from your trend list. If it is the latest entry, your profile will revert to the previous assessment.',
+        'Pilih gelar profil': 'Choose profile titles',
+        'Belum memakai gelar (Tekan untuk lihat gelar)': 'No titles equipped (Tap to view titles)',
+        'Pilih teman demo untuk quest party': 'Choose demo friends for quest party',
+        'Video tutorial gerakan': 'Exercise tutorial video',
+        'Tempel link YouTube (youtu.be/... atau youtube.com/watch?v=...)': 'Paste YouTube link (youtu.be/... or youtube.com/watch?v=...)',
+        'Tanyakan apa saja sesuai profil & latihan Anda...': 'Ask anything based on your profile & workouts...',
+        'Cadangan terlalu kompleks.': 'Backup file is too deeply nested.',
+        'Angka di luar batas aman.': 'Value is outside safe bounds.',
+        'ID gerakan tidak dikenal.': 'Unrecognized exercise ID.',
+        'Penanda isian set tidak valid.': 'Invalid set completion flag.',
+        'Identitas pengukuran tidak valid.': 'Invalid measurement identifier.',
+        'Pilihan akses alat tidak valid.': 'Invalid equipment access selection.',
+        'Pilihan tujuan latihan tidak valid.': 'Invalid training goal selection.',
+        'Check-in hari ini': 'Today’s check-in',
+        'Membuka aplikasi otomatis dihitung sebagai check-in dan memberi': 'Opening the app automatically counts as a check-in and awards',
+        'Empat hari check-in': 'Four check-in days',
+        'Mulai Senin. Hari istirahat juga dihitung.': 'Starts Monday. Rest days also count.',
+        'Jurnal makan mingguan': 'Weekly food journal',
+        'Belum ada quest event aktif.': 'No active event quests.',
+        'Pembuatan Kartu Pencapaian HD (PNG) untuk dibagikan ke media sosial tersedia pada paket': 'Creating HD Achievement Cards (PNG) to share on social media is available on the',
+        '. Aktifkan simulasi Pro sekarang untuk mencobanya.': 'plan. Enable the Pro simulation now to try it.',
+        'Ubah frekuensi latihan mingguan menjadi 3x/minggu (Full Body A/B/C dengan hari pemulihan ekstra).': 'Change weekly training frequency to 3x/week (Full Body A/B/C with extra recovery days).',
+        'Ubah jadwal menjadi 3 sesi Full Body per minggu.': 'Change schedule to 3 Full Body sessions per week.',
+        'Belum ada filter cedera aktif di profil.': 'No active injury filters in your profile.',
+        'Gerakan program saat ini tidak sedang diganti oleh filter.': 'Current program exercises are not replaced by any filter.',
+        'Riwayat dan setelan yang tersimpan pada browser ini akan dihapus. Demo akan dimulai ulang dengan contoh bawaan.': 'History and settings saved in this browser will be deleted. The demo will restart with default sample data.',
         'Target & Evaluasi Dasar': 'Basic Goal & Assessment',
         'Pembaruan Sekarang': 'Update Now',
         '⏰ Pengingat Pembaruan Biometrik': '⏰ Biometric Update Reminder',
@@ -9909,7 +11293,199 @@ const QuestEngine = {
         'Kalibrasi Metabolisme Adaptif Mingguan': 'Weekly Adaptive Metabolism Calibration',
         'Estimasi Target Tercapai': 'Estimated Time to Goal',
         'Proyeksi Komposisi Tubuh & Waktu Target': 'Body Composition Projection & Time to Goal',
-        'Parameter Dasar & Target Goal Tersimpan': 'Basic Metrics & Goal Targets Saved'
+                'Parameter Dasar & Target Goal Tersimpan': 'Basic Metrics & Goal Targets Saved',
+        'Mengisi jadwal latihan 6-7 hari memicu peringatan CNS': 'Scheduling 6–7 training days triggers a CNS warning',
+        'Manual (Pilih di Kalender)': 'Manual (Choose on Calendar)',
+        'Saran Mode Manual:': 'Manual Mode Advisory:',
+        'Disarankan berkonsultasi dengan': 'We recommend consulting a',
+        'tenaga medis / personal trainer': 'healthcare professional / personal trainer',
+        'agar struktur latihan, beban, dan pemulihan tetap sesuai dengan tujuan Anda.': 'so your workout structure, load, and recovery stay aligned with your goals.',
+        '📋 MODE JADWAL MANUAL': '📋 MANUAL SCHEDULE MODE',
+        'Belum Ada Jadwal Latihan Hari Ini': 'No Workout Scheduled Today',
+        'Anda belum memilih paket latihan untuk hari ini. Pilih paket dan gerakan terlebih dahulu untuk memulai sesi latihan.': 'You haven’t selected a workout package for today. Choose a package and exercises first to start your session.',
+        '▶ Mulai Latihan Hari Ini': '▶ Start Today’s Workout',
+        'Mode Manual Aktif — Ketuk Tanggal di Kalender untuk Pilih Latihan': 'Manual Mode Active — Tap a Date on the Calendar to Choose a Workout',
+        'Mode Manual: Ketuk tanggal mana saja di kalender untuk memilih paket & gerakan latihan.': 'Manual Mode: Tap any date on the calendar to choose a workout package & exercises.',
+        'Pilih latihan': 'Choose workout',
+        'Latihan aktif': 'Active workout',
+        'Dada, Bahu & Tricep': 'Chest, Shoulders & Triceps',
+        'Punggung & Bicep': 'Back & Biceps',
+        'Quad, Hamstring, Glute & Betis': 'Quads, Hamstrings, Glutes & Calves',
+        'Tubuh Bagian Atas (Dada, Punggung, Bahu)': 'Upper Body (Chest, Back, Shoulders)',
+        'Tubuh Bagian Bawah (Kaki & Core)': 'Lower Body (Legs & Core)',
+        'Seluruh Tubuh & Stabilitas': 'Full Body & Stability',
+        '1. Pilih Paket Latihan:': '1. Choose Workout Package:',
+        '2. Gerakan yang Akan Dilakukan:': '2. Exercises to Perform:',
+        'Mau Latihan apa hari ini?': 'What workout would you like to do today?',
+        'Simpan Jadwal': 'Save Schedule',
+        'Hapus Jadwal': 'Delete Schedule',
+        'Hapus Jadwal Rencana': 'Delete Planned Schedule',
+        'Set Latihan Manual (Hari Terlewat)': 'Set Manual Workout (Missed Day)',
+        'Set Latihan Manual': 'Set Manual Workout',
+        'Tanggal terlewat:': 'Missed date:',
+        'Gunakan': 'Use',
+        'untuk mencatat riwayat latihan pada tanggal ini.': 'to log workout history on this date.',
+        'Detail Jadwal Latihan': 'Workout Schedule Details',
+        'Mulai Latihan Ini': 'Start This Workout',
+        'Ubah Paket / Gerakan': 'Change Package / Exercises',
+        'Jadwal ini untuk tanggal mendatang (': 'This schedule is for an upcoming date (',
+        '). Sesi latihan hanya dapat dimulai pada hari-H.': '). Workout sessions can only be started on the scheduled day.',
+        'Saran Mode Jadwal Manual': 'Manual Schedule Mode Advisory',
+        'Pada mode': 'In',
+        'Manual': 'Manual',
+        ', pemilihan paket dan frekuensi latihan diatur sepenuhnya oleh Anda.': 'mode, workout package selection and training frequency are fully controlled by you.',
+        'Untuk menghindari ketimpangan volume otot atau risiko cedera, Anda disarankan': 'To avoid muscle volume imbalances or injury risk, we recommend',
+        'berkonsultasi dengan tenaga medis atau personal trainer': 'consulting a healthcare professional or personal trainer',
+        'agar program latihan tetap terstruktur sesuai kondisi fisik dan tujuan latihan Anda.': 'so your training program stays well-structured for your physical condition and fitness goals.',
+        'Mengerti & Aktifkan Manual': 'Got It & Enable Manual',
+        'Anda menjadwalkan latihan manual': 'You scheduled manual workouts',
+        '. Sisipkan hari istirahat agar sistem saraf pusat (CNS) dan otot pulih optimal.': '. Include rest days so your central nervous system (CNS) and muscles recover optimally.',
+        'Pilih Bulan & Tahun': 'Select Month & Year',
+        'Bulan Ini': 'This Month',
+        'Bulan Sebelumnya': 'Previous Month',
+        'Bulan sebelumnya': 'Previous month',
+        'Bulan Berikutnya': 'Next Month',
+        'Bulan berikutnya': 'Next month',
+        'Ketuk untuk pilih bulan & tahun': 'Tap to select month & year',
+        '🛌 Hari Ini Jadwal Istirahat (Rest Day)': '🛌 Today Is a Scheduled Rest Day',
+        'Berdasarkan jadwal mingguan Anda, hari ini adalah waktu pemulihan otot dan sistem saraf pusat (CNS).': 'Based on your weekly schedule, today is a recovery day for your muscles and central nervous system (CNS).',
+        'Jika Anda tetap ingin berlatih hari ini, sistem akan mengaktifkan': 'If you still want to train today, the system will enable the',
+        'Protokol Pemulihan (-10% beban & target RIR 3)': 'Recovery Protocol (-10% load & target RIR 3)',
+        'agar terhindar dari': 'to help prevent',
+        '. Pilih fokus sesi tambahan:': '. Choose an extra session focus:',
+        '💪 Tetap Latihan: Push (Dada, Bahu & Tricep)': '💪 Train Anyway: Push (Chest, Shoulders & Triceps)',
+        '🏋️ Tetap Latihan: Pull (Punggung & Bicep)': '🏋️ Train Anyway: Pull (Back & Biceps)',
+        '🦵 Tetap Latihan: Legs (Quad, Hamstring & Calf)': '🦵 Train Anyway: Legs (Quads, Hamstrings & Calves)',
+        'Menjadwalkan latihan': 'Scheduling workouts',
+        'menyisakan sangat sedikit atau tanpa hari istirahat penuh.': 'leaves very few or no full rest days.',
+        'Pisahkan kelompok otot (Push / Pull / Legs), jaga intensitas di RIR 2–3, tidur 7.5–8.5 jam, dan lakukan': 'Split muscle groups (Push / Pull / Legs), keep intensity at RIR 2–3, sleep 7.5–8.5 hours, and take a',
+        'tiap 4–6 minggu.': 'every 4–6 weeks.',
+        '⏸ Pause Latihan': '⏸ Pause Workout',
+        '▶ Lanjutkan Latihan': '▶ Resume Workout',
+        'Belum selesai': 'Not completed',
+        'Beban tidak boleh negatif, repetisi harus 0–100, dan RIR harus 0–10.': 'Weight cannot be negative, reps must be 0–100, and RIR must be 0–10.',
+        'Sesi': 'Session',
+        'siap. Timer latihan baru berjalan setelah kamu menekan tombol mulai.': 'is ready. The workout timer starts only after you tap Start.',
+        'Catatan Latihan Tanggal Lampau • Pro': 'Past-Date Workout Log • Pro',
+        'Mencatat latihan yang terlewat secara manual adalah fitur Kinetix Pro. Kamu dapat memilih gerakan dan mengisi set, repetisi, beban, serta RIR untuk tanggal tersebut.': 'Manually logging missed workouts is a KinetiX Pro feature. You can choose exercises and enter sets, reps, weight, and RIR for that date.',
+        'Kembali ke status hari istirahat dan tutup pilihan sesi latihan hari ini?': 'Return to rest day status and close today’s workout session options?',
+        'Yakin ingin menyimpan sesi latihan ini ke riwayat?': 'Are you sure you want to save this workout session to your history?',
+        'Durasi tercatat:': 'Recorded duration:',
+        'XP latihan diberikan jika durasi mencapai minimal 20 menit. Hasil latihan masih dapat dikoreksi dari riwayat.': 'Workout XP is awarded when duration is at least 20 minutes. Results can still be edited in History.',
+        'Salinan sesi latihan tidak valid.': 'Invalid workout session copy.',
+        'Gagal menyiapkan salinan riwayat sesi.': 'Failed to prepare session history copy.',
+        'Penyimpanan lokal gagal menyimpan sesi latihan.': 'Local storage failed to save the workout session.',
+        'Gagal menyimpan sesi latihan': 'Failed to Save Workout Session',
+        'Sesi belum dikunci karena penyimpanan gagal:': 'Session was not locked because saving failed:',
+        '. Periksa ruang penyimpanan perangkat lalu coba simpan kembali.': '. Check device storage space and try saving again.',
+        '✓ Simpan Latihan Manual ke Riwayat': '✓ Save Manual Workout to History',
+        '⏱ Durasi sesi:': '⏱ Session duration:',
+        'Belum dicatat (input manual)': 'Not recorded (manual entry)',
+        '(input manual)': '(manual entry)',
+        'Beban × repetisi': 'Weight × reps',
+        'Pilih gerakan apa pun dari katalog. Kamu bisa menggabungkan beberapa variasi dalam satu sesi.': 'Select any exercises from the catalog. You can combine multiple variations in one session.',
+        'Durasi latihan lampau (menit)': 'Past workout duration (minutes)',
+        'Isi perkiraan durasi sebenarnya. XP latihan hanya diberikan jika durasi minimal 20 menit.': 'Enter the estimated actual duration. Workout XP is awarded only for sessions of at least 20 minutes.',
+        'alat tidak tersedia pada profil saat ini': 'equipment unavailable in current profile',
+        'Isi kolom beban dengan angka bantuan mesin.': 'Enter the machine assistance value in the weight field.',
+        '+ Tambah Set Ekstra': '+ Add Extra Set',
+        'WAKTU ISTIRAHAT SELESAI — SILAKAN LANJUT': 'REST TIME COMPLETE — READY FOR NEXT SET',
+        'ISTIRAHAT DILEWATI — SET TERBUKA': 'REST SKIPPED — SET UNLOCKED',
+        'Menambah set di luar volume terprogram meningkatkan risiko': 'Adding sets beyond programmed volume increases the risk of',
+        'Lakukan set tambahan ini dengan tempo terkontrol dan sisakan minimal': 'Perform this extra set with controlled tempo and keep at least',
+        'Seluruh gerakan sesi telah disesuaikan. Jika muncul rasa nyeri tajam saat pemanasan sesi berikutnya, segera gunakan tombol': 'All session exercises have been adjusted. If sharp pain occurs during your next warm-up, immediately use the',
+        'Cari pengganti gerakan': 'Find exercise substitute',
+        'Target Beban Sesi Berikutnya:': 'Next Session Target Loads:',
+        'Sesi berbasis bodyweight tanpa beban eksternal; progres diukur dari konsistensi repetisi dan RIR.': 'Bodyweight session without external load; progress is tracked via rep consistency and RIR.',
+        'Fokus Hypertrophy: jaga fase eksentrik (turun) 2-3 detik dan regangan penuh di posisi bawah untuk memaksimalkan ketegangan mekanis.': 'Hypertrophy Focus: keep a 2–3 second eccentric (lowering) phase and full stretch at the bottom to maximize mechanical tension.',
+        'Fokus Fat Loss: pertahankan intensitas beban untuk menjaga massa otot dan patuhi timer istirahat agar densitas kalori tetap optimal.': 'Fat Loss Focus: maintain lifting intensity to preserve muscle mass and follow rest timers for optimal calorie density.',
+        'Fokus Endurance: jaga ritme napas dan tempo konstan untuk meningkatkan toleransi laktat serta kapasitas kerja otot.': 'Endurance Focus: maintain steady breathing and tempo to improve lactate tolerance and muscular work capacity.',
+        'Fokus Athletic Power: utamakan kecepatan gerak puncak; hentikan set segera jika kecepatan dorongan mulai melambat.': 'Athletic Power Focus: prioritize peak movement speed; stop the set as soon as concentric speed slows down.',
+        'Jaga teknik bersih dan kontrol penuh di setiap repetisi.': 'Maintain clean form and full control on every rep.',
+        'Karena tanpa beban luar, kurangi target repetisi satu langkah atau pilih variasi yang lebih mudah.': 'Since this uses bodyweight only, reduce target reps by one step or choose an easier variation.',
+        'pertahankan beban dan jangan menambah repetisi': 'keep the same weight and do not add reps',
+        'Pencapaian latihan baru': 'New workout achievement',
+        'Anda berhasil mengangkat beban baru pada gerakan latihan—rekor terberat Anda sepanjang masa!': 'You lifted a new weight on this exercise—your heaviest all-time record!',
+        'Entri makanan ini akan dihapus dari asupan hari ini.': 'This food entry will be removed from today’s intake.',
+        'Konfirmasi Simpan Rekap Nutrisi': 'Confirm Save Nutrition Summary',
+        'Apakah seluruh makanan hari ini sudah tercatat dengan benar? Sistem akan menyimpan rekap harian dan menyusun evaluasi nutrisi untuk esok hari.': 'Have all meals for today been logged accurately? The system will save your daily summary and generate nutrition guidance for tomorrow.',
+        'Ya, Simpan Rekap': 'Yes, Save Summary',
+        'Rincian makanan tidak tersedia pada log lama ini. Tambahkan item makanan saat mengedit agar rinciannya tersimpan.': 'Food item details are unavailable for this older log. Add food items while editing to save item-level details.',
+        'Makanan yang tercatat': 'Logged Foods',
+        'Catat satu makanan yang terlupa. Masukkan makro dari label atau estimasi yang kamu miliki.': 'Log a missed meal. Enter macros from the nutrition label or your estimate.',
+        'Tanggal (hari ini atau sebelumnya)': 'Date (today or earlier)',
+        'Log makanan ditambahkan secara manual.': 'Food log added manually.',
+        'Hapus item': 'Delete item',
+        'Bahan atau porsi': 'Ingredient or portion',
+        'Edit rincian log makan': 'Edit Food Log Details',
+        'Total kalori dan makro dihitung ulang dari item di bawah. Log lama tanpa rincian akan ditampilkan sebagai satu item agregat yang dapat kamu ganti.': 'Total calories and macros are recalculated from the items below. Older logs without item details appear as a single aggregated item you can replace.',
+        'Jenis hari': 'Day type',
+        '+ Tambah makanan': '+ Add Food',
+        'Rekap harian ini akan dihapus dari riwayat.': 'This daily summary will be deleted from history.',
+        'Defisit moderat (-420 kkal) dengan protein tinggi (2.2 g/kg) menjaga massa otot saat lemak turun.': 'A moderate deficit (-420 kcal) with high protein (2.2 g/kg) preserves muscle mass during fat loss.',
+        'Beban tinggi 4–6 rep dengan pemulihan 150 detik mengoptimalkan adaptasi neuromuskular.': 'Heavy loads for 4–6 reps with 150-second rests optimize neuromuscular adaptation.',
+        'Repetisi tinggi 15–20 dengan istirahat singkat meningkatkan kapasitas mitokondria dan ketahanan otot.': 'High reps (15–20) with short rests boost mitochondrial capacity and muscular endurance.',
+        'Keseimbangan kalori pemeliharaan dan resistensi moderat mendukung kesehatan metabolik jangka panjang.': 'Maintenance calorie balance and moderate resistance training support long-term metabolic health.',
+        'Smith Standing Calf Raise (dengan pijakan step)': 'Smith Standing Calf Raise (with step platform)',
+        'Campurkan oat, susu/whey, dan biji chia dengan 200 ml air dingin dalam wadah tertutup, simpan di kulkas semalaman.': 'Mix oats, milk/whey, and chia seeds with 200 ml cold water in a sealed container and refrigerate overnight.',
+        'Iris apel merah tipis dan cocolkan dengan selai kacang murni sebagai camilan sore.': 'Slice a red apple thinly and dip in pure peanut butter as an afternoon snack.',
+        'Belum Diatur': 'Not Set',
+        'Tanggal Lahir / Umur': 'Date of Birth / Age',
+        'Data Wajib Belum Lengkap': 'Required Information Incomplete',
+        'Tinggi dan berat badan boleh dikosongkan sekarang lalu diisi di tab': 'Height and weight can be left blank now and filled in later on the',
+        'Lingkar pinggang': 'Waist circumference',
+        'Membaca laporan di perangkat…': 'Reading report on device…',
+        'Coba foto lebih dekat atau isi angka di bawah.': 'Try taking a closer photo or enter the values below.',
+        '· dari lb': '· from lb',
+        'Tanggal ukur': 'Measurement date',
+        '· cek tanggal hari ini': '· verify today’s date',
+        'Jadikan target berat dari laporan sebagai target pribadi': 'Set target weight from report as personal goal',
+        'Simpan hasil pengukuran': 'Save Measurement Results',
+        'Tanggal ini sudah memiliki evaluasi. Angka yang terisi di sini akan memperbarui variabel yang sama. Variabel lain dalam evaluasi lama tetap tersimpan.': 'This date already has an assessment. Values entered here will update matching metrics, while other metrics from the previous entry remain saved.',
+        'Mengubah tujuan utama latihan akan langsung mempersonalisasi parameter berikut:': 'Changing your primary training goal will immediately personalize the following parameters:',
+        'Program Latihan:': 'Training Program:',
+        'dengan waktu istirahat': 'with rest periods of',
+        'Kalori disesuaikan (': 'Calories adjusted (',
+        ', dan filter menu prioritas otomatis aktif.': ', and priority meal filters are automatically enabled.',
+        'Seluruh riwayat angkatan beban dan rekor PR Anda': 'All of your lifting history and PR records',
+        'dan tidak berubah.': 'and remain unchanged.',
+        'Konfirmasi Simpan Evaluasi BIA': 'Confirm Save BIA Assessment',
+        'Ya, Simpan & Evaluasi': 'Yes, Save & Assess',
+        '⚠️ Data Biometrik Belum Lengkap:': '⚠️ Biometric Data Incomplete:',
+        'Tinggi badan atau berat badan belum diatur sehingga aplikasi belum dapat mempersonalisasi tujuan latihan, target kalori, dan beban yang disarankan.': 'Height or weight has not been set, so the app cannot yet personalize your training goal, calorie targets, or recommended loads.',
+        'Sudah lebih dari 1 bulan sejak evaluasi terakhir. Perbarui parameter agar target kalori & beban tetap akurat.': 'It has been over 1 month since your last assessment. Update your metrics to keep calorie and load targets accurate.',
+        'Impor hasil timbangan dari foto atau PDF, 12 metrik BIA, 8 lingkar tubuh, dan grafik perbandingan tersedia di Kinetix Pro.': 'Import scale results from photo or PDF, 12 BIA metrics, 8 body circumferences, and comparison charts are available in KinetiX Pro.',
+        'Di bawah normal': 'Below normal',
+        'Di atas normal': 'Above normal',
+        'Lingkar tubuh': 'Body circumferences',
+        'Lingkar tubuh (cm)': 'Body circumferences (cm)',
+        'Evaluasi ini akan dihapus dari daftar tren. Jika ini evaluasi terbaru, profil akan kembali memakai data dari evaluasi sebelumnya.': 'This assessment will be removed from your trend list. If it is the latest entry, your profile will revert to the previous assessment.',
+        'Pilih gelar profil': 'Choose profile titles',
+        'Belum memakai gelar (Tekan untuk lihat gelar)': 'No titles equipped (Tap to view titles)',
+        'Pilih teman demo untuk quest party': 'Choose demo friends for quest party',
+        'Video tutorial gerakan': 'Exercise tutorial video',
+        'Tempel link YouTube (youtu.be/... atau youtube.com/watch?v=...)': 'Paste YouTube link (youtu.be/... or youtube.com/watch?v=...)',
+        'Tanyakan apa saja sesuai profil & latihan Anda...': 'Ask anything based on your profile & workouts...',
+        'Cadangan terlalu kompleks.': 'Backup file is too deeply nested.',
+        'Angka di luar batas aman.': 'Value is outside safe bounds.',
+        'ID gerakan tidak dikenal.': 'Unrecognized exercise ID.',
+        'Penanda isian set tidak valid.': 'Invalid set completion flag.',
+        'Identitas pengukuran tidak valid.': 'Invalid measurement identifier.',
+        'Pilihan akses alat tidak valid.': 'Invalid equipment access selection.',
+        'Pilihan tujuan latihan tidak valid.': 'Invalid training goal selection.',
+        'Check-in hari ini': 'Today’s check-in',
+        'Membuka aplikasi otomatis dihitung sebagai check-in dan memberi': 'Opening the app automatically counts as a check-in and awards',
+        'Empat hari check-in': 'Four check-in days',
+        'Mulai Senin. Hari istirahat juga dihitung.': 'Starts Monday. Rest days also count.',
+        'Jurnal makan mingguan': 'Weekly food journal',
+        'Belum ada quest event aktif.': 'No active event quests.',
+        'Pembuatan Kartu Pencapaian HD (PNG) untuk dibagikan ke media sosial tersedia pada paket': 'Creating HD Achievement Cards (PNG) to share on social media is available on the',
+        '. Aktifkan simulasi Pro sekarang untuk mencobanya.': 'plan. Enable the Pro simulation now to try it.',
+        'Ubah frekuensi latihan mingguan menjadi 3x/minggu (Full Body A/B/C dengan hari pemulihan ekstra).': 'Change weekly training frequency to 3x/week (Full Body A/B/C with extra recovery days).',
+        'Ubah jadwal menjadi 3 sesi Full Body per minggu.': 'Change schedule to 3 Full Body sessions per week.',
+        'Belum ada filter cedera aktif di profil.': 'No active injury filters in your profile.',
+        'Gerakan program saat ini tidak sedang diganti oleh filter.': 'Current program exercises are not replaced by any filter.',
+        'Riwayat dan setelan yang tersimpan pada browser ini akan dihapus. Demo akan dimulai ulang dengan contoh bawaan.': 'History and settings saved in this browser will be deleted. The demo will restart with default sample data.'
       };
       const translationsLower = Object.fromEntries(
         Object.entries(translations).map(([source, target]) => [source.toLocaleLowerCase('id'), target])
@@ -9918,7 +11494,121 @@ const QuestEngine = {
       const attributeState = new WeakMap();
       const attributes = ['placeholder', 'title', 'aria-label', 'aria-description'];
       const skipTextTags = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE']);
+      const __extraEnDict = {
+        'Mengisi jadwal latihan 6-7 hari memicu peringatan CNS': 'Scheduling 6\u20137 training days triggers a CNS warning',
+        'Manual (Pilih di Kalender)': 'Manual (Choose on Calendar)',
+        '\ud83e\ude7a Saran Mode Manual:': '\ud83e\ude7a Manual Mode Advisory:',
+        'Saran Mode Manual:': 'Manual Mode Advisory:',
+        'Disarankan berkonsultasi dengan': 'We recommend consulting a',
+        'tenaga medis / personal trainer': 'healthcare professional / personal trainer',
+        'agar struktur latihan, beban, dan pemulihan tetap sesuai dengan tujuan Anda.': 'so your workout structure, load, and recovery stay aligned with your goals.',
+        'Saran Mode Jadwal Manual': 'Manual Schedule Mode Advisory',
+        'Pada mode': 'In',
+        'Manual': 'Manual',
+        ', pemilihan paket dan frekuensi latihan diatur sepenuhnya oleh Anda.': 'mode, workout package selection and training frequency are fully controlled by you.',
+        'Untuk menghindari ketimpangan volume otot atau risiko cedera, Anda disarankan': 'To avoid muscle volume imbalances or injury risk, we recommend',
+        'berkonsultasi dengan tenaga medis atau personal trainer': 'consulting a healthcare professional or personal trainer',
+        'agar program latihan tetap terstruktur sesuai kondisi fisik dan tujuan latihan Anda.': 'so your training program stays well-structured for your physical condition and fitness goals.',
+        'Mengerti & Aktifkan Manual': 'Got It & Enable Manual',
+        'Push (Dada, Bahu & Tricep)': 'Push (Chest, Shoulders & Triceps)',
+        'Pull (Punggung & Bicep)': 'Pull (Back & Biceps)',
+        'Legs (Quad, Hamstring & Calf)': 'Legs (Quads, Hamstrings & Calves)',
+        'Leg (Quad, Hamstring, Glute & Betis)': 'Legs (Quads, Hamstrings, Glutes & Calves)',
+        'Upper (Tubuh Bagian Atas)': 'Upper Body (Chest, Back & Shoulders)',
+        'Lower (Tubuh Bagian Bawah)': 'Lower Body (Legs & Core)',
+        'Full Body (Seluruh Tubuh)': 'Full Body (Total Body & Stability)',
+        'Catatan manual tanpa timer': 'Manual entry without timer',
+        '\u23f1 Durasi sesi:': '\u23f1 Session duration:',
+        'Durasi sesi:': 'Session duration:',
+        'Belum dicatat (input manual)': 'Not recorded (manual entry)',
+        '(input manual)': '(manual entry)',
+        'Pilih gerakan apa pun dari katalog. Kamu bisa menggabungkan beberapa variasi dalam satu sesi.': 'Select any exercises from the catalog. You can combine multiple variations in one session.',
+        'DURASI LATIHAN LAMPAU (MENIT)': 'PAST WORKOUT DURATION (MINUTES)',
+        'Durasi latihan lampau (menit)': 'Past workout duration (minutes)',
+        'Isi perkiraan durasi sebenarnya. XP latihan hanya diberikan jika durasi minimal 20 menit.': 'Enter the estimated actual duration. Workout XP is awarded only for sessions of at least 20 minutes.',
+        '\u2713 Simpan Latihan Manual ke Riwayat': '\u2713 Save Manual Workout to History',
+        'Durasi tidak dicatat': 'Duration not recorded',
+        'Durasi tidak dicatat pada latihan lampau manual.': 'Duration was not recorded for this manual past workout.',
+        'Belum mendapat XP: sesi harus berlangsung minimal 20 menit.': 'No XP earned yet: sessions must last at least 20 minutes.',
+        'Manajemen Kelelahan:': 'Fatigue Management:',
+        '. Hindari memaksakan failure di setiap set agar pemulihan CNS tetap terjaga.': '. Avoid pushing to failure on every set so CNS recovery stays on track.',
+        'Target Beban Sesi Berikutnya:': 'Next Session Target Loads:',
+        '(Pertahankan)': '(Maintain)',
+        'Pertahankan': 'Maintain',
+        '(Naikkan beban)': '(Increase load)',
+        'Naikkan beban': 'Increase load',
+        '(Turunkan beban)': '(Reduce load)',
+        'Turunkan beban': 'Reduce load',
+        'pertahankan beban dan jangan menambah repetisi': 'keep the same weight and do not add reps',
+        'Fokus Hypertrophy: jaga fase eksentrik (turun) 2-3 detik dan regangan penuh di posisi bawah untuk memaksimalkan ketegangan mekanis.': 'Hypertrophy Focus: keep a 2\u20133 second eccentric (lowering) phase and full stretch at the bottom to maximize mechanical tension.',
+        'Fokus Fat Loss: pertahankan intensitas beban untuk menjaga massa otot dan patuhi timer istirahat agar densitas kalori tetap optimal.': 'Fat Loss Focus: maintain lifting intensity to preserve muscle mass and follow rest timers for optimal calorie density.',
+        'Fokus Strength: fokus pada akselerasi maksimal saat mengangkat beban dan jaga stabilitas core di setiap repetisi.': 'Strength Focus: focus on maximum bar speed during the concentric phase and keep core stability on every rep.',
+        'Fokus Endurance: jaga ritme napas dan tempo konstan untuk meningkatkan toleransi laktat serta kapasitas kerja otot.': 'Endurance Focus: maintain steady breathing and tempo to improve lactate tolerance and muscular work capacity.',
+        'Fokus Athletic Power: utamakan kecepatan gerak puncak; hentikan set segera jika kecepatan dorongan mulai melambat.': 'Athletic Power Focus: prioritize peak movement speed; stop the set as soon as concentric speed slows down.',
+        'Latihan bareng': 'Group workout',
+        'Belum ada agenda latihan bersama.': 'No group workout events yet.',
+        'Buka nutrisi': 'Open Nutrition',
+        'Buka latihan': 'Open Workout',
+        'Buka biometrik': 'Open Biometrics',
+        'Buka jadwal': 'Open Schedule',
+        'Buka profil': 'Open Profile',
+        'Belum memakai gelar (Tekan untuk lihat gelar)': 'No titles equipped (Tap to view titles)',
+        'Pilih Kondisi Cedera (Bisa > 1)...': 'Select Injury Conditions (Multiple)...',
+        '\u2610 Nyeri Bahu': '\u2610 Shoulder Pain',
+        '\u2610 Punggung Bawah': '\u2610 Lower Back',
+        '\u2610 Lutut': '\u2610 Knee',
+        '\u2610 Pergelangan Tangan': '\u2610 Wrist',
+        '\u2610 Siku': '\u2610 Elbow',
+        '\u2610 Leher': '\u2610 Neck',
+        '\u2610 Pergelangan Kaki': '\u2610 Ankle'
+      };
+      Object.keys(__extraEnDict).forEach(k => {
+        translations[k] = __extraEnDict[k];
+        translationsLower[k.toLocaleLowerCase('id')] = __extraEnDict[k];
+      });
       const patterns = [
+        [/^Latihan Manual (?:Hari Ini|Today):\s*(.+?)\s*[\u2014\u2013-]\s*Ketuk Detail$/i, (_, pkg) => `Today\u2019s Manual Workout: ${translations[pkg] || translationsLower[pkg.toLocaleLowerCase('id')] || pkg} \u2014 Tap for Details`],
+        [/^(\ud83c\udfcb\ufe0f?\s*|\ud83d\udcaa\s*|\ud83e\uddb5\s*)(.+)$/, (_, icon, label) => `${icon}${translations[label] || translationsLower[label.toLocaleLowerCase('id')] || label}`],
+        [/^Mengisi jadwal latihan (\d+[-\u2013]\d+) hari memicu peringatan CNS$/, 'Scheduling $1 training days triggers a CNS warning'],
+        [/^(.+?)\s*\u2022\s*Durasi\s+(.+)$/, '$1 \u2022 Duration $2'],
+        [/^Durasi\s+(.+)$/, 'Duration $1'],
+        [/^Durasi sesi:\s*([^.]+)\.\s*Belum mendapat XP:\s*sesi harus berlangsung minimal 20 menit\.$/, 'Session duration: $1. No XP earned yet: sessions must last at least 20 minutes.'],
+        [/^Durasi sesi:\s*(.+)$/, 'Session duration: $1'],
+        [/^Durasi manual:\s*([^.]+)\.(.*)$/, 'Manual duration: $1.$2'],
+        [/^Tanggal:\s*(\d{4}-\d{2}-\d{2})\s*\u2022\s*(\d+)\s*(?:Gerakan|exercises?)(.*)$/i, (_, d, c, rest) => `Date: ${d} \u2022 ${c} Exercises${rest.replace(/Catatan manual tanpa timer/i, 'Manual entry without timer')}`],
+        [/^Tambah gerakan untuk tanggal\s+(\d{4}-\d{2}-\d{2})$/, 'Add exercises for $1'],
+        [/^(.+):\s*baseline baru tercatat\s*\(([\d.,]+)\s*(kg|lbs)\s*\u00d7\s*(\d+)\s*rep\s*@\s*RIR\s*(\d+)\)\.$/, '$1: new baseline recorded ($2 $3 \u00d7 $4 reps @ RIR $5).'],
+        [/^Audit Tujuan \(([^)]+)\):$/, 'Goal Audit ($1):'],
+        [/^(\d+)% set berada di zona repetisi ideal \(([^)]+) rep\) dengan rerata RIR ([\d.]+) \(target RIR (\d+)\)\.$/, '$1% of sets were in the ideal rep zone ($2 reps) with an average RIR of $3 (target RIR $4).'],
+        [/^(?:(\d+) set menyentuh RIR 0 \(failure\) dan )?(\d+) set di bawah target RIR (\d+) pada$/, (_, f, l, r) => `${f ? `${f} set(s) hit RIR 0 (failure) and ` : ''}${l} set(s) below target RIR ${r} on`],
+        [/^\u2022?\s*(.+):\s*terakhir\s*([\d.,]+)\s*(kg|lbs)\s*\u00d7\s*(\d+)\s*rep\s*\u2192\s*sesi berikutnya$/, '\u2022 $1: last $2 $3 \u00d7 $4 reps \u2192 next session'],
+        [/^Saran untuk Set (\d+):$/, 'Advice for Set $1:'],
+        [/^RIR (\d+) terlalu dekat ke failure \(target ([^:]+): RIR (\d+)\)\. Untuk set berikutnya, (.+?)\. (.+)$/, (_, rir, goal, trir, action, focus) => `RIR ${rir} is too close to failure (target ${goal}: RIR ${trir}). For the next set, ${translations[action] || translationsLower[action.toLocaleLowerCase('id')] || action}. ${translations[focus] || translationsLower[focus.toLocaleLowerCase('id')] || focus}`],
+        [/^Beban ([\d.,]+) (kg|lbs) \u2022 (\d+) rep \u2022 target RIR (\d+)$/, 'Weight $1 $2 \u2022 $3 reps \u2022 target RIR $4'],
+        [/^Membuka aplikasi otomatis dihitung sebagai check-in dan memberi (\d+) XP\.$/, 'Opening the app automatically counts as a check-in and awards $1 XP.'],
+        [/^(\d+) Cedera Dipilih$/, (_, n) => `${n} ${n === '1' ? 'Injury' : 'Injuries'} Selected`],
+        [/^(\u2610\s*)(.+)$/, (_, box, label) => `${box}${translations[label] || translationsLower[label.toLocaleLowerCase('id')] || label}`],
+
+        [/^Latihan Manual (?:Hari Ini|Today):\s*(.+?)\s*[\u2014\u2013-]\s*Ketuk Detail$/i, (_, pkg) => `Today\u2019s Manual Workout: ${translations[pkg] || translationsLower[pkg.toLocaleLowerCase('id')] || pkg} \u2014 Tap for Details`],
+        [/^Mengisi jadwal latihan (\d+[-\u2013]\d+) hari memicu peringatan CNS$/, 'Scheduling $1 training days triggers a CNS warning'],
+        [/^(.+?)\s*\u2022\s*Durasi\s+(.+)$/, '$1 \u2022 Duration $2'],
+        [/^Durasi\s+(.+)$/, 'Duration $1'],
+        [/^Durasi sesi:\s*([^.]+)\.\s*Belum mendapat XP:\s*sesi harus berlangsung minimal 20 menit\.$/, 'Session duration: $1. No XP earned yet: sessions must last at least 20 minutes.'],
+        [/^Durasi sesi:\s*(.+)$/, 'Session duration: $1'],
+        [/^Durasi manual:\s*([^.]+)\.(.*)$/, 'Manual duration: $1.$2'],
+        [/^Tanggal:\s*(\d{4}-\d{2}-\d{2})\s*\u2022\s*(\d+)\s*(?:Gerakan|exercises?)(.*)$/i, (_, d, c, rest) => `Date: ${d} \u2022 ${c} Exercises${rest.replace(/Catatan manual tanpa timer/i, 'Manual entry without timer')}`],
+        [/^Tambah gerakan untuk tanggal\s+(\d{4}-\d{2}-\d{2})$/, 'Add exercises for $1'],
+        [/^(.+):\s*baseline baru tercatat\s*\(([\d.,]+)\s*(kg|lbs)\s*\u00d7\s*(\d+)\s*rep\s*@\s*RIR\s*(\d+)\)\.$/, '$1: new baseline recorded ($2 $3 \u00d7 $4 reps @ RIR $5).'],
+        [/^Audit Tujuan \(([^)]+)\):$/, 'Goal Audit ($1):'],
+        [/^(\d+)% set berada di zona repetisi ideal \(([^)]+) rep\) dengan rerata RIR ([\d.]+) \(target RIR (\d+)\)\.$/, '$1% of sets were in the ideal rep zone ($2 reps) with an average RIR of $3 (target RIR $4).'],
+        [/^(?:(\d+) set menyentuh RIR 0 \(failure\) dan )?(\d+) set di bawah target RIR (\d+) pada$/, (_, f, l, r) => `${f ? `${f} set(s) hit RIR 0 (failure) and ` : ''}${l} set(s) below target RIR ${r} on`],
+        [/^\u2022?\s*(.+):\s*terakhir\s*([\d.,]+)\s*(kg|lbs)\s*\u00d7\s*(\d+)\s*rep\s*\u2192\s*sesi berikutnya$/, '\u2022 $1: last $2 $3 \u00d7 $4 reps \u2192 next session'],
+        [/^Saran untuk Set (\d+):$/, 'Advice for Set $1:'],
+        [/^RIR (\d+) terlalu dekat ke failure \(target ([^:]+): RIR (\d+)\)\. Untuk set berikutnya, (.+?)\. (.+)$/, (_, rir, goal, trir, action, focus) => `RIR ${rir} is too close to failure (target ${goal}: RIR ${trir}). For the next set, ${translations[action] || translationsLower[action.toLocaleLowerCase('id')] || action}. ${translations[focus] || translationsLower[focus.toLocaleLowerCase('id')] || focus}`],
+        [/^Beban ([\d.,]+) (kg|lbs) \u2022 (\d+) rep \u2022 target RIR (\d+)$/, 'Weight $1 $2 \u2022 $3 reps \u2022 target RIR $4'],
+        [/^Membuka aplikasi otomatis dihitung sebagai check-in dan memberi (\d+) XP\.$/, 'Opening the app automatically counts as a check-in and awards $1 XP.'],
+        [/^(\d+) Cedera Dipilih$/, (_, n) => `${n} ${n === '1' ? 'Injury' : 'Injuries'} Selected`],
+        [/^(\u2610\s*)(.+)$/, (_, box, label) => `${box}${translations[label] || translationsLower[label.toLocaleLowerCase('id')] || label}`],
         [/^Halo, (.+)$/, 'Hello, $1'],
         [/^(\d+) Log$/, '$1 Entries'],
         [/^Menampilkan ([\d.,]+) dari ([\d.,]+) (sesi|log)$/, (_, shown, total, kind) => `Showing ${shown} of ${total} ${kind === 'sesi' ? 'sessions' : 'entries'}`],
@@ -10011,13 +11701,82 @@ const QuestEngine = {
         [/^Menampilkan ([\d.,]+) dari ([\d.,]+) log biometrik$/i, 'Showing $1 of $2 biometric records'],
         [/^Hadiah Level (\d+)$/, 'Level $1 Reward'],
         [/^(.+?)\s*\u2022\s*(NaN|\d+(?:[.,]\d+)?)\s*\/\s*(\d+)\s+hari$/i, '$1 \u2022 $2 / $3 days'],
+                [/^Latihan Manual Hari Ini: (.+) — Ketuk Detail$/, 'Today’s Manual Workout: $1 — Tap for Details'],
+        [/^⚠️\s*Peringatan Pemulihan CNS \((\d+) Hari\/Minggu\):$/, '⚠️ CNS Recovery Warning ($1 Days/Week):'],
+        [/^Peringatan Pemulihan CNS \((\d+) Hari\/Minggu\):$/, 'CNS Recovery Warning ($1 Days/Week):'],
+        [/^(\d+) hari dalam seminggu$/, '$1 days per week'],
+        [/^(\d+) Personal Record tersimpan\. Pilih rekor untuk membuka sertifikat\.$/, '$1 Personal Records saved. Select a record to open its certificate.'],
+        [/^Tanggal: (\d{4}-\d{2}-\d{2}) • (\d+) Gerakan(.*)$/, (_, d, c, rest) => `Date: ${d} • ${c} Exercises${rest.replace(/Catatan manual tanpa timer/i, 'Manual entry without timer')}`],
+        [/^(.+) \(diisi manual\)$/, '$1 (manually entered)'],
+        [/^(.+) \(input manual\)$/, '$1 (manual entry)'],
+        [/^Sesi ([^:]+): \+(\d+) XP\.(.*)$/, (_, dur, xp, rest) => `Session ${dur}: +${xp} XP.${rest}`],
+        [/^Batalkan selesai Set (\d+)$/, 'Mark Set $1 Incomplete'],
+        [/^Tandai Set (\d+) selesai$/, 'Mark Set $1 Complete'],
+        [/^Beban ([\d.,]+) (kg|lbs) • (\d+) rep • target RIR (\d+)$/, 'Weight $1 $2 • $3 reps • target RIR $4'],
+        [/^Kembali ke Rekomendasi \((.+)\)$/, 'Return to Recommended ($1)'],
+        [/^Detail log makan — (.+)$/, 'Food Log Details — $1'],
+        [/^Membaca tulisan di perangkat · (.+)$/, 'Reading text on device · $1'],
+        [/^(\d+) variabel terbaca\. Periksa angka dan tanggal pengukuran sebelum menyimpan\.$/, '$1 metrics detected. Review the numbers and measurement date before saving.'],
+        [/^Tinggi dan berat badan boleh dikosongkan sekarang lalu diisi di tab (.+)\.$/, 'Height and weight can be left blank now and filled in later on the $1 tab.'],
+        [/^([\d.,]+) kkal\/hari$/, '$1 kcal/day'],
+        [/^; target hari ini (.+)$/, '; today’s target $1'],
+        [/^([+-]?\d+) kkal\/hari$/, '$1 kcal/day'],
+        [/^(.+): dibandingkan dengan (.+) → performa hari ini ([\d.,]+) (kg|lbs) × (\d+) rep @ RIR (\d+)\.$/, '$1: compared with $2 → today’s performance $3 $4 × $5 reps @ RIR $6.'],
+        [/^sesi (\d{4}-\d{2}-\d{2})$/, 'session on $1'],
+        [/^gerakan mirip \((.+) pada (\d{4}-\d{2}-\d{2}): ([\d.,]+) (kg|lbs) × (\d+) rep\)$/, 'similar exercise ($1 on $2: $3 $4 × $5 reps)'],
+        [/^(.+): terakhir ([\d.,]+) (kg|lbs) × (\d+) rep → sesi berikutnya ([\d.,]+) (kg|lbs) \((.+)\)$/, '$1: last $2 $3 × $4 reps → next session $5 $6 ($7)'],
+        [/^Total volume sesi ([\d.,]+) (kg|lbs) \((.+)% dibanding sesi (\d{4}-\d{2}-\d{2})\)\.$/, 'Total session volume $1 $2 ($3% vs session on $4).'],
+        [/^(\d+) set di bawah target RIR (\d+) pada (.+)\. Hindari memaksakan failure di setiap set agar pemulihan CNS tetap terjaga\.$/, '$1 set(s) below target RIR $2 on $3. Avoid pushing to failure on every set so CNS recovery stays on track.'],
+        [/^Asupan ([\d.,]+) kkal & (\d+)g protein selaras dengan target (.+)\. Pertahankan ritme ini esok hari\.$/, 'Intake of $1 kcal & $2g protein aligns with your $3 target. Keep up this pace tomorrow.'],
+        [/^🏅 \*\*Milestone Tercapai!\*\* Anda baru saja menaklukkan beban (.+) di (.+) untuk pertama kalinya\.$/, '🏅 **Milestone Reached!** You just conquered $1 on $2 for the very first time.'],
+        [/^🏆 \*\*NEW MAX PR!\*\* Anda berhasil mengangkat (.+) pada (.+)—rekor terberat Anda sepanjang masa!$/, '🏆 **NEW MAX PR!** You lifted $1 on $2—your heaviest all-time record!'],
+        [/^💥 \*\*Rekor Beban Pecah!\*\* (.+) di (.+) berhasil ditaklukkan\. Kekuatan Anda resmi naik level!$/, '💥 **Weight Record Broken!** $1 on $2 conquered. Your strength just leveled up!'],
+        [/^🚀 \*\*Lebih Berat, Lebih Kuat!\*\* Anda baru saja melampaui rekor lama sebesar (.+) pada latihan (.+)\.$/, '🚀 **Heavier, Stronger!** You just beat your previous record by $1 on $2.'],
+        [/^👑 \*\*Raja Beban Baru!\*\* Angkatan (.+) pada (.+) kini menjadi standar kekuatan terbaru Anda\.$/, '👑 **New Lift Standard!** Lifting $1 on $2 is now your new strength benchmark.'],
+        [/^🔥 \*\*Tembus Batas!\*\* Selamat, (.+) untuk (.+) tercatat sebagai beban tertinggi Anda!$/, '🔥 **Limit Broken!** Congrats, $1 on $2 is now logged as your highest weight!'],
+        [/^⚡ \*\*Kekuatan Maksimal!\*\* Tidak ada yang bisa menghentikan Anda\. PR baru (.+) di (.+) resmi terkunci!$/, '⚡ **Maximal Power!** Nothing can stop you. New PR of $1 on $2 locked in!'],
+        [/^🏆 \*\*MAX PR TERSIMPAN!\*\* Catatan terbaik Anda: (.+) pada (.+)\. Siap jadi target berikutnya!$/, '🏆 **MAX PR SAVED!** Your all-time best: $1 on $2. Ready to be your next target!'],
+        [/^💥 \*\*Pencapaian Tercatat!\*\* (.+) di (.+) masih jadi bukti kekuatan Anda\.$/, '💥 **Achievement Logged!** $1 on $2 still stands as proof of your strength.'],
+        [/^👑 \*\*Standar Kekuatan Anda!\*\* Rekor (.+) pada (.+) tersimpan rapi di riwayat\.$/, '👑 **Your Strength Standard!** Your $1 record on $2 is saved in your history.'],
+        [/^🔥 \*\*Top Lift Anda!\*\* (.+) di (.+) — pencapaian yang layak dibanggakan!$/, '🔥 **Your Top Lift!** $1 on $2 — an achievement worth being proud of!'],
+        [/^⚡ \*\*Achievement Terkunci!\*\* Rekor (.+) di (.+) siap Anda lampaui kapan-kapan\.$/, '⚡ **Achievement Locked In!** Your $1 record on $2 is ready whenever you want to beat it.'],
+        [/^★ Konteks Pro: profil (.+), (\d+) tahun, metrik BIA, riwayat evaluasi, nutrisi dan jadwal\.$/, '★ Pro Context: $1’s profile, age $2, BIA metrics, assessment history, nutrition, and schedule.'],
+        [/^Konteks profil: usia (\d+) tahun, BMI, tujuan latihan, jadwal dan log nutrisi; pemrosesan demo dilakukan di perangkat\.$/, 'Profile context: age $1, BMI, training goal, schedule, and nutrition log; demo processing runs on this device.'],
+                [/^(.+?)\s*\u2022\s*Durasi\s+(.+)$/, '$1 \u2022 Duration $2'],
+        [/^Durasi\s+(.+)$/, 'Duration $1'],
+        [/^Durasi sesi:\s*([^.]+)\.\s*Belum mendapat XP:\s*sesi harus berlangsung minimal 20 menit\.$/, 'Session duration: $1. No XP earned yet: sessions must last at least 20 minutes.'],
+        [/^Durasi sesi:\s*(.+)$/, 'Session duration: $1'],
+        [/^Durasi manual:\s*([^.]+)\.(.*)$/, 'Manual duration: $1.$2'],
+        [/^Tanggal:\s*(\d{4}-\d{2}-\d{2})\s*\u2022\s*(\d+)\s*(?:Gerakan|exercises?)(.*)$/i, (_, d, c, rest) => `Date: ${d} \u2022 ${c} Exercises${rest.replace(/Catatan manual tanpa timer/i, 'Manual entry without timer')}`],
+        [/^Tambah gerakan untuk tanggal\s+(\d{4}-\d{2}-\d{2})$/, 'Add exercises for $1'],
+        [/^(.+):\s*baseline baru tercatat\s*\(([\d.,]+)\s*(kg|lbs)\s*\u00d7\s*(\d+)\s*rep\s*@\s*RIR\s*(\d+)\)\.$/, '$1: new baseline recorded ($2 $3 \u00d7 $4 reps @ RIR $5).'],
+        [/^Audit Tujuan \(([^)]+)\):$/, 'Goal Audit ($1):'],
+        [/^(\d+)% set berada di zona repetisi ideal \(([^)]+) rep\) dengan rerata RIR ([\d.]+) \(target RIR (\d+)\)\.$/, '$1% of sets were in the ideal rep zone ($2 reps) with an average RIR of $3 (target RIR $4).'],
+        [/^(?:(\d+) set menyentuh RIR 0 \(failure\) dan )?(\d+) set di bawah target RIR (\d+) pada$/, (_, f, l, r) => `${f ? `${f} set(s) hit RIR 0 (failure) and ` : ''}${l} set(s) below target RIR ${r} on`],
+        [/^\u2022?\s*(.+):\s*terakhir\s*([\d.,]+)\s*(kg|lbs)\s*\u00d7\s*(\d+)\s*rep\s*\u2192\s*sesi berikutnya$/, '\u2022 $1: last $2 $3 \u00d7 $4 reps \u2192 next session'],
+        [/^Saran untuk Set (\d+):$/, 'Advice for Set $1:'],
+        [/^RIR (\d+) terlalu dekat ke failure \(target ([^:]+): RIR (\d+)\)\. Untuk set berikutnya, (.+?)\. (.+)$/, (_, rir, goal, trir, action, focus) => `RIR ${rir} is too close to failure (target ${goal}: RIR ${trir}). For the next set, ${translations[action] || translationsLower[action.toLocaleLowerCase('id')] || action}. ${translations[focus] || translationsLower[focus.toLocaleLowerCase('id')] || focus}`],
+        [/^Beban ([\d.,]+) (kg|lbs) \u2022 (\d+) rep \u2022 target RIR (\d+)$/, 'Weight $1 $2 \u2022 $3 reps \u2022 target RIR $4'],
+        [/^Membuka aplikasi otomatis dihitung sebagai check-in dan memberi (\d+) XP\.$/, 'Opening the app automatically counts as a check-in and awards $1 XP.'],
+        [/^(\d+) Cedera Dipilih$/, (_, n) => `${n} ${n === '1' ? 'Injury' : 'Injuries'} Selected`],
+        [/^(\u2610\s*)(.+)$/, (_, box, label) => `${box}${translations[label] || translationsLower[label.toLocaleLowerCase('id')] || label}`],
         [/^([+]\s*)(.+)$/, (_, prefix, label) => `${prefix}${translations[label] || translationsLower[label.toLocaleLowerCase('id')] || label}`]
       ];
 
+      const __enCache = new Map();
       function translated(value) {
+        if (!value || State.settings.lang !== 'en') return value;
         const key = value.trim().replace(/\s+/g, ' ');
+        if (!key || !/[a-zA-Z]/.test(key)) return value;
+        if (__enCache.has(key)) {
+          const cached = __enCache.get(key);
+          if (!cached) return value;
+          const leading = value.match(/^\s*/)[0];
+          const trailing = value.match(/\s*$/)[0];
+          return `${leading}${cached}${trailing}`;
+        }
         let replacement = translations[key] || translationsLower[key.toLocaleLowerCase('id')];
-        if (!replacement && State.settings.lang === 'en') {
+        if (!replacement) {
           const pattern = patterns.find(entry => entry && entry[0].test(key));
           if (pattern) {
             const patternReplacement = key.replace(pattern[0], pattern[1]);
@@ -10033,18 +11792,20 @@ const QuestEngine = {
               .replace(/\bTB\b/g, 'height')
               .replace(/hari latihan/gi, 'training day')
               .replace(/hari istirahat/gi, 'rest day')
-              .replace(/target hari ini/gi, 'today’s target')
+              .replace(/target hari ini/gi, 'today\u2019s target')
               .replace(/minggu depan/gi, 'next week')
               .replace(/esok hari/gi, 'tomorrow')
               .replace(/kedepan/gi, 'going forward');
             if (replacement === key) replacement = null;
           }
         }
-        if (State.settings.lang === 'en' && window.KinetixI18N?.translateText) {
+        if (window.KinetixI18N?.translateText) {
           const fallbackInput = replacement || key;
           const translatedByFallback = window.KinetixI18N.translateText(fallbackInput);
           if (translatedByFallback !== fallbackInput) replacement = translatedByFallback;
         }
+        if (__enCache.size > 6000) __enCache.clear();
+        __enCache.set(key, replacement || null);
         if (!replacement) return value;
         const leading = value.match(/^\s*/)[0];
         const trailing = value.match(/\s*$/)[0];
@@ -10157,8 +11918,11 @@ const QuestEngine = {
 
       renderIncrements() {
         const sel = document.getElementById('set-increment');
-        const opts = State.settings.unit === 'lbs' ? [2.5, 5, 10] : [1.25, 2.5, 5];
-        sel.innerHTML = opts.map(v => `<option value="${v}" ${Number(State.settings.increment) === v ? 'selected' : ''}>${v} ${State.settings.unit}</option>`).join('');
+        if (!sel) return;
+        const unit = (State?.settings?.unit === 'lbs') ? 'lbs' : 'kg';
+        const opts = unit === 'lbs' ? [2.5, 5, 10] : [1.25, 2.5, 5];
+        const cur = Number(State?.settings?.increment) || (unit === 'lbs' ? 5 : 2.5);
+        sel.innerHTML = opts.map(v => `<option value="${v}" ${Math.abs(cur - v) < 0.01 ? 'selected' : ''}>${v} ${unit}</option>`).join('');
       }
     };
 
@@ -10378,7 +12142,7 @@ const QuestEngine = {
         overlay.setAttribute('role', 'dialog');
         overlay.setAttribute('aria-modal', 'true');
         overlay.setAttribute('aria-label', 'Foto profil layar penuh');
-        overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(4,7,14,0.95);backdrop-filter:blur(8px);display:flex;flex-direction:column;justify-content:space-between;padding:20px 18px 28px;';
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(4,7,14,0.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;flex-direction:column;justify-content:space-between;padding:calc(16px + env(safe-area-inset-top, 0px)) 18px calc(22px + env(safe-area-inset-bottom, 0px)) 18px;';
 
         const validPhoto = (typeof photo === 'string' && photo.startsWith('data:image/')) ? photo : '';
         const centerHtml = validPhoto
@@ -10398,7 +12162,7 @@ const QuestEngine = {
         overlay.innerHTML = `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
             <strong style="color:#f8fafc;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${displayName}</strong>
-            <button type="button" aria-label="Tutup pratinjau foto" onclick="ProfileAvatarEngine.closeFull()" style="width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.08);color:#fff;font-size:16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">X</button>
+            <button type="button" aria-label="Tutup pratinjau foto" onclick="ProfileAvatarEngine.closeFull()" style="width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,0.28);background:rgba(255,255,255,0.14);color:#fff;font-size:16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">X</button>
           </div>
           <div id="avatar-fullscreen-stage" style="flex:1;display:flex;align-items:center;justify-content:center;padding:12px 0;">
             ${centerHtml}
@@ -11444,10 +13208,16 @@ const QuestEngine = {
         this.current = pageName;
         if (pageName === 'party') QuestEngine.open('daily');
         if (pageName === 'progress') GamificationEngine.render();
-        if (['friends', 'party', 'calendar'].includes(pageName)) SocialEngine.render();
+        if (['friends', 'party', 'calendar'].includes(pageName) && SocialEngine._dirty !== false) {
+          SocialEngine.render();
+          SocialEngine._dirty = false;
+        }
         if (pageName === 'friend') SocialEngine.renderFriendProfile();
         if (pageName === 'chat') SocialEngine.renderChat(true);
-        if (pageName === 'vouchers') VoucherEngine.render();
+        if (pageName === 'vouchers' && VoucherEngine._dirty !== false) {
+          VoucherEngine.render();
+          VoucherEngine._dirty = false;
+        }
         if (typeof window.scrollTo === 'function') window.scrollTo(0, 0);
         document.documentElement.scrollTop = 0;
         document.body.scrollTop = 0;
@@ -11482,8 +13252,11 @@ const QuestEngine = {
         this._tabDirty.nutrition = true;
         this._tabDirty.biometric = true;
         this._tabDirty.profile = true;
+        if (typeof SocialEngine !== 'undefined') SocialEngine._dirty = true;
+        if (typeof VoucherEngine !== 'undefined') VoucherEngine._dirty = true;
       },
       switchTab(tabName, { showWorkoutHistory = false } = {}) {
+        const hadTransientWorkout = Boolean(WorkoutEngine.historySession || WorkoutEngine.activeSession?.readOnly);
         if (!showWorkoutHistory) {
           WorkoutEngine.historySession = null;
           if (WorkoutEngine.activeSession?.readOnly) WorkoutEngine.activeSession = null;
@@ -11497,37 +13270,53 @@ const QuestEngine = {
           btn.classList.toggle('active', btn.dataset.tab === tabName);
         });
 
-        // Frame 1 membiarkan CSS transisi tab berjalan mulus 60fps;
-        // Frame 2 merender konten tab yang ditandai dirty atau butuh refresh saat dibuka.
         requestAnimationFrame(() => {
           if (State.activeTab !== tabName) return;
           const wasDirty = Boolean(this._tabDirty[tabName]);
           this._tabDirty[tabName] = false;
           if (tabName === 'home') {
-            if (wasDirty) this.renderHomeSection();
-            else { ScheduleEngine.renderCalendar(); ProAnalyticsEngine.renderWidgets(); }
-            if (State.settings.lang === 'en') LocalizationEngine.apply(document.getElementById('view-home'));
+            if (wasDirty) {
+              this.renderHomeSection();
+              if (State.settings.lang === 'en') LocalizationEngine.apply(document.getElementById('view-home'));
+            } else {
+              ScheduleEngine.renderCalendar();
+              ProAnalyticsEngine.renderWidgets();
+            }
           }
           else if (tabName === 'profile') {
             ProfileNavEngine.home();
-            if (wasDirty) this.renderProfileSection();
-            else GamificationEngine.render();
-            if (State.settings.lang === 'en') LocalizationEngine.apply(document.getElementById('view-profile'));
+            if (wasDirty) {
+              this.renderProfileSection();
+              if (State.settings.lang === 'en') LocalizationEngine.apply(document.getElementById('view-profile'));
+            } else {
+              GamificationEngine.render();
+            }
           }
-          else {
-            requestAnimationFrame(() => {
-              if (State.activeTab !== tabName) return;
-              if (tabName === 'workout') WorkoutEngine.render();
-              else if (tabName === 'nutrition') { NutritionEngine.render(); ProAnalyticsEngine.renderWidgets(); }
-              else if (tabName === 'biometric') {
-                if (wasDirty) this.renderBiometricSection(true);
-                else { BiometricEngine.renderHistoryAndChart(); ProAnalyticsEngine.renderWidgets(); }
-              }
-              if (State.settings.lang === 'en') {
-                const targetView = document.getElementById(`view-${tabName}`);
-                if (targetView) LocalizationEngine.apply(targetView);
-              }
-            });
+          else if (tabName === 'workout') {
+            if (wasDirty || showWorkoutHistory || hadTransientWorkout || !WorkoutEngine._rendered) {
+              WorkoutEngine.render();
+              WorkoutEngine._rendered = true;
+              if (State.settings.lang === 'en') LocalizationEngine.apply(document.getElementById('view-workout'));
+            }
+          }
+          else if (tabName === 'nutrition') {
+            if (wasDirty || !NutritionEngine._rendered) {
+              NutritionEngine.render();
+              NutritionEngine._rendered = true;
+              ProAnalyticsEngine.renderWidgets();
+              if (State.settings.lang === 'en') LocalizationEngine.apply(document.getElementById('view-nutrition'));
+            } else {
+              ProAnalyticsEngine.renderWidgets();
+            }
+          }
+          else if (tabName === 'biometric') {
+            if (wasDirty) {
+              this.renderBiometricSection(true);
+              if (State.settings.lang === 'en') LocalizationEngine.apply(document.getElementById('view-biometric'));
+            } else {
+              BiometricEngine.renderHistoryAndChart();
+              ProAnalyticsEngine.renderWidgets();
+            }
           }
         });
       },
@@ -11710,15 +13499,12 @@ const QuestEngine = {
         // Sinkronisasi global topbar & jadwal nutrisi
         const tierBtn = document.getElementById('topbar-tier-btn');
         const tierLbl = document.getElementById('topbar-tier-label');
-        const bannerBtn = document.getElementById('sim-banner-toggle-btn');
         if (State.isPro) {
           tierBtn.classList.add('is-pro');
           tierLbl.textContent = 'PRO ★';
-          if (bannerBtn) bannerBtn.textContent = 'Kembali ke FREE';
         } else {
           tierBtn.classList.remove('is-pro');
           tierLbl.textContent = 'FREE';
-          if (bannerBtn) bannerBtn.textContent = 'Beralih ke PRO ★';
         }
 
         NutritionEngine.syncWithSchedule(false);
@@ -11737,8 +13523,10 @@ const QuestEngine = {
           this.renderHomeSection();
         } else if (activeTab === 'workout') {
           WorkoutEngine.render();
+          WorkoutEngine._rendered = true;
         } else if (activeTab === 'nutrition') {
           NutritionEngine.render();
+          NutritionEngine._rendered = true;
           ProAnalyticsEngine.renderWidgets();
         } else if (activeTab === 'biometric') {
           this.renderBiometricSection(true);
@@ -11765,7 +13553,7 @@ const PhonePicker = {
     this.close();
     const d=document.createElement('dialog');d.className='phone-picker'+(search?' picker-search':'');
     this.dialog=d;this.trigger=document.activeElement;
-    d.innerHTML='<header><strong id="picker-heading"></strong><button type="button" class="btn btn-secondary">Tutup</button></header><div class="picker-results" aria-live="polite"></div>';
+    d.innerHTML='<header><strong id="picker-heading"></strong><button type="button" class="btn btn-secondary btn-sm" aria-label="Batal">Batal</button></header><div class="picker-results" aria-live="polite"></div>';
     d.setAttribute('aria-labelledby','picker-heading');
     d.querySelector('strong').textContent=title;d.querySelector('button').onclick=()=>d.close();
     const results=d.lastElementChild;
@@ -11776,8 +13564,12 @@ const PhonePicker = {
       if(!matches.length){const m=document.createElement('div');m.className='picker-hint';m.textContent='Gerakan tidak ditemukan.';results.append(m);return;}
       for(const item of (search?matches.slice(0,25):matches)){
         const b=document.createElement('button');b.type='button';b.className='btn btn-secondary option';
-        b.textContent=item.label;b.disabled=Boolean(item.disabled);b.setAttribute('aria-current',String(Boolean(item.selected)));
-        if(item.detail){const sub=document.createElement('small');sub.textContent=item.detail;b.append(sub);}
+        b.disabled=Boolean(item.disabled);b.setAttribute('aria-current',String(Boolean(item.selected)));
+        const body=document.createElement('span');body.className='picker-opt-body';
+        const main=document.createElement('span');main.className='picker-opt-label';main.textContent=item.label;
+        body.append(main);
+        if(item.detail){const sub=document.createElement('small');sub.textContent=item.detail;body.append(sub);}
+        b.append(body);
         b.onclick=()=>{d.close();requestAnimationFrame(()=>choose(item.value));};results.append(b);
       }
       if(search && matches.length>25){const m=document.createElement('div');m.className='picker-hint';m.textContent='Perjelas kata pencarian untuk hasil lainnya.';results.append(m);}
@@ -11805,18 +13597,30 @@ const PhonePicker = {
     this.trigger = document.activeElement;
     d.innerHTML = '<header><strong id="picker-heading">Filter Keamanan Cedera</strong><button type="button" class="btn btn-primary btn-sm">Selesai</button></header><div class="picker-results" aria-live="polite"></div>';
     d.setAttribute('aria-labelledby', 'picker-heading');
-    d.querySelector('button').onclick = () => d.close();
     const results = d.lastElementChild;
-    let hasChanged = false;
+    const initialInjuries = [...(State.user.injuries || [])];
+    let committed = false;
+    const hdr = d.querySelector('header');
+    if (hdr) {
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'btn btn-secondary btn-sm';
+      cancelBtn.textContent = 'Batal';
+      cancelBtn.onclick = () => { committed = false; d.close(); };
+      hdr.insertBefore(cancelBtn, hdr.firstChild);
+      const doneBtn = hdr.querySelector('button.btn-primary');
+      if (doneBtn) doneBtn.onclick = () => { committed = true; d.close(); };
+    }
 
     const applyBtnState = (btn, label, isChecked) => {
       btn.setAttribute('aria-current', String(isChecked));
+      btn.setAttribute('aria-pressed', String(isChecked));
       btn.style.borderColor = isChecked ? 'var(--danger)' : '';
       btn.style.color = isChecked ? 'var(--danger)' : '';
-      btn.firstElementChild.textContent = (isChecked ? '☑ ' : '☐ ') + label;
+      btn.firstElementChild.textContent = label;
     };
 
-    const activeSet = new Set(State.user.injuries || []);
+    const activeSet = new Set(initialInjuries);
     INJURY_OPTIONS.forEach(opt => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -11832,8 +13636,6 @@ const PhonePicker = {
       btn.onclick = () => {
         if (activeSet.has(opt.id)) activeSet.delete(opt.id);
         else activeSet.add(opt.id);
-        State.user.injuries = Array.from(activeSet);
-        hasChanged = true;
         applyBtnState(btn, opt.label, activeSet.has(opt.id));
       };
       results.append(btn);
@@ -11843,10 +13645,17 @@ const PhonePicker = {
     d.addEventListener('close', () => {
       d.remove();
       if (this.dialog === d) this.dialog = null;
-      if (hasChanged) {
-        WorkoutEngine.activeSession = null;
-        SyncEngine.markDirty();
-        App.renderAll();
+      if (committed) {
+        const nextArr = Array.from(activeSet);
+        const changed = nextArr.length !== initialInjuries.length || nextArr.some((v, i) => v !== initialInjuries[i]);
+        if (changed) {
+          State.user.injuries = nextArr;
+          WorkoutEngine.activeSession = null;
+          SyncEngine.markDirty();
+          App.renderAll();
+        }
+      } else {
+        State.user.injuries = initialInjuries;
       }
       if (trigger?.isConnected) trigger.focus({ preventScroll: true });
     }, { once: true });
@@ -11888,6 +13697,7 @@ const PhonePicker = {
     });
   },
   select(el) {
+    if (el.id === 'set-increment' && typeof SettingsEngine !== 'undefined') SettingsEngine.renderIncrements();
     const label=el.getAttribute('aria-label')||el.labels?.[0]?.textContent||el.closest('.input-group')?.querySelector('label')?.textContent||'Pilih opsi';
     const items=[...el.options].map((o,i)=>({label:o.text,detail:o.parentElement.tagName==='OPTGROUP'?o.parentElement.label:'',value:i,selected:o.selected,disabled:o.disabled||o.parentElement.disabled}));
     this.show(label.trim(),false,items,i=>{
@@ -13745,9 +15555,10 @@ tesseract.js-core
          - Offset sticky timer & empty-state mode Manual di tab Latihan
          - Penguncian scroll layar utama saat modal/dialog aktif (event-driven)
          ========================================================================= -->
-    <script id="kinetix-ui-runtime-guard-js">
+        <script id="kinetix-ui-runtime-guard-js">
       const UIInteractionGuard = (() => {
         let touchStartY = 0;
+        let isOpeningWorkoutTab = false;
 
         /** Menghitung tinggi header sticky agar #wo-sticky-timers menempel tanpa celah */
         function syncStickyTimerOffset() {
@@ -13772,37 +15583,53 @@ tesseract.js-core
           syncStickyTimerOffset();
         }
 
-        /** Menampilkan empty-state mode Manual atau kartu Rest Day mode Otomatis */
-        function syncWorkoutLockState() {
+        /** Hanya memperbarui visibilitas kotak Manual vs Auto Rest Day (aman dipanggil saat render) */
+        function syncLockBoxesOnly() {
           const lockCard = document.getElementById('wo-not-scheduled-lock');
           if (!lockCard) return;
-
           const isManual = Boolean(State?.schedule?.isManualMode);
-          const todayStr = typeof TimeEngine !== 'undefined' ? TimeEngine.getTodayStr() : '';
-          const todayManualEntry = isManual && typeof ManualScheduleController !== 'undefined'
-            ? ManualScheduleController.getEntry(todayStr)
-            : null;
-
-          if (isManual && todayManualEntry && (!WorkoutEngine.activeSession || WorkoutEngine.activeSession.readOnly)) {
-            const bodyPart = (todayManualEntry.pkgKey === 'lower' || todayManualEntry.pkgKey === 'leg')
-              ? 'legs'
-              : todayManualEntry.pkgKey;
-            WorkoutEngine.openCustomSplit(
-              todayManualEntry.code,
-              todayManualEntry.title,
-              todayManualEntry.exerciseIds,
-              todayStr,
-              false,
-              bodyPart
-            );
-            return;
-          }
-
           const manualBox = document.getElementById('wo-manual-empty-box');
           const autoBox = document.getElementById('wo-auto-rest-box');
           if (manualBox) manualBox.classList.toggle('hidden', !isManual);
           if (autoBox) autoBox.classList.toggle('hidden', isManual);
           syncStickyTimerOffset();
+        }
+
+        /** Memuat log selesai atau sesi manual hari ini saat tab Latihan dibuka (dengan anti-loop guard) */
+        function syncWorkoutEntryOnTabOpen() {
+          if (isOpeningWorkoutTab) return;
+          isOpeningWorkoutTab = true;
+          try {
+            const isManual = Boolean(State?.schedule?.isManualMode);
+            const todayStr = typeof TimeEngine !== 'undefined' ? TimeEngine.getTodayStr() : '';
+            const todayCompleted = Boolean(todayStr && State?.schedule?.completedDates?.[todayStr]);
+
+            if (isManual && todayCompleted) {
+              const cur = WorkoutEngine.activeSession;
+              if (!cur || cur.dateStr !== todayStr || !cur.readOnly) {
+                WorkoutEngine.openCompletedHistory(todayStr);
+              }
+            } else if (isManual && typeof ManualScheduleController !== 'undefined') {
+              const todayManualEntry = ManualScheduleController.getEntry(todayStr);
+              if (todayManualEntry && !WorkoutEngine.activeSession) {
+                const bodyPart = (todayManualEntry.pkgKey === 'lower' || todayManualEntry.pkgKey === 'leg')
+                  ? 'legs'
+                  : todayManualEntry.pkgKey;
+                WorkoutEngine.openCustomSplit(
+                  todayManualEntry.code,
+                  todayManualEntry.title,
+                  todayManualEntry.exerciseIds,
+                  todayStr,
+                  false,
+                  bodyPart
+                );
+                WorkoutEngine.render();
+              }
+            }
+            syncLockBoxesOnly();
+          } finally {
+            isOpeningWorkoutTab = false;
+          }
         }
 
         /** Mengembalikan elemen modal/dialog yang sedang aktif */
@@ -13857,7 +15684,7 @@ tesseract.js-core
           App.switchTab = function (tabName) {
             origSwitchTab(tabName);
             if (tabName === 'workout') {
-              syncWorkoutLockState();
+              syncWorkoutEntryOnTabOpen();
               resetWorkoutViewport();
               requestAnimationFrame(resetWorkoutViewport);
             }
@@ -13867,7 +15694,7 @@ tesseract.js-core
             const origRender = WorkoutEngine.render.bind(WorkoutEngine);
             WorkoutEngine.render = function (...args) {
               const result = origRender(...args);
-              syncWorkoutLockState();
+              syncLockBoxesOnly();
               return result;
             };
           }
@@ -13889,7 +15716,7 @@ tesseract.js-core
           syncModalBackgroundLock();
         }
 
-        return { init, syncWorkoutLockState, resetWorkoutViewport };
+        return { init, syncWorkoutLockState: syncLockBoxesOnly, resetWorkoutViewport };
       })();
 
       UIInteractionGuard.init();
