@@ -13606,9 +13606,9 @@ const QuestEngine = {
         const catLabels = isEn
           ? { workout: 'Workout', recovery: 'Recovery', nutrition: 'Nutrition', biometric: 'Biometrics' }
           : { workout: 'Latihan', recovery: 'Pemulihan', nutrition: 'Nutrisi', biometric: 'Biometrik' };
-        const autoOpenCount = this.query ? Math.min(filtered.length, 4) : 2;
+        const searchOpenCount = this.query ? Math.min(filtered.length, 4) : 0;
         container.innerHTML = filtered.map((item, idx) => `
-          <details ${idx < autoOpenCount ? 'open' : ''} data-no-i18n="1" style="background:var(--bg-surface-2); border:1px solid var(--border-subtle); border-radius:12px; padding:10px 12px;">
+          <details ${idx < searchOpenCount ? 'open' : ''} data-no-i18n="1" style="background:var(--bg-surface-2); border:1px solid var(--border-subtle); border-radius:12px; padding:10px 12px;">
             <summary style="cursor:pointer; font-weight:700; font-size:13px; color:var(--text-primary); list-style:none; display:flex; justify-content:space-between; align-items:center; gap:8px;">
               <span>${isEn ? item.qEn : item.q}</span>
               <span style="font-size:10px; font-weight:600; color:var(--accent); white-space:nowrap;">${catLabels[item.cat] || ''}</span>
