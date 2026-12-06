@@ -219,10 +219,10 @@
     .profile-home-identity strong { font-size:16px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .profile-home-identity small { color:var(--text-secondary); font-size:11px; }
     .profile-equipped-titles { display:flex; flex-wrap:wrap; align-items:center; gap:5px; min-height:20px; margin-top:4px; }
-    .profile-equipped-title { --title-frame-color:#8b96a8; --title-frame-glow:rgba(139,150,168,.14); position:relative; display:inline-flex; align-items:center; padding:4px 8px; overflow:hidden; border:1px solid transparent; border-radius:999px; color:var(--text-primary); background:linear-gradient(var(--bg-surface-2),var(--bg-surface-2)) padding-box,linear-gradient(135deg,var(--title-frame-color),transparent 48%,var(--title-frame-color)) border-box; box-shadow:inset 0 0 0 1px var(--title-frame-glow); font-size:10px; font-weight:800; line-height:1.2; }
+    .profile-equipped-title { --title-frame-color:#8b96a8; --title-frame-glow:rgba(139,150,168,.14); position:relative; display:inline-flex; align-items:center; padding:4px 8px; overflow:hidden; border:1px solid transparent; border-radius:999px; color:var(--text-primary); background:linear-gradient(var(--bg-surface-2),var(--bg-surface-2)) padding-box,linear-gradient(135deg,var(--title-frame-color),transparent 48%,var(--title-frame-color)) border-box; box-shadow:inset 0 0 0 1px var(--title-frame-glow); font-size:11px; font-weight:800; line-height:1.2; }
     .profile-equipped-title::before { content:""; position:absolute; inset:2px; border:1px solid var(--title-frame-glow); border-radius:999px; pointer-events:none; }
     .profile-equipped-title > * { position:relative; z-index:1; }
-    .profile-title-empty { color:var(--text-secondary); font-size:10px; }
+    .profile-title-empty { color:var(--text-secondary); font-size:11px; }
     .profile-title-edit { justify-self:start; margin-top:4px; padding:2px 0; border:0; color:var(--accent); background:transparent; font:inherit; font-size:11px; font-weight:700; cursor:pointer; }
     .profile-title-picker { max-height:320px; overflow:auto; margin-top:10px; padding:0 10px; border:1px solid var(--border-subtle); border-radius:12px; background:var(--bg-surface-2); }
     .profile-title-group { padding:9px 0; }
@@ -235,7 +235,7 @@
     .profile-title-option:disabled { opacity:.72; }
     .profile-title-option[aria-pressed="true"] { box-shadow:0 0 12px var(--title-frame-glow),inset 0 0 0 1px var(--title-frame-color); }
     .profile-title-option strong { font-size:12px; }
-    .profile-title-option small,.profile-title-option-status { color:var(--text-secondary); font-size:10px; }
+    .profile-title-option small,.profile-title-option-status { color:var(--text-secondary); font-size:11px; }
     .profile-title-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
     .profile-title-tier { padding:2px 6px; border:1px solid var(--title-frame-color); border-radius:999px; color:var(--title-frame-color); font-size:9px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; }
     .profile-title-frame--bronze { --title-frame-color:#c77d43; --title-frame-glow:rgba(199,125,67,.2); }
@@ -245,7 +245,7 @@
     .profile-title-frame--mythic-green { --title-frame-color:#22e584; --title-frame-glow:rgba(34,229,132,.42); border-color:#34d399; background:linear-gradient(135deg, rgba(16,185,129,.42) 0%, rgba(6,78,59,.55) 38%, rgba(15,23,42,.82) 52%, rgba(20,184,166,.36) 72%, rgba(163,230,53,.42) 100%); box-shadow:0 0 14px rgba(34,229,132,.28), inset 0 0 0 1px rgba(110,231,183,.45); }
     .profile-title-frame--mythic-green::before { border-color:rgba(110,231,183,.45); }
     .profile-home-identity { flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; }
-    .profile-home-identity strong { font-size:17px; line-height:1.2; word-break:break-word; }
+    .profile-home-identity strong { font-size:16px; line-height:1.2; word-break:break-word; }
     .profile-equipped-titles { display:flex; flex-wrap:wrap; align-items:center; gap:6px; width:100%; }
     .profile-avatar { cursor:pointer; overflow:hidden; position:relative; transition:transform .12s ease; }
     .profile-avatar:active { transform:scale(.95); }
@@ -253,12 +253,12 @@
     .profile-title-frame--mythic { --title-frame-color:#c18cff; --title-frame-glow:rgba(193,140,255,.34); background:linear-gradient(135deg,rgba(132,75,210,.16),var(--bg-surface-2) 45%,rgba(228,87,166,.14)) padding-box,linear-gradient(120deg,#f3c764,#bb80ff,#78d6ed,#f3c764) border-box; }
     .profile-title-progress-track { height:6px; overflow:hidden; border-radius:999px; background:var(--bg-canvas); box-shadow:inset 0 0 0 1px var(--border-subtle); }
     .profile-title-progress-fill { display:block; height:100%; border-radius:inherit; background:var(--title-frame-color); box-shadow:0 0 8px var(--title-frame-glow); }
-    .profile-title-progress-count { color:var(--text-secondary); font-size:10px; font-weight:700; text-align:right; }
+    .profile-title-progress-count { color:var(--text-secondary); font-size:11px; font-weight:700; text-align:right; }
     .profile-avatar-large { width:58px; height:58px; flex-basis:58px; font-size:24px; }
     .profile-settings-shortcut { min-width:40px; min-height:40px; font-size:18px; }
     .profile-level-shortcut { width:100%; display:grid; grid-template-columns:auto minmax(55px,1fr) auto; align-items:center; gap:10px; text-align:left; color:var(--text-primary); border:1px solid var(--border-subtle); background:var(--bg-surface-2); border-radius:12px; padding:9px 11px; margin-top:12px; cursor:pointer; }
     .profile-level-shortcut > span:first-child { display:grid; }
-    .profile-level-shortcut small { color:var(--text-secondary); font-size:10px; }
+    .profile-level-shortcut small { color:var(--text-secondary); font-size:11px; }
     .profile-mini-track { height:7px; background:var(--bg-canvas); border-radius:999px; overflow:hidden; }
     .profile-mini-track span { display:block; height:100%; width:0; background:var(--accent); border-radius:inherit; }
     .profile-menu-group { overflow:hidden; background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:14px; }
@@ -266,9 +266,9 @@
     .profile-menu-row { width:100%; min-height:57px; display:flex; align-items:center; gap:11px; padding:9px 13px; color:var(--text-primary); text-align:left; background:transparent; border:0; border-top:1px solid var(--border-subtle); cursor:pointer; }
     .profile-menu-row > span:nth-child(2) { display:grid; flex:1; min-width:0; }
     .profile-menu-row strong { font-size:13px; }
-    .profile-menu-row small { font-size:10px; color:var(--text-secondary); }
+    .profile-menu-row small { font-size:11px; color:var(--text-secondary); }
     .profile-menu-row > b { font-size:20px; color:var(--text-muted); font-weight:500; }
-    .profile-menu-icon { display:grid; place-items:center; width:34px; height:34px; flex:0 0 34px; background:var(--bg-surface-2); border-radius:10px; font-size:17px; }
+    .profile-menu-icon { display:grid; place-items:center; width:34px; height:34px; flex:0 0 34px; background:var(--bg-surface-2); border-radius:10px; font-size:16px; }
     .profile-detail-header { display:flex; align-items:center; gap:12px; padding:10px 12px; }
     .profile-detail-header strong { font-size:15px; }
     .profile-xp-ledger { max-height:220px; overflow:auto; display:grid; gap:6px; margin-top:8px; }
@@ -280,7 +280,7 @@
     .profile-xp-fill { height:100%; width:0; border-radius:inherit; background:linear-gradient(90deg,var(--accent),var(--info)); transition:width .35s ease; }
     .profile-stat-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 0; }
     .profile-stat { border:1px solid var(--border-subtle); background:var(--bg-surface-2); border-radius:12px; padding:10px; }
-    .profile-stat strong { display:block; font-size:17px; }
+    .profile-stat strong { display:block; font-size:16px; }
     .profile-stat small,.profile-note { color:var(--text-secondary); font-size:11px; }
     .profile-action-row { display:flex; flex-wrap:wrap; gap:7px; margin-top:10px; }
     .profile-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
@@ -378,8 +378,8 @@
       border-radius: 14px;
       padding: 10px;
     }
-    .stat-label { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
-    .stat-val { font-size: 17px; font-weight: 800; color: var(--text-primary); margin-top: 2px; }
+    .stat-label { font-size:11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+    .stat-val { font-size:16px; font-weight: 800; color: var(--text-primary); margin-top: 2px; }
     .stat-note { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
 
     .badge {
@@ -388,7 +388,7 @@
       gap: 4px;
       padding: 3px 8px;
       border-radius: 999px;
-      font-size: 10px;
+      font-size:11px;
       font-weight: 800;
       text-transform: uppercase;
     }
@@ -418,18 +418,18 @@
       padding-right: 4px;
     }
     .history-pagination { display:flex; flex-direction:column; align-items:center; gap:6px; margin-top:8px; }
-    .history-pagination small { color:var(--text-secondary); font-size:10px; }
+    .history-pagination small { color:var(--text-secondary); font-size:11px; }
     .history-detail-card, .nutrition-history-card { min-width: 0; background: var(--bg-surface-2); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px 12px; font-size: 11px; overflow-wrap: anywhere; }
     .history-detail-card > summary { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; cursor: pointer; list-style: none; }
     .history-detail-card > summary::-webkit-details-marker { display: none; }
     .history-detail-card > summary > span:first-child { display: flex; flex-direction: column; gap: 3px; }
-    .history-detail-card > summary small { color: var(--text-muted); font-size: 10px; }
+    .history-detail-card > summary small { color: var(--text-muted); font-size:11px; }
     .history-detail-card[open] > summary { padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle); }
     .history-detail-content { padding-top: 8px; }
     .detail-section-title { font-weight: 800; margin: 8px 0 5px; }
     .detail-metric-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
     .metric-detail { min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 7px 8px; border-radius: 9px; background: var(--bg-surface); overflow-wrap: anywhere; }
-    .metric-detail span { color: var(--text-muted); font-size: 10px; }
+    .metric-detail span { color: var(--text-muted); font-size:11px; }
     .metric-detail strong { color: var(--text-primary); font-size: 11px; }
     .history-detail-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .nutrition-history-open { display: flex; width: 100%; flex-direction: column; gap: 5px; padding: 0; border: 0; background: transparent; color: var(--text-primary); text-align: left; cursor: pointer; }
@@ -476,8 +476,8 @@
       background: var(--accent-soft);
       border-color: var(--accent);
     }
-    .day-chip .d-name { font-size: 10px; font-weight: 700; color: var(--text-secondary); }
-    .day-chip .d-code { font-size: 10px; font-weight: 800; color: var(--text-primary); }
+    .day-chip .d-name { font-size:11px; font-weight: 700; color: var(--text-secondary); }
+    .day-chip .d-code { font-size:11px; font-weight: 800; color: var(--text-primary); }
     .day-chip.active-train .d-code { color: var(--accent); }
 
     .cal-month-nav {
@@ -499,7 +499,7 @@
     }
 
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 6px; }
-    .cal-head { font-size: 10px; font-weight: 700; color: var(--text-muted); text-align: center; padding-bottom: 4px; }
+    .cal-head { font-size:11px; font-weight: 700; color: var(--text-muted); text-align: center; padding-bottom: 4px; }
     .cal-cell {
       min-height: 48px;
       border-radius: 10px;
@@ -533,7 +533,7 @@
       border-radius: 12px;
       background: var(--success-soft);
     }
-    .calendar-completion-number { min-width: 2ch; color: var(--success); font-size: 17px; font-weight: 900; line-height: 1; text-align: right; font-variant-numeric: tabular-nums; }
+    .calendar-completion-number { min-width: 2ch; color: var(--success); font-size:16px; font-weight: 900; line-height: 1; text-align: right; font-variant-numeric: tabular-nums; }
     .calendar-completion-label { color: var(--success); font-size: 8px; font-weight: 900; line-height: 1.1; letter-spacing: 0.035em; white-space: nowrap; }
 
     /* =========================================================================
@@ -723,7 +723,7 @@
       text-align: left;
       vertical-align: top;
     }
-    .tier-table th { color: var(--text-muted); font-weight: 800; text-transform: uppercase; font-size: 10px; }
+    .tier-table th { color: var(--text-muted); font-weight: 800; text-transform: uppercase; font-size:11px; }
 
     /* =========================================================================
        #MODULE: BOTTOM_NAV & FLOATING_AI
@@ -749,7 +749,7 @@
       border: none;
       color: var(--text-muted);
       font-family: var(--font-sans);
-      font-size: 10px;
+      font-size:11px;
       font-weight: 700;
       display: flex;
       flex-direction: column;
@@ -759,7 +759,7 @@
       cursor: pointer;
     }
     .nav-btn.active { color: var(--accent); }
-    .nav-icon { font-size: 17px; line-height: 1; }
+    .nav-icon { font-size:16px; line-height: 1; }
 
     .ai-fab {
       position: fixed;
@@ -824,7 +824,7 @@
     .pr-list-launch:hover { border-color: var(--accent); }
     .pr-list-launch-copy { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
     .pr-list-launch-copy strong { font-size: 12px; }
-    .pr-list-launch-copy small { color: var(--text-secondary); font-size: 10px; }
+    .pr-list-launch-copy small { color: var(--text-secondary); font-size:11px; }
     .pr-list-launch-arrow { flex: 0 0 auto; color: var(--accent); font-size: 18px; font-weight: 900; }
     .pr-list-sheet { max-width: 560px; }
     .pr-list-count-note { margin: -4px 0 10px; color: var(--text-secondary); font-size: 11px; }
@@ -833,7 +833,7 @@
     .pr-list-row:hover, .pr-list-row:focus-visible { border-color: var(--accent); outline: none; }
     .pr-list-row-info { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
     .pr-list-row-info strong { font-size: 12px; line-height: 1.3; }
-    .pr-list-row-info small { color: var(--text-secondary); font-size: 10px; }
+    .pr-list-row-info small { color: var(--text-secondary); font-size:11px; }
     .pr-list-row-weight { flex: 0 0 auto; padding: 5px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 900; white-space: nowrap; }
     .pr-celebration-sheet {
       position: relative;
@@ -929,7 +929,7 @@
     .pr-celebration-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, 0.35fr); gap: 8px; max-width: 500px; margin: 11px auto 0; }
     .pr-share-feedback { min-height: 18px; margin-top: 7px; color: #d5e9be; font-size: 11px; font-weight: 700; text-align: center; }
     .pr-confetti { position: absolute; z-index: 5; color: #f1c65b; pointer-events: none; animation: pr-confetti-drift 2.3s ease-out infinite; }
-    .pr-confetti.p1 { top: 8px; left: 9%; font-size: 17px; }
+    .pr-confetti.p1 { top: 8px; left: 9%; font-size:16px; }
     .pr-confetti.p2 { top: 24px; right: 7%; font-size: 12px; animation-delay: 450ms; }
     .pr-confetti.p3 { top: 47%; left: 1%; font-size: 13px; animation-delay: 900ms; }
     .pr-confetti.p4 { top: 54%; right: 2%; font-size: 16px; animation-delay: 1300ms; }
@@ -974,9 +974,9 @@
 #receipt-review:not(:empty) {display:grid;gap:9px;border-top:1px solid var(--border-subtle);padding-top:12px;scroll-margin-top:65px}
 .scale-grid {display:grid;grid-template-columns:minmax(0,1.48fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,.74fr);align-items:center;gap:5px;padding:5px 0;border-bottom:1px solid var(--border-subtle);font-size:12px;font-variant-numeric:tabular-nums}
 .scale-grid>* {min-width:0;overflow-wrap:anywhere}
-.scale-grid small {display:block;color:var(--text-secondary);font-size:10px}
+.scale-grid small {display:block;color:var(--text-secondary);font-size:11px}
 .scale-grid input {width:100%;padding:7px 4px;font-size:14px}
-.scale-head {font-size:10px;font-weight:700;color:var(--text-secondary)}
+.scale-head {font-size:11px;font-weight:700;color:var(--text-secondary)}
 .scale-warning {color:var(--warning);font-size:12px}
 .quest-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 12px}
 .quest-tabs button[aria-pressed="true"] {background:var(--accent);color:#182000;border-color:var(--accent)}
@@ -1026,7 +1026,7 @@
     #profile-home-titles::-webkit-scrollbar { display: none; }
     #profile-home-titles > * {
       white-space: nowrap; flex-shrink: 0;
-      padding: 3px 8px; font-size: 10px;
+      padding: 3px 8px; font-size:11px;
     }
 
       #profile-title-picker:not(.hidden) { margin-top: 10px; }
@@ -1076,7 +1076,7 @@
       .grid-3 { gap: 6px !important; }
       .grid-3 .stat-box { padding: 8px 7px !important; }
       .grid-3 .stat-val { font-size: 16px !important; }
-      .grid-3 .stat-label { font-size: 9.5px !important; }
+      .grid-3 .stat-label { font-size:10.5px !important; }
       .grid-3 .stat-note { font-size: 10px !important; }
       .schedule-grid, .days-grid { gap: 4px !important; }
       .schedule-grid > *, .days-grid > * { padding-inline: 2px !important; min-width: 0 !important; }
@@ -1184,7 +1184,86 @@ html.kx-ios .ai-fab,
 .ai-fab {
   bottom: calc(66px + env(safe-area-inset-bottom, 0px)) !important;
 }
-</style>
+
+    /* =========================================================================
+       #MODULE: TYPOGRAPHY_PROPORTION_LOCK (iOS & Android WebView Harmonization)
+       ========================================================================= */
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      font-synthesis-weight: none;
+    }
+    body {
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    button, input, select, textarea {
+      font-family: var(--font-sans);
+      letter-spacing: inherit;
+    }
+    .card-title, .section-title {
+      font-family: var(--font-display);
+      font-size: 15.5px;
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+    }
+    .input-label {
+      font-size: 11.5px;
+      line-height: 1.35;
+      letter-spacing: 0.01em;
+    }
+    .input-field, .select-field {
+      font-size: 13.5px;
+      line-height: 1.4;
+    }
+    .kx-ios .input-field,
+    .kx-ios .select-field,
+    .kx-ios textarea.input-field {
+      font-size: 16px;
+    }
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.25;
+      letter-spacing: -0.005em;
+    }
+    .btn-sm {
+      font-size: 12px;
+      line-height: 1.25;
+    }
+    .badge {
+      font-size: 11px;
+      line-height: 1.2;
+      letter-spacing: 0.02em;
+    }
+  
+  
+    /* =========================================================================
+       #MODULE: ZERO_LATENCY_INTERACTION
+       ========================================================================= */
+    button, [role="button"], a, select, input, label, .day-pill, .sched-day, .tab-btn, .chip {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+  
+  
+    
+    /* =========================================================================
+       #MODULE: FAST_MODAL_COMPOSITE
+       ========================================================================= */
+    .modal-backdrop {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background: rgba(2, 6, 23, 0.72) !important;
+    }
+    .modal-backdrop.open {
+      contain: layout style;
+    }
+  
+  </style>
 <style id="classic-amp-theme" media="not all">
 /* Classic Amp surfaces, type and controls. Screen colours stay constant across metal finishes. */
 html:root,html:root[data-theme=light] {
@@ -1252,15 +1331,15 @@ body {background-color:#101219;background-image:radial-gradient(#383c48 0.65px,t
 .app-shell {background:var(--amp-metal);border-inline:2px solid #151822;box-shadow:0 0 0 1px #60677b,0 14px 32px #0009}
 .main-content {padding:6px 7px 15px}
 .tab-view {gap:6px}
-.sim-banner {padding:3px 9px;background:#101218;border:1px solid #4a5061;color:#ccd2dd;font-size:10px;letter-spacing:.06em}
+.sim-banner {padding:3px 9px;background:#101218;border:1px solid #4a5061;color:#ccd2dd;font-size:11px;letter-spacing:.06em}
 .sim-banner>details {min-width:0}.sim-banner summary {cursor:pointer;color:#d0d6df;font-weight:bold;letter-spacing:.11em}
 .sim-banner details div {max-width:32em;padding:5px 0;letter-spacing:0}
-.sim-banner #sim-banner-toggle-btn {padding:4px 8px;min-height:24px;font-size:10px;flex-shrink:0}
+.sim-banner #sim-banner-toggle-btn {padding:4px 8px;min-height:24px;font-size:11px;flex-shrink:0}
 .topbar {min-height:43px;padding:4px 9px;border:2px solid;border-color:#9099ad #121622 #121622 #7e889d;background:var(--amp-metal);box-shadow:inset 0 -1px #545c71;backdrop-filter:none}
 .brand-logo {gap:8px}.brand-badge {display:grid;place-items:center;width:29px;height:29px;border:1px solid #101319;border-radius:0;background:#13151b;box-shadow:var(--amp-inset);font-size:0}
 .brand-badge:after,.amp-bolt {content:"";display:inline-block;width:15px;height:20px;background:var(--amp-yellow);clip-path:polygon(58% 0,92% 0,63% 39%,94% 39%,17% 100%,41% 54%,11% 54%);flex:none}
 .brand-logo .brand-font {font:bold 17px/1 var(--font-display)!important;letter-spacing:.03em}
-.brand-logo #topbar-goal-label {font-size:9px!important}.topbar .sync-chip {border-radius:0;background:#090c08;color:#bfcebc;box-shadow:var(--amp-inset);padding:5px 6px;font-size:10px}
+.brand-logo #topbar-goal-label {font-size:9px!important}.topbar .sync-chip {border-radius:0;background:#090c08;color:#bfcebc;box-shadow:var(--amp-inset);padding:5px 6px;font-size:11px}
 .sync-dot {border-radius:0}.topbar>div:last-child {flex-wrap:wrap;justify-content:flex-end}
 .card,.modal-sheet,.profile-menu-group {border:1px solid #080a0f;border-radius:0;background:var(--amp-metal);box-shadow:var(--amp-raised);padding:12px}
 .card-header {margin-bottom:8px;gap:6px}.card-title,h1,h2,h3 {line-height:1.2;overflow-wrap:anywhere}.card-title {font-size:15px}
@@ -1301,16 +1380,16 @@ details.card {padding:7px 11px!important;margin:0!important}details.card>summary
 .progress-track,.profile-xp-track,.profile-mini-track {background:#0a0c0f;box-shadow:var(--amp-inset)}.progress-fill,.profile-xp-fill,.profile-mini-track span {background:repeating-linear-gradient(90deg,transparent 0 6px,#171710 6px 7px),linear-gradient(90deg,#e66222,#eed345)!important}
 #session-stopwatch-display,#timer-display {color:var(--amp-led);background:#030603;font:bold clamp(20px,6vw,31px)/1.15 var(--font-display);letter-spacing:.015em;padding:3px 6px;display:inline-block}
 .bottom-nav {gap:2px;padding:4px 5px max(5px,env(safe-area-inset-bottom));background:var(--amp-metal);border:2px solid;border-color:#8c95a6 #12151e #12151e #738095;backdrop-filter:none}
-.nav-btn {min-width:0;min-height:42px;position:relative;justify-content:center;gap:2px;font-size:10px}
+.nav-btn {min-width:0;min-height:42px;position:relative;justify-content:center;gap:2px;font-size:11px}
 .nav-icon {font-size:13px;line-height:1;font-family:ui-monospace,monospace;font-weight:900}
 .nav-btn.active {background:linear-gradient(#222a28,#18231a);color:var(--amp-led);text-shadow:none;box-shadow:var(--amp-inset)}
 .nav-btn.active:before {position:absolute;top:4px;left:4px}.ai-fab {background:linear-gradient(#ded59a,#b1aa77);color:#1b1c14;border:1px solid #14141b;border-radius:0;box-shadow:var(--amp-raised);padding:7px 9px;font:700 11px var(--font-display)}
 
 /* Display head and independent visual equalizer */
 .amp-monitor {padding:12px}.amp-monitor>.card-header {margin:0 0 6px;align-items:center}.amp-monitor #greeting-title {font-size:16px!important}
-.amp-monitor #greeting-date {font-size:10px;letter-spacing:.02em}.amp-monitor .grid-3 {gap:4px}.amp-monitor .stat-box {padding:6px;min-width:0}.amp-monitor .stat-val {font-size:19px}.amp-monitor .stat-note {font-size:10px;line-height:1.25}
+.amp-monitor #greeting-date {font-size:11px;letter-spacing:.02em}.amp-monitor .grid-3 {gap:4px}.amp-monitor .stat-box {padding:6px;min-width:0}.amp-monitor .stat-val {font-size:18px}.amp-monitor .stat-note {font-size:11px;line-height:1.25}
 .amp-monitor .grid-3 {grid-template-columns:repeat(3,minmax(0,1fr))}
-.amp-monitor .stat-label {font-size:10px;line-height:1.15}.amp-monitor .stat-note {overflow-wrap:anywhere}
+.amp-monitor .stat-label {font-size:11px;line-height:1.15}.amp-monitor .stat-note {overflow-wrap:anywhere}
 .amp-monitor .stat-label,.amp-monitor .stat-note {white-space:normal}.amp-monitor .stat-val {overflow-wrap:anywhere}
 .amp-display {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:5px;margin:6px 0}
 .amp-lcd,.amp-track {background:#020501;border:1px solid #06090c;box-shadow:inset -1px -1px #7b8190,inset 1px 1px #090a0e;position:relative;min-width:0;color:var(--amp-led)}
@@ -1321,7 +1400,7 @@ details.card {padding:7px 11px!important;margin:0!important}details.card>summary
 .amp-spectrum {display:block;width:100%;height:28px;image-rendering:pixelated}
 .amp-track {padding:7px 8px;display:flex;flex-direction:column;justify-content:space-between;gap:3px}
 .amp-track strong {font:bold clamp(12px,3.3vw,17px)/1.12 var(--font-display);overflow-wrap:anywhere;text-transform:uppercase;color:var(--amp-led)}
-.amp-track .amp-track-meta {font-size:10px;color:#c7cbb1}.amp-track-leds {display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.amp-track .amp-track-meta {font-size:11px;color:#c7cbb1}.amp-track-leds {display:flex;align-items:center;flex-wrap:wrap;gap:4px}
 .amp-key,.amp-preset {min-height:26px;padding:3px 7px;font:bold 10px/1 var(--font-display);cursor:pointer}
 .amp-key[aria-pressed] {display:inline-flex;align-items:center;gap:4px}.amp-key[aria-pressed=false]:before {background:#414d39;border-color:#5e625c}
 .amp-transport .amp-key[aria-expanded] {display:grid;justify-items:center;align-content:center;gap:3px;min-width:29px}
@@ -1344,7 +1423,7 @@ details.card {padding:7px 11px!important;margin:0!important}details.card>summary
 .amp-band input::-moz-range-thumb,.amp-preamp input::-moz-range-thumb {border-radius:0;background:#adb5bc;border:1px outset #999;box-shadow:var(--amp-raised)}
 .amp-bands:has(input:disabled),.amp-preamp:has(input:disabled) {opacity:.55}
 .amp-playlist .card-header {align-items:center;margin-bottom:6px}.amp-playlist .card-header .card-title {font-size:14px}
-.amp-playlist #pr-achievements-box {margin-top:6px;margin-bottom:0!important}.pr-list-launch {padding:5px 8px}.pr-list-launch-copy small {font-size:10px}
+.amp-playlist #pr-achievements-box {margin-top:6px;margin-bottom:0!important}.pr-list-launch {padding:5px 8px}.pr-list-launch-copy small {font-size:11px}
 .amp-scroll {position:relative;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) 20px;align-items:stretch;background:#070907;border:1px solid #10121a;box-shadow:var(--amp-inset)}
 .amp-scroll.amp-no-scroll {grid-template-columns:minmax(0,1fr)}.amp-scroll.amp-no-scroll>.amp-rail {display:none}
 .amp-scroll>.history-scroll-box,.amp-scroll>.pr-list-scroll {scrollbar-width:none;padding:3px;min-width:0;background:#020502;color:#83ff70;gap:2px}
@@ -1354,11 +1433,11 @@ details.card {padding:7px 11px!important;margin:0!important}details.card>summary
 .amp-thumb:after {content:"";position:absolute;left:3px;right:3px;top:50%;height:3px;border-block:1px solid #434957}.amp-thumb:active{cursor:grabbing}
 #workout-history-list {max-height:144px;counter-reset:track}
 #workout-history-list>[onclick] {counter-increment:track;display:grid!important;grid-template-columns:3ch minmax(0,1fr) auto;gap:5px;background:#020502!important;color:var(--amp-led);padding:5px 4px!important;border:0!important;border-radius:0!important;align-items:center!important}
-#workout-history-list>[onclick]:before {content:counter(track,decimal-leading-zero) ".";color:inherit;font-size:10px}
+#workout-history-list>[onclick]:before {content:counter(track,decimal-leading-zero) ".";color:inherit;font-size:11px}
 #workout-history-list>[onclick] strong {text-transform:uppercase;font-size:12px}
-#workout-history-list>[onclick]>div>div {color:#b5caae!important;font-size:10px}
+#workout-history-list>[onclick]>div>div {color:#b5caae!important;font-size:11px}
 #workout-history-list>[aria-current=true],#workout-history-list>[onclick]:focus-visible,.history-detail-card[open]>summary,.pr-list-row:focus-visible {background:var(--amp-selection)!important;color:#f4f7ff!important}
-#workout-history-list>[onclick]>span {font-size:10px;padding:1px 3px;border:0;background:transparent;color:inherit}
+#workout-history-list>[onclick]>span {font-size:11px;padding:1px 3px;border:0;background:transparent;color:inherit}
 #workout-history-list>[onclick]>.amp-track-time {align-self:start;white-space:nowrap;font-size:12px;line-height:1.4}
 .nav-icon canvas {display:block;width:15px;height:15px;image-rendering:pixelated}
 .nav-btn.active .nav-icon canvas {filter:brightness(0) saturate(100%) invert(85%) sepia(93%) saturate(899%) hue-rotate(39deg) brightness(106%)}
@@ -1368,7 +1447,7 @@ details.card {padding:7px 11px!important;margin:0!important}details.card>summary
 .amp-scroll .metric-detail {background:#272d37}.amp-scroll .metric-detail strong {color:#e9ede3}.amp-scroll .metric-detail span {color:#c6cfbf}
 *::-webkit-scrollbar {width:13px;height:13px}*::-webkit-scrollbar-track {background:#141720;box-shadow:var(--amp-inset)}
 *::-webkit-scrollbar-thumb {background:linear-gradient(90deg,#737d8f,#b4bcc6,#77828e);border:2px outset #7a8593;border-radius:0}
-@media(max-width:380px){.main-content{padding-inline:4px}.topbar{padding-inline:6px}.amp-monitor .stat-val{font-size:16px}.amp-monitor .stat-note{font-size:9px}.amp-digits{height:25px}.amp-track{padding:6px}.amp-title b{font-size:10px}.amp-bands{grid-template-columns:33px repeat(10,minmax(0,1fr))}.amp-display{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:380px){.main-content{padding-inline:4px}.topbar{padding-inline:6px}.amp-monitor .stat-val{font-size:16px}.amp-monitor .stat-note{font-size:9px}.amp-digits{height:25px}.amp-track{padding:6px}.amp-title b{font-size:11px}.amp-bands{grid-template-columns:33px repeat(10,minmax(0,1fr))}.amp-display{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){body,.app-shell * {scroll-behavior:auto!important;transition-duration:0s!important}}
 
 /* Only active in a Winamp finish. Native controls normally default to a system UI face. */
@@ -1499,7 +1578,7 @@ dialog.phone-picker.picker-search{margin:calc(env(safe-area-inset-top,0px) + 8dv
 .phone-picker input[type=search]{flex:none;width:auto;margin:0 12px 8px;min-height:44px}
 .phone-picker .picker-results{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 12px 12px;align-content:start}
 .phone-picker .option{width:100%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left;min-height:46px;padding:9px 12px;line-height:1.25;overflow-wrap:anywhere}
-.phone-picker .option small{font-size:10.5px;font-weight:600;opacity:.7}
+.phone-picker .option small{font-size:11px;font-weight:600;opacity:.7}
 .phone-picker .option.injury-multi-opt{flex-direction:row !important;align-items:center !important;justify-content:center !important;text-align:center !important;min-height:46px !important;padding:13px 14px 11px !important;line-height:1.15 !important}
 .phone-picker .option.injury-multi-opt span{display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1}
 .phone-picker .picker-hint{padding:10px 4px;font-size:12px;color:var(--text-secondary);text-align:center}
@@ -1536,7 +1615,7 @@ dialog.phone-picker.picker-search{margin:calc(env(safe-area-inset-top,0px) + 8dv
 #pro-trend-history-card canvas{height:190px}
 #pro-trend-history-card .card-header{flex-direction:column;align-items:stretch}
 #pro-trend-history-card .card-header>select{width:100%!important;flex:none}
-.grid-3 .input-label{font-size:10px;letter-spacing:.02em}
+.grid-3 .input-label{font-size:11px;letter-spacing:.02em}
 
 /* ===== Menu Teman ===== */
 .friend-add{display:flex;gap:8px;align-items:stretch}
@@ -1562,7 +1641,7 @@ dialog.phone-picker.picker-search{margin:calc(env(safe-area-inset-top,0px) + 8dv
 .fp-head{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:6px 0 4px}
 .friend-avatar.fp-avatar{width:84px;height:84px;font-size:34px}
 .fp-name{display:flex;flex-direction:column;align-items:center;gap:6px}
-.fp-name strong{font-size:19px;overflow-wrap:anywhere}
+.fp-name strong{font-size:18px;overflow-wrap:anywhere}
 .fp-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
 .fp-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 /* chat */
@@ -1575,7 +1654,7 @@ dialog.phone-picker.picker-search{margin:calc(env(safe-area-inset-top,0px) + 8dv
 .chat-bubble{padding:9px 13px;font-size:14px;line-height:1.35;overflow-wrap:anywhere;white-space:pre-wrap;border-radius:18px;background:var(--bg-surface-2);border:1px solid var(--border-subtle)}
 .chat-row.me .chat-bubble{background:var(--accent);color:var(--accent-fg);border-color:transparent;border-bottom-right-radius:5px}
 .chat-row.them .chat-bubble{border-bottom-left-radius:5px}
-.chat-row small{margin:2px 6px 0;font-size:10px;color:var(--text-muted)}
+.chat-row small{margin:2px 6px 0;font-size:11px;color:var(--text-muted)}
 .chat-empty{margin:auto;text-align:center;font-size:13px;color:var(--text-secondary)}
 .chat-compose{display:flex;gap:8px;align-items:center;padding-top:10px;border-top:1px solid var(--border-subtle)}
 .chat-compose .input-field{flex:1 1 0;min-width:0;border-radius:999px;padding-inline:16px}
@@ -1650,7 +1729,7 @@ html[data-skin=winamp] .card-pro{animation:none!important}
 .card-header:has(>#day-type-select){flex-direction:column;align-items:stretch;gap:10px}
 .card-header:has(>#day-type-select)>#day-type-select{width:100%!important;flex:none}
 .nw{white-space:nowrap}
-.profile-menu-group+.profile-menu-group,.profile-hero+.profile-menu-group{margin-top:12px}
+.profile-menu-group+.profile-menu-group,.profile-hero+.profile-menu-group,.profile-home-card+.profile-menu-group{margin-top:12px}
 
 /* Pangkas blank spot berlebih di bagian bawah setiap menu tab */
 html.kx-ios .app-shell,
@@ -1967,7 +2046,7 @@ html[data-theme="light"] .nav-btn.active {
 .set-header-row {
   grid-template-columns: 32px repeat(3, minmax(0, 1fr)) 46px;
   gap: 6px;
-  font-size: 10px;
+  font-size:11px;
   font-weight: 700;
   letter-spacing: 0.02em;
 }
@@ -2735,7 +2814,7 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
         <div class="brand-badge">K</div>
         <div>
           <div class="brand-font" style="font-size:15px; line-height:1.1;">KinetiX</div>
-          <div style="font-size:10px; color:var(--text-secondary);" id="topbar-goal-label">Hypertrophy</div>
+          <div style="font-size:11px; color:var(--text-secondary);" id="topbar-goal-label">Hypertrophy</div>
         </div>
       </div>
 
@@ -2765,7 +2844,7 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
           <div class="card-header">
             <div>
               <div class="card-sub" id="greeting-date"></div>
-              <h2 style="font-size:19px;" id="greeting-title">Halo, Atlet</h2>
+              <h2 style="font-size:18px;" id="greeting-title">Halo, Atlet</h2>
             </div>
             <span class="badge badge-accent" id="home-goal-badge">HYPERTROPHY</span>
           </div>
@@ -2881,7 +2960,7 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
                 <div class="card hidden" id="wo-not-scheduled-lock">
           <div id="wo-manual-empty-box" class="hidden">
             <span class="badge badge-info">📋 MODE JADWAL MANUAL</span>
-            <h2 style="font-size:19px; margin-top:8px;">Belum Ada Jadwal Latihan Hari Ini</h2>
+            <h2 style="font-size:18px; margin-top:8px;">Belum Ada Jadwal Latihan Hari Ini</h2>
             <p class="card-sub" style="margin-top:6px;">
               Anda belum memilih paket latihan untuk hari ini. Pilih paket dan gerakan terlebih dahulu untuk memulai sesi latihan.
             </p>
@@ -2896,7 +2975,7 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
           </div>
           <div id="wo-auto-rest-box">
             <span class="badge badge-warn">🔒 HARI ISTIRAHAT (REST DAY)</span>
-            <h2 style="font-size:19px; margin-top:8px;">Hari Ini Bukan Jadwal Latihan Terprogram</h2>
+            <h2 style="font-size:18px; margin-top:8px;">Hari Ini Bukan Jadwal Latihan Terprogram</h2>
             <p class="card-sub" style="margin-top:6px;">
               Input set dikunci di hari istirahat agar sistem saraf dan otot pulih.
             </p>
@@ -2942,7 +3021,7 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
           <div id="wo-sticky-timers" class="wo-sticky-timers">
             <div id="wo-stopwatch-bar" style="display:flex; align-items:center; justify-content:space-between; background:var(--bg-surface-2); border:1px solid var(--border-subtle); border-radius:12px; padding:8px 12px;">
               <div>
-                <div style="font-size:10px; font-weight:800; color:var(--text-muted);" id="stopwatch-status-label">MULAI TIMER SAAT KAMU SIAP</div>
+                <div style="font-size:11px; font-weight:800; color:var(--text-muted);" id="stopwatch-status-label">MULAI TIMER SAAT KAMU SIAP</div>
                 <div class="tabular" style="font-size:18px; font-weight:800;" id="session-stopwatch-display">00:00:00</div>
               </div>
               <button type="button" class="btn btn-primary btn-sm" id="btn-stopwatch-toggle" onclick="WorkoutEngine.handleStartButton()">
@@ -2957,7 +3036,7 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
 
             <div class="timer-banner" id="rest-timer-box">
               <div>
-                <div style="font-size:10px; font-weight:800; color:var(--text-muted);" id="timer-status-text">ISTIRAHAT SET (SIAP)</div>
+                <div style="font-size:11px; font-weight:800; color:var(--text-muted);" id="timer-status-text">ISTIRAHAT SET (SIAP)</div>
                 <div class="tabular" style="font-size:20px; font-weight:800;" id="timer-display">01:30</div>
               </div>
               <div style="display:flex; gap:6px;">
@@ -2996,7 +3075,7 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
                 <button type="button" class="btn btn-secondary btn-xs hidden" id="btn-nutrition-follow-schedule" onclick="NutritionEngine.followSchedule()">Ikuti Jadwal</button>
               </div>
             </div>
-            <select id="day-type-select" class="select-field" style="width:auto; padding:6px 10px; font-weight:700;" onchange="NutritionEngine.setDayType(this.value)">
+            <select id="day-type-select" class="select-field" style="width:auto; padding:6px 10px; font-weight:700;" onchange="const v=this.value; requestAnimationFrame(() => NutritionEngine.setDayType(v))">
               <option value="training">Hari Latihan (+8%)</option>
               <option value="rest">Hari Istirahat (-8%)</option>
             </select>
@@ -3013,7 +3092,7 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
             </div>
             <div class="stat-box">
               <div class="stat-label">Karbo / Lemak</div>
-              <div class="stat-val tabular" id="nut-eaten-cl">0g / 0g</div>
+              <div class="stat-val tabular" id="nut-eaten-cl" style="font-size:14px;">0/—g · 0/—g</div>
             </div>
           </div>
 
@@ -3708,7 +3787,7 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
        ======================================================================= -->
   <div id="decision-modal" class="modal-backdrop" onclick="if(event.target===this) DecisionModal.close()">
     <div class="modal-sheet">
-      <h3 style="font-size:17px;" id="decision-title">Konfirmasi Perubahan</h3>
+      <h3 style="font-size:16px;" id="decision-title">Konfirmasi Perubahan</h3>
       <div id="decision-body" style="font-size:13px; color:var(--text-secondary); margin:10px 0 14px 0; line-height:1.55;"></div>
       <div id="decision-actions" style="display:flex; flex-direction:column; gap:8px;"></div>
     </div>
@@ -3719,7 +3798,7 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
       <div class="card-header">
         <div>
           <span class="badge badge-accent">🏆 PERSONAL RECORDS</span>
-          <h3 id="pr-list-title" style="font-size:17px; margin-top:5px;">Semua Personal Record</h3>
+          <h3 id="pr-list-title" style="font-size:16px; margin-top:5px;">Semua Personal Record</h3>
           <div class="card-sub">Pilih satu rekor untuk melihat sertifikat pencapaiannya.</div>
         </div>
         <button type="button" class="btn btn-secondary btn-xs" onclick="PRCelebration.closeList()">Tutup ✕</button>
@@ -3784,7 +3863,7 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
       <div class="card-header">
         <div>
           <span class="badge badge-accent" id="ai-mode-badge">PERSONAL CONTEXT AI</span>
-          <h3 style="font-size:17px; margin-top:4px;">Kinetix AI Personal Coach</h3>
+          <h3 style="font-size:16px; margin-top:4px;">Kinetix AI Personal Coach</h3>
         </div>
         <button type="button" class="btn btn-secondary btn-xs" onclick="AiCoach.close()">Tutup ✕</button>
       </div>
@@ -3824,7 +3903,7 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
       <div class="card-header">
         <div>
           <span class="badge badge-accent">★ KINETIX PRO • ACHIEVEMENT CARD</span>
-          <h3 style="font-size:17px; margin-top:4px;">Kartu Pencapaian HD</h3>
+          <h3 style="font-size:16px; margin-top:4px;">Kartu Pencapaian HD</h3>
         </div>
         <button type="button" class="btn btn-secondary btn-xs" onclick="ShareCardModal.close()">Tutup ✕</button>
       </div>
@@ -4563,7 +4642,7 @@ const EXERCISE_ALIASES = {"barbell_flat_bench_press": "Flat Barbell Bench Press"
 
         const recommendedTdeeShift = State.user.goal === 'fatloss' && weeklyWeightDeltaKg > -0.15
           ? -150
-          : (State.user.goal === 'hypertrophy' && weeklyWeightDeltaKg < 0.1 ? 150 : 0);
+          : (State.user.goal === 'hypertrophy' && weeklyWeightDeltaKg < 0.1 ? 150 : 0); if (typeof ScheduleEngine !== 'undefined' && ScheduleEngine._renderSixSevenInlineWarning) ScheduleEngine._renderSixSevenInlineWarning();
 
         this._insightCacheKey = key;
         this._insightCacheVal = {
@@ -5279,11 +5358,24 @@ const QuestEngine = {
         if (!['male', 'female', 'unknown'].includes(sex)) return;
         State.user.sex = sex;
         SyncEngine.markDirty();
-        App.renderAll();
+        requestAnimationFrame(() => App.renderAll());
       },
 
       getGoalProfile() {
-        return GOAL_PROFILES[State.user.goal] || GOAL_PROFILES.hypertrophy;
+        const base = GOAL_PROFILES[State.user.goal] || GOAL_PROFILES.hypertrophy;
+        const injuries = State.user?.injuries || [];
+        if (injuries.length && (State.user.goal === 'strength' || State.user.goal === 'athletic')) {
+          return {
+            ...base,
+            repRange: [8, 12],
+            targetRir: 3,
+            compoundRest: Math.max(base.compoundRest, 120),
+            scienceNote: (State.settings?.lang === 'en')
+              ? 'Active injury protection: rep range adjusted to 8–12 reps @ RIR 3 for controlled joint loading.'
+              : 'Proteksi cedera aktif: rentang repetisi disesuaikan ke 8–12 rep @ RIR 3 agar beban sendi tetap terkendali.'
+          };
+        }
+        return base;
       },
 
       getBmiAnalysis() {
@@ -5495,7 +5587,7 @@ const QuestEngine = {
               label: `✓ Terapkan Tujuan ${gp.label}`,
               cls: 'btn-primary',
               onClick: () => {
-                State.user.goal = newGoal;
+                State.user.goal = newGoal; if (typeof ScheduleEngine !== 'undefined' && ScheduleEngine._renderSixSevenInlineWarning) ScheduleEngine._renderSixSevenInlineWarning();
                 State.nutrition.filter = gp.preferredMealTag;
                 ['breakfast', 'lunch', 'dinner', 'snack'].forEach(slot => {
                   const match = MEAL_CATALOG[slot].find(m => m.tags.includes(gp.preferredMealTag));
@@ -5844,6 +5936,11 @@ const QuestEngine = {
           </div>`;
       },
 
+      _evalLimit: 15,
+      loadMoreEvaluations() {
+        this._evalLimit = (this._evalLimit || 15) + 25;
+        this.renderEvaluationHistory();
+      },
       renderEvaluationHistory() {
         const container = document.getElementById('biometric-evaluation-list');
         if (!container) return;
@@ -5856,6 +5953,9 @@ const QuestEngine = {
           container.innerHTML = '<div class="card-sub">Belum ada evaluasi tersimpan.</div>';
           return;
         }
+        const limit = this._evalLimit || 15;
+        const totalCount = history.length;
+        const visibleSlice = history.slice(Math.max(0, totalCount - limit));
         const biaFields = [
           ['bodyFatPct', 'Lemak tubuh', '%'], ['skeletalMuscleKg', 'Otot rangka', State.settings.unit],
           ['muscleMassKg', 'Massa otot', State.settings.unit], ['fatMassKg', 'Massa lemak', State.settings.unit],
@@ -5868,7 +5968,7 @@ const QuestEngine = {
           ['hip','Pinggul'], ['bicep','Bicep'], ['thigh','Paha'], ['calf','Betis']
         ];
         const kgKeys = new Set(['skeletalMuscleKg','muscleMassKg','fatMassKg','boneMassKg','leanBodyMassKg']);
-        container.innerHTML = [...history].reverse().map((item, reverseIdx) => {
+        const rowsHtml = [...visibleSlice].reverse().map((item, reverseIdx) => {
           const index = history.length - reverseIdx - 1;
           const bia = item.bia || {};
           const measurements = item.measurements || {};
@@ -5894,6 +5994,11 @@ const QuestEngine = {
             </div>
           </details>`;
         }).join('');
+        const remaining = totalCount - visibleSlice.length;
+        const moreBtn = remaining > 0
+          ? `<button type="button" class="btn btn-secondary btn-xs" style="width:100%; margin-top:6px;" onclick="BiometricEngine.loadMoreEvaluations()">Muat Lebih Banyak Evaluasi (${remaining} tersisa dari ${totalCount})</button>`
+          : '';
+        container.innerHTML = rowsHtml + moreBtn;
       },
 
       editEvaluation(index) {
@@ -5915,12 +6020,12 @@ const QuestEngine = {
         const measureFields = State.isPro ? [['neck','Leher'],['shoulder','Bahu'],['chest','Dada'],['waist','Pinggang'],['hip','Pinggul'],['bicep','Bicep'],['thigh','Paha'],['calf','Betis']] : [];
         const fieldHtml = (key, label, step, value, unit = '') => {
           const shown = value == null ? '' : (key === 'weightKg' || kgKeys.has(key) ? UnitHelper.toDisplay(value) : value);
-          return `<label style="display:flex; flex-direction:column; gap:3px; font-size:10px; color:var(--text-secondary);">${label}${unit ? ` (${unit})` : ''}<input id="eval-edit-${key}" type="number" step="${step}" value="${shown}" class="input-field" style="padding:6px 7px;" /></label>`;
+          return `<label style="display:flex; flex-direction:column; gap:3px; font-size:11px; color:var(--text-secondary);">${label}${unit ? ` (${unit})` : ''}<input id="eval-edit-${key}" type="number" step="${step}" value="${shown}" class="input-field" style="padding:6px 7px;" /></label>`;
         };
         DecisionModal.open('Edit evaluasi biometrik', `
           <p style="font-size:11px; color:var(--text-secondary);">Angka massa tubuh mengikuti satuan profil saat ini (${State.settings.unit}). ${State.isPro ? 'Kosongkan metrik BIA yang tidak tersedia.' : 'Pada mode Free, tanggal dan berat evaluasi dapat diedit.'}</p>
           <div class="grid-2" style="margin-bottom:8px;">
-            <label style="display:flex; flex-direction:column; gap:3px; font-size:10px;">Tanggal<input id="eval-edit-date" type="date" value="${item.date}" class="input-field" style="padding:6px 7px;" /></label>
+            <label style="display:flex; flex-direction:column; gap:3px; font-size:11px;">Tanggal<input id="eval-edit-date" type="date" value="${item.date}" class="input-field" style="padding:6px 7px;" /></label>
             ${fieldHtml('weightKg', `Berat (${State.settings.unit})`, 0.1, item.weightKg, State.settings.unit)}
           </div>
           ${State.isPro ? `<div style="font-weight:700; margin:6px 0;">Data timbangan BIA</div><div class="grid-2">${fields.map(([key,label,step,value])=>fieldHtml(key,label,step,value)).join('')}</div>
@@ -6191,8 +6296,8 @@ const QuestEngine = {
           if (typeof App.markTabDirty === 'function') { App.markTabDirty('home'); App.markTabDirty('workout'); }
           else if (App._tabDirty && typeof App._tabDirty === 'object') { App._tabDirty.home = true; App._tabDirty.workout = true; }
         }
-        SyncEngine.markDirty();
-        App._refreshScheduleFast();
+        this._scheduleBackgroundSync(false);
+        this._fastRenderScheduleUI();
       },
 
       applyFrequency(freq) {
@@ -6207,39 +6312,78 @@ const QuestEngine = {
           7: [0, 1, 2, 3, 4, 5, 6]
         };
         State.schedule.activeDays = presets[freq] || [1, 2, 4, 5];
-        NutritionEngine.syncWithSchedule(true);
         WorkoutEngine.activeSession = null;
-        SyncEngine.markDirty();
-        GamificationEngine.syncActiveReminderDays();
-        App._refreshScheduleFast();
+        this._scheduleBackgroundSync(true);
+        this._fastRenderScheduleUI();
       },
 
       toggleDay(dayIdx) {
         const arr = State.schedule.activeDays;
         const pos = arr.indexOf(dayIdx);
         if (pos >= 0) {
-          if (arr.length <= 2) return; arr.splice(pos, 1);
+          if (arr.length <= 2) return;
+          arr.splice(pos, 1);
           State.schedule.freqPerWeek = arr.length;
-          NutritionEngine.syncWithSchedule(true);
           WorkoutEngine.activeSession = null;
-          SyncEngine.markDirty();
-          GamificationEngine.syncActiveReminderDays();
-          App._refreshScheduleFast();
+          this._scheduleBackgroundSync(true);
+          this._fastRenderScheduleUI();
         } else {
           const nextCount = arr.length + 1;
           const commit = () => {
             arr.push(dayIdx);
             arr.sort((a, b) => a - b);
             State.schedule.freqPerWeek = arr.length;
-            NutritionEngine.syncWithSchedule(true);
             WorkoutEngine.activeSession = null;
-            SyncEngine.markDirty();
-            GamificationEngine.syncActiveReminderDays();
-            App._refreshScheduleFast();
+            this._scheduleBackgroundSync(true);
+            this._fastRenderScheduleUI();
           };
           if (nextCount >= 6) this._promptSixSevenWarning(nextCount, commit, null);
           else commit();
         }
+      },
+
+      _scheduleBackgroundSync(withNutrition = true) {
+        clearTimeout(this._bgSyncTimer);
+        this._bgSyncTimer = setTimeout(() => {
+          try {
+            if (withNutrition && typeof NutritionEngine !== 'undefined' && NutritionEngine.syncWithSchedule) {
+              NutritionEngine.syncWithSchedule(true);
+            }
+            if (typeof SyncEngine !== 'undefined' && SyncEngine.markDirty) {
+              SyncEngine.markDirty();
+            }
+            if (typeof GamificationEngine !== 'undefined' && GamificationEngine.syncActiveReminderDays) {
+              GamificationEngine.syncActiveReminderDays();
+            }
+          } catch (_) {}
+        }, 400);
+      },
+
+      _fastRenderScheduleUI() {
+        if (typeof this._renderSixSevenInlineWarning === 'function') {
+          this._renderSixSevenInlineWarning();
+        }
+        // Update visual chip hari secara instan tanpa menunggu render kalender penuh
+        const activeSet = new Set(State.schedule?.activeDays || []);
+        document.querySelectorAll('[data-day-idx], .sched-day-btn, .day-pill').forEach(el => {
+          const rawIdx = el.getAttribute('data-day-idx');
+          if (rawIdx !== null && rawIdx !== '') {
+            const isAct = activeSet.has(Number(rawIdx));
+            el.classList.toggle('active', isAct);
+            el.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+          }
+        });
+        const freqSel = document.getElementById('freq-select');
+        if (freqSel && !State.schedule?.isManualMode && State.schedule?.freqPerWeek) {
+          freqSel.value = String(State.schedule.freqPerWeek);
+        }
+        clearTimeout(this._uiDeferredTimer);
+        this._uiDeferredTimer = setTimeout(() => {
+          if (typeof App !== 'undefined') {
+            if (typeof App._refreshScheduleFast === 'function') App._refreshScheduleFast();
+            else if (typeof App.renderAll === 'function') App.renderAll();
+          }
+        }, 16);
       },
 
       handleTodayButton() {
@@ -6315,10 +6459,10 @@ const QuestEngine = {
         if (!box) return;
         const cnt = State.schedule.activeDays.length;
         const bmiVal = typeof BiometricEngine !== 'undefined' ? BiometricEngine.getBmiAnalysis().bmi : 22;
-        const isSurplusMode = State.user?.goal === 'weightgain' || bmiVal < 18.5;
+        const isSurplusMode = State.user?.goal === 'weightgain';
         const blocks = [];
 
-        if (isSurplusMode && cnt >= 5) {
+        if (State.user?.goal === 'weightgain' && cnt >= 5) {
           blocks.push(`
             <div>
               <strong>🔥 Peringatan Surplus Massa / Underweight (${cnt} Hari Latihan / Minggu):</strong>
@@ -6484,14 +6628,16 @@ const QuestEngine = {
               const resolved = WorkoutEngine._resolveExercise(id, plan.bodyPart, usedIds);
               if (resolved?.meta?.id) usedIds.add(resolved.meta.id);
               const meta = resolved?.meta || EXERCISE_MAP.get(id) || { id, name: id, muscle: '' };
-              const subNote = resolved?.substitutedFrom
-                ? `<div style="font-size:10px; color:var(--warning); margin-top:2px;">Disesuaikan dari ${escapeHTMLText(resolved.substitutedFrom)} (${resolved.substitutionReason === 'injury' ? 'proteksi cedera' : 'alat'})</div>`
+              const subNote = resolved?.unresolved
+                ? `<div style="font-size:11px; color:var(--danger); font-weight:600; margin-top:2px;">${State.settings?.lang === 'en' ? '⚠️ Medical Safety Alert: Skip this movement or consult a physiotherapist for your active injury/equipment profile.' : '⚠️ Peringatan Keamanan Cedera: Lewati gerakan ini atau konsultasikan ke fisioterapis sesuai profil cedera/alatmu.'}</div>`
+                : resolved?.substitutedFrom
+                ? `<div style="font-size:11px; color:var(--warning); margin-top:2px;">${State.settings?.lang === 'en' ? `Adjusted from ${escapeHTMLText(resolved.substitutedFrom)} (${resolved.substitutionReason === 'injury' ? 'injury protection' : 'equipment'})` : `Disesuaikan dari ${escapeHTMLText(resolved.substitutedFrom)} (${resolved.substitutionReason === 'injury' ? 'proteksi cedera' : 'alat'})`}</div>`
                 : '';
               return `<div style="display:flex; align-items:flex-start; gap:8px; padding:8px 10px; border:1px solid var(--border-subtle); border-radius:10px; background:var(--bg-surface-2);">
                 <span class="badge badge-info" style="flex-shrink:0; margin-top:1px;">${idx + 1}</span>
                 <div style="min-width:0; flex:1;">
                   <div style="font-weight:700; font-size:12px;">${escapeHTMLText(meta.name)}</div>
-                  <div style="font-size:10px; color:var(--text-secondary); margin-top:1px;">${escapeHTMLText(meta.muscle || plan.bodyPart.toUpperCase())} • 3 Set</div>
+                  <div style="font-size:11px; color:var(--text-secondary); margin-top:1px;">${escapeHTMLText(meta.muscle || plan.bodyPart.toUpperCase())} • 3 Set</div>
                   ${subNote}
                 </div>
               </div>`;
@@ -6579,11 +6725,13 @@ const QuestEngine = {
 
         const todayDow = TimeEngine.now.getDay();
         const isTodayTrain = State.schedule.activeDays.includes(todayDow);
-        document.getElementById('btn-start-today').textContent = isTodayTrain
+        const btnTodayEl = document.getElementById('btn-start-today');
+        if (btnTodayEl) btnTodayEl.textContent = isTodayTrain
           ? `Mulai Auto-Workout Hari Ini (${DAY_FULL[todayDow]})`
           : `Hari Ini Rest Day (${DAY_FULL[todayDow]}) — Ketuk untuk Opsi`;
 
-        this.renderCalendar();
+        clearTimeout(this._deferCalTimer);
+        this._deferCalTimer = setTimeout(() => this.renderCalendar(), 0);
       },
 
       renderCalendar(force = false) {
@@ -6787,7 +6935,7 @@ const QuestEngine = {
           const isSel = p.key === activePkg;
           return `<button type="button" class="btn ${isSel ? 'btn-primary' : 'btn-secondary'} btn-xs" style="padding:8px 10px; text-align:left; display:flex; flex-direction:column; gap:2px;" onclick="ManualScheduleController.openStartTodayModal('${p.key}')">
             <strong>${p.label} (${p.code})</strong>
-            <span style="font-size:10px; opacity:0.85;">${p.desc}</span>
+            <span style="font-size:11px; opacity:0.85;">${p.desc}</span>
           </button>`;
         }).join('');
 
@@ -6800,7 +6948,7 @@ const QuestEngine = {
             <input type="checkbox" class="manual-ex-check" value="${meta.id}" ${checked} style="width:16px; height:16px;" />
             <span style="display:flex; flex-direction:column; flex:1; min-width:0;">
               <strong style="font-size:12px;">${meta.name}</strong>
-              <small style="font-size:10px; color:var(--text-secondary);">${meta.muscle || activePkg.toUpperCase()}</small>
+              <small style="font-size:11px; color:var(--text-secondary);">${meta.muscle || activePkg.toUpperCase()}</small>
             </span>
           </label>`;
         }).join('');
@@ -6874,7 +7022,7 @@ const QuestEngine = {
           const isSel = p.key === activePkg;
           return `<button type="button" class="btn ${isSel ? 'btn-primary' : 'btn-secondary'} btn-xs" style="padding:8px 10px; text-align:left; display:flex; flex-direction:column; gap:2px;" onclick="ManualScheduleController._switchPopupPackage('${dateStr}', '${p.key}')">
             <strong>${p.label} (${p.code})</strong>
-            <span style="font-size:10px; opacity:0.85;">${p.desc}</span>
+            <span style="font-size:11px; opacity:0.85;">${p.desc}</span>
           </button>`;
         }).join('');
 
@@ -6887,7 +7035,7 @@ const QuestEngine = {
             <input type="checkbox" class="manual-ex-check" value="${meta.id}" ${checked} style="width:16px; height:16px;" />
             <span style="display:flex; flex-direction:column; flex:1; min-width:0;">
               <strong style="font-size:12px;">${meta.name}</strong>
-              <small style="font-size:10px; color:var(--text-secondary);">${meta.muscle || activePkg.toUpperCase()}</small>
+              <small style="font-size:11px; color:var(--text-secondary);">${meta.muscle || activePkg.toUpperCase()}</small>
             </span>
           </label>`;
         }).join('');
@@ -7400,10 +7548,24 @@ const QuestEngine = {
       stopwatchRunning: false,
 
       getExercisesForBodyPart(bodyPart) {
-        if (bodyPart === 'push') return ['incline_db_press', 'overhead_db_press', 'lateral_raise_db', 'tricep_rope_pushdown'];
-        if (bodyPart === 'pull') return ['lat_pulldown', 'chest_supported_row', 'cable_face_pull', 'db_bicep_curl'];
-        if (bodyPart === 'legs') return ['leg_press_45', 'barbell_rdl', 'seated_leg_curl', 'standing_calf_raise'];
-        if (bodyPart === 'upper') return ['incline_db_press', 'lat_pulldown', 'overhead_db_press', 'chest_supported_row'];
+        const goal = State.user?.goal || 'hypertrophy';
+
+        if (bodyPart === 'push') {
+          if (goal === 'strength') return ['barbell_flat_bench_press', 'overhead_db_press', 'lateral_raise_db', 'tricep_rope_pushdown'];
+          return ['incline_db_press', 'overhead_db_press', 'lateral_raise_db', 'tricep_rope_pushdown'];
+        }
+        if (bodyPart === 'pull') {
+          if (goal === 'strength') return ['lat_pulldown', 'bent_over_barbell_row', 'cable_face_pull', 'incline-dumbbell-bicep-curl'];
+          return ['lat_pulldown', 'chest_supported_row', 'cable_face_pull', 'incline-dumbbell-bicep-curl'];
+        }
+        if (bodyPart === 'legs') {
+          if (goal === 'strength') return ['barbell_back_squat', 'barbell_rdl', 'seated_leg_curl', 'standing_calf_raise'];
+          return ['leg_press_45', 'barbell_rdl', 'seated_leg_curl', 'standing_calf_raise'];
+        }
+        if (bodyPart === 'upper') {
+          if (goal === 'strength') return ['barbell_flat_bench_press', 'lat_pulldown', 'overhead_db_press', 'chest_supported_row'];
+          return ['incline_db_press', 'lat_pulldown', 'overhead_db_press', 'chest_supported_row'];
+        }
         return ['leg_press_45', 'incline_db_press', 'lat_pulldown', 'cable_face_pull'];
       },
 
@@ -7439,18 +7601,43 @@ const QuestEngine = {
       },
 
       _resolveExercise(exId, targetBodyPart, usedIds = null) {
-        const base = EXERCISE_MAP.get(exId) || EXERCISE_DB[0];
+        const fallbackPart = targetBodyPart && targetBodyPart !== 'full' && targetBodyPart !== 'upper' ? targetBodyPart : 'pull';
+        const base = EXERCISE_MAP.get(exId) || EXERCISE_DB.find(e => e.bodyPart === fallbackPart) || EXERCISE_DB[0];
         const equipment = State.user.equipment || 'gym';
         const userInj = State.user.injuries || [];
         const supportsEquipment = exercise => {
           const eq = exercise.equipment || ['gym'];
           if (equipment === 'gym') return true;
+          if (equipment === 'dumbbell') return eq.includes('dumbbell') || eq.includes('home');
           return eq.includes(equipment);
         };
         const matchesBodyPart = exercise => !targetBodyPart || targetBodyPart === 'full' ||
           (targetBodyPart === 'upper' ? ['push', 'pull'].includes(exercise.bodyPart) : exercise.bodyPart === targetBodyPart);
         const injuryConflict = exercise => Boolean(exercise?.contraindications?.some(c => userInj.includes(c)));
         const isNotDuplicate = exercise => !usedIds || !usedIds.has(exercise.id);
+        const getSubGroup = exercise => {
+          const raw = (exercise?.muscle || '').split('•')[0].trim().toUpperCase();
+          if (raw.includes('BICEP')) return 'BICEPS';
+          if (raw.includes('TRICEP')) return 'TRICEPS';
+          if (raw.includes('CHEST')) return 'CHEST';
+          if (raw.includes('SIDE DELT') || raw === 'SHOULDERS') return 'SHOULDERS';
+          if (raw.includes('REAR DELT') || raw.includes('UPPER BACK') || raw.includes('TRAPS') || raw.includes('MID BACK') || raw.includes('LATS')) return 'BACK_UPPER';
+          if (raw.includes('QUAD')) return 'QUADS';
+          if (raw.includes('HAMSTRING') || raw.includes('HIP') || raw.includes('GLUTE') || raw.includes('LOWER BACK') || raw.includes('ADDUCTOR')) return 'POSTERIOR_LEG';
+          if (raw.includes('CALF') || raw.includes('CALVES')) return 'CALVES';
+          return raw || exercise?.bodyPart || 'GENERAL';
+        };
+        const isBiomechanicallyCompatible = (sourceEx, candEx) => {
+          const srcSub = getSubGroup(sourceEx);
+          const dstSub = getSubGroup(candEx);
+          if (srcSub === dstSub) return true;
+          // Larang keras otot lengan kecil (BICEPS/TRICEPS) menggantikan otot punggung/dada/bahu, dan sebaliknya
+          const armSubs = new Set(['BICEPS', 'TRICEPS']);
+          if (armSubs.has(srcSub) !== armSubs.has(dstSub)) return false;
+          // Larang betis menggantikan paha
+          if ((srcSub === 'CALVES') !== (dstSub === 'CALVES')) return false;
+          return true;
+        };
         const getConflictReasons = exercise => {
           const reasons = [];
           if (!exercise) return ['unavailable'];
@@ -7464,7 +7651,7 @@ const QuestEngine = {
 
         const mappedId = base.equipmentVariants?.[equipment];
         const mappedCandidate = mappedId ? EXERCISE_MAP.get(mappedId) : null;
-        const validMapped = mappedCandidate && matchesBodyPart(mappedCandidate) ? mappedCandidate : null;
+        const validMapped = mappedCandidate && matchesBodyPart(mappedCandidate) && isBiomechanicallyCompatible(base, mappedCandidate) ? mappedCandidate : null;
         const requested = validMapped || (supportsEquipment(base) ? base : null);
 
         if (isSafe(requested)) {
@@ -7473,33 +7660,41 @@ const QuestEngine = {
 
         const primaryRef = base;
         const injuryTriggered = injuryConflict(base) || (requested ? injuryConflict(requested) : false);
-        const altId = (requested && requested.alternativeId) || base.alternativeId;
-        const altBase = altId && EXERCISE_MAP.get(altId);
-        const mappedAltId = altBase?.equipmentVariants?.[equipment];
-        const altCandidate = mappedAltId ? EXERCISE_MAP.get(mappedAltId) : null;
-        const alt = (altCandidate && matchesBodyPart(altCandidate) ? altCandidate : null) || altBase;
-        if (isSafe(alt)) {
-          return {
-            meta: alt,
-            substitutedFrom: primaryRef.name,
-            substitutionReason: injuryTriggered ? 'injury' : 'equipment',
-            unresolved: false,
-            conflictReasons: [],
-            matchedInjuries: []
-          };
+        let cursor = requested || base;
+        const visitedAlt = new Set([base.id, cursor?.id].filter(Boolean));
+        for (let depth = 0; depth < 5; depth++) {
+          const nextAltId = cursor?.alternativeId;
+          if (!nextAltId || visitedAlt.has(nextAltId)) break;
+          visitedAlt.add(nextAltId);
+          const altBase = EXERCISE_MAP.get(nextAltId);
+          if (!altBase) break;
+          const mappedAltId = altBase.equipmentVariants?.[equipment];
+          const altCandidate = mappedAltId ? EXERCISE_MAP.get(mappedAltId) : null;
+          const alt = (altCandidate && matchesBodyPart(altCandidate) ? altCandidate : null) || altBase;
+          if (isSafe(alt) && isBiomechanicallyCompatible(primaryRef, alt)) {
+            return {
+              meta: alt,
+              substitutedFrom: primaryRef.name,
+              substitutionReason: injuryTriggered ? 'injury' : 'equipment',
+              unresolved: false,
+              conflictReasons: [],
+              matchedInjuries: []
+            };
+          }
+          cursor = altBase;
         }
 
         const preferredBodyPart = targetBodyPart && targetBodyPart !== 'full' ? targetBodyPart : primaryRef.bodyPart;
         const baseMuscle = (primaryRef.muscle || '').split('•')[0].trim().toLowerCase();
-        const sameMuscle = EXERCISE_DB.find(e => e.id !== primaryRef.id && e.bodyPart === preferredBodyPart &&
+        const sameExactMuscle = EXERCISE_DB.find(e => e.id !== primaryRef.id && e.bodyPart === preferredBodyPart &&
           (e.muscle || '').split('•')[0].trim().toLowerCase() === baseMuscle && isSafe(e));
         const isTemplateMismatch = !injuryTriggered && supportsEquipment(primaryRef) && !matchesBodyPart(primaryRef);
         const subFrom = isTemplateMismatch ? null : primaryRef.name;
         const subReason = isTemplateMismatch ? null : (injuryTriggered ? 'injury' : 'equipment');
 
-        if (sameMuscle) {
+        if (sameExactMuscle) {
           return {
-            meta: sameMuscle,
+            meta: sameExactMuscle,
             substitutedFrom: subFrom,
             substitutionReason: subReason,
             unresolved: false,
@@ -7508,10 +7703,13 @@ const QuestEngine = {
           };
         }
 
-        const samePart = EXERCISE_DB.find(e => e.id !== primaryRef.id && e.bodyPart === preferredBodyPart && isSafe(e));
-        if (samePart) {
+        const compatibleSamePart = EXERCISE_DB.find(e => e.id !== primaryRef.id && e.bodyPart === preferredBodyPart &&
+          getSubGroup(e) === getSubGroup(primaryRef) && isSafe(e))
+          || EXERCISE_DB.find(e => e.id !== primaryRef.id && e.bodyPart === preferredBodyPart &&
+          isBiomechanicallyCompatible(primaryRef, e) && isSafe(e));
+        if (compatibleSamePart) {
           return {
-            meta: samePart,
+            meta: compatibleSamePart,
             substitutedFrom: subFrom,
             substitutionReason: subReason,
             unresolved: false,
@@ -7521,7 +7719,8 @@ const QuestEngine = {
         }
 
         if (targetBodyPart === 'upper') {
-          const upperAlt = EXERCISE_DB.find(e => e.id !== primaryRef.id && ['push', 'pull'].includes(e.bodyPart) && isSafe(e));
+          const upperAlt = EXERCISE_DB.find(e => e.id !== primaryRef.id && ['push', 'pull'].includes(e.bodyPart) &&
+            isBiomechanicallyCompatible(primaryRef, e) && isSafe(e));
           if (upperAlt) {
             return {
               meta: upperAlt,
@@ -7534,6 +7733,7 @@ const QuestEngine = {
           }
         }
 
+        // Jika tidak ada satupun gerakan yang 100% aman secara biomekanika & cedera, tandai unresolved agar pengguna mendapat peringatan medis eksplisit
         const conflictReasons = getConflictReasons(primaryRef);
         const matchedInjuries = (primaryRef.contraindications || []).filter(c => userInj.includes(c));
         return {
@@ -7799,7 +7999,7 @@ const QuestEngine = {
           const locked = !set.done;
           const disAttr = locked ? 'disabled' : '';
           const rowStyle = locked ? 'style="opacity:0.45;"' : '';
-          const labelSuffix = locked ? ' <small style="display:block;font-size:10px;font-weight:400;opacity:.8;">Belum selesai</small>' : '';
+          const labelSuffix = locked ? ' <small style="display:block;font-size:11px;font-weight:400;opacity:.8;">Belum selesai</small>' : '';
           return `
           <div class="exercise-edit-row" ${rowStyle}>
             <strong>Set ${setIdx + 1}${labelSuffix}</strong>
@@ -8801,7 +9001,7 @@ const QuestEngine = {
         State.nutrition.manualOverride = true;
         this.syncTodayHistory();
         SyncEngine.markDirty();
-        App.renderAll();
+        requestAnimationFrame(() => App.renderAll());
       },
 
       followSchedule() {
@@ -9375,7 +9575,7 @@ const QuestEngine = {
               <div class="ing-row">
                 <div>
                   <div><strong>${ing.name}</strong>: <span class="badge badge-info">${ing.qty} ${ing.unit}</span></div>
-                  <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">Acuan (${ing.perInfo})</div>
+                  <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Acuan (${ing.perInfo})</div>
                   <div style="font-size:11px; color:var(--text-secondary); margin-top:1px;">Porsi ini: <strong>${subKcal} kkal</strong> • P: ${subP}g • K: ${subC}g • L: ${subF}g</div>
                 </div>
                 <div style="display:flex; gap:4px; flex-shrink:0;">
@@ -9392,7 +9592,7 @@ const QuestEngine = {
               <div>
                 <div class="card-title">${s.title}</div>
                 <div class="card-sub"><span class="nw">Total: <strong>${chosenMacros.kcal} kkal</strong></span> • <span class="nw">P: <strong>${chosenMacros.p}g</strong></span> • <span class="nw">K: ${chosenMacros.c}g</span> • <span class="nw">L: ${chosenMacros.f}g</span></div>
-                <div style="font-size:10px; color:var(--info); margin-top:3px;">${portionNote}</div>
+                <div style="font-size:11px; color:var(--info); margin-top:3px;">${portionNote}</div>
               </div>
               <button type="button" class="btn ${isEaten ? 'btn-primary' : 'btn-secondary'} btn-sm" onclick="NutritionEngine.toggleEaten('${s.key}')">
                 ${isEaten ? '✓ Sudah Dimakan' : 'Tandai Dimakan'}
@@ -9428,7 +9628,7 @@ const QuestEngine = {
         const totals = this.getTotals();
         document.getElementById('nut-eaten-kcal').textContent = `${totals.kcal} / ${targets.kcal}`;
         document.getElementById('nut-eaten-prot').textContent = `${totals.protein} / ${targets.protein}g`;
-        document.getElementById('nut-eaten-cl').textContent = `${totals.carbs}g / ${totals.fat}g`;
+        document.getElementById('nut-eaten-cl').textContent = `${totals.carbs}/${targets.carbs}g · ${totals.fat}/${targets.fat}g`;
 
         const adviceBox = document.getElementById('nutrition-tomorrow-advice');
         if (State.nutrition.dayCompleted) {
@@ -9466,7 +9666,18 @@ const QuestEngine = {
        ========================================================================= */
     // Isi link YouTube di dalam tanda petik '' sesuai ID gerakan
     const YOUTUBE_TUTORIALS = {
-      // === PUSH (37 Gerakan) ===
+      bird_dog_hold: 'https://www.youtube.com/watch?v=xEDnlOxeJH4', // Bird-Dog Core Stabilization (McGill Protocol)
+      seated_ankle_neutral_calf: 'https://www.youtube.com/watch?v=9bdOZ-1usoM', // Seated Towel-Resisted Calf Press (Ankle-Safe)
+      floor_glute_bridge_bw: 'https://www.youtube.com/watch?v=PhTDzR0TpZs', // Floor Glute Bridge (Ankle & Knee Safe)
+      cable_terminal_knee_ext: 'https://www.youtube.com/watch?v=W7n9dUiEbLM', // Terminal Knee Extension (TKE Cable / Band)
+      straight_leg_quad_raise: 'https://www.youtube.com/watch?v=zo2pqw794B0', // Straight-Leg Quad Raise (Knee-Safe)
+      chest_supported_neutral_row_bw: 'https://www.youtube.com/watch?v=SkFBcrHVGn4', // Prone Floor Towel Row (Joint-Safe Pull)
+      prone_scapular_retraction: 'https://www.youtube.com/watch?v=59T0k41Xdqk', // Prone Scapular Retraction (T-Hold)
+      scapular_wall_slide: 'https://www.youtube.com/watch?v=tWDGEyMWv10', // Scapular Wall Slide (Shoulder & Neck Safe)
+      cuff_cable_lateral_raise: 'https://www.youtube.com/watch?v=BGw_YA3KiHs', // Forearm-Cuff Cable Lateral Raise
+      wall_scapular_push: 'https://www.youtube.com/watch?v=qqVHikvbt7w', // Wall Scapular Push-Up & Serratus Press
+      forearm_pec_deck_fly: 'https://www.youtube.com/watch?v=3jYo5cMU3d4', // Forearm-Pad Pec Deck Fly
+      floor_neutral_db_press: 'https://www.youtube.com/watch?v=Bx4QPVH-J1g', // Floor Neutral-Grip Dumbbell Press
       incline_db_press: 'https://www.youtube.com/watch?v=IP4oeKh1Sd4', // Incline Dumbbell Press
       machine_chest_press: 'https://www.youtube.com/watch?v=VesHgJR14E8', // Neutral-Grip Machine Chest Press
       overhead_db_press: 'https://www.youtube.com/watch?v=rO_iEImwHyo', // Seated Dumbbell Shoulder Press
@@ -9481,7 +9692,7 @@ const QuestEngine = {
       assisted_dip_machine: 'https://www.youtube.com/watch?v=P9CkuhCc0TE', // Assisted Dip Machine
       chest_dips: 'https://www.youtube.com/watch?v=2z8JmcrW-As', // Chest Dips
       barbell_decline_bench_press: 'https://www.youtube.com/watch?v=LfyQBUKR8SE', // Decline Barbell Bench Press
-      smith_bench_press: 'https://www.youtube.com/watch?v=yFQshytandQ', // Flat / Incline Smith Bench Press
+      smith_bench_press: 'https://www.youtube.com/watch?v=yFQshytandQ', // smith_bench_press
       barbell_flat_bench_press: 'https://www.youtube.com/watch?v=lWFknlOTbyM', // Flat Barbell Bench Press
       flat_db_press: 'https://www.youtube.com/watch?v=O7ECGhZj_Hc', // Flat Dumbbell Press
       barbell_incline_bench_press: 'https://www.youtube.com/watch?v=5kyLUGVq_pk', // Incline Barbell Bench Press
@@ -9504,11 +9715,10 @@ const QuestEngine = {
       db_tricep_kickback: 'https://www.youtube.com/watch?v=ShCYaoHmWmk', // Dumbbell Tricep Kickback
       cable_overhead_rope_extension: 'https://www.youtube.com/watch?v=57fWTQID-1Y', // Overhead Rope Extension
       barbell_skullcrusher: 'https://www.youtube.com/watch?v=tj81tVq3wLo', // Skullcrusher (Lying Tricep Extension)
-      // === PULL (35 Gerakan) ===
       lat_pulldown: 'https://www.youtube.com/watch?v=lueEJGjTuPQ', // Wide-Grip Lat Pulldown
       chest_supported_row: 'https://www.youtube.com/watch?v=SC_Fg-fbzKQ', // Chest-Supported Machine Row
       cable_face_pull: 'https://www.youtube.com/watch?v=eTCBSFlCJ_s', // Cable Face Pull
-      db_bicep_curl: 'https://www.youtube.com/watch?v=6DeLZ6cbgWQ', // Incline / Standing Dumbbell Bicep Curl
+      db_bicep_curl: 'https://www.youtube.com/watch?v=6DeLZ6cbgWQ', // db_bicep_curl
       db_one_arm_row: 'https://www.youtube.com/watch?v=dFzUjzfih7k', // One-Arm Dumbbell Row
       db_supported_row: 'https://www.youtube.com/watch?v=ym-Mp8tCF00', // Chest-Supported Dumbbell Row
       db_reverse_fly: 'https://www.youtube.com/watch?v=evXOlgLTPCw', // Dumbbell Reverse Fly
@@ -9540,7 +9750,6 @@ const QuestEngine = {
       barbell_shrug: 'https://www.youtube.com/watch?v=NAqCVe2mwzM', // Barbell Shrug
       db_shrug: 'https://www.youtube.com/watch?v=cJRVVxmytaM', // Dumbbell Shrug
       smith_shrug: 'https://www.youtube.com/watch?v=cT5_GyOXIgE', // Smith Shrug
-      // === LEGS (37 Gerakan) ===
       leg_press_45: 'https://www.youtube.com/watch?v=K5n2vg3oZa4', // 45° Leg Press Machine
       barbell_rdl: 'https://www.youtube.com/watch?v=3VXmecChYYM', // Romanian Deadlift (RDL)
       seated_leg_curl: 'https://www.youtube.com/watch?v=x4aLje2kGKU', // Seated Hamstring Curl
@@ -9578,7 +9787,6 @@ const QuestEngine = {
       db_step_ups: 'https://www.youtube.com/watch?v=7AtIjR-QqVA', // Step-Ups
       db_walking_lunges: 'https://www.youtube.com/watch?v=P5W2mvm1aGE', // Walking Lunges
       leg_extension_machine: 'https://www.youtube.com/watch?v=swZQC689o9U', // Leg Extension
-      // === CORE (7 Gerakan) ===
       captains_chair_leg_raise: 'https://www.youtube.com/watch?v=bpwnud0o6-A', // Captain's Chair Leg Raise
       hanging_knee_raise: 'https://www.youtube.com/watch?v=l7OroezzX9k', // Hanging Knee Raise
       hanging_leg_raise: 'https://www.youtube.com/watch?v=Pr1ieGZ5atk', // Hanging Leg Raise
@@ -9586,6 +9794,22 @@ const QuestEngine = {
       weighted_sit_up: 'https://www.youtube.com/watch?v=kZvSaq192cg', // Weighted Sit-Up
       cable_woodchopper: 'https://www.youtube.com/watch?v=pAplQXk3dkU', // Cable Woodchopper
       db_russian_twist: 'https://www.youtube.com/watch?v=wkD8rjkodUI', // Russian Twist
+      'incline-dumbbell-bicep-curl': 'https://www.youtube.com/watch?v=DCe8f6vMe9A', // Incline Dumbbell Bicep Curl
+      'standing-dumbbell-bicep-curl': 'https://www.youtube.com/watch?v=6DeLZ6cbgWQ', // Standing Dumbbell Bicep Curl
+      'flat-smith-bench-press': 'https://www.youtube.com/watch?v=jjYdpy5qECk', // Flat Smith Bench Press
+      'incline-smith-bench-press': 'https://www.youtube.com/watch?v=8urE8Z8AMQ4', // Incline Smith Bench Press
+      plank: 'https://www.youtube.com/watch?v=u6ZelKyUM6g', // Plank
+      'side-plank': 'https://www.youtube.com/watch?v=NXr4Fw8q60o', // Side Plank
+      'dead-bug': 'https://www.youtube.com/watch?v=o4GKiEoYClI', // Dead Bug
+      'bicycle-crunch': 'https://www.youtube.com/watch?v=HWX93vAoLvw', // Bicycle Crunch
+      'lying-leg-raise': 'https://www.youtube.com/watch?v=3oIpxsn6FxQ', // Lying Leg Raise
+      'mountain-climbers': 'https://www.youtube.com/watch?v=cnyTQDSE884', // Mountain Climbers
+      'ab-wheel-rollout': 'https://www.youtube.com/watch?v=9ZCoAbI7uX0', // Ab Wheel Rollout
+      'pallof-press': 'https://www.youtube.com/watch?v=_2xWmYNnFS8', // Pallof Press
+      'bodyweight-reverse-lunges': 'https://www.youtube.com/watch?v=xrPteyQLGAo', // Bodyweight Reverse Lunges
+      'bodyweight-bulgarian-split-squat': 'https://www.youtube.com/watch?v=vgn7bSXkgkA', // Bodyweight Bulgarian Split Squat
+      'table-doorframe-inverted-row': 'https://www.youtube.com/watch?v=eCojBl6k_HE', // Table / Doorframe Inverted Row
+      supine_march_core: 'https://www.youtube.com/watch?v=KPB2EAs-hyE', // Supine Heel-Slide & Core Marching (Spine-Safe)
     };
 
     const TutorialVideoEngine = {
@@ -9703,7 +9927,7 @@ const QuestEngine = {
             ytFrame.src = 'about:blank';
             ytFrame.classList.add('hidden');
             ytFallback.href = ytExt.href;
-            ytThumbnail.src = 'https://img.youtube.com/vi/' + ytId + '/hqdefault.jpg';
+            clearTimeout(this._ytLoadTimer); this._ytLoadTimer = setTimeout(() => { if (this.exercise?.id === exercise.id) ytThumbnail.src = 'https://img.youtube.com/vi/' + ytId + '/hqdefault.jpg'; }, 50);
             ytFallback.classList.remove('hidden');
             ytExt.classList.add('hidden');
             status.textContent = isAndroidApp
@@ -9718,7 +9942,7 @@ const QuestEngine = {
             status.classList.remove('hidden');
             return;
           }
-          ytFrame.src = 'https://www.youtube-nocookie.com/embed/' + ytId + '?rel=0&modestbranding=1&playsinline=1';
+          ytFrame.src = 'about:blank'; clearTimeout(this._ytLoadTimer); this._ytLoadTimer = setTimeout(() => { if (this.exercise?.id === exercise.id) ytFrame.src = 'https://www.youtube-nocookie.com/embed/' + ytId + '?rel=0&modestbranding=1&playsinline=1'; }, 60);
           ytFrame.classList.remove('hidden');
           status.textContent = 'Streaming YouTube. Jika video tidak muncul di sini, ketuk "Buka di YouTube".';
           status.classList.remove('hidden');
@@ -9936,7 +10160,7 @@ const QuestEngine = {
         ];
         ol.innerHTML = [...(ex.cues || []), ...tutorialCues].map(c => `<li>${c}</li>`).join('');
         document.getElementById('guide-modal').classList.add('open');
-        TutorialVideoEngine.open(ex);
+        requestAnimationFrame(() => TutorialVideoEngine.open(ex));
       },
       close() {
         TutorialVideoEngine.clear();
@@ -10020,6 +10244,7 @@ const QuestEngine = {
        #MODULE: AI_COACH (CONTEXT-TRAINED ON USER PROFILE, NO PERSONAL API KEY)
        ========================================================================= */
     const AiCoach = {
+      replyTimer: null,
       pendingAction: null,
       isLoading: false,
 
@@ -10029,8 +10254,24 @@ const QuestEngine = {
       },
       close() {
         document.getElementById('ai-modal').classList.remove('open');
+        clearTimeout(this.replyTimer);
+        this.replyTimer = null;
+        this.isLoading = false;
+        this.pendingAction = null;
+        document.getElementById('ai-input').value = '';
+        const hadMessages = State.aiHistory.length > 0;
+        State.aiHistory = [];
+        this.render();
+        if (hadMessages) PhoneStore.save(true);
       },
       askPreset(text) {
+        if (!this._deferPreset) {
+          this._deferPreset = true;
+          requestAnimationFrame(() => {
+            try { this.askPreset(text); } finally { this._deferPreset = false; }
+          });
+          return;
+        }
         document.getElementById('ai-input').value = text;
         this.send();
       },
@@ -10137,7 +10378,263 @@ const QuestEngine = {
         };
       },
 
+      _profileDetails(query) {
+        const q = query.toLowerCase().replace(/[?!,]/g,' ').replace(/\s+/g,' ').trim();
+        const u = State.user, g = State.gamification || {}, pref = g.preferences || {};
+        const tr = (id,en) => State.settings.lang === 'en' ? en : id;
+        const reply = (text,topic=null) => ({reply:text, topic, proposedAction:null});
+        const missing = tr('belum tercatat','not recorded');
+        const kg = value => UnitHelper.toDisplay(value) + ' ' + State.settings.unit;
+        const last = State.aiHistory?.at(-2);
+        const topic = last?.role === 'ai' ? last.topic || '' : '';
+        const comparison = /banding|selisih|perubahan|berubah|naik|turun|progres|perkembangan|compare|difference|changed|progress|sebelumnya/.test(q);
+        const dates = q.match(/\b\d{4}-\d{2}-\d{2}\b/g) || [];
+        const period = /minggu (ini|lalu)|bulan (ini|lalu)|kemarin|yesterday|last (week|month)|this (week|month)/.test(q);
+        const exactDates = tr('Sebutkan tanggal yang mau dicek dalam format YYYY-MM-DD.', 'Which dates should I check? Use YYYY-MM-DD.');
+        if (/pengguna lain|user lain|teman saya|other users|akun lain/i.test(q)) return reply(tr('Aku hanya bisa membaca catatan akun yang sedang aktif. Mau bandingkan dua tanggal milikmu?', 'I can read the active profile. Which two dates should I compare?'));
+        if (/ubah|ganti|atur|change/.test(q) && /3x|3 kali|jadwal 3/.test(q)) return null;
+        if (comparison && !dates.length && /data (?:saya|aku|pengguna)|evaluasi saya|biometrik saya/.test(q)) return reply(exactDates);
+        if (/profil lengkap|semua (?:detail |data )?profil|ringkas(?:an)? profil|full profile/.test(q)) {
+          const basic=this._personalAnswer('profilku').reply;
+          const sections=['email, tanggal lahir, jenis kelamin','pengalaman, durasi sesi, waktu favorit, filter cedera','level, streak, gelar, voucher','status akun, tema, bahasa, satuan','semua PR saya'];
+          return reply([basic,...sections.map(question=>this._profileDetails(question).reply)].join('\n'));
+        }
+        if (comparison && dates.length && /(?:data|evaluasi|biometrik|pengukuran|biometrics)(?:ku| saya| aku)? (?:pada |tanggal |antara |dari )?\d{4}-/.test(q)) {
+          const sorted=[...new Set(dates)].sort();
+          const snapshots=sorted.map(date=>(u.progressHistory||[]).find(r=>r.date===date));
+          if(sorted.length!==2 || snapshots.some(r=>!r)) return reply(tr('Aku perlu dua tanggal evaluasi yang tersimpan.','Two saved evaluation dates are needed.'));
+          const lines=[];
+          for(const [key,label,unit] of scaleFields) {
+            if(key!=='weightKg' && !ReceiptImport.available) continue;
+            const [a,b]=snapshots.map(r=>ScaleData.get(r,key));
+            if(a==null||b==null) continue;
+            const fmt=n=>unit==='kg'?kg(n):Number(n.toFixed(2))+' '+unit;
+            const delta=b-a;
+            lines.push(label+': '+fmt(a)+' → '+fmt(b)+' (Δ '+(delta>0?'+':'')+(unit==='%'?Number(delta.toFixed(2))+tr(' poin persentase',' percentage points'):fmt(delta))+')');
+          }
+          return reply(sorted.join(' → ')+'\n'+(lines.join('\n')||tr('Belum ada ukuran yang tercatat di kedua tanggal.','No shared measurements on those dates.')));
+        }
+        if ((dates.length || comparison || period) && /kalori|asupan protein|proteinku|\bprotein\b|calories/.test(q) && !/protein tubuh|protein rate/.test(q)) {
+          if (period) return reply(exactDates);
+          const wantProtein=/protein/.test(q),wantKcal=/kalori|calories/.test(q);
+          const entries=(State.nutrition?.dailyHistory || []).filter(r=>r?.date && (!wantProtein || Number.isFinite(r.protein)) && (!wantKcal || Number.isFinite(r.kcal))).slice().sort((a,b)=>b.date.localeCompare(a.date));
+          const selected=dates.length?[...new Set(dates)].sort().map(d=>entries.find(r=>r.date===d)):entries.slice(0,2).reverse();
+          if (!selected.length || selected.some(r=>!r) || (comparison && selected.length!==2)) return reply(tr('Riwayat nutrisi belum lengkap untuk perbandingan ini.','The nutrition history is incomplete for this comparison.'));
+          return reply(selected.map(r=>r.date+': '+[wantKcal?r.kcal+' kcal':'',wantProtein?r.protein+' g protein':''].filter(Boolean).join(', ')).join(' → ')+(selected.length===2?' (Δ '+[wantKcal?(selected[1].kcal-selected[0].kcal)+' kcal':'',wantProtein?(selected[1].protein-selected[0].protein)+' g protein':''].filter(Boolean).join(', ')+')':'')+'.');
+        }
+        const isPR = /\b(pr(?:ku)?|personal records?|rekor(?:ku)?)\b/.test(q);
+        const fold = s => s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+        if (isPR || (comparison)) {
+          const words = fold(q);
+          const exact = EXERCISE_DB.filter(e => [fold(e.name),fold(e.id)].some(n => (' '+words+' ').includes(' '+n+' ')));
+          const candidates = exact.length ? exact : EXERCISE_DB.filter(e => {
+            const tokens = fold(e.name).split(' ');
+            return tokens.some((t,i) => i && words.includes(tokens[i-1]+' '+t));
+          });
+          const ex = candidates.length === 1 ? candidates[0] : null;
+          const contextId = topic.split(':')[1];
+          const focus = ex || (!candidates.length && /^(?:kalau |jadi )?(?:pr[- ]?nya|rekornya|bandingkan|bandingkan dengan sebelumnya|naik berapa)[ ?]*$/.test(q) && EXERCISE_DB.find(e=>e.id===contextId));
+          if (candidates.length > 1) return reply(tr('Gerakan yang mana? ','Which exercise? ')+candidates.map(e=>e.name).join(', '));
+          const records = State.schedule.personalRecords || {};
+          if (isPR && !focus) {
+            if (!/^(?:(?:apa|berapa|tampilkan|lihat|show|list|semua|daftar|saja|sih|my|all|apa saja|yang|punya) )*(?:pr|prs|personal records?|rekor)(?:ku)?(?: (?:saya|aku|semua|apa|saja|latihan|berapa|yang|tercatat|punya))*$/.test(q)) return reply(tr('Sebutkan nama gerakannya seperti di daftar latihan.','Use the exercise name shown in your workout.'));
+            const list=Object.entries(records).filter(([id,w])=>Number.isFinite(w) && w>0 && !EXERCISE_DB.find(e=>e.id===id)?.assisted);
+            return reply(list.map(([id,w])=>(EXERCISE_DB.find(e=>e.id===id)?.name || id)+': '+kg(w)).join(' • ') || tr('Belum ada PR beban tersimpan.','No weight PRs recorded.'));
+          }
+          if (focus) {
+            const tag = (isPR?'pr:':'exercise:')+focus.id;
+            const logs = Object.entries(State.schedule.completedDates || {}).sort(([a],[b])=>b.localeCompare(a)).map(([date,session])=>{
+              const sets=(session?.exercises || []).filter(e=>e.exId===focus.id).flatMap(e=>(e.sets||[]).filter(s=>s?.done && Number.isFinite(s.w) && s.r>0));
+              return {date, sets, peak:sets.reduce((best,s)=>!best || s.w>best.w || (s.w===best.w && s.r>best.r) ? s : best,null)};
+            }).filter(row=>row.peak);
+            if (period) return reply(exactDates,tag);
+            if (isPR && !comparison && !dates.length) {
+              const pr=records[focus.id];
+              if (focus.assisted || !Number.isFinite(pr) || pr<=0) return reply(focus.name+': '+tr('belum ada PR beban tersimpan.','no recorded weight PR.'),tag);
+              const found=logs.find(row=>row.sets.some(s=>s.w===pr));
+              const reps=found && Math.max(...found.sets.filter(s=>s.w===pr).map(s=>s.r));
+              return reply('PR '+focus.name+': '+kg(pr)+(found?' × '+reps+' rep ('+found.date+')':'')+'.',tag);
+            }
+            if (focus.assisted) return reply(tr('Beban bantuan tidak dihitung sebagai PR.','Assistance weight is not a weight PR.'),tag);
+            const pair=dates.length ? [...new Set(dates)].sort().map(d=>logs.find(s=>s.date===d)) : logs.slice(0,2).reverse();
+            if (pair.length!==2 || pair.some(x=>!x)) return reply(tr('Aku perlu dua sesi tercatat untuk ','I need two logged sessions for ')+focus.name+'.',tag);
+            const diff=pair[1].peak.w-pair[0].peak.w;
+            return reply(focus.name+' • '+tr('Set terberat per sesi','Heaviest set per session')+': '+pair.map(r=>r.date+' ('+kg(r.peak.w)+' × '+r.peak.r+' rep)').join(' → ')+'. Δ '+(diff>0?'+':'')+kg(diff)+'.',tag);
+          }
+        }
+        const goalQuery=/target (?:berat|bb)|berat (?:target|tujuan)|goal weight/.test(q) && !/laporan|report/.test(q);
+        if (goalQuery) {
+          if (!ReceiptImport.available) return reply(tr('Target berat pribadi ada di Biometrik Pro.','Personal target weight is in Pro Biometrics.'));
+          const t=u.personalTargetKg;
+          return reply(tr('Target berat pribadi','Personal goal weight')+': '+(Number.isFinite(t)?kg(t):missing)+(Number.isFinite(t)&&u.weightKg>0?' ('+tr('selisih dari sekarang ','gap from now ')+kg(Math.abs(t-u.weightKg))+')':'')+'.');
+        }
+        if (/\b(bmi|imt)(?:ku)?\b/.test(q) && !comparison && !dates.length && !/laporan|report/.test(q)) {
+          return reply('BMI: '+(u.weightKg>0 && u.heightCm>0?BiometricEngine.getBmiAnalysis().bmi:missing)+'.');
+        }
+        const fields = scaleFields.filter(([key,label,unit,,,alias])=>{
+          const text=q.replace(/(?:ku| saya| aku)\b/g,'');
+          if (key==='weightKg' && (!dates.length || /target|beban|angkat/.test(q))) return false;
+          const name=label.toLowerCase();
+          const matches=text.includes(name) || text.split(' ').some((_,i,ws)=>alias.test(ws.slice(i).join(' ')));
+          return matches && !(key==='fatMassKg' && !/massa lemak|fat mass/.test(q)) &&
+            !(key==='bodyFatPct' && /fat mass|massa lemak|subkutan|visceral/.test(q));
+        });
+        const inherited = !fields.length && comparison && /^(?:kalau |jadi )?(?:bandingkan|naik|turun|selisih|berubah|compare)/.test(q) && topic.startsWith('metric:');
+        if (inherited) fields.push(...scaleFields.filter(f=>f[0]===topic.slice(7)));
+        if (fields.length && !/cara|bagaimana cara|sebaiknya|harus|ideal|why|mengapa|kenapa|latihan untuk/.test(q)) {
+          const rows=[];
+          for (const [key,label,unit] of fields) {
+            if (key!=='weightKg' && !ReceiptImport.available) {rows.push(label+': '+tr('tersedia di Biometrik Pro','available in Pro Biometrics'));continue;}
+            const tag='metric:'+key;
+            const log=(u.progressHistory||[]).filter(r=>r?.date && ScaleData.get(r,key)!=null).slice().sort((a,b)=>b.date.localeCompare(a.date));
+            const format=n=>unit==='kg'?kg(n):Number(n.toFixed(2))+' '+unit;
+            if(period) return reply(exactDates,tag);
+            if(comparison || dates.length>1) {
+              const pair=dates.length ? [...new Set(dates)].sort().map(d=>log.find(r=>r.date===d)) : log.slice(0,2).reverse();
+              if(pair.length!==2 || pair.some(x=>!x)) {rows.push(label+': '+tr('perlu dua tanggal dengan pengukuran ini','two dated measurements needed'));continue;}
+              const d=ScaleData.get(pair[1],key)-ScaleData.get(pair[0],key);
+              rows.push(label+': '+pair.map(r=>r.date+' ('+format(ScaleData.get(r,key))+')').join(' → ')+'. Δ '+(d>0?'+':'')+(unit==='%'?Number(d.toFixed(2))+tr(' poin persentase',' percentage points'):format(d)));
+            } else {
+              const row=dates.length?log.find(r=>r.date===dates[0]):log[0];
+              const current=dates.length?null:ScaleData.get(u,key);
+              const value=current??(row && ScaleData.get(row,key));
+              rows.push(label+': '+(value==null?missing:format(value))+(row && ScaleData.get(row,key)===value?' ('+row.date+')':''));
+            }
+          }
+          return reply(rows.join('. ')+'.',fields.length===1?'metric:'+fields[0][0]:null);
+        }
+        const labels=[];
+        const add=(pattern,label,get)=>{if(pattern.test(q)) labels.push(label+': '+(get()??missing));};
+        add(/email|surel/,'Email',()=>u.email||null);
+        add(/tanggal lahir|ulang tahun|birthday|birth date/,tr('Tanggal lahir','Birthday'),()=>u.dob||null);
+        add(/jenis kelamin|gender|\bsex\b/,tr('Jenis kelamin','Sex'),()=>({male:tr('pria','male'),female:tr('wanita','female')})[u.sex]);
+        add(/pengalaman|experience/,tr('Pengalaman','Experience'),()=>({new:tr('baru mulai','beginner'),regular:tr('rutin latihan','regular'),experienced:tr('berpengalaman','experienced')})[pref.experience]);
+        add(/durasi (?:sesi|favorit|latihan favorit)|session length/,tr('Durasi favorit','Preferred duration'),()=>pref.sessionMinutes?pref.sessionMinutes+(String(pref.sessionMinutes)==='75'?'+':'')+' min':null);
+        add(/waktu (?:latihan|favorit)|preferred time/,tr('Waktu favorit','Preferred time'),()=>({any:tr('fleksibel','flexible'),morning:tr('pagi','morning'),afternoon:tr('siang','afternoon'),evening:tr('sore / malam','evening')})[pref.preferredTime]);
+        add(/filter cedera|cedera(?:ku| saya| aku)|injury filters/,tr('Filter cedera','Injury filters'),()=>(u.injuries||[]).map(id=>INJURY_OPTIONS.find(i=>i.id===id)?.label||id).join(', ')||tr('tidak ada yang aktif','none active'));
+        add(/frekuensi|berapa kali (?:seminggu|per minggu)|frequency/,tr('Frekuensi','Frequency'),()=>State.schedule.freqPerWeek+tr(' sesi/minggu',' sessions/week'));
+        add(/\bxp\b|\blevel(?:ku)?\b/,'Level / XP',()=>GamificationEngine.getLevel(g.xp||0)+' / '+(g.xp||0)+' XP');
+        add(/streak/,'Streak',()=>GamificationEngine.getCurrentStreak()+tr(' hari sekarang, terbaik ',' days now, best ')+GamificationEngine.getBestStreak());
+        add(/check[- ]?in/,'Check-in',()=>Object.keys(g.dailyCheckins||{}).length+tr(' hari',' days'));
+        add(/berapa (?:sesi|kali latihan)|jumlah sesi|workout count/,tr('Jumlah sesi tercatat','Recorded sessions'),()=>Object.keys(State.schedule.completedDates||{}).length);
+        add(/gelar|achievement|pencapaian/,tr('Gelar','Titles'),()=>GamificationEngine.ACHIEVEMENTS.filter(a=>/terbuka|terkumpul|unlocked|pencapaian|achievement/.test(q)?g.earnedAchievements?.[a.id]:(g.equippedAchievementTitles||[]).includes(a.id)).map(a=>tr(a.idTitle,a.enTitle)).join(', ')||tr('belum ada','none'));
+        add(/voucher/,'Voucher',()=>(State.vouchers||[]).filter(v=>v.status==='available').length+tr(' tersedia',' available'));
+        add(/status (?:akun|pro)|tipe akun|membership/,tr('Akun','Account'),()=>State.isPro?'Pro':'Free');
+        add(/foto profil|avatar/,tr('Foto profil','Profile picture'),()=>u.avatarDataUrl?tr('terpasang','set'):tr('belum dipasang','not set'));
+        add(/tema|my theme/,tr('Tema','Theme'),()=>State.settings.theme);
+        add(/bahasa|my language/,tr('Bahasa','Language'),()=>State.settings.lang==='en'?'English':'Bahasa Indonesia');
+        add(/satuan|weight units/,tr('Satuan beban','Weight unit'),()=>State.settings.unit);
+        add(/increment|kelipatan beban/,tr('Kelipatan beban','Load increment'),()=>State.settings.increment==null?null:State.settings.increment+' '+State.settings.unit);
+        add(/pengingat|reminder/,tr('Pengingat check-in','Check-in reminder'),()=>g.checkinReminder?tr('aktif','on'):tr('nonaktif','off'));
+        add(/teman|friend count/,tr('Jumlah teman','Friend count'),()=>(State.social?.friends||[]).length);
+        return labels.length?reply(period?exactDates:labels.join('. ')+'.'):null;
+      },
+
+      _personalAnswer(query) {
+        const q = query.toLowerCase().replace(/[?!.,]/g, ' ').replace(/\s+/g, ' ').trim();
+        const user = State.user;
+        const en = State.settings.lang === 'en';
+        const tr = (id, english) => en ? english : id;
+        const answer = (reply, topic) => ({ reply, topic, proposedAction: null });
+        const weight = kg => UnitHelper.toDisplay(kg) + ' ' + State.settings.unit;
+        const history = State.aiHistory || [];
+        const previous = history.at(-2);
+        const topic = previous?.role === 'ai' ? previous.topic : null;
+        const recall = /terakhir|tempo hari|last (session|workout|time)|last logged/.test(q);
+        const setNumber = q.match(/\bset (?:ke[- ]?)?(\d+|satu|dua|tiga|empat)\b/);
+        if (recall || (setNumber && topic?.startsWith('exercise:'))) {
+          const catalog = EXERCISE_DB;
+          const exercise = catalog.find(e => q.includes(e.name.toLowerCase()) || q.includes(e.id.replaceAll('_',' ').toLowerCase()))
+            || (setNumber && catalog.find(e => 'exercise:' + e.id === topic));
+          const general = /(?:latihan|sesi)(?:ku| saya| aku)? terakhir|last (workout|session)/.test(q);
+          if (exercise || general) {
+            const sessions = Object.entries(State.schedule.completedDates || {}).sort(([a],[b]) => b.localeCompare(a));
+            for (const [date,session] of sessions) {
+              const logged = (session?.exercises || []).filter(e => e.sets?.some(s => s.done));
+              if (!logged.length) continue;
+              if (!exercise) {
+                const names = logged.map(e => catalog.find(item => item.id === e.exId)?.name || e.exId);
+                return answer(tr('Latihan terakhirmu pada ', 'Your last workout was on ') + date + ': ' + names.join(', ') + '.', 'workout');
+              }
+              const entry = logged.find(e => e.exId === exercise.id);
+              if (!entry) continue;
+              const n = setNumber && (Number(setNumber[1]) || {satu:1,dua:2,tiga:3,empat:4}[setNumber[1]]);
+              const sets = entry.sets.flatMap((s,i) => {
+                if (!s.done || (n != null && i + 1 !== n)) return [];
+                return ['Set ' + (i+1) + ': ' + (Number.isFinite(s.w) ? weight(s.w) : '—') + ' × ' + (s.r ?? '—') + ' rep' + (s.rir == null ? '' : ', RIR ' + s.rir)];
+              });
+              return answer(exercise.name + ' (' + date + '). ' + (sets.join('; ') || tr('Set itu belum tercatat selesai.', 'That set was not logged as complete.')), 'exercise:' + exercise.id);
+            }
+            return answer(tr('Belum ada set selesai di riwayat', 'No completed sets in your history') + (exercise ? ' (' + exercise.name + ')' : '') + '.', null);
+          }
+        }
+        const bodyWeight = /\b(berat( badan)?(ku)?|bb(ku)?|body weight|my weight|weigh)\b/.test(q);
+        const compare = /\b(naik|turun|berubah|selisih|bandingkan|dibanding|sebelumnya|perubahan|progres|perkembangan|tren|trend|progress|difference|changed|change|previous|gained|lost)\b/.test(q);
+        const otherSubject = /\b(beban|angkat|barbel|dumbbell|bench|squat|target|ideal|should|harus|protein|kalori|repetisi|reps|set|otot|lemak)\b/.test(q);
+        if (compare && !otherSubject && (bodyWeight || (topic === 'weight' && !/tinggi|umur|jadwal|kalori|lingkar|usia|height/.test(q)))) {
+          const records = (user.progressHistory || []).filter(r => r?.date && Number.isFinite(r.weightKg) && r.weightKg > 0)
+            .slice().sort((a,b) => b.date.localeCompare(a.date));
+          const latest = records[0];
+          const prior = records.find(r => r.date !== latest.date);
+          if (!prior) return answer(tr('Untuk membandingkan berat, aku perlu catatan dari dua tanggal berbeda di Biometrik.', 'I need weight entries on two different dates in Biometrics to compare them.'), 'weight');
+          const delta = latest.weightKg - prior.weightKg;
+          const direction = delta > 0 ? tr('naik', 'up') : tr('turun', 'down');
+          const change = delta === 0 ? tr('sama', 'unchanged') : direction + ' ' + weight(Math.abs(delta));
+          return answer(prior.date + ' (' + weight(prior.weightKg) + ') → ' + latest.date + ' (' + weight(latest.weightKg) + '), ' + change + '.', 'weight');
+        }
+        const macroFollowUp = ['protein','kcal'].includes(topic) && /^(?:(?:jadi|terus|kalau|so) )?(?:kurang berapa|sisa berapa|sudah cukup|udah cukup|kok kurang|kenapa kurang|how much is left|is that enough)(?: lagi)?$/.test(q);
+        if (macroFollowUp || (/\b(kalori|protein(?:ku)?|calories)\b/.test(q) && /hari ini|today|sisa|kurang|cukup|sudah berapa|enough|how much|target/.test(q) && !/menu|rekomendasi|kenapa|why|makan apa/.test(q))) {
+          const totals = NutritionEngine.getTotals(), targets = BiometricEngine.getTargets();
+          const rows = [];
+          let macroTopic = null;
+          for (const [key,label,unit] of [['kcal',tr('Kalori','Calories'),'kcal'],['protein','Protein','g']]) {
+            if (macroFollowUp ? key !== topic : !(key === 'protein' ? /protein/ : /kalori|calories/).test(q)) continue;
+            macroTopic = key;
+            const left = Math.round(targets[key] - totals[key]);
+            const status = left > 0 ? tr('tersisa ', 'remaining ') + left + ' ' + unit
+              : left === 0 ? tr('target tercapai','target reached') : tr('di atas target ', 'above target by ') + Math.abs(left) + ' ' + unit;
+            rows.push(label + ': ' + Math.round(totals[key]) + ' / ' + targets[key] + ' ' + unit + ' (' + status + ').');
+          }
+          return answer(rows.join(' '), rows.length === 1 ? macroTopic : 'nutrition');
+        }
+        const overview = /^(?:(?:lihat|ringkas|tampilkan|cek|show) )?(?:profil(?:ku| saya| aku)?|my profile)$|siapa (aku|saya)$|tentang (aku|saya|diriku)|kenal (aku|saya)|about me|who am i/.test(q);
+        const explicitField = /\b(nama(ku)?|umur(ku)?|usia(ku)?|tinggi(ku)?|bb(ku)?|berat(ku)?|tujuan(ku)?|alat(ku)?|jadwal(ku)?|my (name|age|height|weight|goal|equipment)|how (old|tall)|weigh)\b/.test(q);
+        if (!overview && !explicitField) return null;
+        if (/\b(kamu|coach|pelatih|gerakan|teman|istri|suami|anak|target berat|weight goal|goal weight)\b/.test(q) && !overview && !/namaku|nama (saya|aku)|my name/.test(q)) return null;
+        if (/\b(kenapa|mengapa|why|should|sebaiknya|harus|ideal|ubah|ganti|atur|set|3x|aman|sakit|beban|angkat|turunkan|menaikkan|menurunkan|latihan apa)\b/.test(q) || /hari ini|today|3 kali/.test(q)) return null;
+        const want = pattern => overview || pattern.test(q);
+        const rows = [];
+        let lastTopic = 'profile';
+        const add = (label,value) => rows.push(label + ': ' + (value ?? tr('belum tercatat', 'not recorded')) + '.');
+        if (want(/nama|my name/)) add(tr('Nama','Name'), user.name?.trim() || null);
+        if (want(/umur|usia|my age|how old/)) {
+          const age = BiometricEngine.getAgeFromDob(user.dob);
+          add(tr('Usia','Age'), age == null ? null : age + tr(' tahun',' years'));
+        }
+        if (want(/tinggi|height|how tall/)) add(tr('Tinggi','Height'), user.heightCm > 0 ? user.heightCm + ' cm' : null);
+        if (overview || bodyWeight) {
+          add(tr('Berat badan','Weight'), user.weightKg > 0 ? weight(user.weightKg) : null);
+          if (!overview) lastTopic = 'weight';
+        }
+        if (want(/tujuan|my goal/)) add(tr('Tujuan latihan','Training goal'), user.goal ? BiometricEngine.getGoalProfile().label : null);
+        if (want(/alat|equipment/)) add(tr('Alat','Equipment'), {
+          gym: tr('gym lengkap','full gym'), home: tr('dumbbell di rumah','home dumbbells'), bodyweight: tr('tanpa alat','bodyweight')
+        }[user.equipment]);
+        if (want(/jadwal/)) {
+          const days = (State.schedule.activeDays || []).map(d => en ? ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d] : DAY_FULL[d]);
+          add(tr('Jadwal','Schedule'), days.length ? days.join(', ') : null);
+        }
+        if (!overview && rows.length === 1 && /nama|my name/.test(q) && user.name?.trim()) {
+          return answer(tr('Namamu ', 'Your name is ') + user.name.trim() + '.', 'profile');
+        }
+        return rows.length ? answer(rows.join(' '), lastTopic) : null;
+      },
+
       _generateContextualResponse(query) {
+        const detail = this._profileDetails(query);
+        if (detail) return detail;
+        const personal = this._personalAnswer(query);
+        if (personal) return personal;
         const normalize = value => String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         const q = normalize(query);
         const u = State.user;
@@ -10165,13 +10662,6 @@ const QuestEngine = {
         const vary = (...choices) => choices[[...q].reduce((sum, char) => sum + char.charCodeAt(0), 0) % choices.length];
         let proposedAction = null;
 
-        // Follow-up phrasing is connected to the user's previous question.
-        const userMessages = (State.aiHistory || []).filter(item => item.role === 'user');
-        if (userMessages.length > 1 && has('itu', 'tadi', 'kok', 'kenapa', 'maksudnya', 'terus')) {
-          const previous = userMessages[userMessages.length - 2].text;
-          return { reply: `Saya menangkap ini sebagai lanjutan dari pertanyaanmu: “${previous}”. Bagian mana yang ingin kamu perjelas? Saya bisa mengaitkannya ke tujuan ${goal.label}, pilihan alat ${equipmentName}, atau data yang kamu catat.`, proposedAction };
-        }
-
         if (q.includes('3x') || q.includes('3 kali') || q.includes('jadwal 3')) {
           if (State.isPro) {
             proposedAction = { type: 'SET_FREQUENCY', value: 3, description: 'Ubah jadwal menjadi 3 sesi Full Body per minggu.' };
@@ -10180,7 +10670,7 @@ const QuestEngine = {
           return { reply: `Jadwal tersimpan sekarang ${State.schedule.freqPerWeek}x per minggu. Di Free, ubah hari latihan lewat kartu jadwal di Beranda.`, proposedAction };
         }
 
-        if (has('hari ini', 'latihan apa', 'sesi hari', 'workout today', 'jadwal hari', 'should i train')) {
+        if ((has('hari ini') && !has('kalori', 'makan', 'protein', 'nutrisi', 'berat', 'cedera', 'nyeri', 'capek', 'lelah')) || has('latihan apa', 'sesi hari', 'workout today', 'jadwal hari', 'should i train')) {
           if (trainsToday) return { reply: `Hari ini adalah sesi ${todayPlan.title}. Untuk akses ${equipmentName}, gerakan yang diprogram: ${exercisesFor(todayPlan.bodyPart).join(', ')}. Target ${goal.label}: ${repPlan}; jeda gerakan utama ${goal.compoundRest} detik.`, proposedAction };
           const nextDay = activeDays.find(day => day > todayDow) ?? activeDays[0];
           const nextPlan = ScheduleEngine.getSplitPlanForSlot(Math.max(0, activeDays.indexOf(nextDay)));
@@ -10265,10 +10755,9 @@ const QuestEngine = {
           return { reply: `Hai ${u.name}! Saya melihat tujuan ${goal.label}, akses ${equipmentName}, jadwal ${State.schedule.freqPerWeek}x/minggu, dan log hari ini ${totals.kcal} kkal. Apa yang ingin kamu putuskan—sesi hari ini, teknik gerakan, atau asupan?`, proposedAction };
         }
 
-        return { reply: vary(
-          `Saya belum menangkap maksud pertanyaanmu. Profilmu: ${goal.label}, akses ${equipmentName}, jadwal ${State.schedule.freqPerWeek}x/minggu. Ceritakan situasi konkretnya—misalnya gerakan yang sulit, waktu latihan, atau pilihan makanan—agar saya bisa mengaitkan jawaban dengan datamu.`,
-          `Biar tidak menebak, bagian mana yang ingin kamu ubah? Target saat ini ${targets.kcal} kkal/${targets.protein}g protein; tujuan ${goal.label}; alat ${equipmentName}.`,
-          `${u.name}, saya bisa memakai jadwal, alat, filter cedera, evaluasi, dan log makanmu. Pertanyaan ini tentang latihan, pemulihan, progres berat, atau menu?`), proposedAction };
+        return { reply: State.settings.lang === 'en'
+          ? 'I couldn’t match that question to a saved detail. Which measurement, exercise, or meal do you mean?'
+          : 'Aku belum tahu catatan mana yang kamu maksud. Kamu mau cek ukuran tubuh, gerakan tertentu, atau asupan makan?', proposedAction };
       },
 
       send() {
@@ -10282,9 +10771,10 @@ const QuestEngine = {
         this.isLoading = true;
         this.render();
 
-        setTimeout(() => {
+        this.replyTimer = setTimeout(() => {
+          this.replyTimer = null;
           const res = this._generateContextualResponse(clean);
-          State.aiHistory.push({ role: 'ai', text: res.reply });
+          State.aiHistory.push({ role: 'ai', text: res.reply, topic: res.topic || null });
           if (State.isPro && res.proposedAction) {
             this.pendingAction = {
               desc: res.proposedAction.description,
@@ -10386,7 +10876,7 @@ const QuestEngine = {
             fab.style.left = Math.max(10, Math.min(window.innerWidth - fab.offsetWidth - 10, origX + dx)) + 'px';
             fab.style.top = Math.max(60, Math.min(window.innerHeight - fab.offsetHeight - 80, origY + dy)) + 'px';
             fab.style.right = 'auto';
-            fab.style.bottom = 'auto';
+            fab.style.setProperty('bottom', 'auto', 'important');
           }
         });
 
@@ -12106,7 +12596,7 @@ const QuestEngine = {
         State.settings[key] = val;
         this.applyTheme();
         SyncEngine.markDirty();
-        App.renderAll();
+        requestAnimationFrame(() => App.renderAll());
       },
 
       changeUnit(newUnit) {
@@ -12596,15 +13086,22 @@ const QuestEngine = {
 
         let best = 0, current = 0;
         const dObj = new Date(firstMs);
+        let y = dObj.getUTCFullYear(), m = dObj.getUTCMonth() + 1, d = dObj.getUTCDate(), dow = dObj.getUTCDay();
+        const daysInMonth = (yr, mo) => new Date(Date.UTC(yr, mo, 0)).getUTCDate();
+        let maxD = daysInMonth(y, m);
         for (let t = firstMs; t <= endMs; t += dayMs) {
-          dObj.setTime(t);
-          const date = dObj.toISOString().slice(0, 10);
-          const isStreak = Boolean(presence[date] || repaired[date] || !activeSet.has(dObj.getUTCDay()));
-          if (isStreak) {
+          const date = y + '-' + (m < 10 ? '0' + m : m) + '-' + (d < 10 ? '0' + d : d);
+          if (presence[date] || repaired[date] || !activeSet.has(dow)) {
             current++;
             if (current > best) best = current;
           } else {
             current = 0;
+          }
+          dow = (dow + 1) % 7;
+          if (++d > maxD) {
+            d = 1;
+            if (++m > 12) { m = 1; y++; }
+            maxD = daysInMonth(y, m);
           }
         }
         this._bestStreakCacheKey = cacheKey;
@@ -12966,12 +13463,12 @@ const QuestEngine = {
                   <span style="flex:1;height:5px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;">
                     <span style="display:block;height:100%;width:${prog.pct}%;border-radius:999px;background:var(--title-frame-color, var(--accent));transition:width .25s ease;"></span>
                   </span>
-                  <span style="font-size:10px;font-weight:700;white-space:nowrap;opacity:.9;">${prog.current}/${prog.target} ${prog.unit} (${prog.pct}%)</span>
+                  <span style="font-size:11px;font-weight:700;white-space:nowrap;opacity:.9;">${prog.current}/${prog.target} ${prog.unit} (${prog.pct}%)</span>
                 </span>` : '';
               return `<button type="button" class="profile-title-option profile-title-frame--${frame.className}${active ? ' is-equipped' : ''}${unlocked ? '' : ' is-locked'}" ${unlocked ? `onclick="GamificationEngine.toggleAchievementTitle('${item.id}')"` : 'disabled'} title="${tierLabel} • ${req}" style="display:flex;flex-direction:column;align-items:stretch;gap:5px;width:100%;text-align:left;">
                 <span style="display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;">
                   <span>${unlocked ? (active ? '✓ ' : '') : '🔒 '}${label}</span>
-                  <span class="profile-title-tier" style="font-size:10px;font-weight:700;opacity:.9;">${tierLabel}</span>
+                  <span class="profile-title-tier" style="font-size:11px;font-weight:700;opacity:.9;">${tierLabel}</span>
                 </span>
                 <small style="opacity:.82;">${req}</small>
                 ${progressHtml}
@@ -13611,7 +14108,7 @@ const QuestEngine = {
           <details ${idx < searchOpenCount ? 'open' : ''} data-no-i18n="1" style="background:var(--bg-surface-2); border:1px solid var(--border-subtle); border-radius:12px; padding:10px 12px;">
             <summary style="cursor:pointer; font-weight:700; font-size:13px; color:var(--text-primary); list-style:none; display:flex; justify-content:space-between; align-items:center; gap:8px;">
               <span>${isEn ? item.qEn : item.q}</span>
-              <span style="font-size:10px; font-weight:600; color:var(--accent); white-space:nowrap;">${catLabels[item.cat] || ''}</span>
+              <span style="font-size:11px; font-weight:600; color:var(--accent); white-space:nowrap;">${catLabels[item.cat] || ''}</span>
             </summary>
             <div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border-subtle); font-size:12px; line-height:1.55; color:var(--text-secondary);">
               ${isEn ? item.aEn : item.a}
@@ -13645,24 +14142,25 @@ const QuestEngine = {
         const title = document.getElementById('profile-detail-title');
         if (title) title.textContent = (pageName === 'faq' && State.settings?.lang === 'en') ? 'Fitness Glossary & FAQ' : this.titles[pageName];
         this.current = pageName;
-        if (pageName === 'party') QuestEngine.open('daily');
-        if (pageName === 'progress') GamificationEngine.render();
-        if (['friends', 'party', 'calendar'].includes(pageName) && SocialEngine._dirty !== false) {
-          SocialEngine.render();
-          SocialEngine._dirty = false;
-        }
-        if (pageName === 'friend') SocialEngine.renderFriendProfile();
-        if (pageName === 'chat') SocialEngine.renderChat(true);
-        if (pageName === 'vouchers' && VoucherEngine._dirty !== false) {
-          VoucherEngine.render();
-          VoucherEngine._dirty = false;
-        }
-        if (pageName === 'faq') FaqEngine.render();
-        if (typeof window.scrollTo === 'function') window.scrollTo(0, 0);
-        document.documentElement.scrollTop = 0;
-        document.body.scrollTop = 0;
-        const mainEl = document.querySelector('main');
-        if (mainEl) mainEl.scrollTop = 0;
+        requestAnimationFrame(() => {
+          if (this.current !== pageName) return;
+          if (pageName === 'party') QuestEngine.open('daily');
+          if (pageName === 'progress') GamificationEngine.render();
+          if (['friends', 'party', 'calendar'].includes(pageName) && SocialEngine._dirty !== false) {
+            SocialEngine.render();
+            SocialEngine._dirty = false;
+          }
+          if (pageName === 'friend') SocialEngine.renderFriendProfile();
+          if (pageName === 'chat') SocialEngine.renderChat(true);
+          if (pageName === 'vouchers' && VoucherEngine._dirty !== false) {
+            VoucherEngine.render();
+            VoucherEngine._dirty = false;
+          }
+          if (pageName === 'faq') FaqEngine.render();
+          const mainEl = document.querySelector('main');
+          if (mainEl) mainEl.scrollTop = 0;
+          if (typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+        });
         return true;
       },
       back() {
@@ -13766,7 +14264,14 @@ const QuestEngine = {
       renderWorkoutHistory(startIndex = 0) {
         const list = document.getElementById('workout-history-list');
         const pagination = document.getElementById('workout-history-pagination');
-        const sessions = Object.values(State.schedule.completedDates || {}).sort((a, b) => (b.dateStr || '').localeCompare(a.dateStr || ''));
+        const rawCompleted = State.schedule.completedDates || {};
+        const cKeys = Object.keys(rawCompleted);
+        const histKey = cKeys.length + '|' + (cKeys[0] || '') + '|' + (cKeys[cKeys.length - 1] || '');
+        if (this._sortedSessionsKey !== histKey) {
+          this._sortedSessionsKey = histKey;
+          this._sortedSessionsCache = Object.values(rawCompleted).sort((a, b) => (b.dateStr || '').localeCompare(a.dateStr || ''));
+        }
+        const sessions = this._sortedSessionsCache;
         const endIndex = Math.min(this.workoutHistoryLimit, sessions.length);
         const rows = sessions.slice(startIndex, endIndex).map(sess => {
           const vol = sess.summary?.totalVolumeKg
@@ -13841,7 +14346,7 @@ const QuestEngine = {
         if (prBox) {
           prBox.innerHTML = prEntries.length
             ? `<button type="button" class="pr-list-launch" onclick="PRCelebration.openList()" aria-label="Buka daftar semua ${prEntries.length} Personal Record">
-                <span aria-hidden="true" style="font-size:21px;">🏆</span>
+                <span aria-hidden="true" style="font-size:20px;">🏆</span>
                 <span class="pr-list-launch-copy"><strong>Lihat daftar semua PR</strong><small>${prEntries.length} rekor tersimpan • pilih untuk membuka sertifikat</small></span>
                 <span class="pr-list-launch-arrow" aria-hidden="true">›</span>
               </button>`
@@ -13928,7 +14433,10 @@ const QuestEngine = {
           SyncEngine.markDirty();
         }
         SettingsEngine.applyTheme();
-        LocalizationEngine.apply();
+        if (State.settings.lang === 'en' || this._lastAppliedLang !== State.settings.lang) {
+          this._lastAppliedLang = State.settings.lang;
+          LocalizationEngine.apply();
+        }
 
         if (!State.isLoggedIn) {
           document.getElementById('auth-screen').classList.remove('hidden');
@@ -13978,7 +14486,7 @@ const QuestEngine = {
         this._tabDirty[activeTab] = false;
         if (activeTab !== 'biometric') BiometricEngine._bioDirty = true;
 
-        PhoneStore.save();
+        SyncEngine.markDirty();
         const activeView = document.getElementById(`view-${activeTab}`);
         if (activeView) LocalizationEngine.apply(activeView);
       }
@@ -16180,5 +16688,6 @@ tesseract.js-core
 
       UIInteractionGuard.init();
     </script>
-</body>
+
+  </body>
 </html>
