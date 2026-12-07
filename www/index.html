@@ -6877,29 +6877,6 @@ const QuestEngine = {
 
       getExercisesForPackage(pkgKey) {
         const key = pkgKey === 'leg' ? 'legs' : pkgKey;
-        if (key === 'lower') {
-          const legIds = new Set(WorkoutEngine.getExercisesForBodyPart('legs'));
-          const db = Array.isArray(EXERCISE_DB) ? EXERCISE_DB : [];
-          const lowerPrimary = db.filter(ex =>
-            ex && ex.bodyPart === 'legs' && !legIds.has(ex.id)
-          ).map(ex => ex.id);
-          const coreExercises = db.filter(ex =>
-            ex && (ex.bodyPart === 'core' || /core|abs|plank|crunch|leg_raise|ab_/i.test(`${ex.id} ${ex.muscle || ''}`))
-          ).map(ex => ex.id);
-
-          const picked = [];
-          for (const id of lowerPrimary) {
-            if (picked.length < 3 && !picked.includes(id)) picked.push(id);
-          }
-          for (const id of coreExercises) {
-            if (picked.length < 4 && !picked.includes(id)) picked.push(id);
-          }
-          // Lengkapi dari katalog legs jika total belum 4 gerakan
-          for (const ex of db.filter(e => e && e.bodyPart === 'legs')) {
-            if (picked.length < 4 && !picked.includes(ex.id)) picked.push(ex.id);
-          }
-          return picked.length ? picked : WorkoutEngine.getExercisesForBodyPart('legs');
-        }
         return WorkoutEngine.getExercisesForBodyPart(key);
       },
 
@@ -7473,9 +7450,18 @@ const QuestEngine = {
       getLastPerformance(exId, beforeDateStr = null) {
         const targetMeta = EXERCISE_MAP.get(exId);
         if (!targetMeta) return null;
-        const sessions = Object.values(State.schedule.completedDates || {})
-          .filter(rec => rec && rec.dateStr && (!beforeDateStr || rec.dateStr < beforeDateStr))
-          .sort((a, b) => b.dateStr.localeCompare(a.dateStr));
+        const rawCompleted = State.schedule.completedDates || {};
+        const cKeys = Object.keys(rawCompleted);
+        const cacheKey = cKeys.length + '|' + (cKeys[0] || '') + '|' + (cKeys[cKeys.length - 1] || '');
+        if (this._sortedSessionsKey !== cacheKey) {
+          this._sortedSessionsKey = cacheKey;
+          this._sortedSessionsCache = Object.values(rawCompleted)
+            .filter(rec => rec && rec.dateStr)
+            .sort((a, b) => b.dateStr.localeCompare(a.dateStr));
+        }
+        const sessions = beforeDateStr
+          ? this._sortedSessionsCache.filter(rec => rec.dateStr < beforeDateStr)
+          : this._sortedSessionsCache;
         for (const rec of sessions) {
           const found = (rec.exercises || []).find(item => item.exId === exId && (item.sets || []).some(s => s.done));
           if (found) {
@@ -7547,72 +7533,137 @@ const QuestEngine = {
       stopwatchInterval: null,
       stopwatchRunning: false,
 
+      _normalizeEquipment(rawEquip) {
+        const eq = rawEquip || State.user?.equipment || 'gym';
+        if (eq === 'dumbbell') return 'home';
+        return ['gym', 'home', 'bodyweight'].includes(eq) ? eq : 'gym';
+      },
+
+      _equipmentPriorityScore(ex, equip) {
+        const eq = ex?.equipment || ['gym'];
+        if (equip === 'gym') {
+          if (eq.includes('gym') && !eq.includes('home') && !eq.includes('bodyweight')) return 0;
+          if (eq.includes('gym')) return 1;
+          return 3;
+        }
+        if (equip === 'home') {
+          if (eq.includes('home') || eq.includes('dumbbell')) return 0;
+          if (eq.includes('bodyweight')) return 2;
+          return 4;
+        }
+        return eq.includes('bodyweight') ? 0 : 5;
+      },
+
       getExercisesForBodyPart(bodyPart) {
         const goal = State.user?.goal || 'hypertrophy';
+        const equip = this._normalizeEquipment();
 
+        if (equip === 'bodyweight') {
+          if (bodyPart === 'push') return ['push_up', 'pike_push_up', 'prone_y_raise', 'close_grip_push_up'];
+          if (bodyPart === 'pull') return ['table-doorframe-inverted-row', 'reverse_snow_angel', 'prone_w_raise', 'towel_biceps_curl'];
+          if (bodyPart === 'legs') return ['bodyweight_squat', 'single_leg_hip_hinge', 'hamstring_walkout', 'bodyweight_calf_raise'];
+          if (bodyPart === 'upper') return ['push_up', 'table-doorframe-inverted-row', 'pike_push_up', 'reverse_snow_angel'];
+          if (bodyPart === 'lower') return ['bodyweight-reverse-lunges', 'bodyweight-bulgarian-split-squat', 'hamstring_walkout', 'plank'];
+          return ['bodyweight_squat', 'push_up', 'table-doorframe-inverted-row', 'plank'];
+        }
+
+        if (equip === 'home') {
+          if (bodyPart === 'push') return ['incline_db_press', 'overhead_db_press', 'lateral_raise_db', 'db_tricep_extension'];
+          if (bodyPart === 'pull') return ['db_one_arm_row', 'db_supported_row', 'db_reverse_fly', 'incline-dumbbell-bicep-curl'];
+          if (bodyPart === 'legs') return ['db_goblet_squat', 'db_rdl', 'db_glute_bridge', 'db_calf_raise'];
+          if (bodyPart === 'upper') return ['incline_db_press', 'db_one_arm_row', 'overhead_db_press', 'db_supported_row'];
+          if (bodyPart === 'lower') return ['db_walking_lunges', 'db_sumo_squat', 'db_glute_bridge', 'db_russian_twist'];
+          return ['db_goblet_squat', 'flat_db_press', 'db_one_arm_row', 'overhead_db_press'];
+        }
+
+        // Full Commercial Gym: utamakan Barbell, Cable, Machine & Smith daripada Dumbbell
         if (bodyPart === 'push') {
-          if (goal === 'strength') return ['barbell_flat_bench_press', 'overhead_db_press', 'lateral_raise_db', 'tricep_rope_pushdown'];
-          return ['incline_db_press', 'overhead_db_press', 'lateral_raise_db', 'tricep_rope_pushdown'];
+          if (goal === 'strength') return ['barbell_flat_bench_press', 'barbell_overhead_press', 'cable_lateral_raise', 'tricep_rope_pushdown'];
+          return ['barbell_incline_bench_press', 'shoulder_press_machine', 'cable_lateral_raise', 'tricep_rope_pushdown'];
         }
         if (bodyPart === 'pull') {
-          if (goal === 'strength') return ['lat_pulldown', 'bent_over_barbell_row', 'cable_face_pull', 'incline-dumbbell-bicep-curl'];
-          return ['lat_pulldown', 'chest_supported_row', 'cable_face_pull', 'incline-dumbbell-bicep-curl'];
+          if (goal === 'strength') return ['lat_pulldown', 'bent_over_barbell_row', 'cable_face_pull', 'barbell_bicep_curl'];
+          return ['lat_pulldown', 'chest_supported_row', 'cable_face_pull', 'cable_bicep_curl'];
         }
         if (bodyPart === 'legs') {
           if (goal === 'strength') return ['barbell_back_squat', 'barbell_rdl', 'seated_leg_curl', 'standing_calf_raise'];
           return ['leg_press_45', 'barbell_rdl', 'seated_leg_curl', 'standing_calf_raise'];
         }
         if (bodyPart === 'upper') {
-          if (goal === 'strength') return ['barbell_flat_bench_press', 'lat_pulldown', 'overhead_db_press', 'chest_supported_row'];
-          return ['incline_db_press', 'lat_pulldown', 'overhead_db_press', 'chest_supported_row'];
+          if (goal === 'strength') return ['barbell_flat_bench_press', 'lat_pulldown', 'barbell_overhead_press', 'bent_over_barbell_row'];
+          return ['barbell_incline_bench_press', 'lat_pulldown', 'shoulder_press_machine', 'chest_supported_row'];
         }
-        return ['leg_press_45', 'incline_db_press', 'lat_pulldown', 'cable_face_pull'];
+        if (bodyPart === 'lower') {
+          if (goal === 'strength') return ['barbell_front_squat', 'conventional_deadlift', 'barbell_hip_thrust', 'hanging_leg_raise'];
+          return ['hack_squat_machine', 'lying_leg_curl', 'barbell_hip_thrust', 'kneeling_cable_crunch'];
+        }
+        return ['leg_press_45', 'barbell_incline_bench_press', 'lat_pulldown', 'cable_face_pull'];
       },
 
       getExerciseAlternatives(exId) {
         const current = EXERCISE_MAP.get(exId) || EXERCISE_DB[0];
-        const candidates = EXERCISE_DB.filter(ex => ex.id !== current.id && ex.bodyPart === current.bodyPart);
+        const equip = this._normalizeEquipment();
+        const candidates = EXERCISE_DB.filter(ex => {
+          if (ex.id === current.id || ex.bodyPart !== current.bodyPart) return false;
+          if (equip === 'bodyweight') return (ex.equipment || []).includes('bodyweight');
+          return true;
+        });
         const muscleGroup = ex => (ex.muscle || '').split('•')[0].trim().toLocaleLowerCase('id');
         const currentGroup = muscleGroup(current);
         return candidates.sort((a, b) => {
           const aGroup = muscleGroup(a), bGroup = muscleGroup(b);
           const aPriority = aGroup === currentGroup ? 0 : 1;
           const bPriority = bGroup === currentGroup ? 0 : 1;
-          return aPriority - bPriority || aGroup.localeCompare(bGroup, 'id') || a.name.localeCompare(b.name, 'id');
+          const aEqScore = this._equipmentPriorityScore(a, equip);
+          const bEqScore = this._equipmentPriorityScore(b, equip);
+          return aPriority - bPriority || aEqScore - bEqScore || aGroup.localeCompare(bGroup, 'id') || a.name.localeCompare(b.name, 'id');
         });
       },
 
       getExerciseChoices(exId) {
         const current = EXERCISE_MAP.get(exId) || EXERCISE_DB[0];
+        const equip = this._normalizeEquipment();
         const group = ex => (ex.muscle || '').split('•')[0].trim().toLocaleLowerCase('id');
         const currentGroup = group(current);
-        return [current, ...this.getExerciseAlternatives(exId)].sort((a, b) => {
+        const baseList = (equip === 'bodyweight' && !(current.equipment || []).includes('bodyweight'))
+          ? this.getExerciseAlternatives(exId)
+          : [current, ...this.getExerciseAlternatives(exId)];
+        return baseList.sort((a, b) => {
           const aGroup = group(a), bGroup = group(b);
-          return Number(aGroup !== currentGroup) - Number(bGroup !== currentGroup) ||
-            aGroup.localeCompare(bGroup, 'id') || a.name.localeCompare(b.name, 'id');
+          const aEqScore = this._equipmentPriorityScore(a, equip);
+          const bEqScore = this._equipmentPriorityScore(b, equip);
+          return Number(aGroup !== currentGroup) - Number(bGroup !== currentGroup) || aEqScore - bEqScore || aGroup.localeCompare(bGroup, 'id') || a.name.localeCompare(b.name, 'id');
         });
       },
 
       getExerciseCatalogSorted() {
+        const equip = this._normalizeEquipment();
         const group = ex => (ex.muscle || '').split('•')[0].trim().toLocaleLowerCase('id');
-        return [...EXERCISE_DB].sort((a, b) =>
-          group(a).localeCompare(group(b), 'id') || a.name.localeCompare(b.name, 'id')
+        const list = equip === 'bodyweight'
+          ? EXERCISE_DB.filter(ex => (ex.equipment || []).includes('bodyweight'))
+          : [...EXERCISE_DB];
+        return list.sort((a, b) =>
+          this._equipmentPriorityScore(a, equip) - this._equipmentPriorityScore(b, equip) || group(a).localeCompare(group(b), 'id') || a.name.localeCompare(b.name, 'id')
         );
       },
 
       _resolveExercise(exId, targetBodyPart, usedIds = null) {
-        const fallbackPart = targetBodyPart && targetBodyPart !== 'full' && targetBodyPart !== 'upper' ? targetBodyPart : 'pull';
+        const fallbackPart = targetBodyPart && targetBodyPart !== 'full' && targetBodyPart !== 'upper' && targetBodyPart !== 'lower' ? targetBodyPart : 'pull';
         const base = EXERCISE_MAP.get(exId) || EXERCISE_DB.find(e => e.bodyPart === fallbackPart) || EXERCISE_DB[0];
-        const equipment = State.user.equipment || 'gym';
+        const equipment = this._normalizeEquipment();
         const userInj = State.user.injuries || [];
         const supportsEquipment = exercise => {
           const eq = exercise.equipment || ['gym'];
-          if (equipment === 'gym') return true;
-          if (equipment === 'dumbbell') return eq.includes('dumbbell') || eq.includes('home');
-          return eq.includes(equipment);
+          if (equipment === 'gym') return eq.includes('gym');
+          if (equipment === 'home') return eq.includes('home') || eq.includes('dumbbell');
+          return eq.includes('bodyweight');
         };
-        const matchesBodyPart = exercise => !targetBodyPart || targetBodyPart === 'full' ||
-          (targetBodyPart === 'upper' ? ['push', 'pull'].includes(exercise.bodyPart) : exercise.bodyPart === targetBodyPart);
+        const matchesBodyPart = exercise => {
+          if (!targetBodyPart || targetBodyPart === 'full') return true;
+          if (targetBodyPart === 'upper') return ['push', 'pull'].includes(exercise.bodyPart);
+          if (targetBodyPart === 'lower') return ['legs', 'core'].includes(exercise.bodyPart);
+          return exercise.bodyPart === targetBodyPart;
+        };
         const injuryConflict = exercise => Boolean(exercise?.contraindications?.some(c => userInj.includes(c)));
         const isNotDuplicate = exercise => !usedIds || !usedIds.has(exercise.id);
         const getSubGroup = exercise => {
@@ -7625,16 +7676,15 @@ const QuestEngine = {
           if (raw.includes('QUAD')) return 'QUADS';
           if (raw.includes('HAMSTRING') || raw.includes('HIP') || raw.includes('GLUTE') || raw.includes('LOWER BACK') || raw.includes('ADDUCTOR')) return 'POSTERIOR_LEG';
           if (raw.includes('CALF') || raw.includes('CALVES')) return 'CALVES';
+          if (raw.includes('CORE') || raw.includes('ABS')) return 'CORE';
           return raw || exercise?.bodyPart || 'GENERAL';
         };
         const isBiomechanicallyCompatible = (sourceEx, candEx) => {
           const srcSub = getSubGroup(sourceEx);
           const dstSub = getSubGroup(candEx);
           if (srcSub === dstSub) return true;
-          // Larang keras otot lengan kecil (BICEPS/TRICEPS) menggantikan otot punggung/dada/bahu, dan sebaliknya
           const armSubs = new Set(['BICEPS', 'TRICEPS']);
           if (armSubs.has(srcSub) !== armSubs.has(dstSub)) return false;
-          // Larang betis menggantikan paha
           if ((srcSub === 'CALVES') !== (dstSub === 'CALVES')) return false;
           return true;
         };
@@ -7684,10 +7734,11 @@ const QuestEngine = {
           cursor = altBase;
         }
 
-        const preferredBodyPart = targetBodyPart && targetBodyPart !== 'full' ? targetBodyPart : primaryRef.bodyPart;
+        const preferredBodyPart = targetBodyPart && !['full', 'upper', 'lower'].includes(targetBodyPart) ? targetBodyPart : primaryRef.bodyPart;
         const baseMuscle = (primaryRef.muscle || '').split('•')[0].trim().toLowerCase();
-        const sameExactMuscle = EXERCISE_DB.find(e => e.id !== primaryRef.id && e.bodyPart === preferredBodyPart &&
-          (e.muscle || '').split('•')[0].trim().toLowerCase() === baseMuscle && isSafe(e));
+        const sortByEquip = arr => [...arr].sort((a, b) => this._equipmentPriorityScore(a, equipment) - this._equipmentPriorityScore(b, equipment));
+        const sameExactMuscle = sortByEquip(EXERCISE_DB.filter(e => e.id !== primaryRef.id && e.bodyPart === preferredBodyPart &&
+          (e.muscle || '').split('•')[0].trim().toLowerCase() === baseMuscle && isSafe(e)))[0];
         const isTemplateMismatch = !injuryTriggered && supportsEquipment(primaryRef) && !matchesBodyPart(primaryRef);
         const subFrom = isTemplateMismatch ? null : primaryRef.name;
         const subReason = isTemplateMismatch ? null : (injuryTriggered ? 'injury' : 'equipment');
@@ -7703,10 +7754,10 @@ const QuestEngine = {
           };
         }
 
-        const compatibleSamePart = EXERCISE_DB.find(e => e.id !== primaryRef.id && e.bodyPart === preferredBodyPart &&
-          getSubGroup(e) === getSubGroup(primaryRef) && isSafe(e))
-          || EXERCISE_DB.find(e => e.id !== primaryRef.id && e.bodyPart === preferredBodyPart &&
-          isBiomechanicallyCompatible(primaryRef, e) && isSafe(e));
+        const compatibleSamePart = sortByEquip(EXERCISE_DB.filter(e => e.id !== primaryRef.id && e.bodyPart === preferredBodyPart &&
+          getSubGroup(e) === getSubGroup(primaryRef) && isSafe(e)))[0]
+          || sortByEquip(EXERCISE_DB.filter(e => e.id !== primaryRef.id && e.bodyPart === preferredBodyPart &&
+          isBiomechanicallyCompatible(primaryRef, e) && isSafe(e)))[0];
         if (compatibleSamePart) {
           return {
             meta: compatibleSamePart,
@@ -7719,11 +7770,26 @@ const QuestEngine = {
         }
 
         if (targetBodyPart === 'upper') {
-          const upperAlt = EXERCISE_DB.find(e => e.id !== primaryRef.id && ['push', 'pull'].includes(e.bodyPart) &&
-            isBiomechanicallyCompatible(primaryRef, e) && isSafe(e));
+          const upperAlt = sortByEquip(EXERCISE_DB.filter(e => e.id !== primaryRef.id && ['push', 'pull'].includes(e.bodyPart) &&
+            isBiomechanicallyCompatible(primaryRef, e) && isSafe(e)))[0];
           if (upperAlt) {
             return {
               meta: upperAlt,
+              substitutedFrom: primaryRef.name,
+              substitutionReason: injuryTriggered ? 'injury' : 'equipment',
+              unresolved: false,
+              conflictReasons: [],
+              matchedInjuries: []
+            };
+          }
+        }
+
+        if (targetBodyPart === 'lower') {
+          const lowerAlt = sortByEquip(EXERCISE_DB.filter(e => e.id !== primaryRef.id && ['legs', 'core'].includes(e.bodyPart) &&
+            isBiomechanicallyCompatible(primaryRef, e) && isSafe(e)))[0];
+          if (lowerAlt) {
+            return {
+              meta: lowerAlt,
               substitutedFrom: primaryRef.name,
               substitutionReason: injuryTriggered ? 'injury' : 'equipment',
               unresolved: false,
@@ -9474,7 +9540,13 @@ const QuestEngine = {
       },
 
       renderDailyHistory(startIndex = 0) {
-        const history = [...(State.nutrition.dailyHistory || [])].sort((a, b) => b.date.localeCompare(a.date));
+        const rawHist = State.nutrition.dailyHistory || [];
+        const histKey = rawHist.length + '|' + (rawHist[0]?.date || '') + '|' + (rawHist[rawHist.length - 1]?.date || '');
+        if (this._sortedDailyHistKey !== histKey) {
+          this._sortedDailyHistKey = histKey;
+          this._sortedDailyHistCache = [...rawHist].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        }
+        const history = this._sortedDailyHistCache;
         const endIndex = Math.min(this.historyLimit, history.length);
         const list = document.getElementById('nutrition-history-list');
         const pagination = document.getElementById('nutrition-history-pagination');
@@ -9498,8 +9570,10 @@ const QuestEngine = {
             ? `<button type="button" class="btn btn-secondary btn-xs" onclick="NutritionEngine.loadMoreHistory()">Muat ${Math.min(this.historyPageSize, history.length - endIndex)} log lainnya</button>`
             : ''}`
           : '';
-        LocalizationEngine.apply(list);
-        LocalizationEngine.apply(pagination);
+        if (State.settings?.lang === 'en') {
+          LocalizationEngine.apply(list);
+          LocalizationEngine.apply(pagination);
+        }
       },
 
       loadMoreHistory() {
@@ -11029,6 +11103,15 @@ const QuestEngine = {
         'Home Gym (Dumbbell)': 'Home Gym (Dumbbells)',
         'Bodyweight (Tanpa Alat)': 'Bodyweight (No Equipment)',
         'Satuan Berat & Beban': 'Weight & Load Units',
+        "Batal, Pertahankan Tujuan Sebelumnya": "Cancel, Keep Previous Goal",
+        "Ganti Foto": "Change Photo",
+        "Hapus Foto": "Delete Photo",
+        "Belum ada foto profil yang diunggah": "No profile photo uploaded yet",
+        "Unggah Foto Sekarang": "Upload Photo Now",
+        "Tutup pratinjau foto": "Close photo preview",
+        "Setujui & Terapkan": "Approve & Apply",
+        "Terapkan": "Apply",
+        "Sesi Latihan": "Workout Session",
         "DURASI TERAKHIR": "LAST DURATION",
         "SESI TERAKHIR": "LAST SESSION",
         "KINETIX JADWAL": "KINETIX SCHEDULE",
@@ -12323,6 +12406,12 @@ const QuestEngine = {
         translationsLower[k.toLocaleLowerCase('id')] = __extraEnDict[k];
       });
       const patterns = [
+        [/^✓ Terapkan Tujuan (.+)$/, "✓ Apply $1 Goal"],
+        [/^Tetap Terapkan (\d+) Hari dengan Protokol Pemulihan$/, "Apply $1 Days Anyway with Recovery Protocol"],
+        [/^Durasi (\d+j \d+m|\d+m \d+d|\d+m|\d+d)$/, (_, d) => {
+    const enDur = d.replace(/j\b/g, 'h').replace(/d\b/g, 's');
+    return `Duration ${enDur}`;
+  }],
         [/^🔬 Hasil Evaluasi Komposisi Tubuh \((.+)\)$/, "🔬 Body Composition Assessment ($1)"],
         [/^Normal dewasa:\s*([0-9.,–-]+)\s*kg\/m²\s*•\s*(.+)$/i, (_, r, st) => {
     const map = { 'Normal': 'Normal', 'Di atas normal': 'Above normal', 'Di bawah normal': 'Below normal' };
@@ -12681,17 +12770,29 @@ const QuestEngine = {
 
       function init() {
         apply();
+        let pendingRoots = new Set();
+        let flushScheduled = false;
+        const flushMutations = () => {
+          flushScheduled = false;
+          if (State.settings?.lang !== 'en') { pendingRoots.clear(); return; }
+          const roots = [...pendingRoots].filter(n => n && n.isConnected);
+          pendingRoots.clear();
+          const candidates = roots.filter(node => !roots.some(parent => parent !== node && parent.contains(node)));
+          candidates.forEach(node => apply(node));
+        };
         const observer = new MutationObserver(records => {
-          const roots = new Set();
+          if (State.settings?.lang !== 'en') return;
           records.forEach(record => {
-            if (record.type === 'attributes') roots.add(record.target);
+            if (record.type === 'attributes') pendingRoots.add(record.target);
             else record.addedNodes.forEach(node => {
-              if (node.nodeType === Node.ELEMENT_NODE) roots.add(node);
-              else if (node.nodeType === Node.TEXT_NODE && node.parentElement) roots.add(node.parentElement);
+              if (node.nodeType === Node.ELEMENT_NODE) pendingRoots.add(node);
+              else if (node.nodeType === Node.TEXT_NODE && node.parentElement) pendingRoots.add(node.parentElement);
             });
           });
-          const candidates = [...roots].filter(node => ![...roots].some(parent => parent !== node && parent.contains(node)));
-          candidates.forEach(node => apply(node));
+          if (!flushScheduled && pendingRoots.size) {
+            flushScheduled = true;
+            requestAnimationFrame(flushMutations);
+          }
         });
         observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: attributes });
       }
@@ -14397,21 +14498,26 @@ const QuestEngine = {
         const histKey = cKeys.length + '|' + (cKeys[0] || '') + '|' + (cKeys[cKeys.length - 1] || '');
         if (this._sortedSessionsKey !== histKey) {
           this._sortedSessionsKey = histKey;
-          this._sortedSessionsCache = Object.values(rawCompleted).sort((a, b) => (b.dateStr || '').localeCompare(a.dateStr || ''));
+          this._sortedSessionsCache = Object.entries(rawCompleted)
+            .filter(([, s]) => s && typeof s === 'object')
+            .map(([k, s]) => ({ ...s, dateStr: s.dateStr || k }))
+            .sort((a, b) => (b.dateStr || '').localeCompare(a.dateStr || ''));
         }
         const sessions = this._sortedSessionsCache;
         const endIndex = Math.min(this.workoutHistoryLimit, sessions.length);
         const rows = sessions.slice(startIndex, endIndex).map(sess => {
+          const safeDate = sess.dateStr || '';
+          const safeTitle = sess.splitTitle || sess.splitCode || (State.settings?.lang === 'en' ? 'Workout Session' : 'Sesi Latihan');
           const vol = sess.summary?.totalVolumeKg
             ? `${UnitHelper.toDisplay(sess.summary.totalVolumeKg)} ${State.settings.unit}`
             : `${sess.exercises?.length || 0} gerakan`;
           const durationLabel = sess.manualSession && !sess.durationSec ? 'Durasi tidak dicatat' : `Durasi ${WorkoutEngine.formatDuration(sess.durationSec || 0)}`;
           return `
             <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-surface-2); border:1px solid var(--border-subtle); padding:8px 10px; border-radius:10px; font-size:11px; cursor:pointer;"
-              onclick="WorkoutEngine.openCompletedHistory('${sess.dateStr}')">
+              onclick="WorkoutEngine.openCompletedHistory('${safeDate}')">
               <div>
-                <strong>🏋️ ${escapeHTMLText(sess.splitTitle || sess.splitCode)}</strong>
-                <div style="color:var(--text-secondary);">${sess.dateStr} • Vol: ${vol} • ${escapeHTMLText(durationLabel)}</div>
+                <strong>🏋️ ${escapeHTMLText(safeTitle)}</strong>
+                <div style="color:var(--text-secondary);">${safeDate} • Vol: ${vol} • ${escapeHTMLText(durationLabel)}</div>
               </div>
               <span class="badge badge-success">Lihat / Edit</span>
             </div>`;
@@ -15507,12 +15613,12 @@ window.addEventListener('DOMContentLoaded',async()=>{
             if (lastLang !== null && lastLang !== curLang) {
               dirtyRoots.clear();
               applyEnglishDOM(document.body);
+            } else if (curLang === 'en') {
+              const roots = [...dirtyRoots].filter(r => document.body && document.body.contains(r));
+              dirtyRoots.clear();
+              const topRoots = roots.filter(node => !roots.some(parent => parent !== node && parent.contains(node)));
+              topRoots.forEach(root => applyEnglishDOM(root));
             } else {
-              dirtyRoots.forEach(root => {
-                if (document.body && document.body.contains(root)) {
-                  applyEnglishDOM(root);
-                }
-              });
               dirtyRoots.clear();
             }
             lastLang = curLang;
@@ -15524,6 +15630,8 @@ window.addEventListener('DOMContentLoaded',async()=>{
 
       const observer = new MutationObserver((mutations) => {
         if (typeof State === 'undefined') return;
+        const curLang = State.settings?.lang || 'id';
+        if (curLang !== 'en' && (lastLang === null || lastLang === curLang)) return;
         let hasRelevant = false;
         for (const m of mutations) {
           const targetEl = m.target.nodeType === 1 ? m.target : m.target.parentElement;
@@ -15554,7 +15662,11 @@ window.addEventListener('DOMContentLoaded',async()=>{
 
       document.addEventListener('change', (e) => {
         if (e.target && e.target.tagName === 'SELECT' && typeof State !== 'undefined') {
-          setTimeout(() => applyEnglishDOM(document.body), 16);
+          const curLang = State.settings?.lang || 'id';
+          if (curLang === 'en' || (lastLang !== null && lastLang !== curLang)) {
+            lastLang = curLang;
+            setTimeout(() => applyEnglishDOM(document.body), 16);
+          }
         }
       }, true);
 
@@ -16794,12 +16906,21 @@ tesseract.js-core
             };
           }
 
-          const modalObserver = new MutationObserver(syncModalBackgroundLock);
+          let modalLockScheduled = false;
+          const scheduleModalLock = () => {
+            if (modalLockScheduled) return;
+            modalLockScheduled = true;
+            requestAnimationFrame(() => {
+              modalLockScheduled = false;
+              syncModalBackgroundLock();
+            });
+          };
+          const modalObserver = new MutationObserver(scheduleModalLock);
           modalObserver.observe(document.body, {
             subtree: true,
             childList: true,
             attributes: true,
-            attributeFilter: ['class', 'open', 'style']
+            attributeFilter: ['class', 'open']
           });
 
           document.addEventListener('touchstart', (e) => {
