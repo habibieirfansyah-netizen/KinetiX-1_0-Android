@@ -1263,7 +1263,90 @@ html.kx-ios .ai-fab,
       contain: layout style;
     }
   
-  </style>
+  
+/* === HOME_UI_POLISH_EXACT === */
+#schedule-card-sub,
+.cal-legend,
+#calendar-history-hint,
+#pr-achievements-box:empty {
+  display: none !important;
+}
+
+#freq-select {
+  width: auto !important;
+  min-width: 104px !important;
+  max-width: 142px !important;
+}
+
+/* Sembunyikan AI Coach saat mode FREE */
+body.kx-free-tier #ai-fab-btn,
+body.kx-free-tier .ai-fab {
+  display: none !important;
+}
+
+
+
+/* === UNIFIED_CARD_GAP_ACROSS_TABS === */
+:root {
+  --kx-gap: 14px;
+}
+
+.topbar {
+  margin-bottom: 0 !important;
+}
+
+.app-shell {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.main-content {
+  padding-top: var(--kx-gap) !important;
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+  padding-bottom: calc(var(--kx-bottom-nav-h, 54px) + var(--kx-gap) + var(--kx-wo-finish-h, 0px)) !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: var(--kx-gap) !important;
+}
+
+.tab-view:not(.hidden) {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: var(--kx-gap) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Seragamkan gap kartu di tab Latihan (kartu atas, kartu timer, ringkasan, dan daftar gerakan) */
+#wo-not-scheduled-lock:not(.hidden),
+#wo-active-wrapper:not(.hidden),
+#exercise-list-container {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: var(--kx-gap) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Pastikan setiap kartu dan blok di dalam semua tab memiliki margin 0 agar jarak dikontrol murni oleh gap 14px */
+.tab-view > .card,
+.tab-view > .stack,
+.tab-view > details.card,
+.tab-view > .profile-menu-group,
+.tab-view > div:not(.hidden),
+#wo-active-wrapper > .card,
+#wo-sticky-timers,
+#wo-summary-card,
+#exercise-list-container > .card,
+#exercise-list-container > button {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+</style>
 <style id="classic-amp-theme" media="not all">
 /* Classic Amp surfaces, type and controls. Screen colours stay constant across metal finishes. */
 html:root,html:root[data-theme=light] {
@@ -2545,7 +2628,7 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
         flex-direction: column;
         justify-content: flex-start !important;
         align-items: stretch !important;
-        padding-top: 8px !important;
+        padding-top: 0 !important;
         margin-top: 0 !important;
         min-height: 0 !important;
       }
@@ -2737,6 +2820,117 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
     line-height: 1.35 !important;
   }
 </style>
+<style id="kx-fix-gap-rest-card">
+/* === UNIFIED_10PX_GAP_AND_REST_CARD === */
+:root {
+  --kx-gap: 10px;
+}
+
+.topbar {
+  margin-bottom: 0 !important;
+}
+
+.app-shell {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.main-content {
+  padding-top: var(--kx-gap) !important;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+  padding-bottom: var(--kx-exact-bottom-pad, 66px) !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: var(--kx-gap) !important;
+}
+
+.tab-view:not(.hidden),
+#profile-home-page:not(.hidden),
+#profile-detail-page:not(.hidden) {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: var(--kx-gap) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+#wo-active-wrapper:not(.hidden),
+#exercise-list-container {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: var(--kx-gap) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.tab-view > .card,
+.tab-view > .stack,
+.tab-view > details.card,
+.tab-view > .profile-menu-group,
+.tab-view > div:not(.hidden),
+#profile-home-page > .card,
+#profile-home-page > .profile-menu-group,
+#profile-detail-page > .card,
+#wo-active-wrapper > .card,
+#wo-sticky-timers,
+#wo-summary-card,
+#exercise-list-container > .card,
+#exercise-list-container > button {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+/* Posisikan #wo-finish-card tepat 10px di atas .bottom-nav */
+#wo-finish-card:not(.hidden) {
+  position: sticky !important;
+  bottom: calc(var(--kx-bottom-nav-h, 56px) + var(--kx-gap)) !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+/* Rapikan kartu Rest Day (#wo-not-scheduled-lock) agar tinggi pas dengan kontennya */
+#wo-not-scheduled-lock:not(.hidden) {
+  display: block !important;
+  flex: none !important;
+  align-self: stretch !important;
+  height: fit-content !important;
+  min-height: 0 !important;
+  padding: 14px !important;
+  margin: 0 !important;
+}
+
+#wo-auto-rest-box:not(.hidden),
+#wo-manual-empty-box:not(.hidden) {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 6px !important;
+  height: auto !important;
+}
+
+#wo-auto-rest-box h2,
+#wo-manual-empty-box h2 {
+  margin: 2px 0 0 0 !important;
+  font-size: 16px !important;
+  line-height: 1.3 !important;
+}
+
+#wo-auto-rest-box p.card-sub,
+#wo-manual-empty-box p.card-sub {
+  margin: 0 !important;
+  line-height: 1.4 !important;
+}
+
+#wo-auto-rest-box > div,
+#wo-manual-empty-box > div {
+  width: 100% !important;
+  margin-top: 6px !important;
+  gap: 8px !important;
+}
+</style>
 </head>
 <body>
 
@@ -2893,8 +3087,8 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
         <div class="card">
           <div class="card-header" style="margin-bottom:4px;">
             <div class="card-title">Jadwal Latihan</div>
-            <select id="freq-select" class="select-field" style="width:auto; min-width:178px; max-width:62%; padding:6px 28px 6px 10px; font-weight:700; font-size:13px !important; color:var(--text-primary) !important; -webkit-text-fill-color:var(--text-primary) !important; opacity:1 !important;" onchange="ScheduleEngine.requestFrequencyChange(this.value)">
-              <option value="manual" selected>Manual (Pilih di Kalender)</option>
+            <select id="freq-select" class="select-field" style="width:auto; min-width:104px; max-width:142px; padding:6px 28px 6px 10px; font-weight:700; font-size:13px !important; color:var(--text-primary) !important; -webkit-text-fill-color:var(--text-primary) !important; opacity:1 !important;" onchange="ScheduleEngine.requestFrequencyChange(this.value)">
+              <option value="manual" selected>Manual</option>
               <option value="2">2x / Minggu</option>
               <option value="3">3x / Minggu</option>
               <option value="4">4x / Minggu</option>
@@ -2916,7 +3110,6 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
           <div class="card-header">
             <div>
             <div class="card-title">Kalender Latihan & Riwayat</div>
-              <div class="card-sub">Gunakan panah untuk ganti bulan</div>
             </div>
             <div class="calendar-completion-stat" role="status" aria-label="1 hari latihan selesai">
               <span class="calendar-completion-number" id="completed-count-badge">1</span>
@@ -2945,7 +3138,6 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
           <div class="card-header">
             <div>
               <div class="card-title">Riwayat Latihan & PR</div>
-              <div class="card-sub">Sesi yang selesai dan rekor beban terbaik Anda.</div>
             </div>
             <span class="badge badge-accent" id="pr-count-badge">PR</span>
           </div>
@@ -3002,7 +3194,7 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
           </div>
         </div>
 
-        <div id="wo-active-wrapper" style="display:flex; flex-direction:column; gap:14px;">
+        <div id="wo-active-wrapper">
           <div class="card">
             <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
               <button type="button" class="btn btn-secondary btn-xs" onclick="App.switchTab('home')">Kembali</button>
@@ -6839,7 +7031,7 @@ const QuestEngine = {
             : (activeSession
               ? { code: activeSession.splitCode || 'ACTIVE', title: activeSession.splitTitle || 'Latihan aktif' }
               : (isManualMode
-                ? (manualEntry ? { code: manualEntry.code, title: manualEntry.title } : { code: '+', title: 'Pilih latihan' })
+                ? (manualEntry ? { code: manualEntry.code, title: manualEntry.title } : { code: '', title: 'Pilih latihan' })
                 : (isPlanned ? this.getSplitPlanForSlot(slotIdx) : { code: 'REST', title: 'Rest Day' })));
 
           const cls = 'cal-cell' +
@@ -6848,7 +7040,7 @@ const QuestEngine = {
             (isMissed ? ' missed' : '') +
             (activeSession ? ' active-session' : '') +
             (completed ? ' done' : (isPlanned ? ' planned' : ''));
-          const statusIcon = completed ? '✓' : (activeSession ? '▶' : (isFuture ? '🕒' : ''));
+          const statusIcon = completed ? '✓' : (activeSession ? '▶' : '');
 
           html += `<div class="${cls}" data-date="${dateStr}" data-dow="${dow}" data-planned="${isPlanned ? '1' : '0'}"><span>${day}${statusIcon}</span><span class="cal-tag">${dayPlan.code}</span></div>`;
         }
@@ -8713,8 +8905,9 @@ const QuestEngine = {
             <div class="stat-box"><div class="stat-label">Set Selesai</div><div class="stat-val tabular">${currentSummary.totalSetsDone}</div></div>
             <div class="stat-box"><div class="stat-label">Rerata RIR</div><div class="stat-val tabular">${currentSummary.avgRir}</div></div>
           </div>
+          ${currentSummary.totalSetsDone > 0 ? `
           <div><strong>Perbandingan progres:</strong><ul class="session-advice-list">${sessionNotes.notes.map(note => `<li>${note}</li>`).join('')}</ul></div>
-          <div><strong>Saran berikutnya:</strong><ul class="session-advice-list">${sessionNotes.suggestions.map(note => `<li>${note}</li>`).join('')}</ul></div>`;
+          <div><strong>Saran berikutnya:</strong><ul class="session-advice-list">${sessionNotes.suggestions.map(note => `<li>${note}</li>`).join('')}</ul></div>` : ''}`;
 
         const container = document.getElementById('exercise-list-container');
         container.innerHTML = '';
@@ -8852,7 +9045,7 @@ const QuestEngine = {
             ${variationHtml}
             ${exMeta.assisted ? '<p class="profile-note">Isi kolom beban dengan angka bantuan mesin.</p>' : ''}
             ${warningHtml}${loadHistoryHtml}
-            ${s.readOnly ? '' : '<div class="profile-note" style="margin:6px 0;">Isi beban, rep, dan RIR sebelum menandai set selesai. Saran set berikutnya muncul setelah set dicatat.</div>'}
+            
             ${setsHtml}
             <div class="exercise-card-actions">
               <button type="button" class="btn btn-secondary btn-xs" onclick="WorkoutEngine.openExerciseEditor(${exIdx})">Edit Hasil</button>
@@ -16936,7 +17129,132 @@ tesseract.js-core
       })();
 
       UIInteractionGuard.init();
-    </script>
+    
+
+/* === HOME_UI_POLISH_RUNTIME_GUARD === */
+(function initHomeUiPolishGuard() {
+  function checkIsPro() {
+    try {
+      if (typeof ProEngine !== 'undefined' && ProEngine && typeof ProEngine.isPro === 'function') {
+        return Boolean(ProEngine.isPro());
+      }
+      if (typeof State !== 'undefined' && State) {
+        if (State.pro && typeof State.pro === 'object') {
+          return Boolean(State.pro.active || State.pro.isPro || State.pro.unlocked);
+        }
+        return Boolean(State.isPro || State.pro === true || State.tier === 'pro' || State.plan === 'pro');
+      }
+    } catch (_) {}
+    var badge = document.getElementById('tier-badge');
+    if (badge && /PRO/i.test(badge.textContent || '')) return true;
+    return false;
+  }
+
+  function applyUiGuard() {
+    var isPro = checkIsPro();
+    if (document.body) {
+      document.body.classList.toggle('kx-free-tier', !isPro);
+    }
+    var aiFab = document.getElementById('ai-fab-btn');
+    if (aiFab) {
+      aiFab.style.setProperty('display', isPro ? '' : 'none', 'important');
+    }
+
+    // Sembunyikan kotak PR jika hanya berisi placeholder kosong
+    var prBox = document.getElementById('pr-achievements-box');
+    if (prBox) {
+      var prTxt = (prBox.textContent || '').trim();
+      var isEmptyPr = !prTxt || /Belum ada PR|No PRs yet/i.test(prTxt);
+      prBox.style.display = isEmptyPr ? 'none' : '';
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyUiGuard);
+  } else {
+    applyUiGuard();
+  }
+
+  // Hook ke App.renderAll dan App.togglePro agar langsung update tanpa delay
+  window.addEventListener('load', function () {
+    applyUiGuard();
+    if (typeof App !== 'undefined' && App) {
+      if (typeof App.renderAll === 'function' && !App.renderAll.__kxUiPolished) {
+        var origRender = App.renderAll.bind(App);
+        App.renderAll = function () {
+          var res = origRender.apply(this, arguments);
+          applyUiGuard();
+          return res;
+        };
+        App.renderAll.__kxUiPolished = true;
+      }
+      if (typeof App.togglePro === 'function' && !App.togglePro.__kxUiPolished) {
+        var origToggle = App.togglePro.bind(App);
+        App.togglePro = function () {
+          var res = origToggle.apply(this, arguments);
+          applyUiGuard();
+          return res;
+        };
+        App.togglePro.__kxUiPolished = true;
+      }
+    }
+  });
+})();
+
+
+
+/* === UNIFIED_BOTTOM_GAP_MEASURER === */
+(function initBottomGapMeasurer() {
+  function syncBottomOffsets() {
+    var rootStyle = document.documentElement.style;
+    var nav = document.querySelector('.bottom-nav');
+    var mainEl = document.querySelector('.main-content');
+    if (!nav || !mainEl) return;
+
+    var navRect = nav.getBoundingClientRect();
+    var navH = Math.ceil(navRect.height);
+    if (navH > 0) {
+      rootStyle.setProperty('--kx-bottom-nav-h', navH + 'px');
+    }
+
+    // Hitung selisih posisi bawah .main-content terhadap tepi atas .bottom-nav saat di posisi scroll saat ini,
+    // lalu kompensasikan scroll sisa ke bawah agar jarak kartu terakhir ke .bottom-nav tepat 10px
+    var maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    var remainingScroll = Math.max(0, maxScroll - window.scrollY);
+    var mainBottomAtMaxScroll = mainEl.getBoundingClientRect().bottom - remainingScroll;
+    var overlapWithNav = Math.round(mainBottomAtMaxScroll - navRect.top);
+    var exactPad = Math.max(10, overlapWithNav + 10);
+    rootStyle.setProperty('--kx-exact-bottom-pad', exactPad + 'px');
+  }
+
+  function bindObservers() {
+    syncBottomOffsets();
+    if (typeof ResizeObserver !== 'undefined') {
+      var ro = new ResizeObserver(syncBottomOffsets);
+      var nav = document.querySelector('.bottom-nav');
+      var mainEl = document.querySelector('.main-content');
+      if (nav) ro.observe(nav);
+      if (mainEl) ro.observe(mainEl);
+    }
+    if (typeof MutationObserver !== 'undefined' && document.body) {
+      var mo = new MutationObserver(syncBottomOffsets);
+      mo.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class', 'style'] });
+    }
+  }
+
+  window.addEventListener('resize', syncBottomOffsets);
+  window.addEventListener('load', syncBottomOffsets);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bindObservers);
+  } else {
+    bindObservers();
+  }
+  requestAnimationFrame(syncBottomOffsets);
+  setTimeout(syncBottomOffsets, 120);
+  setTimeout(syncBottomOffsets, 400);
+})();
+
+</script>
 
   </body>
 </html>
