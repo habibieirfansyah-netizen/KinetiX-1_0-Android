@@ -23,7 +23,7 @@ public class MainActivity extends BridgeActivity {
         if(Build.VERSION.SDK_INT>=35) {
             View content=findViewById(android.R.id.content);
             content.setOnApplyWindowInsetsListener((v,insets)->{
-                android.graphics.Insets bars=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());
+                android.graphics.Insets bars=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());
                 v.setPadding(bars.left,bars.top,bars.right,bars.bottom);
                 return WindowInsets.CONSUMED;
             });

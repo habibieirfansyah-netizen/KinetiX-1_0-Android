@@ -1346,6 +1346,49 @@ body.kx-free-tier .ai-fab {
   margin-bottom: 0 !important;
 }
 
+
+
+/* === INJURY_COL_BESIDE_AGE === */
+#biometric-profile-card .grid-2 {
+  align-items: start !important;
+  column-gap: 10px !important;
+  row-gap: 10px !important;
+  margin-bottom: 10px !important;
+}
+#biometric-profile-card .grid-2 > .input-group {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  margin: 0 !important;
+}
+#biometric-profile-card .grid-2 > .input-group > .input-label {
+  margin: 0 0 5px 0 !important;
+  padding: 0 !important;
+  line-height: 1.2 !important;
+  min-height: 15px !important;
+  display: block !important;
+}
+#biometric-profile-card .grid-2 > .input-group > input,
+#biometric-profile-card .grid-2 > .input-group > select,
+#injury-pills-container {
+  margin: 0 !important;
+}
+#injury-pills-container,
+#injury-pills-container > button,
+#injury-pills-container .injury-dropdown-btn {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  box-sizing: border-box !important;
+}
+#injury-pills-container > button > span:first-child,
+#injury-pills-container .injury-dropdown-btn > span:first-child {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  min-width: 0 !important;
+}
 </style>
 <style id="classic-amp-theme" media="not all">
 /* Classic Amp surfaces, type and controls. Screen colours stay constant across metal finishes. */
@@ -2931,6 +2974,19 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
   gap: 8px !important;
 }
 </style>
+<style id="kx-hide-nav-top-line">
+/* === HIDE_ACTIVE_NAV_TOP_LINE === */
+.bottom-nav .nav-btn.active::before,
+.bottom-nav .nav-btn.active:before,
+.bottom-nav .nav-btn.active::after,
+.bottom-nav .nav-btn.active:after {
+  content: none !important;
+  display: none !important;
+}
+.bottom-nav .nav-btn.active {
+  border-top: none !important;
+}
+</style>
 </head>
 <body>
 
@@ -3395,7 +3451,6 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
           <div class="card-header">
             <div>
               <div class="card-title">Profil Fisiologis & Tujuan</div>
-              <div class="card-sub">Usia dihitung dari tanggal lahir (dikunci di Biometrik)</div>
             </div>
             <button type="button" class="btn btn-secondary btn-xs" onclick="BiometricEngine.simulate30DaysAlert()">Uji Notif 30 Hari</button>
           </div>
@@ -3451,8 +3506,12 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
               </select>
             </div>
             <div class="input-group">
-              <label class="input-label">Usia (Otomatis)</label>
+              <label class="input-label">Usia</label>
               <input type="text" id="bio-age-readonly" class="input-field" disabled />
+            </div>
+            <div class="input-group">
+              <label class="input-label">Kondisi Cedera</label>
+              <div class="injury-grid" id="injury-pills-container"></div>
             </div>
           </div>
 
@@ -3475,11 +3534,6 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
             </div>
             <div class="stat-val tabular" id="bio-bmi-val">— kg/m²</div>
             <div class="stat-note" id="bio-bmi-desc">Evaluasi dasar komposisi tubuh dari tinggi dan berat badan.</div>
-          </div>
-
-          <div class="input-group">
-            <label class="input-label">Filter Keamanan Cedera</label>
-            <div class="injury-grid" id="injury-pills-container"></div>
           </div>
 
           <div id="free-bmi-goal-advice" style="background:var(--bg-surface-2); border:1px solid var(--border-subtle); border-radius:12px; padding:10px 12px; margin-bottom:10px; font-size:12px;"></div>
@@ -5981,7 +6035,7 @@ const QuestEngine = {
         // Tanggal lahir & usia otomatis terkunci di Biometrik
         document.getElementById('bio-dob').value = u.dob;
         document.getElementById('bio-sex').value = u.sex || 'unknown';
-        document.getElementById('bio-age-readonly').value = `${age} Tahun (Otomatis)`;
+        document.getElementById('bio-age-readonly').value = `${age} ${State.settings?.lang === 'en' ? 'Years' : 'Tahun'}`;
 
         // Evaluasi BMI Sederhana & Target Goal (Gratis)
         document.getElementById('bio-bmi-val').textContent = `${bmiInfo.bmi} kg/m²`;
@@ -6392,7 +6446,8 @@ const QuestEngine = {
         const freq = State.schedule.freqPerWeek;
         if (freq <= 3) {
           const codes = ['FB-A', 'FB-B', 'FB-C'];
-          const names = ['Full Body A (Kekuatan Dasar)', 'Full Body B (Hipertrofi)', 'Full Body C (Stamina & Core)'];
+          const isEnSplit = State?.settings?.lang === 'en';
+          const names = isEnSplit ? ['Full Body A (Foundational Strength)', 'Full Body B (Hypertrophy)', 'Full Body C (Stamina & Core)'] : ['Full Body A (Kekuatan Dasar)', 'Full Body B (Hipertrofi)', 'Full Body C (Stamina & Core)'];
           return { code: codes[slotIdx % 3], title: names[slotIdx % 3], bodyPart: 'full' };
         }
         if (freq === 4) {
@@ -6838,7 +6893,7 @@ const QuestEngine = {
             DecisionModal.open(
               `${dayName} • ${plan.code}`,
               `<div style="font-size:12px; font-weight:700; margin-bottom:2px;">${escapeHTMLText(plan.title)}</div>
-               <div style="font-size:11px; color:var(--text-secondary); margin-bottom:10px;">Daftar gerakan otomatis sesuai profil alat (<strong>${escapeHTMLText(equipLabel)}</strong>):</div>
+               <div style="font-size:11px; color:var(--text-secondary); margin-bottom:10px;">${State?.settings?.lang === 'en' ? 'Auto-selected exercises for your equipment profile' : 'Daftar gerakan otomatis sesuai profil alat'} (<strong>${escapeHTMLText(equipLabel)}</strong>):</div>
                <div style="display:flex; flex-direction:column; gap:6px; max-height:240px; overflow-y:auto;">${itemsHtml}</div>`,
               [{ label: 'Tutup', cls: 'btn-primary', onClick: () => {} }]
             );
@@ -8368,9 +8423,11 @@ const QuestEngine = {
             let nextDisp = dispW, actionTag = 'Pertahankan';
             if (allAtTop) { nextDisp = UnitHelper.roundToIncrement(dispW + inc); actionTag = `Naik +${inc} ${unit}`; }
             else if (anyTooHard && dispW > inc) { nextDisp = UnitHelper.roundToIncrement(dispW - inc); actionTag = `Turun -${inc} ${unit}`; }
-            nextLoadPlans.push(`<strong>${escapeHTMLText(meta.name)}</strong>: terakhir ${dispW} ${unit} × ${currentBestSet.r} rep → sesi berikutnya <strong>${nextDisp} ${unit}</strong> (${actionTag})`);
+            const isEnLoad = State?.settings?.lang === 'en';
+            nextLoadPlans.push(isEnLoad ? `<strong>${escapeHTMLText(meta.name)}</strong>: last ${dispW} ${unit} × ${currentBestSet.r} reps → next session <strong>${nextDisp} ${unit}</strong> (${actionTag})` : `<strong>${escapeHTMLText(meta.name)}</strong>: terakhir ${dispW} ${unit} × ${currentBestSet.r} rep → sesi berikutnya <strong>${nextDisp} ${unit}</strong> (${actionTag})`);
           } else {
-            nextLoadPlans.push(`<strong>${escapeHTMLText(meta.name)}</strong>: terakhir ${currentBestSet.r} rep (bodyweight) → ${allAtTop ? 'naikkan kesulitan variasi / tempo lambat' : `bangun menuju ${gp.repRange[1]} rep @ RIR ${gp.targetRir}`}`);
+            const isEnBw = State?.settings?.lang === 'en';
+            nextLoadPlans.push(isEnBw ? `<strong>${escapeHTMLText(meta.name)}</strong>: last ${currentBestSet.r} reps (bodyweight) → ${allAtTop ? 'increase variation difficulty / slower tempo' : `build toward ${gp.repRange[1]} reps @ RIR ${gp.targetRir}`}` : `<strong>${escapeHTMLText(meta.name)}</strong>: terakhir ${currentBestSet.r} rep (bodyweight) → ${allAtTop ? 'naikkan kesulitan variasi / tempo lambat' : `bangun menuju ${gp.repRange[1]} rep @ RIR ${gp.targetRir}`}`);
           }
         });
 
@@ -8389,7 +8446,7 @@ const QuestEngine = {
             const affected = [...new Set(lowRirSets.map(row => row.item.exId))].map(id => EXERCISE_MAP.get(id)?.name || id);
             suggestions.push(`<strong>Manajemen Kelelahan:</strong> ${failureSets.length ? `${failureSets.length} set menyentuh RIR 0 (failure) dan ` : ''}${lowRirSets.length} set di bawah target RIR ${gp.targetRir} pada <em>${affected.join(', ')}</em>. Hindari memaksakan failure di setiap set agar pemulihan CNS tetap terjaga.`);
           } else {
-            suggestions.push(`<strong>Kualitas Stimulus:</strong> Distribusi RIR terkendali tanpa kelelahan berlebih ? rasio stimulus-to-fatigue sangat baik untuk progres jangka panjang.`);
+            suggestions.push(`<strong>Kualitas Stimulus:</strong> Distribusi RIR terkendali tanpa kelelahan berlebih — rasio stimulus-to-fatigue sangat baik untuk progres jangka panjang.`);
           }
           if (userInjuries.length) suggestions.push(`<strong>Proteksi Cedera Aktif (${userInjuries.join(', ')}):</strong> Seluruh gerakan sesi telah disesuaikan. Jika muncul rasa nyeri tajam saat pemanasan sesi berikutnya, segera gunakan tombol <em>Cari pengganti gerakan</em>.`);
           if (nextLoadPlans.length) suggestions.push(`<strong>Target Beban Sesi Berikutnya:</strong><br/>• ${nextLoadPlans.join('<br/>• ')}`);
@@ -8544,6 +8601,7 @@ const QuestEngine = {
       },
 
       evaluateSetScience(exMeta, setObj, gp = BiometricEngine.getGoalProfile()) {
+        const isEn = State?.settings?.lang === 'en';
         const [minRep, maxRep] = gp.repRange;
         const r = Number(setObj?.r);
         const rir = Number(setObj?.rir);
@@ -8551,20 +8609,40 @@ const QuestEngine = {
         const dispW = UnitHelper.toDisplay(weightKg);
         const inc = parseFloat(State.settings.increment) || 2.5;
         const goal = State.user.goal || 'hypertrophy';
-        const goalCoachingCue = {
-          hypertrophy: 'Fokus Hypertrophy: jaga fase eksentrik (turun) 2-3 detik dan regangan penuh di posisi bawah untuk memaksimalkan ketegangan mekanis.',
-          strength: 'Fokus Maximal Strength: dorong fase konsentris se-eksplosif mungkin dan jaga kekakuan tubuh (bracing) tanpa memaksakan set hingga gagal.',
-          fatloss: 'Fokus Fat Loss: pertahankan intensitas beban untuk menjaga massa otot dan patuhi timer istirahat agar densitas kalori tetap optimal.',
-          endurance: 'Fokus Endurance: jaga ritme napas dan tempo konstan untuk meningkatkan toleransi laktat serta kapasitas kerja otot.',
-          athletic: 'Fokus Athletic Power: utamakan kecepatan gerak puncak; hentikan set segera jika kecepatan dorongan mulai melambat.'
-        }[goal] || 'Jaga teknik bersih dan kontrol penuh di setiap repetisi.';
+        const goalCoachingCue = isEn
+          ? ({
+              hypertrophy: 'Hypertrophy Focus: control a 2-3 second eccentric (lowering) phase and reach a full stretch at the bottom to maximize mechanical tension.',
+              strength: 'Maximal Strength Focus: drive the concentric phase as explosively as possible and maintain full-body bracing without pushing to failure.',
+              fatloss: 'Fat Loss Focus: maintain working load to preserve muscle mass and stick to the rest timer to keep calorie density optimal.',
+              endurance: 'Endurance Focus: keep a steady breathing rhythm and consistent tempo to build lactate tolerance and muscular work capacity.',
+              athletic: 'Athletic Power Focus: prioritize peak bar/movement speed; stop the set immediately once rep velocity begins to slow down.'
+            }[goal] || 'Maintain clean technique and full control on every repetition.')
+          : ({
+              hypertrophy: 'Fokus Hypertrophy: jaga fase eksentrik (turun) 2-3 detik dan regangan penuh di posisi bawah untuk memaksimalkan ketegangan mekanis.',
+              strength: 'Fokus Maximal Strength: dorong fase konsentris se-eksplosif mungkin dan jaga kekakuan tubuh (bracing) tanpa memaksakan set hingga gagal.',
+              fatloss: 'Fokus Fat Loss: pertahankan intensitas beban untuk menjaga massa otot dan patuhi timer istirahat agar densitas kalori tetap optimal.',
+              endurance: 'Fokus Endurance: jaga ritme napas dan tempo konstan untuk meningkatkan toleransi laktat serta kapasitas kerja otot.',
+              athletic: 'Fokus Athletic Power: utamakan kecepatan gerak puncak; hentikan set segera jika kecepatan dorongan mulai melambat.'
+            }[goal] || 'Jaga teknik bersih dan kontrol penuh di setiap repetisi.');
 
         if (exMeta.assisted) {
-          return { type: 'assist', msg: `Catat angka bantuan mesin. Bantuan lebih besar membuat gerakan lebih ringan. Sesuaikan bantuan agar mendekati target RIR ${gp.targetRir}. ${goalCoachingCue}`, suggestedSet: null };
+          return {
+            type: 'assist',
+            msg: isEn
+              ? `Record the machine assistance weight. Higher assistance makes the movement lighter. Adjust assistance to approach target RIR ${gp.targetRir}. ${goalCoachingCue}`
+              : `Catat angka bantuan mesin. Bantuan lebih besar membuat gerakan lebih ringan. Sesuaikan bantuan agar mendekati target RIR ${gp.targetRir}. ${goalCoachingCue}`,
+            suggestedSet: null
+          };
         }
         const suggestedSet = { w: weightKg, r: Math.min(maxRep, Math.max(minRep, r)), rir: gp.targetRir };
         if (!Number.isInteger(r) || r < 1 || !Number.isInteger(rir) || rir < 0 || rir > 10 || !Number.isFinite(weightKg)) {
-          return { type: 'invalid', msg: 'Hasil set belum lengkap; isi repetisi dan RIR aktual sebelum meminta saran.', suggestedSet: null };
+          return {
+            type: 'invalid',
+            msg: isEn
+              ? 'Set log is incomplete; enter actual reps and RIR before requesting advice.'
+              : 'Hasil set belum lengkap; isi repetisi dan RIR aktual sebelum meminta saran.',
+            suggestedSet: null
+          };
         }
         if (rir < gp.targetRir) {
           const deficit = gp.targetRir - rir;
@@ -8575,13 +8653,31 @@ const QuestEngine = {
           }
           suggestedSet.r = Math.min(maxRep, r);
           if (weightKg === 0 && needsLoadReduction) suggestedSet.r = Math.max(1, Math.min(r, maxRep) - 1);
-          const loadText = suggestedSet.w < weightKg ? `turunkan beban ke ${UnitHelper.toDisplay(suggestedSet.w)} ${State.settings.unit}` : 'pertahankan beban dan jangan menambah repetisi';
-          const bodyweightText = weightKg === 0 && needsLoadReduction ? ' Karena tanpa beban luar, kurangi target repetisi satu langkah atau pilih variasi yang lebih mudah.' : '';
-          return { type: 'below-target-rir', msg: `RIR ${rir} terlalu dekat ke failure (target ${gp.label}: RIR ${gp.targetRir}). Untuk set berikutnya, ${loadText}.${bodyweightText} ${goalCoachingCue}`, suggestedKg: suggestedSet.w, suggestedSet };
+          const loadText = isEn
+            ? (suggestedSet.w < weightKg ? `reduce weight to ${UnitHelper.toDisplay(suggestedSet.w)} ${State.settings.unit}` : 'keep the same weight and do not add reps')
+            : (suggestedSet.w < weightKg ? `turunkan beban ke ${UnitHelper.toDisplay(suggestedSet.w)} ${State.settings.unit}` : 'pertahankan beban dan jangan menambah repetisi');
+          const bodyweightText = weightKg === 0 && needsLoadReduction
+            ? (isEn ? ' Since this is bodyweight-only, lower your target reps by one step or choose an easier variation.' : ' Karena tanpa beban luar, kurangi target repetisi satu langkah atau pilih variasi yang lebih mudah.')
+            : '';
+          return {
+            type: 'below-target-rir',
+            msg: isEn
+              ? `RIR ${rir} is too close to failure (target ${gp.label}: RIR ${gp.targetRir}). For the next set, ${loadText}.${bodyweightText} ${goalCoachingCue}`
+              : `RIR ${rir} terlalu dekat ke failure (target ${gp.label}: RIR ${gp.targetRir}). Untuk set berikutnya, ${loadText}.${bodyweightText} ${goalCoachingCue}`,
+            suggestedKg: suggestedSet.w,
+            suggestedSet
+          };
         }
         if (r < minRep) {
           suggestedSet.r = Math.min(minRep, r + 1);
-          return { type: 'build-reps', msg: `${r} rep masih di bawah zona ${gp.label} (${minRep}–${maxRep} rep), namun RIR ${rir} aman. Pertahankan beban dan targetkan +1 rep pada set berikutnya. ${goalCoachingCue}`, suggestedKg: weightKg, suggestedSet };
+          return {
+            type: 'build-reps',
+            msg: isEn
+              ? `${r} reps is still below the ${gp.label} zone (${minRep}–${maxRep} reps), but RIR ${rir} is safe. Keep the same weight and aim for +1 rep on the next set. ${goalCoachingCue}`
+              : `${r} rep masih di bawah zona ${gp.label} (${minRep}–${maxRep} rep), namun RIR ${rir} aman. Pertahankan beban dan targetkan +1 rep pada set berikutnya. ${goalCoachingCue}`,
+            suggestedKg: weightKg,
+            suggestedSet
+          };
         }
         if (r > maxRep) {
           suggestedSet.r = maxRep;
@@ -8589,16 +8685,44 @@ const QuestEngine = {
           if (goal === 'strength' && weightKg > 0 && rir >= gp.targetRir + 1) {
             suggestedSet.w = UnitHelper.toKg(nextWDisp);
             suggestedSet.r = minRep;
-            return { type: 'above-range-strength', msg: `${r} rep melampaui zona Strength (${minRep}–${maxRep} rep) dengan sisa tenaga tinggi (RIR ${rir}). Naikkan beban ke ${nextWDisp} ${State.settings.unit} dan reset ke ${minRep} rep agar stimulus kekuatan optimal.`, suggestedKg: suggestedSet.w, suggestedSet };
+            return {
+              type: 'above-range-strength',
+              msg: isEn
+                ? `${r} reps exceeded the Strength zone (${minRep}–${maxRep} reps) with high reserve (RIR ${rir}). Increase weight to ${nextWDisp} ${State.settings.unit} and reset to ${minRep} reps for optimal strength stimulus.`
+                : `${r} rep melampaui zona Strength (${minRep}–${maxRep} rep) dengan sisa tenaga tinggi (RIR ${rir}). Naikkan beban ke ${nextWDisp} ${State.settings.unit} dan reset ke ${minRep} rep agar stimulus kekuatan optimal.`,
+              suggestedKg: suggestedSet.w,
+              suggestedSet
+            };
           }
-          return { type: 'above-range', msg: `${r} rep melampaui batas atas ${gp.label} (${maxRep} rep) pada RIR ${rir}. Pertahankan beban di set ini dan tahan di ${maxRep} rep dengan tempo lebih terkontrol; kenaikan beban dijadwalkan untuk sesi berikutnya.`, suggestedKg: weightKg, suggestedSet };
+          return {
+            type: 'above-range',
+            msg: isEn
+              ? `${r} reps exceeded the upper limit for ${gp.label} (${maxRep} reps) at RIR ${rir}. Keep the current weight for this set and cap at ${maxRep} reps with a more controlled tempo; a load increase is scheduled for your next session.`
+              : `${r} rep melampaui batas atas ${gp.label} (${maxRep} rep) pada RIR ${rir}. Pertahankan beban di set ini dan tahan di ${maxRep} rep dengan tempo lebih terkontrol; kenaikan beban dijadwalkan untuk sesi berikutnya.`,
+            suggestedKg: weightKg,
+            suggestedSet
+          };
         }
         if (rir >= gp.targetRir + 2 && r < maxRep) {
           suggestedSet.r = Math.min(maxRep, r + 1);
-          return { type: 'room-to-progress', msg: `Cadangan tenaga masih tinggi (RIR ${rir} vs target ${gp.targetRir}). Untuk tujuan ${gp.label}, naikkan target ke ${suggestedSet.r} rep pada set berikutnya bila teknik tetap solid.`, suggestedKg: weightKg, suggestedSet };
+          return {
+            type: 'room-to-progress',
+            msg: isEn
+              ? `Energy reserve is still high (RIR ${rir} vs target ${gp.targetRir}). For your ${gp.label} goal, raise your target to ${suggestedSet.r} reps on the next set if technique stays solid.`
+              : `Cadangan tenaga masih tinggi (RIR ${rir} vs target ${gp.targetRir}). Untuk tujuan ${gp.label}, naikkan target ke ${suggestedSet.r} rep pada set berikutnya bila teknik tetap solid.`,
+            suggestedKg: weightKg,
+            suggestedSet
+          };
         }
         suggestedSet.r = r;
-        return { type: 'on-target', msg: `Eksekusi ideal untuk ${gp.label} (${r} rep @ RIR ${rir}). Pertahankan beban ${dispW} ${State.settings.unit} di set berikutnya. ${goalCoachingCue}`, suggestedKg: weightKg, suggestedSet };
+        return {
+          type: 'on-target',
+          msg: isEn
+            ? `Ideal execution for ${gp.label} (${r} reps @ RIR ${rir}). Maintain ${dispW} ${State.settings.unit} on the next set. ${goalCoachingCue}`
+            : `Eksekusi ideal untuk ${gp.label} (${r} rep @ RIR ${rir}). Pertahankan beban ${dispW} ${State.settings.unit} di set berikutnya. ${goalCoachingCue}`,
+          suggestedKg: weightKg,
+          suggestedSet
+        };
       },
 
       toggleSet(exIdx, setIdx) {
@@ -8992,11 +9116,11 @@ const QuestEngine = {
             setsHtml += `
               <div class="set-row ${isLocked ? 'locked' : ''} ${st.done ? 'done-row' : ''}">
                 <div style="text-align:center; font-weight:800; font-size:12px;">${setIdx + 1}${st.isExtra ? '+' : ''}</div>
-                <input type="number" min="0" step="0.5" inputmode="decimal" placeholder="Kosong" data-empty="${valW === '' ? '1' : '0'}" aria-label="Set ${setIdx + 1} Beban (${State.settings.unit})" class="set-input tabular" value="${valW}" ${isLocked || s.readOnly || st.done ? 'disabled' : ''}
+                <input type="number" min="0" step="0.5" inputmode="decimal" placeholder="${State?.settings?.lang === 'en' ? 'Empty' : 'Kosong'}" data-empty="${valW === '' ? '1' : '0'}" aria-label="Set ${setIdx + 1} Beban (${State.settings.unit})" class="set-input tabular" value="${valW}" ${isLocked || s.readOnly || st.done ? 'disabled' : ''}
                   onfocus="WorkoutEngine.markSetInputTouched(${exIdx}, ${setIdx}, 'w', this)" oninput="WorkoutEngine.updateSetInput(${exIdx}, ${setIdx}, 'w', this.value)" />
-                <input type="number" min="1" max="100" step="1" inputmode="numeric" placeholder="Kosong" data-empty="${valR === '' ? '1' : '0'}" aria-label="Set ${setIdx + 1} Repetisi" class="set-input tabular" value="${valR}" ${isLocked || s.readOnly || st.done ? 'disabled' : ''}
+                <input type="number" min="1" max="100" step="1" inputmode="numeric" placeholder="${State?.settings?.lang === 'en' ? 'Empty' : 'Kosong'}" data-empty="${valR === '' ? '1' : '0'}" aria-label="Set ${setIdx + 1} Repetisi" class="set-input tabular" value="${valR}" ${isLocked || s.readOnly || st.done ? 'disabled' : ''}
                   onfocus="WorkoutEngine.markSetInputTouched(${exIdx}, ${setIdx}, 'r', this)" oninput="WorkoutEngine.updateSetInput(${exIdx}, ${setIdx}, 'r', this.value)" />
-                <input type="number" min="0" max="10" step="1" inputmode="numeric" placeholder="Kosong" data-empty="${valRir === '' ? '1' : '0'}" aria-label="Set ${setIdx + 1} RIR" class="set-input tabular" value="${valRir}" ${isLocked || s.readOnly || st.done ? 'disabled' : ''}
+                <input type="number" min="0" max="10" step="1" inputmode="numeric" placeholder="${State?.settings?.lang === 'en' ? 'Empty' : 'Kosong'}" data-empty="${valRir === '' ? '1' : '0'}" aria-label="Set ${setIdx + 1} RIR" class="set-input tabular" value="${valRir}" ${isLocked || s.readOnly || st.done ? 'disabled' : ''}
                   onfocus="WorkoutEngine.markSetInputTouched(${exIdx}, ${setIdx}, 'rir', this)" oninput="WorkoutEngine.updateSetInput(${exIdx}, ${setIdx}, 'rir', this.value)" />
                 <button type="button" class="check-btn ${st.done ? 'checked' : ''}" aria-label="${st.done ? `Batalkan selesai Set ${setIdx + 1}` : `Tandai Set ${setIdx + 1} selesai`}" aria-pressed="${Boolean(st.done)}" ${isLocked || s.readOnly ? 'disabled' : ''}
                   onclick="WorkoutEngine.toggleSet(${exIdx}, ${setIdx})">${btnSymbol}</button>
@@ -9013,7 +9137,7 @@ const QuestEngine = {
                   ${showApply ? `
                     <button type="button" class="btn btn-primary btn-sm" style="margin-top:6px;"
                       onclick="WorkoutEngine.applySuggestedSet(${exIdx}, ${setIdx})">
-                      Terapkan saran ke Set ${setIdx + 2}
+                      ${State?.settings?.lang === 'en' ? `Apply advice to Set ${setIdx + 2}` : `Terapkan saran ke Set ${setIdx + 2}`}
                     </button>` : ''}
                 </div>`;
             }
@@ -11181,7 +11305,7 @@ const QuestEngine = {
         'Atur profil latihan pribadimu': 'Set up your personal training profile',
         'Nama Panggilan': 'Nickname',
         'Tanggal Lahir': 'Date of birth',
-        'Jenis Kelamin': 'Biological sex for BIA reference',
+        'Jenis Kelamin': 'Biological sex',
         'Belum dipilih': 'Not selected',
         'Pria': 'Male',
         'Wanita': 'Female',
@@ -11399,12 +11523,12 @@ const QuestEngine = {
         'Kilogram (kg)': 'Kilograms (kg)',
         'Pounds (lbs)': 'Pounds (lbs)',
         'Kelipatan Beban Alat': 'Equipment Weight Increment',
-        'Usia (Otomatis)': 'Age (Automatic)',
+        'Usia': 'Age',
         'Tinggi Badan (cm)': 'Height (cm)',
         'Berat Badan (': 'Body Weight (',
         'Normal': 'Normal',
         'Evaluasi dasar komposisi tubuh dari tinggi dan berat badan.': 'Basic body composition assessment based on height and weight.',
-        'Filter Keamanan Cedera': 'Injury Safety Filter',
+        'Kondisi Cedera': 'Injury Condition',
         '💾 Simpan & Evaluasi Parameter Dasar': '💾 Save & Assess Basic Metrics',
         'Riwayat Evaluasi Biometrik': 'Biometric Assessment History',
         'Ketuk evaluasi untuk melihat detail, edit, atau hapus.': 'Tap an assessment to view details, edit, or delete it.',
@@ -11637,6 +11761,8 @@ const QuestEngine = {
         'Belum mendapat XP: sesi harus berlangsung minimal 20 menit.': 'No XP earned yet: sessions must last at least 20 minutes.',
         'Manajemen Kelelahan:': 'Fatigue Management:',
         '. Hindari memaksakan failure di setiap set agar pemulihan CNS tetap terjaga.': '. Avoid pushing to failure on every set so CNS recovery stays on track.',
+        'Kualitas Stimulus:': 'Stimulus Quality:',
+        'Distribusi RIR terkendali tanpa kelelahan berlebih — rasio stimulus-to-fatigue sangat baik untuk progres jangka panjang.': 'RIR distribution is well controlled without excessive fatigue — strong stimulus-to-fatigue ratio for long-term progress.',
         'Target Beban Sesi Berikutnya:': 'Next Session Target Loads:',
         '(Pertahankan)': '(Maintain)',
         'Pertahankan': 'Maintain',
@@ -11659,7 +11785,7 @@ const QuestEngine = {
         'Buka jadwal': 'Open Schedule',
         'Buka profil': 'Open Profile',
         'Belum memakai gelar (Tekan untuk lihat gelar)': 'No titles equipped (Tap to view titles)',
-        'Pilih Kondisi Cedera (Bisa > 1)...': 'Select Injury Conditions (Multiple)...',
+        'Pilih Cedera...': 'Select Injury...',
         '\u2610 Nyeri Bahu': '\u2610 Shoulder Pain',
         '\u2610 Punggung Bawah': '\u2610 Lower Back',
         '\u2610 Lutut': '\u2610 Knee',
@@ -12026,6 +12152,8 @@ const QuestEngine = {
         'Lakukan set tambahan ini dengan tempo terkontrol dan sisakan minimal': 'Perform this extra set with controlled tempo and keep at least',
         'Seluruh gerakan sesi telah disesuaikan. Jika muncul rasa nyeri tajam saat pemanasan sesi berikutnya, segera gunakan tombol': 'All session exercises have been adjusted. If sharp pain occurs during your next warm-up, immediately use the',
         'Cari pengganti gerakan': 'Find exercise substitute',
+        'Kualitas Stimulus:': 'Stimulus Quality:',
+        'Distribusi RIR terkendali tanpa kelelahan berlebih — rasio stimulus-to-fatigue sangat baik untuk progres jangka panjang.': 'RIR distribution is well controlled without excessive fatigue — strong stimulus-to-fatigue ratio for long-term progress.',
         'Target Beban Sesi Berikutnya:': 'Next Session Target Loads:',
         'Sesi berbasis bodyweight tanpa beban eksternal; progres diukur dari konsistensi repetisi dan RIR.': 'Bodyweight session without external load; progress is tracked via rep consistency and RIR.',
         'Fokus Hypertrophy: jaga fase eksentrik (turun) 2-3 detik dan regangan penuh di posisi bawah untuk memaksimalkan ketegangan mekanis.': 'Hypertrophy Focus: keep a 2–3 second eccentric (lowering) phase and full stretch at the bottom to maximize mechanical tension.',
@@ -12427,6 +12555,8 @@ const QuestEngine = {
         'Lakukan set tambahan ini dengan tempo terkontrol dan sisakan minimal': 'Perform this extra set with controlled tempo and keep at least',
         'Seluruh gerakan sesi telah disesuaikan. Jika muncul rasa nyeri tajam saat pemanasan sesi berikutnya, segera gunakan tombol': 'All session exercises have been adjusted. If sharp pain occurs during your next warm-up, immediately use the',
         'Cari pengganti gerakan': 'Find exercise substitute',
+        'Kualitas Stimulus:': 'Stimulus Quality:',
+        'Distribusi RIR terkendali tanpa kelelahan berlebih — rasio stimulus-to-fatigue sangat baik untuk progres jangka panjang.': 'RIR distribution is well controlled without excessive fatigue — strong stimulus-to-fatigue ratio for long-term progress.',
         'Target Beban Sesi Berikutnya:': 'Next Session Target Loads:',
         'Sesi berbasis bodyweight tanpa beban eksternal; progres diukur dari konsistensi repetisi dan RIR.': 'Bodyweight session without external load; progress is tracked via rep consistency and RIR.',
         'Fokus Hypertrophy: jaga fase eksentrik (turun) 2-3 detik dan regangan penuh di posisi bawah untuk memaksimalkan ketegangan mekanis.': 'Hypertrophy Focus: keep a 2–3 second eccentric (lowering) phase and full stretch at the bottom to maximize mechanical tension.',
@@ -12564,6 +12694,8 @@ const QuestEngine = {
         'Belum mendapat XP: sesi harus berlangsung minimal 20 menit.': 'No XP earned yet: sessions must last at least 20 minutes.',
         'Manajemen Kelelahan:': 'Fatigue Management:',
         '. Hindari memaksakan failure di setiap set agar pemulihan CNS tetap terjaga.': '. Avoid pushing to failure on every set so CNS recovery stays on track.',
+        'Kualitas Stimulus:': 'Stimulus Quality:',
+        'Distribusi RIR terkendali tanpa kelelahan berlebih — rasio stimulus-to-fatigue sangat baik untuk progres jangka panjang.': 'RIR distribution is well controlled without excessive fatigue — strong stimulus-to-fatigue ratio for long-term progress.',
         'Target Beban Sesi Berikutnya:': 'Next Session Target Loads:',
         '(Pertahankan)': '(Maintain)',
         'Pertahankan': 'Maintain',
@@ -12585,7 +12717,7 @@ const QuestEngine = {
         'Buka jadwal': 'Open Schedule',
         'Buka profil': 'Open Profile',
         'Belum memakai gelar (Tekan untuk lihat gelar)': 'No titles equipped (Tap to view titles)',
-        'Pilih Kondisi Cedera (Bisa > 1)...': 'Select Injury Conditions (Multiple)...',
+        'Pilih Cedera...': 'Select Injury...',
         '\u2610 Nyeri Bahu': '\u2610 Shoulder Pain',
         '\u2610 Punggung Bawah': '\u2610 Lower Back',
         '\u2610 Lutut': '\u2610 Knee',
@@ -14805,7 +14937,7 @@ const QuestEngine = {
         const dropBtn = document.createElement('button');
         dropBtn.type = 'button';
         dropBtn.className = 'injury-dropdown-btn' + (selectedInj.length ? ' has-active' : '');
-        dropBtn.innerHTML = `<span>${selectedInj.length ? `${selectedInj.length} Cedera Dipilih` : 'Pilih Kondisi Cedera (Bisa > 1)...'}</span><span aria-hidden="true">▾</span>`;
+        dropBtn.innerHTML = `<span>${selectedInj.length ? `${selectedInj.length} Cedera Dipilih` : 'Pilih Cedera...'}</span><span aria-hidden="true">▾</span>`;
         dropBtn.onclick = () => PhonePicker.injuryMulti();
         injContainer.appendChild(dropBtn);
         if (selectedInj.length) {
@@ -14972,7 +15104,7 @@ const PhonePicker = {
     d.className = 'phone-picker';
     this.dialog = d;
     this.trigger = document.activeElement;
-    d.innerHTML = '<header><strong id="picker-heading">Filter Keamanan Cedera</strong><button type="button" class="btn btn-primary btn-sm">Selesai</button></header><div class="picker-results" aria-live="polite"></div>';
+    d.innerHTML = '<header><strong id="picker-heading">Kondisi Cedera</strong><button type="button" class="btn btn-primary btn-sm">Selesai</button></header><div class="picker-results" aria-live="polite"></div>';
     d.setAttribute('aria-labelledby', 'picker-heading');
     const results = d.lastElementChild;
     const initialInjuries = [...(State.user.injuries || [])];

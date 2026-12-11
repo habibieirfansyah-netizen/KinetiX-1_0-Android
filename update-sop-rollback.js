@@ -1,4 +1,4 @@
-﻿const fs = require('fs');
+const fs = require('fs');
 const path = require('path');
 
 const projectRoot = 'D:\\KinetiX-1_0-Android';

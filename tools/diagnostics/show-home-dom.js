@@ -1,4 +1,4 @@
-﻿const fs = require('fs');
+const fs = require('fs');
 const html = fs.readFileSync('KinetiX.html', 'utf8');
 const lines = html.split(/\r?\n/);
 

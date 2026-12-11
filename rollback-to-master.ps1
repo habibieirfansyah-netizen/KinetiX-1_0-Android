@@ -1,4 +1,4 @@
-﻿Set-Location "D:\KinetiX-1_0-Android"
+Set-Location "D:\KinetiX-1_0-Android"
 [System.IO.Directory]::SetCurrentDirectory("D:\KinetiX-1_0-Android")
 $ErrorActionPreference = "Stop"
 

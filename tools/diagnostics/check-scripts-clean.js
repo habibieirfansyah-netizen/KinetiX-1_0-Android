@@ -1,4 +1,4 @@
-﻿const fs = require('fs');
+const fs = require('fs');
 const html = fs.readFileSync('KinetiX.html', 'utf8');
 const scripts = [...html.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>/gi)];
 console.log('Total blok <script>:', scripts.length);

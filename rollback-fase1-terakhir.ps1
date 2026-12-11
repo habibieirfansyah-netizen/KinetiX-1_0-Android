@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Stop'
 $root = 'D:\KinetiX-1_0-Android'
 $snap = 'D:\KinetiX-1_0-Android\.backups\fase1-20261203-135109\files'
 $manifest = Get-Content -Path 'D:\KinetiX-1_0-Android\.backups\fase1-20261203-135109\manifest.json' -Raw | ConvertFrom-Json
