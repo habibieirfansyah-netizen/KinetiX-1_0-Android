@@ -7,6 +7,10 @@ const source = path.join(__dirname, 'KinetiX.html');
 const web = path.join(__dirname, 'www');
 fs.mkdirSync(web, { recursive: true });
 fs.copyFileSync(source, path.join(web, 'index.html'));
+const privacySrc = path.join(__dirname, 'privacy-policy.html');
+if (fs.existsSync(privacySrc)) {
+  fs.copyFileSync(privacySrc, path.join(web, 'privacy-policy.html'));
+}
 const ocrSrc = path.join(__dirname, 'assets', 'ocr');
 if (fs.existsSync(ocrSrc)) {
   fs.cpSync(ocrSrc, path.join(web, 'assets', 'ocr'), { recursive: true });
