@@ -5821,16 +5821,16 @@ const QuestEngine = {
         const gp = GOAL_PROFILES[newGoal] || GOAL_PROFILES.hypertrophy;
 
         DecisionModal.open(
-          `🎯 Ubah Tujuan ke ${gp.label}?`,
-          `<p>Mengubah tujuan utama latihan akan langsung mempersonalisasi parameter berikut:</p>
+          `🎯 ${State?.settings?.lang === 'en' ? `Change Goal to ${gp.label}?` : `Ubah Tujuan ke ${gp.label}?`}`,
+          `<p>${State?.settings?.lang === 'en' ? 'Changing your primary training goal will immediately personalize the following parameters:' : 'Mengubah tujuan utama latihan akan langsung mempersonalisasi parameter berikut:'}</p>
            <ul style="padding-left:18px; margin-top:6px; display:flex; flex-direction:column; gap:4px;">
-             <li><strong>Program Latihan:</strong> Rentang <strong>${gp.repRange[0]}–${gp.repRange[1]} Rep @ RIR ${gp.targetRir}</strong> dengan waktu istirahat <strong>${gp.compoundRest} detik</strong>.</li>
+             <li>${State?.settings?.lang === 'en' ? `<strong>Training Program:</strong> Range <strong>${gp.repRange[0]}–${gp.repRange[1]} Reps @ RIR ${gp.targetRir}</strong> with rest periods of <strong>${gp.compoundRest} seconds</strong>.` : `<strong>Program Latihan:</strong> Rentang <strong>${gp.repRange[0]}–${gp.repRange[1]} Rep @ RIR ${gp.targetRir}</strong> dengan waktu istirahat <strong>${gp.compoundRest} detik</strong>.`}</li>
              <li><strong>Nutrisi & Menu:</strong> Kalori disesuaikan (<strong>${gp.kcalDelta >= 0 ? '+' : ''}${gp.kcalDelta} kkal</strong>), protein <strong>${gp.protPerKg} g/kg BB</strong>, dan filter menu prioritas otomatis aktif.</li>
              <li><strong>Keamanan Histori:</strong> Seluruh riwayat angkatan beban dan rekor PR Anda <strong>tetap tersimpan aman</strong> dan tidak berubah.</li>
            </ul>`,
           [
             {
-              label: `✓ Terapkan Tujuan ${gp.label}`,
+              label: `${State?.settings?.lang === 'en' ? `✓ Apply ${gp.label} Goal` : `✓ Terapkan Tujuan ${gp.label}`}`,
               cls: 'btn-primary',
               onClick: () => {
                 State.user.goal = newGoal; if (typeof ScheduleEngine !== 'undefined' && ScheduleEngine._renderSixSevenInlineWarning) ScheduleEngine._renderSixSevenInlineWarning();
@@ -11763,6 +11763,10 @@ const QuestEngine = {
         '. Hindari memaksakan failure di setiap set agar pemulihan CNS tetap terjaga.': '. Avoid pushing to failure on every set so CNS recovery stays on track.',
         'Kualitas Stimulus:': 'Stimulus Quality:',
         'Distribusi RIR terkendali tanpa kelelahan berlebih — rasio stimulus-to-fatigue sangat baik untuk progres jangka panjang.': 'RIR distribution is well controlled without excessive fatigue — strong stimulus-to-fatigue ratio for long-term progress.',
+        'Program Latihan:': 'Training Program:',
+        'Nutrisi & Menu:': 'Nutrition & Menu:',
+        'Keamanan Histori:': 'History Safety:',
+        'tetap tersimpan aman': 'remain safely stored',
         'Target Beban Sesi Berikutnya:': 'Next Session Target Loads:',
         '(Pertahankan)': '(Maintain)',
         'Pertahankan': 'Maintain',
