@@ -3931,6 +3931,9 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
             <button type="button" class="btn btn-secondary btn-full" onclick="PrivacyPolicyModal.open()">
               🛡️ Kebijakan Privasi &amp; Penafian Medis
             </button>
+            <button type="button" class="btn btn-secondary btn-full" onclick="ErrorTelemetryEngine.openDiagnosticsModal()">
+              🩺 Diagnostik Aplikasi
+            </button>
           </div>
         </div>
 
@@ -11830,6 +11833,7 @@ const QuestEngine = {
         'Keamanan Histori:': 'History Safety:',
         'tetap tersimpan aman': 'remain safely stored',
         '🛡️ Kebijakan Privasi & Penafian Medis': '🛡️ Privacy Policy & Medical Disclaimer',
+        '🩺 Diagnostik Aplikasi': '🩺 App Diagnostics',
         'Target Beban Sesi Berikutnya:': 'Next Session Target Loads:',
         '(Pertahankan)': '(Maintain)',
         'Pertahankan': 'Maintain',
@@ -17533,6 +17537,103 @@ tesseract.js-core
         TutorialVideoEngine.open.__kxOfflineHooked = true;
       }
     });
+
+  
+    /* === ERROR_TELEMETRY_ENGINE_V1 === */
+    const ErrorTelemetryEngine = (() => {
+      const KEY = 'kinetix_error_telemetry_v1';
+      const MAX_ITEMS = 30;
+
+      function readLogs() {
+        try {
+          const raw = localStorage.getItem(KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) { return []; }
+      }
+
+      function writeLogs(items) {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(items.slice(-MAX_ITEMS)));
+        } catch (_) {}
+      }
+
+      function record(type, message, detail) {
+        const items = readLogs();
+        items.push({
+          ts: new Date().toISOString(),
+          type: String(type || 'error'),
+          msg: String(message || 'Unknown error').slice(0, 300),
+          detail: String(detail || '').slice(0, 400)
+        });
+        writeLogs(items);
+      }
+
+      window.addEventListener('error', (ev) => {
+        const loc = ev?.filename ? `${ev.filename.split('/').pop()}:${ev.lineno || 0}:${ev.colno || 0}` : '';
+        record('runtime', ev?.message || 'Script error', loc);
+      });
+
+      window.addEventListener('unhandledrejection', (ev) => {
+        const reason = ev?.reason;
+        const msg = reason?.message || String(reason || 'Unhandled promise rejection');
+        record('promise', msg, reason?.stack ? String(reason.stack).split('\n')[0] : '');
+      });
+
+      function buildSummaryText() {
+        const items = readLogs();
+        const ua = typeof navigator !== 'undefined' ? navigator.userAgent : 'unknown';
+        const header = [
+          'KinetiX v1.0.0 Diagnostics',
+          'Time: ' + new Date().toISOString(),
+          'Platform: ' + (window.Capacitor?.getPlatform?.() || 'web'),
+          'Online: ' + (typeof navigator !== 'undefined' ? String(navigator.onLine) : 'unknown'),
+          'UA: ' + ua,
+          'Recorded Errors: ' + items.length,
+          '---'
+        ];
+        if (!items.length) {
+          header.push('No runtime errors recorded.');
+        } else {
+          items.slice().reverse().forEach((it, i) => {
+            header.push(`[${i + 1}] ${it.ts} [${it.type}] ${it.msg}${it.detail ? ' (' + it.detail + ')' : ''}`);
+          });
+        }
+        return header.join('\n');
+      }
+
+      function openDiagnosticsModal() {
+        const isEn = State?.settings?.lang === 'en';
+        const items = readLogs();
+        const text = buildSummaryText();
+        const title = isEn ? '🩺 App Diagnostics & Error Log' : '🩺 Diagnostik & Log Error Aplikasi';
+        const body = `<div style="display:flex; flex-direction:column; gap:8px; font-size:12px;">
+          <div class="card-sub">${isEn
+            ? `Status: <strong>${items.length === 0 ? 'Healthy (0 errors)' : items.length + ' error(s) logged'}</strong>. Copy this report if you encounter an issue during testing.`
+            : `Status: <strong>${items.length === 0 ? 'Normal (0 error)' : items.length + ' error tercatat'}</strong>. Salin laporan ini bila menemukan kendala saat pengujian.`}</div>
+          <pre id="kx-diag-pre" style="max-height:200px; overflow:auto; padding:10px; border-radius:10px; background:var(--bg-surface-2); border:1px solid var(--border-subtle); font-size:11px; white-space:pre-wrap; word-break:break-word; margin:0;">${escapeHTMLText(text)}</pre>
+        </div>`;
+        DecisionModal.open(title, body, [
+          {
+            label: isEn ? 'Copy Report' : 'Salin Laporan',
+            cls: 'btn-primary',
+            onClick: () => {
+              if (navigator.clipboard?.writeText) {
+                navigator.clipboard.writeText(text).catch(() => {});
+              }
+            }
+          },
+          {
+            label: isEn ? 'Clear Log' : 'Bersihkan Log',
+            cls: 'btn-secondary',
+            onClick: () => { writeLogs([]); }
+          },
+          { label: isEn ? 'Close' : 'Tutup', cls: 'btn-secondary', onClick: () => {} }
+        ]);
+      }
+
+      return { record, openDiagnosticsModal };
+    })();
 
   </script>
 
