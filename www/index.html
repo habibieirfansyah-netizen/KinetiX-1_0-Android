@@ -3069,7 +3069,7 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
       </div>
 
       <div style="display:flex; align-items:center; gap:6px;">
-        <button type="button" class="tier-pill" id="topbar-tier-btn" onclick="App.togglePro()" title="Klik untuk beralih antara Free & Kinetix Pro">
+        <button type="button" class="tier-pill" id="topbar-tier-btn" onclick="App.switchTab('profile')" title="KinetiX Pro v1.0.0">
           <span id="topbar-tier-label">FREE</span>
         </button>
         <div class="sync-chip" id="sync-indicator">
@@ -3441,7 +3441,7 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
 
       <!-- TAB 4: BIOMETRIK LENGKAP, PROYEKSI PRO & RIWAYAT EVALUASI -->
       <section id="view-biometric" class="tab-view hidden">
-        <div class="card-sub" role="note" style="padding:0 4px;">Demo ini bukan perangkat medis dan tidak mendiagnosis, merawat, menyembuhkan, atau mencegah kondisi medis. Konsultasikan target latihan dan komposisi tubuh dengan tenaga kesehatan bila perlu.</div>
+        <div class="card-sub" role="note" style="padding:0 4px;">Aplikasi ini bukan perangkat medis dan tidak mendiagnosis, merawat, menyembuhkan, atau mencegah kondisi medis. Konsultasikan target latihan dan komposisi tubuh dengan tenaga kesehatan bila perlu.</div>
         <!-- Notifikasi Pembaruan Biometrik >= 30 Hari -->
         <div id="bio-30d-alert" class="hidden" style="background:var(--warning-soft); border:1px solid var(--warning); border-radius:14px; padding:11px 13px; font-size:12px;"></div>
 
@@ -3452,7 +3452,6 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
             <div>
               <div class="card-title">Profil Fisiologis & Tujuan</div>
             </div>
-            <button type="button" class="btn btn-secondary btn-xs" onclick="BiometricEngine.simulate30DaysAlert()">Uji Notif 30 Hari</button>
           </div>
 
           <div class="grid-2" style="grid-template-columns:minmax(0,1fr)">
@@ -3715,9 +3714,7 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
               </tbody>
             </table>
 
-            <button type="button" class="btn btn-primary btn-full" style="margin-top:12px;" onclick="App.togglePro()">
-              <span id="profile-pro-cta-text">Aktifkan Simulasi Kinetix Pro ★</span>
-            </button>
+            <div id="profile-pro-cta-text" style="margin-top:12px; padding:10px 12px; border-radius:10px; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.32); font-size:12px; font-weight:700; text-align:center;">KinetiX Pro v1.0.0 Aktif ★ (Akses Penuh)</div>
           </div>
         </div>
 
@@ -3773,7 +3770,7 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
             <div>
               <span class="badge badge-accent">PROFIL ATLET</span>
               <div class="card-title" style="margin-top:5px;">Identitas & Preferensi Latihan</div>
-              <div class="card-sub">Nama tampilan disimpan di perangkat demo ini.</div>
+              <div class="card-sub">Nama tampilan disimpan secara lokal di perangkat ini.</div>
             </div>
           </div>
           <div class="profile-hero">
@@ -3845,7 +3842,7 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
           <div id="profile-friends-list" class="friend-list"></div>
           <details class="friend-privacy">
             <summary>Privasi & Nearby</summary>
-            <label class="profile-check"><input id="profile-nearby-toggle" type="checkbox" onchange="SocialEngine.setPrivacy('nearbyEnabled',this.checked)" />Nearby demo (lokasi tidak dibaca)</label>
+            <label class="profile-check"><input id="profile-nearby-toggle" type="checkbox" onchange="SocialEngine.setPrivacy('nearbyEnabled',this.checked)" />Nearby lokal (lokasi tidak dibaca)</label>
             <label class="profile-check"><input id="profile-workout-status-toggle" type="checkbox" onchange="SocialEngine.setPrivacy('workoutStatusVisible',this.checked)" />Bagikan status latihan ke teman (simulasi)</label>
             <div id="profile-nearby-note" class="profile-note"></div>
           </details>
@@ -3875,7 +3872,7 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
           <div class="card-header"><div><span class="badge badge-info">QUEST PARTY</span><div class="card-title" style="margin-top:5px;">Satu minggu, jadwal masing-masing</div><div class="card-sub">Quest selesai saat setiap anggota mencatat satu sesi dalam rentang waktu, tidak harus bersamaan.</div></div></div>
           <div class="profile-social-card">
             <label class="input-label" for="party-members-select">Pilih teman simulasi untuk party (pilih satu atau lebih)</label>
-            <div id="party-member-options" class="profile-privacy" aria-label="Pilih teman demo untuk quest party"></div>
+            <div id="party-member-options" class="profile-privacy" aria-label="Pilih partner latihan untuk quest party"></div>
             <button type="button" class="btn btn-primary btn-full" style="margin-top:8px;" onclick="SocialEngine.createPartyQuest()">Buat quest latihan mingguan</button>
             <div class="profile-note" style="margin-top:6px;">Quest berakhir tanpa penalti; progres XP pribadi tetap milikmu.</div>
           </div>
@@ -3888,10 +3885,10 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
             <div class="input-group"><label class="input-label" for="group-event-title">Nama agenda</label><input id="group-event-title" class="input-field" maxlength="60" value="Latihan bareng" data-en-default="Group workout" data-en-default="Group workout" /></div>
             <div class="input-group"><label class="input-label" for="group-event-date">Tanggal</label><input id="group-event-date" class="input-field" type="date" /></div>
             <div class="input-group"><label class="input-label" for="group-event-time">Waktu</label><input id="group-event-time" class="input-field" type="time" value="18:00" /></div>
-            <div class="input-group"><label class="input-label" for="group-event-friend">Teman demo</label><select id="group-event-friend" class="select-field"></select></div>
+            <div class="input-group"><label class="input-label" for="group-event-friend">Partner latihan</label><select id="group-event-friend" class="select-field"></select></div>
           </div>
           <label class="profile-check"><input id="group-event-reminder" type="checkbox" checked />Tandai perlu pengingat (simulasi lokal)</label>
-          <button type="button" class="btn btn-primary btn-full" style="margin-top:8px;" onclick="SocialEngine.createCalendarEvent()">Simpan ke agenda demo</button>
+          <button type="button" class="btn btn-primary btn-full" style="margin-top:8px;" onclick="SocialEngine.createCalendarEvent()">Simpan ke agenda lokal</button>
           <div id="profile-event-list" class="profile-social-card"></div>
         </div>
 
@@ -3901,7 +3898,7 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
           <div class="profile-social-card">
             <label class="input-label" for="voucher-code-input">Masukkan kode voucher</label>
             <div class="profile-inline" style="margin-top:7px;"><input id="voucher-code-input" class="input-field" maxlength="40" autocomplete="off" placeholder="Contoh demo: KINETIX-PRO-1D" /><button type="button" class="btn btn-primary btn-xs" onclick="VoucherEngine.redeemCode()">Tukar kode</button></div>
-            <div id="voucher-feedback" class="profile-note" style="margin-top:6px;">Kode demo dapat ditukar satu kali di perangkat ini.</div>
+            <div id="voucher-feedback" class="profile-note" style="margin-top:6px;">Kode promo dapat ditukar satu kali di perangkat ini.</div>
           </div>
           <div class="profile-social-card"><strong>Voucher saya</strong><div id="voucher-list" style="margin-top:7px;"></div></div>
         </div>
@@ -3915,7 +3912,7 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
             </div>
           </div>
           <div style="display:flex; flex-direction:column; gap:8px;">
-            <p class="card-sub">Data demo disimpan tanpa enkripsi di perangkat ini, tanpa akun atau sinkronisasi server.</p>
+            <p class="card-sub">Data pengguna disimpan secara lokal di perangkat ini tanpa akun atau sinkronisasi server.</p>
             <button type="button" class="btn btn-primary btn-full" onclick="ShareCardModal.open()">
               🏆 Buat Kartu Pencapaian (Share Card HD) <span class="badge badge-info" style="margin-left:4px;">PRO</span>
             </button>
@@ -4572,7 +4569,7 @@ const EXERCISE_ALIASES = {"barbell_flat_bench_press": "Flat Barbell Bench Press"
 
       return {
         isLoggedIn: Boolean(profile.completed),
-        isPro: false,
+        isPro: true,
         proTrialUntil: null,
         vouchers: [],
         activeTab: 'home',
@@ -4933,7 +4930,7 @@ const EXERCISE_ALIASES = {"barbell_flat_bench_press": "Flat Barbell Bench Press"
               </div>
               <div class="pro-overlay-cta">
                 <div style="font-size:12px; font-weight:700; margin-bottom:6px;">Deteksi Plateau & Deload Otomatis Lintas Sesi</div>
-                <button type="button" class="btn btn-primary btn-xs" onclick="App.togglePro()">Buka Simulasi Kinetix Pro ★</button>
+                <button type="button" class="btn btn-primary btn-xs" onclick="App.switchTab('profile')">Lihat Fitur KinetiX Pro ★</button>
               </div>
             </div>`;
 
@@ -4944,7 +4941,7 @@ const EXERCISE_ALIASES = {"barbell_flat_bench_press": "Flat Barbell Bench Press"
               </div>
               <div class="pro-overlay-cta">
                 <div style="font-size:12px; font-weight:700; margin-bottom:6px;">Kalibrasi Metabolisme Adaptif Mingguan</div>
-                <button type="button" class="btn btn-primary btn-xs" onclick="App.togglePro()">Buka Simulasi Kinetix Pro ★</button>
+                <button type="button" class="btn btn-primary btn-xs" onclick="App.switchTab('profile')">Lihat Fitur KinetiX Pro ★</button>
               </div>
             </div>`;
 
@@ -4955,7 +4952,7 @@ const EXERCISE_ALIASES = {"barbell_flat_bench_press": "Flat Barbell Bench Press"
               </div>
               <div class="pro-overlay-cta">
                 <div style="font-size:12px; font-weight:700; margin-bottom:6px;">Proyeksi Komposisi Tubuh & Waktu Target</div>
-                <button type="button" class="btn btn-primary btn-xs" onclick="App.togglePro()">Buka Simulasi Kinetix Pro ★</button>
+                <button type="button" class="btn btn-primary btn-xs" onclick="App.switchTab('profile')">Lihat Fitur KinetiX Pro ★</button>
               </div>
             </div>`;
           return;
@@ -6082,7 +6079,7 @@ const QuestEngine = {
               </div>
               <div class="pro-overlay-cta">
                 <div style="font-size:12px; font-weight:700; margin-bottom:6px;">Impor hasil timbangan dari foto atau PDF, 12 metrik BIA, 8 lingkar tubuh, dan grafik perbandingan tersedia di Kinetix Pro.</div>
-                <button type="button" class="btn btn-primary btn-xs" onclick="App.togglePro()">Buka Simulasi Kinetix Pro ★</button>
+                <button type="button" class="btn btn-primary btn-xs" onclick="App.switchTab('profile')">Lihat Fitur KinetiX Pro ★</button>
               </div>
             </div>`;
           return;
@@ -8151,7 +8148,7 @@ const QuestEngine = {
             '<p>Mencatat latihan yang terlewat secara manual adalah fitur Kinetix Pro. Kamu dapat memilih gerakan dan mengisi set, repetisi, beban, serta RIR untuk tanggal tersebut.</p>',
             [
               { label: 'Lihat Rincian Paket', cls: 'btn-secondary', onClick: () => App.switchTab('profile') },
-              { label: 'Aktifkan Simulasi Pro ★', cls: 'btn-primary', onClick: () => App.togglePro() }
+              { label: 'KinetiX Pro v1.0.0 Aktif ★', cls: 'btn-primary', onClick: () => App.togglePro() }
             ]
           );
           return;
@@ -10566,7 +10563,7 @@ const QuestEngine = {
             '★ Fitur Khusus Kinetix Pro',
             '<p>Pembuatan Kartu Pencapaian HD (PNG) untuk dibagikan ke media sosial tersedia pada paket <strong>Kinetix Pro</strong>. Aktifkan simulasi Pro sekarang untuk mencobanya.</p>',
             [
-              { label: 'Aktifkan Simulasi Kinetix Pro ★', cls: 'btn-primary', onClick: () => { App.togglePro(); this.open(); } },
+              { label: 'KinetiX Pro v1.0.0 Aktif ★', cls: 'btn-primary', onClick: () => { App.switchTab('profile'); } },
               { label: 'Tutup', cls: 'btn-secondary', onClick: () => {} }
             ]
           );
@@ -11203,7 +11200,7 @@ const QuestEngine = {
         document.getElementById('ai-mode-badge').textContent = State.isPro ? '★ PRO CONTEXT AI COACH' : 'PERSONAL CONTEXT AI COACH';
         document.getElementById('ai-tier-note').textContent = State.isPro
           ? `★ Konteks Pro: profil ${State.user.name}, ${age} tahun, metrik BIA, riwayat evaluasi, nutrisi dan jadwal.`
-          : `Konteks profil: usia ${age} tahun, BMI, tujuan latihan, jadwal dan log nutrisi; pemrosesan demo dilakukan di perangkat.`;
+          : `Konteks profil: usia ${age} tahun, BMI, tujuan latihan, jadwal dan log nutrisi; pemrosesan dilakukan secara lokal di perangkat.`;
 
         const body = document.getElementById('ai-chat-body');
         body.textContent = '';
@@ -11404,7 +11401,7 @@ const QuestEngine = {
         'Rekap Harian Makanan & Screening Nutrisi': 'Daily Food Summary & Nutrition Review',
         'Ketuk log untuk melihat makanan dan makro.': 'Tap a log to view foods and macros.',
         '+ Log Tanggal Lain': '+ Log Another Date',
-        'Demo ini bukan perangkat medis dan tidak mendiagnosis, merawat, menyembuhkan, atau mencegah kondisi medis. Konsultasikan target latihan dan komposisi tubuh dengan tenaga kesehatan bila perlu.': 'This demo is not a medical device and does not diagnose, treat, cure, or prevent medical conditions. Consult a healthcare professional about training and body composition goals if needed.',
+        'Aplikasi ini bukan perangkat medis dan tidak mendiagnosis, merawat, menyembuhkan, atau mencegah kondisi medis. Konsultasikan target latihan dan komposisi tubuh dengan tenaga kesehatan bila perlu.': 'This demo is not a medical device and does not diagnose, treat, cure, or prevent medical conditions. Consult a healthcare professional about training and body composition goals if needed.',
         'Profil Fisiologis & Tujuan': 'Physiological Profile & Goals',
         'Usia dihitung dari tanggal lahir (dikunci di Biometrik)': 'Age is calculated from date of birth (set in Biometrics)',
         'Uji Notif 30 Hari': 'Test 30-Day Reminder',
@@ -11502,7 +11499,7 @@ const QuestEngine = {
         "Gelar terpasang, ketuk untuk mengubah": "Equipped title, tap to change",
         "Check-in otomatis: membuka aplikasi": "Automatic check-in: opening the app",
         "Check-in manual: tombol check-in": "Manual check-in: check-in button",
-        "Nearby mati. Lokasi perangkat tidak pernah diminta di demo ini.": "Nearby is off. Device location is never requested in this demo.",
+        "Nearby mati. Lokasi perangkat tidak pernah diminta oleh aplikasi ini.": "Nearby is off. Device location is never requested by this app.",
         "Belum ada pesan. Mulai percakapan.": "No messages yet. Start a conversation.",
         "Kirim pesan": "Send message",
         "Tersedia setelah Free": "Available after Free",
@@ -11596,7 +11593,7 @@ const QuestEngine = {
         'Laporan & Ekspor': 'Reports & Export',
         'Backup & pemulihan data mentah (.json).': 'Raw data backup and restore (.json).',
         'Laporan Evaluasi Bulanan': 'Monthly Assessment Report',
-        'Aktifkan Simulasi Kinetix Pro ★': 'Enable Kinetix Pro Simulation ★',
+        'KinetiX Pro v1.0.0 Aktif ★': 'KinetiX Pro v1.0.0 Active ★',
         '‹ Kembali': '‹ Back',
         'Profil': 'Profile',
         'Perintis Besi': 'Iron Initiate',
@@ -11646,7 +11643,7 @@ const QuestEngine = {
         'Bahasa Indonesia': 'Indonesian',
         'PROFIL ATLET': 'ATHLETE PROFILE',
         'Identitas & Preferensi Latihan': 'Identity & Training Preferences',
-        'Nama tampilan disimpan di perangkat demo ini.': 'Your display name is saved on this demo device.',
+        'Nama tampilan disimpan secara lokal di perangkat ini.': 'Your display name is saved locally on this device.',
         'Nama tampilan': 'Display Name',
         'Pengalaman latihan': 'Training Experience',
         'Baru mulai': 'Beginner',
@@ -11695,9 +11692,9 @@ const QuestEngine = {
         'Nama agenda': 'Event Name',
         'Tanggal': 'Date',
         'Waktu': 'Time',
-        'Teman demo': 'Demo Friends',
+        'Partner latihan': 'Workout Partners',
         'Tandai perlu pengingat (simulasi lokal)': 'Set a reminder (local simulation)',
-        'Simpan ke agenda demo': 'Save to Demo Calendar',
+        'Simpan ke agenda lokal': 'Save to Local Calendar',
         'VOUCHER KINETIX': 'KINETIX VOUCHERS',
         'Voucher Pro satu hari': 'One-Day Pro Voucher',
         'Masukkan kode voucher': 'Enter Voucher Code',
@@ -11879,7 +11876,7 @@ const QuestEngine = {
         'Mulai latihan': 'Start Workout',
         'Belum, nanti saja': 'Not now',
         'Lihat Rincian Paket': 'View Plan Details',
-        'Aktifkan Simulasi Pro ★': 'Enable Pro Simulation ★',
+        'KinetiX Pro v1.0.0 Aktif ★': 'Enable Pro Simulation ★',
         'Ya, hentikan latihan': 'Yes, stop workout',
         'Lanjut latihan': 'Continue Workout',
         'Ganti Gerakan': 'Change Exercise',
@@ -11920,7 +11917,7 @@ const QuestEngine = {
         'Memuat video tutorial…': 'Loading tutorial video…',
         'Video tutorial': 'Tutorial Video',
         'Video belum tersedia. Pilih salah satu sudut kamera untuk memutar panduan bawaan.': 'Video is unavailable. Choose a camera angle to play the built-in guide.',
-        'Aktifkan Simulasi Kinetix Pro ★': 'Enable Kinetix Pro Simulation ★',
+        'KinetiX Pro v1.0.0 Aktif ★': 'KinetiX Pro v1.0.0 Active ★',
         '⏳ Menganalisis data profil Anda...': '⏳ Analyzing your profile data...',
         'Riwayat kosong': 'No history',
         'Kembali mengisi': 'Return to Entry',
@@ -11933,8 +11930,8 @@ const QuestEngine = {
         'Mohon tunggu.': 'Please wait.',
         'Penghapusan belum selesai': 'Deletion Is Not Complete',
         'Coba lagi untuk menghapus seluruh salinan di perangkat.': 'Try again to delete all copies from this device.',
-        'Perangkat demo': 'Demo Device',
-        'Kamu (Demo)': 'You (Demo)',
+        'Perangkat Lokal': 'Local Device',
+        'Kamu': 'You',
         'Belum ada catatan': 'No entries yet',
         'Perintis Besi': 'Iron Initiate',
         'Penempa Raga': 'Body Forger',
@@ -12225,7 +12222,7 @@ const QuestEngine = {
         'Evaluasi ini akan dihapus dari daftar tren. Jika ini evaluasi terbaru, profil akan kembali memakai data dari evaluasi sebelumnya.': 'This assessment will be removed from your trend list. If it is the latest entry, your profile will revert to the previous assessment.',
         'Pilih gelar profil': 'Choose profile titles',
         'Belum memakai gelar (Tekan untuk lihat gelar)': 'No titles equipped (Tap to view titles)',
-        'Pilih teman demo untuk quest party': 'Choose demo friends for quest party',
+        'Pilih partner latihan untuk quest party': 'Choose workout partners for quest party',
         'Video tutorial gerakan': 'Exercise tutorial video',
         'Tempel link YouTube (youtu.be/... atau youtube.com/watch?v=...)': 'Paste YouTube link (youtu.be/... or youtube.com/watch?v=...)',
         'Tanyakan apa saja sesuai profil & latihan Anda...': 'Ask anything based on your profile & workouts...',
@@ -12248,14 +12245,14 @@ const QuestEngine = {
         'Ubah jadwal menjadi 3 sesi Full Body per minggu.': 'Change schedule to 3 Full Body sessions per week.',
         'Belum ada filter cedera aktif di profil.': 'No active injury filters in your profile.',
         'Gerakan program saat ini tidak sedang diganti oleh filter.': 'Current program exercises are not replaced by any filter.',
-        'Riwayat dan setelan yang tersimpan pada browser ini akan dihapus. Demo akan dimulai ulang dengan contoh bawaan.': 'History and settings saved in this browser will be deleted. The demo will restart with default sample data.',
+        'Riwayat dan setelan yang tersimpan pada browser ini akan dihapus. Aplikasi akan dimulai ulang ke pengaturan awal.': 'History and settings saved in this browser will be deleted. The demo will restart with default sample data.',
         'Target & Evaluasi Dasar': 'Basic Goal & Assessment',
         'Pembaruan Sekarang': 'Update Now',
         '⏰ Pengingat Pembaruan Biometrik': '⏰ Biometric Update Reminder',
         'Perbarui Sekarang': 'Update Now',
-        'Buka Simulasi Kinetix Pro ★': 'Open Kinetix Pro Simulation ★',
+        'Lihat Fitur KinetiX Pro ★': 'View KinetiX Pro Features ★',
         'Minggu 2 / 5': 'Week 2 / 5',
-        'Buka Simulasi Kinetix Pro': 'Open Kinetix Pro Simulation',
+        'Lihat Fitur KinetiX Pro': 'Open Kinetix Pro Simulation',
         'Personal Record tersimpan. Pilih rekor untuk membuka sertifikat.': 'Personal records saved. Select a record to open its certificate.',
         'Data simulasi untuk pengujian log nutrisi.': 'Sample data for testing the nutrition log.',
         'Belum ada dua evaluasi untuk membandingkan tren.': 'There are not yet two assessments to compare trends.',
@@ -12355,7 +12352,7 @@ const QuestEngine = {
         'Total login': 'Total logins',
         'Streak': 'Streak',
         'Item Streak Repair didapat setiap 30 hari streak terbaik dan dapat memperbaiki satu hari latihan terlewat.': 'A Streak Repair item is awarded every 30 best-streak days and can restore one missed training day.',
-        'Data demo disimpan tanpa enkripsi di perangkat ini, tanpa akun atau sinkronisasi server.': 'Demo data is stored unencrypted on this device, without an account or server sync.',
+        'Data pengguna disimpan secara lokal di perangkat ini tanpa akun atau sinkronisasi server.': 'Demo data is stored unencrypted on this device, without an account or server sync.',
         'Riwayat kehadiran sebelum fitur ini tersedia dipulihkan dari check-in dan aktivitas tersimpan; hari aplikasi dibuka tanpa catatan lama tidak dapat direkonstruksi.': 'Attendance history from before this feature was available is restored from check-ins and saved activity; app opens without historical records cannot be reconstructed.',
         'Membuka aplikasi otomatis menjadi check-in harian (+10 XP). Hari istirahat terjadwal bersifat netral untuk streak. Maksimal 1 reward sesi per hari; XP latihan mingguan mengikuti jadwal.': 'Opening the app automatically counts as a daily check-in (+10 XP). Scheduled rest days do not affect your streak. A maximum of one session reward is awarded per day; weekly workout XP follows your schedule.',
         'Level dihitung dari XP (100 XP per level); gelar adalah pencapaian terpisah dari hari latihan, kehadiran, atau streak. Hari istirahat tidak mengurangi XP.': 'Level is based on XP (100 XP per level); titles are separate achievements for training days, attendance, or streaks. Rest days do not reduce XP.',
@@ -12363,9 +12360,9 @@ const QuestEngine = {
         'Quest berakhir tanpa penalti; progres XP pribadi tetap milikmu.': 'Quests end without penalties; your personal XP progress remains yours.',
         'Quest selesai saat setiap anggota mencatat satu sesi dalam rentang waktu, tidak harus bersamaan.': 'A quest is complete when each member logs one session during the time period; sessions do not need to happen together.',
         'Teman bersifat simulasi lokal. Tidak ada undangan atau pencarian akun nyata.': 'Friends are locally simulated. No real invitations or account search are available.',
-        'Nearby demo (lokasi tidak dibaca)': 'Nearby demo (location is not accessed)',
+        'Nearby lokal (lokasi tidak dibaca)': 'Local Nearby (location is not accessed)',
         'Bagikan status latihan ke teman (simulasi)': 'Share workout status with friends (simulation)',
-        'Kode demo dapat ditukar satu kali di perangkat ini.': 'A demo code can be redeemed once on this device.',
+        'Kode promo dapat ditukar satu kali di perangkat ini.': 'A promo code can be redeemed once on this device.',
         'Setiap Level 5, 10, 15, dan seterusnya memberi voucher Pro 1 hari.': 'Every 5 levels (5, 10, 15, and so on) awards a one-day Pro voucher.',
         'Sisa Kalori & Protein': 'Remaining Calories & Protein',
         'Pilih satu rekor untuk melihat sertifikat pencapaiannya.': 'Choose a record to view its achievement certificate.',
@@ -12628,7 +12625,7 @@ const QuestEngine = {
         'Evaluasi ini akan dihapus dari daftar tren. Jika ini evaluasi terbaru, profil akan kembali memakai data dari evaluasi sebelumnya.': 'This assessment will be removed from your trend list. If it is the latest entry, your profile will revert to the previous assessment.',
         'Pilih gelar profil': 'Choose profile titles',
         'Belum memakai gelar (Tekan untuk lihat gelar)': 'No titles equipped (Tap to view titles)',
-        'Pilih teman demo untuk quest party': 'Choose demo friends for quest party',
+        'Pilih partner latihan untuk quest party': 'Choose workout partners for quest party',
         'Video tutorial gerakan': 'Exercise tutorial video',
         'Tempel link YouTube (youtu.be/... atau youtube.com/watch?v=...)': 'Paste YouTube link (youtu.be/... or youtube.com/watch?v=...)',
         'Tanyakan apa saja sesuai profil & latihan Anda...': 'Ask anything based on your profile & workouts...',
@@ -12651,7 +12648,7 @@ const QuestEngine = {
         'Ubah jadwal menjadi 3 sesi Full Body per minggu.': 'Change schedule to 3 Full Body sessions per week.',
         'Belum ada filter cedera aktif di profil.': 'No active injury filters in your profile.',
         'Gerakan program saat ini tidak sedang diganti oleh filter.': 'Current program exercises are not replaced by any filter.',
-        'Riwayat dan setelan yang tersimpan pada browser ini akan dihapus. Demo akan dimulai ulang dengan contoh bawaan.': 'History and settings saved in this browser will be deleted. The demo will restart with default sample data.'
+        'Riwayat dan setelan yang tersimpan pada browser ini akan dihapus. Aplikasi akan dimulai ulang ke pengaturan awal.': 'History and settings saved in this browser will be deleted. The demo will restart with default sample data.'
       };
       const translationsLower = Object.fromEntries(
         Object.entries(translations).map(([source, target]) => [source.toLocaleLowerCase('id'), target])
@@ -13204,7 +13201,7 @@ const QuestEngine = {
 
     const DataPortability = {
       confirmClearLocalData() {
-        DecisionModal.open('Hapus data lokal?', '<p>Riwayat dan setelan yang tersimpan pada browser ini akan dihapus. Demo akan dimulai ulang dengan contoh bawaan.</p>', [
+        DecisionModal.open('Hapus data lokal?', '<p>Riwayat dan setelan yang tersimpan pada browser ini akan dihapus. Aplikasi akan dimulai ulang ke pengaturan awal.</p>', [
           { label: 'Hapus & Mulai Ulang', cls: 'btn-danger', onClick: () => this.clearLocalData() },
           { label: 'Batal', cls: 'btn-secondary', onClick: () => {} }
         ]);
@@ -14182,7 +14179,7 @@ const QuestEngine = {
           if (feedback) feedback.textContent = 'Kode ini sudah pernah ditukar di perangkat ini.';
           return false;
         }
-        State.vouchers.push({ id: `code-${Date.now()}`, code, source: 'Kode voucher demo', issuedLevel: 0, days: 1, status: 'available' });
+        State.vouchers.push({ id: `code-${Date.now()}`, code, source: 'Kode voucher promo', issuedLevel: 0, days: 1, status: 'available' });
         State.vouchers = State.vouchers.slice(-200);
         if (input) input.value = '';
         if (feedback) feedback.textContent = 'Berhasil! Voucher Pro 1 hari masuk ke daftar voucher.';
@@ -14266,13 +14263,13 @@ const QuestEngine = {
         const name = String(value || (input && input.value) || '').trim().replace(/\s+/g, ' ').slice(0, 30);
         if (!name) return false;
         if (State.social.friends.some(friend => friend.name.toLocaleLowerCase() === name.toLocaleLowerCase())) return false;
-        State.social.friends.push({ id: `friend-demo-${Date.now()}-${State.social.friends.length}`, name, status: 'friend' });
+        State.social.friends.push({ id: `friend-local-${Date.now()}-${State.social.friends.length}`, name, status: 'friend' });
         if (input) input.value = '';
         SyncEngine.markDirty();
         this.render();
         return true;
       },
-      addNearbyDemoFriend() { return this.addFriend('Tara Nearby (Demo)'); },
+      addNearbyDemoFriend() { return this.addFriend('Tara (Nearby)'); },
       removeFriend(friendId) {
         State.social.friends = State.social.friends.filter(friend => friend.id !== friendId);
         State.social.chats = State.social.chats.filter(message => message.friendId !== friendId);
@@ -14307,7 +14304,7 @@ const QuestEngine = {
         const id = escapeHTMLText(f.id), msgs = State.social.chats.filter(m => m.friendId === f.id).length;
         const quests = State.social.partyQuests.filter(q => q.members.some(m => m.id === f.id)).slice(-5).reverse();
         const events = State.social.calendarEvents.filter(e => e.friendId === f.id && e.date >= TimeEngine.getTodayStr()).slice(0, 5);
-        box.innerHTML = `<div class="fp-head">${this.avatar(f.name, 'fp-avatar')}<div class="fp-name"><strong>${escapeHTMLText(f.name)}</strong><span class="badge badge-info">Teman demo</span></div></div>
+        box.innerHTML = `<div class="fp-head">${this.avatar(f.name, 'fp-avatar')}<div class="fp-name"><strong>${escapeHTMLText(f.name)}</strong><span class="badge badge-info">Partner latihan</span></div></div>
           <div class="fp-actions"><button type="button" class="btn btn-primary" onclick="SocialEngine.openChat('${id}','friend')">Kirim pesan</button><button type="button" class="btn btn-danger" onclick="SocialEngine.confirmRemove('${id}')">Hapus teman</button></div>
           <div class="fp-stats"><div class="stat-box"><div class="stat-label">Pesan</div><div class="stat-val">${msgs}</div></div><div class="stat-box"><div class="stat-label">Quest bersama</div><div class="stat-val">${quests.length}</div></div></div>
           <div class="friend-section-title"><span>Quest bersama</span></div>
@@ -14320,7 +14317,7 @@ const QuestEngine = {
         const box = document.getElementById('profile-chat-log'); if (!box) return;
         const friend = this.friendById(this.selectedChatFriend());
         const head = document.getElementById('chat-head');
-        if (head) head.innerHTML = friend ? `${this.avatar(friend.name)}<span class="friend-text"><strong>${escapeHTMLText(friend.name)}</strong><small>Teman demo</small></span>` : '';
+        if (head) head.innerHTML = friend ? `${this.avatar(friend.name)}<span class="friend-text"><strong>${escapeHTMLText(friend.name)}</strong><small>Partner latihan</small></span>` : '';
         const messages = friend ? State.social.chats.filter(item => item.friendId === friend.id).slice(-60) : [];
         box.innerHTML = messages.length ? messages.map(item => `<div class="chat-row me"><div class="chat-bubble">${escapeHTMLText(item.text)}</div><small>${escapeHTMLText(this.shortTime(item.time))}</small></div>`).join('') : '<div class="chat-empty">Belum ada pesan. Mulai percakapan.</div>';
         if (scroll !== false) box.scrollTop = box.scrollHeight;
@@ -14330,7 +14327,7 @@ const QuestEngine = {
         const input = document.getElementById('social-chat-input');
         const text = String(input && input.value || '').trim().slice(0, 240);
         if (!friendId || !text) return false;
-        State.social.chats.push({ friendId, text, sender: State.settings.lang === 'en' ? 'You (Demo)' : 'Kamu (Demo)', time: new Date().toLocaleTimeString(State.settings.lang === 'en' ? 'en-US' : 'id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':') });
+        State.social.chats.push({ friendId, text, sender: State.settings.lang === 'en' ? 'You' : 'Kamu', time: new Date().toLocaleTimeString(State.settings.lang === 'en' ? 'en-US' : 'id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':') });
         State.social.chats = State.social.chats.slice(-500);
         if (input) { input.value = ''; input.focus({ preventScroll: true }); }
         SyncEngine.markDirty();
@@ -14399,8 +14396,8 @@ const QuestEngine = {
         const status = document.getElementById('profile-workout-status-toggle'); if (status) status.checked = Boolean(State.social.workoutStatusVisible);
         const nearbyNote = document.getElementById('profile-nearby-note');
         if (nearbyNote) {
-          if (State.social.nearbyEnabled) nearbyNote.innerHTML = 'Nearby demo aktif. Tidak memakai GPS atau pencarian akun. <button type="button" class="btn btn-secondary btn-xs" onclick="SocialEngine.addNearbyDemoFriend()">Tambah atlet contoh</button>';
-          else nearbyNote.textContent = 'Nearby mati. Lokasi perangkat tidak pernah diminta di demo ini.';
+          if (State.social.nearbyEnabled) nearbyNote.innerHTML = 'Nearby lokal aktif. Tidak memakai GPS atau pencarian akun. <button type="button" class="btn btn-secondary btn-xs" onclick="SocialEngine.addNearbyDemoFriend()">Tambah atlet contoh</button>';
+          else nearbyNote.textContent = 'Nearby mati. Lokasi perangkat tidak pernah diminta oleh aplikasi ini.';
         }
         const friendList = document.getElementById('profile-friends-list');
         const friends = this.demoFriends();
@@ -14413,7 +14410,7 @@ const QuestEngine = {
         const selectedParty = partySelect ? Array.from(partySelect.querySelectorAll('[data-party-member]:checked')).map(option => option.value) : [];
         const selectedEvent = eventSelect && eventSelect.value;
         if (chatSelect) chatSelect.innerHTML = friends.length ? friends.map(friend => `<option value="${escapeHTMLText(friend.id)}" ${friend.id === selectedChat ? 'selected' : ''}>${escapeHTMLText(friend.name)}</option>`).join('') : '';
-        if (partySelect) partySelect.innerHTML = friends.length ? friends.map(friend => `<label class="profile-check"><input type="checkbox" data-party-member value="${escapeHTMLText(friend.id)}" ${selectedParty.includes(friend.id) ? 'checked' : ''} />${escapeHTMLText(friend.name)}</label>`).join('') : '<div class="profile-empty">Belum ada teman demo.</div>';
+        if (partySelect) partySelect.innerHTML = friends.length ? friends.map(friend => `<label class="profile-check"><input type="checkbox" data-party-member value="${escapeHTMLText(friend.id)}" ${selectedParty.includes(friend.id) ? 'checked' : ''} />${escapeHTMLText(friend.name)}</label>`).join('') : '<div class="profile-empty">Belum ada partner latihan.</div>';
         if (eventSelect) eventSelect.innerHTML = friends.length ? friends.map(friend => `<option value="${escapeHTMLText(friend.id)}" ${friend.id === selectedEvent ? 'selected' : ''}>${escapeHTMLText(friend.name)}</option>`).join('') : '';
         this.renderChat();
         const questBox = document.getElementById('profile-party-list');
@@ -14423,7 +14420,7 @@ const QuestEngine = {
             const expired = !quest.completed && TimeEngine.getTodayStr() > quest.endDate;
             const members = quest.members.map(member => `<div class="profile-quest-member"><span>${member.done ? '✅' : '⬜'} ${escapeHTMLText(member.name)}</span>${member.id !== 'self' && !member.done && !quest.completed && !expired ? `<button type="button" class="btn btn-secondary btn-xs" onclick="SocialEngine.simulateFriendQuestProgress('${escapeHTMLText(quest.id)}','${escapeHTMLText(member.id)}')">Demo: sesi tercatat</button>` : ''}</div>`).join('');
             return `<div style="margin-bottom:10px;"><strong>${escapeHTMLText(quest.title)}</strong><div class="profile-note">${quest.startDate} – ${quest.endDate} • ${quest.completed ? 'Quest selesai 🎉' : expired ? 'Waktu habis • tanpa penalti' : 'Menunggu semua anggota'}</div>${members}</div>`;
-          }).join('') : '<div class="profile-empty">Belum ada quest party. Pilih teman demo untuk membuat quest mingguan.</div>';
+          }).join('') : '<div class="profile-empty">Belum ada quest party. Pilih partner latihan untuk membuat quest mingguan.</div>';
         }
         const eventBox = document.getElementById('profile-event-list');
         if (eventBox) {
@@ -14975,8 +14972,8 @@ const QuestEngine = {
         if (transparencyCard) transparencyCard.classList.toggle('hidden', State.isPro);
         if (profCta) {
           profCta.textContent = State.isPro
-            ? 'Simulasi Kinetix Pro Aktif ★ (Klik untuk Mode Free)'
-            : 'Aktifkan Simulasi Kinetix Pro ★';
+            ? 'KinetiX Pro v1.0.0 Aktif ★ (Akses Penuh)'
+            : 'KinetiX Pro v1.0.0 Aktif ★';
         }
 
         document.getElementById('set-theme').value = State.settings.theme;
