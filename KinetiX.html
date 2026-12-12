@@ -3441,7 +3441,6 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
 
       <!-- TAB 4: BIOMETRIK LENGKAP, PROYEKSI PRO & RIWAYAT EVALUASI -->
       <section id="view-biometric" class="tab-view hidden">
-        <div class="card-sub" role="note" style="padding:0 4px;">Aplikasi ini bukan perangkat medis dan tidak mendiagnosis, merawat, menyembuhkan, atau mencegah kondisi medis. Konsultasikan target latihan dan komposisi tubuh dengan tenaga kesehatan bila perlu.</div>
         <!-- Notifikasi Pembaruan Biometrik >= 30 Hari -->
         <div id="bio-30d-alert" class="hidden" style="background:var(--warning-soft); border:1px solid var(--warning); border-radius:14px; padding:11px 13px; font-size:12px;"></div>
 
@@ -3615,6 +3614,7 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
 
           <div id="biometric-history-list" class="history-scroll-box"></div>
         </div>
+              <div class="card-sub" role="note" style="padding:6px 4px 2px; font-size:11px; opacity:0.82;">ℹ️ Aplikasi ini bukan perangkat medis dan tidak mendiagnosis, merawat, menyembuhkan, atau mencegah kondisi medis.</div>
       </section>
 
       <!-- TAB 5: PROFIL, PENGATURAN APLIKASI & PERBANDINGAN FREE VS PRO -->
@@ -3927,6 +3927,9 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
               </label>
             </div>
             <button type="button" class="btn btn-danger btn-full" onclick="DataPortability.confirmClearLocalData()">Hapus data lokal</button>
+            <button type="button" class="btn btn-secondary btn-full" onclick="PrivacyPolicyModal.open()">
+              🛡️ Kebijakan Privasi &amp; Penafian Medis
+            </button>
           </div>
         </div>
 
@@ -11401,7 +11404,7 @@ const QuestEngine = {
         'Rekap Harian Makanan & Screening Nutrisi': 'Daily Food Summary & Nutrition Review',
         'Ketuk log untuk melihat makanan dan makro.': 'Tap a log to view foods and macros.',
         '+ Log Tanggal Lain': '+ Log Another Date',
-        'Aplikasi ini bukan perangkat medis dan tidak mendiagnosis, merawat, menyembuhkan, atau mencegah kondisi medis. Konsultasikan target latihan dan komposisi tubuh dengan tenaga kesehatan bila perlu.': 'This demo is not a medical device and does not diagnose, treat, cure, or prevent medical conditions. Consult a healthcare professional about training and body composition goals if needed.',
+        'ℹ️ Aplikasi ini bukan perangkat medis dan tidak mendiagnosis, merawat, menyembuhkan, atau mencegah kondisi medis.': 'ℹ️ This app is not a medical device and does not diagnose, treat, cure, or prevent any medical condition.',
         'Profil Fisiologis & Tujuan': 'Physiological Profile & Goals',
         'Usia dihitung dari tanggal lahir (dikunci di Biometrik)': 'Age is calculated from date of birth (set in Biometrics)',
         'Uji Notif 30 Hari': 'Test 30-Day Reminder',
@@ -11764,6 +11767,7 @@ const QuestEngine = {
         'Nutrisi & Menu:': 'Nutrition & Menu:',
         'Keamanan Histori:': 'History Safety:',
         'tetap tersimpan aman': 'remain safely stored',
+        '🛡️ Kebijakan Privasi & Penafian Medis': '🛡️ Privacy Policy & Medical Disclaimer',
         'Target Beban Sesi Berikutnya:': 'Next Session Target Loads:',
         '(Pertahankan)': '(Maintain)',
         'Pertahankan': 'Maintain',
@@ -17387,7 +17391,38 @@ tesseract.js-core
   setTimeout(syncBottomOffsets, 400);
 })();
 
-</script>
+
+    /* === PRIVACY_POLICY_MODAL_V1 === */
+    const PrivacyPolicyModal = {
+      open() {
+        const isEn = State?.settings?.lang === 'en';
+        const title = isEn ? '🛡️ Privacy Policy & Medical Disclaimer' : '🛡️ Kebijakan Privasi & Penafian Medis';
+        const body = isEn
+          ? `<div style="display:flex; flex-direction:column; gap:10px; max-height:60vh; overflow-y:auto; font-size:12.5px; line-height:1.55; padding-right:4px;">
+              <div style="padding:10px 12px; border-radius:10px; background:var(--warning-soft); border:1px solid var(--warning);">
+                <strong>Medical Disclaimer:</strong> KinetiX is a fitness, nutrition, and body-composition tracking app. It is <strong>not a medical device</strong> and does not diagnose, treat, cure, or prevent any medical condition. Consult a qualified healthcare professional before starting any new workout or nutrition plan.
+              </div>
+              <div><strong>1. Local-First Storage:</strong> All profile metrics, workout logs, nutrition records, and settings are stored locally on your device. KinetiX does not require an account and never uploads your personal health records to external servers.</div>
+              <div><strong>2. Camera &amp; File Access (Optional):</strong> Used strictly when you scan or import smart-scale reports (photos or PDFs) via on-device OCR. All processing runs locally on your phone.</div>
+              <div><strong>3. Notifications &amp; Rest Timer:</strong> Used to keep your active rest timer and workout reminders running reliably during training sessions.</div>
+              <div><strong>4. Full Data Control:</strong> We never sell or share your data. You can export a JSON backup or erase all local records anytime from <em>Profile &rarr; Export &amp; Reports</em>.</div>
+            </div>`
+          : `<div style="display:flex; flex-direction:column; gap:10px; max-height:60vh; overflow-y:auto; font-size:12.5px; line-height:1.55; padding-right:4px;">
+              <div style="padding:10px 12px; border-radius:10px; background:var(--warning-soft); border:1px solid var(--warning);">
+                <strong>Penafian Medis:</strong> KinetiX adalah aplikasi pencatat latihan kebugaran, nutrisi, dan komposisi tubuh. Aplikasi ini <strong>bukan perangkat medis</strong> dan tidak mendiagnosis, merawat, menyembuhkan, atau mencegah kondisi medis apa pun. Konsultasikan target latihan dan nutrisi dengan tenaga kesehatan bila diperlukan.
+              </div>
+              <div><strong>1. Penyimpanan Lokal (Local-First):</strong> Seluruh data profil, riwayat latihan, catatan nutrisi, dan pengaturan disimpan secara lokal di perangkat Anda. KinetiX tidak mewajibkan akun dan tidak mengunggah data pribadi ke server luar.</div>
+              <div><strong>2. Izin Kamera &amp; Berkas (Opsional):</strong> Hanya digunakan saat Anda memindai atau mengimpor hasil timbangan pintar (foto atau PDF) menggunakan OCR langsung di perangkat.</div>
+              <div><strong>3. Notifikasi &amp; Timer Istirahat:</strong> Digunakan untuk menjaga timer istirahat aktif dan pengingat latihan berjalan akurat selama sesi latihan.</div>
+              <div><strong>4. Kendali Penuh atas Data:</strong> Kami tidak pernah menjual atau membagikan data Anda. Anda dapat mengekspor cadangan JSON atau menghapus seluruh data lokal kapan saja melalui menu <em>Profile &rarr; Laporan Evaluasi &amp; Ekspor Data</em>.</div>
+            </div>`;
+        DecisionModal.open(title, body, [
+          { label: isEn ? 'Close' : 'Tutup', cls: 'btn-primary', onClick: () => {} }
+        ]);
+      }
+    };
+
+  </script>
 
   </body>
 </html>
