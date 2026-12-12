@@ -3926,6 +3926,7 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
                 <input type="file" accept=".json" style="display:none;" onchange="DataPortability.importJson(event)" />
               </label>
             </div>
+            <div id="profile-last-backup-note" class="profile-note" style="font-size:11px; margin-top:-2px;"></div>
             <button type="button" class="btn btn-danger btn-full" onclick="DataPortability.confirmClearLocalData()">Hapus data lokal</button>
             <button type="button" class="btn btn-secondary btn-full" onclick="PrivacyPolicyModal.open()">
               🛡️ Kebijakan Privasi &amp; Penafian Medis
@@ -8725,6 +8726,23 @@ const QuestEngine = {
         };
       },
 
+      copyPreviousSet(exIdx, setIdx) {
+        if (!this.activeSession || this.activeSession.readOnly) return;
+        const exItem = this.activeSession.exercises?.[exIdx];
+        const prevSt = exItem?.sets?.[setIdx - 1];
+        const currSt = exItem?.sets?.[setIdx];
+        if (!prevSt || !currSt || currSt.done) return;
+        currSt.w = Number(prevSt.w) || 0;
+        currSt.r = Number(prevSt.r) || 0;
+        currSt.rir = Number.isFinite(Number(prevSt.rir)) ? Number(prevSt.rir) : 2;
+        currSt.entered = {
+          w: currSt.w > 0 || Boolean(prevSt.entered?.w),
+          r: currSt.r > 0 || Boolean(prevSt.entered?.r),
+          rir: Boolean(prevSt.entered?.rir) || Number.isFinite(Number(prevSt.rir))
+        };
+        SyncEngine.markDirty();
+        this.renderSession();
+      },
       toggleSet(exIdx, setIdx) {
         if (!this.activeSession || this.activeSession.readOnly) return;
         if (TimerEngine.isRunning) return;
@@ -9125,6 +9143,20 @@ const QuestEngine = {
                 <button type="button" class="check-btn ${st.done ? 'checked' : ''}" aria-label="${st.done ? `Batalkan selesai Set ${setIdx + 1}` : `Tandai Set ${setIdx + 1} selesai`}" aria-pressed="${Boolean(st.done)}" ${isLocked || s.readOnly ? 'disabled' : ''}
                   onclick="WorkoutEngine.toggleSet(${exIdx}, ${setIdx})">${btnSymbol}</button>
               </div>`;
+
+            if (setIdx > 0 && !s.readOnly && !st.done && !isLocked) {
+              const prevSt = exItem.sets[setIdx - 1];
+              if (prevSt && prevSt.done && (Number(prevSt.w) > 0 || Number(prevSt.r) > 0)) {
+                const isEnSet = State?.settings?.lang === 'en';
+                const prevDispW = UnitHelper.toDisplay(prevSt.w);
+                const copyLabel = isEnSet
+                  ? `📋 Copy Set ${setIdx} (${prevDispW} ${State.settings.unit} × ${prevSt.r} reps @ RIR ${prevSt.rir ?? gp.targetRir})`
+                  : `📋 Salin Set ${setIdx} (${prevDispW} ${State.settings.unit} × ${prevSt.r} rep @ RIR ${prevSt.rir ?? gp.targetRir})`;
+                setsHtml += `
+                  <button type="button" class="btn btn-secondary btn-xs" style="width:100%; margin:2px 0 6px; font-size:11px; justify-content:center;"
+                    onclick="WorkoutEngine.copyPreviousSet(${exIdx}, ${setIdx})">${copyLabel}</button>`;
+              }
+            }
 
             const nextSet = exItem.sets[setIdx + 1];
             if (st.done && nextSet && !nextSet.done) {
@@ -10260,7 +10292,37 @@ const QuestEngine = {
         this.toggleEditor(false);
         this.open(this.exercise);
       },
+      renderOfflineGuide(exMeta) {
+        const status = document.getElementById('guide-video-status');
+        if (!status) return;
+        const isEn = State?.settings?.lang === 'en';
+        const ex = exMeta || this.exercise || {};
+        const muscle = escapeHTMLText(ex.muscle || (isEn ? 'Target Muscle' : 'Otot Target'));
+        const equip = escapeHTMLText(ex.equipment || (isEn ? 'Standard Equipment' : 'Alat Standar'));
+        const pattern = escapeHTMLText(ex.pattern || (isEn ? 'Controlled Compound/Isolation' : 'Gerakan Terkontrol'));
+        const customCue = ex.cues || ex.instructions || ex.desc || '';
+        const cueHtml = customCue
+          ? `<li>${escapeHTMLText(String(customCue))}</li>`
+          : (isEn
+              ? `<li><strong>Setup:</strong> Brace your core, align joints naturally, and stabilize your stance/grip before initiating the lift.</li>
+                 <li><strong>Execution:</strong> Drive smoothly through the target muscle (${muscle}) without using momentum.</li>
+                 <li><strong>Tempo &amp; Breathing:</strong> Lower the weight under control for 2–3 seconds, exhale on exertion, and stop at your target RIR.</li>`
+              : `<li><strong>Posisi Awal:</strong> Kunci core (bracing), sejajarkan sendi secara alami, dan pastikan tumpuan/genggaman stabil sebelum mengangkat.</li>
+                 <li><strong>Eksekusi:</strong> Dorong atau tarik secara halus menggunakan otot utama (${muscle}) tanpa mengayunkan beban.</li>
+                 <li><strong>Tempo &amp; Napas:</strong> Turunkan beban terkontrol 2–3 detik, buang napas saat fase dorong/tarik, dan berhenti sesuai target RIR.</li>`);
+        status.innerHTML = `<div style="padding:10px 12px; border-radius:10px; background:var(--bg-surface-2); border:1px solid var(--border-subtle); text-align:left; font-size:12px; line-height:1.5;">
+          <div style="font-weight:700; margin-bottom:4px;">📴 ${isEn ? 'Offline Technique Guide (No Internet Connection)' : 'Panduan Teknik Offline (Tanpa Koneksi Internet)'}</div>
+          <div style="font-size:11px; color:var(--text-secondary); margin-bottom:6px;">${muscle} • ${pattern} • ${equip}</div>
+          <ul style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:4px;">${cueHtml}</ul>
+        </div>`;
+        status.classList.remove('hidden');
+      },
       openTutorial(event) {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          if (event) event.preventDefault();
+          this.renderOfflineGuide(this.exercise);
+          return false;
+        }
         const capacitor = window.Capacitor;
         if (capacitor?.getPlatform?.() !== 'android') return true;
         const videoId = this.extractYouTubeId(event.currentTarget.href);
@@ -10270,7 +10332,7 @@ const QuestEngine = {
         event.preventDefault();
         player.open({ videoId }).catch(error => {
           const status = document.getElementById('guide-video-status');
-          status.textContent = 'Video gagal dibuka dalam aplikasi: ' + (error?.message || 'kesalahan tidak diketahui.');
+          status.textContent = (State?.settings?.lang === 'en' ? 'Unable to open in-app video: ' : 'Video gagal dibuka dalam aplikasi: ') + (error?.message || (State?.settings?.lang === 'en' ? 'unknown error.' : 'kesalahan tidak diketahui.'));
           status.classList.remove('hidden');
         });
         return false;
@@ -13240,9 +13302,27 @@ const QuestEngine = {
         saveOrShareAndroidFile(blob, `Kinetix_Report_${TimeEngine.getTodayStr()}.txt`, 'Laporan Evaluasi KinetiX');
       },
 
-      exportJson() {
-        const blob = new Blob([JSON.stringify(State)], { type: 'application/json' });
-        saveOrShareAndroidFile(blob, `Kinetix_Backup_${TimeEngine.getTodayStr()}.json`, 'Cadangan Data KinetiX');
+      updateBackupStatusNote() {
+        const el = document.getElementById('profile-last-backup-note');
+        if (!el) return;
+        const isEn = State?.settings?.lang === 'en';
+        const last = State?.settings?.lastBackupAt;
+        el.textContent = last
+          ? (isEn ? `Last JSON backup: ${last}` : `Cadangan JSON terakhir: ${last}`)
+          : (isEn ? 'Tip: Export a JSON backup periodically so your workout history stays safe if you switch devices.' : 'Saran: Ekspor cadangan JSON secara berkala agar riwayat latihan aman saat berganti perangkat.');
+      },
+      async exportJson() {
+        const isEn = State?.settings?.lang === 'en';
+        const nowStamp = new Date().toISOString().replace('T', ' ').slice(0, 16);
+        State.settings.lastBackupAt = nowStamp;
+        SyncEngine.markDirty();
+        this.updateBackupStatusNote();
+        const blob = new Blob([JSON.stringify(State, null, 2)], { type: 'application/json' });
+        await saveOrShareAndroidFile(
+          blob,
+          `Kinetix_Backup_${TimeEngine.getTodayStr()}.json`,
+          isEn ? 'KinetiX Data Backup' : 'Cadangan Data KinetiX'
+        );
       },
 
       importJson(event) {
@@ -17421,6 +17501,38 @@ tesseract.js-core
         ]);
       }
     };
+
+  
+    /* === FASE2_HOOKS_V1 === */
+    window.addEventListener('load', function () {
+      if (typeof DataPortability !== 'undefined' && typeof DataPortability.updateBackupStatusNote === 'function') {
+        DataPortability.updateBackupStatusNote();
+      }
+      if (typeof App !== 'undefined' && typeof App.renderAll === 'function' && !App.renderAll.__kxFase2Hooked) {
+        const origRender = App.renderAll.bind(App);
+        App.renderAll = function () {
+          const r = origRender.apply(this, arguments);
+          if (typeof DataPortability !== 'undefined' && typeof DataPortability.updateBackupStatusNote === 'function') {
+            DataPortability.updateBackupStatusNote();
+          }
+          return r;
+        };
+        App.renderAll.__kxFase2Hooked = true;
+      }
+      if (typeof TutorialVideoEngine !== 'undefined' && typeof TutorialVideoEngine.open === 'function' && !TutorialVideoEngine.open.__kxOfflineHooked) {
+        const origOpenGuide = TutorialVideoEngine.open.bind(TutorialVideoEngine);
+        TutorialVideoEngine.open = function (exMeta) {
+          const res = origOpenGuide.apply(this, arguments);
+          if (typeof navigator !== 'undefined' && navigator.onLine === false && typeof this.renderOfflineGuide === 'function') {
+            const fb = document.getElementById('guide-youtube-fallback');
+            if (fb) fb.classList.add('hidden');
+            this.renderOfflineGuide(exMeta);
+          }
+          return res;
+        };
+        TutorialVideoEngine.open.__kxOfflineHooked = true;
+      }
+    });
 
   </script>
 
