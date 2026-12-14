@@ -59,6 +59,51 @@ public class KinetixDisk extends Plugin {
         Intent intent=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,text);
         getActivity().startActivity(Intent.createChooser(intent,"Bagikan pencapaian"));call.resolve();
     }
+
+    @PluginMethod public void shareImage(PluginCall call) {
+        String name = call.getString("name", "Kinetix_Card.png");
+        String data = call.getString("data", "");
+        String text = call.getString("text", "");
+        if (!name.matches("[A-Za-z0-9_-]{1,100}\\.png") || data.isEmpty() || data.length() > MAX) {
+            call.reject("Gambar tidak valid.");
+            return;
+        }
+        try {
+            File shareDir = new File(getContext().getCacheDir(), "share");
+            if (!shareDir.exists()) shareDir.mkdirs();
+            File[] oldFiles = shareDir.listFiles();
+            if (oldFiles != null) {
+                for (File old : oldFiles) {
+                    if (old.isFile() && System.currentTimeMillis() - old.lastModified() > 3600_000L) old.delete();
+                }
+            }
+            File outFile = new File(shareDir, name);
+            try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                fos.write(Base64.decode(data, Base64.DEFAULT));
+            }
+            call.getData().remove("data");
+            Uri contentUri = androidx.core.content.FileProvider.getUriForFile(
+                getContext(),
+                getContext().getPackageName() + ".fileprovider",
+                outFile
+            );
+            Intent shareIntent = new Intent(Intent.ACTION_SEND);
+            shareIntent.setType("image/png");
+            shareIntent.putExtra(Intent.EXTRA_STREAM, contentUri);
+            if (!text.isEmpty() && text.length() <= 2048) {
+                shareIntent.putExtra(Intent.EXTRA_TEXT, text);
+            }
+            shareIntent.setClipData(android.content.ClipData.newRawUri("KinetiX Share Card", contentUri));
+            shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Intent chooser = Intent.createChooser(shareIntent, "Bagikan pencapaian ke...");
+            chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            getActivity().startActivity(chooser);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("Gagal membuka menu bagikan.");
+        }
+    }
+
     @PluginMethod public void export(PluginCall call) {
         String name=call.getString("name",""), data=call.getString("data","");
         if (!name.matches("[A-Za-z0-9_-]{1,100}\\.(json|png|txt)") || data.length()>MAX) {call.reject("File tidak valid.");return;}

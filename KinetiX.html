@@ -1389,7 +1389,69 @@ body.kx-free-tier .ai-fab {
   white-space: nowrap !important;
   min-width: 0 !important;
 }
-</style>
+
+/* === KINETIX_SVG_AND_STRAVA_SHARE_V1 === */
+.kx-svg-icon {
+  width: 1.12em;
+  height: 1.12em;
+  display: inline-block;
+  vertical-align: -0.18em;
+  flex-shrink: 0;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nav-btn .nav-icon .kx-svg-icon {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+}
+.kx-share-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.kx-share-chip {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: all .15s ease;
+}
+.kx-share-chip.active {
+  background: var(--accent);
+  color: #0B0D10;
+  border-color: var(--accent);
+}
+#share-modal .modal-sheet {
+  max-height: 92vh;
+  overflow-y: auto;
+}
+#share-card-canvas {
+  width: auto !important;
+  max-width: 100% !important;
+  max-height: 50vh !important;
+  height: auto !important;
+  margin: 0 auto;
+  border-radius: 12px;
+  display: block;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+}
+
+  </style>
 <style id="classic-amp-theme" media="not all">
 /* Classic Amp surfaces, type and controls. Screen colours stay constant across metal finishes. */
 html:root,html:root[data-theme=light] {
@@ -2989,6 +3051,8 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
 </style>
 </head>
 <body>
+  <svg id="kx-svg-sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none"><defs><symbol id="ico-kx-brand" viewBox="0 0 24 24"><path d="M5 4v16M5 12l7-8M9.5 11.5L17 20M13 8h6M16.5 5.5L19.5 8l-3 2.5"/></symbol><symbol id="ico-kx-nav-schedule" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 9h18M8 13h3v3H8zM14 13h2M14 16h2"/></symbol><symbol id="ico-kx-nav-workout" viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 9v6M20.5 9v6M6.5 12h11"/></symbol><symbol id="ico-kx-nav-nutrition" viewBox="0 0 24 24"><path d="M4 12h16a8 8 0 0 1-16 0z"/><path d="M8 12c0-3 2-5 4-7 2 2 4 4 4 7M12 5v7"/></symbol><symbol id="ico-kx-nav-biometric" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/><circle cx="19" cy="6" r="1.5"/></symbol><symbol id="ico-kx-nav-profile" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><circle cx="12" cy="10" r="2.5"/><path d="M8.2 16.2a4.5 4.5 0 0 1 7.6 0"/></symbol><symbol id="ico-kx-share" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></symbol><symbol id="ico-kx-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 18h14"/></symbol><symbol id="ico-kx-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a1 1 0 0 0-1 1v1a3 3 0 0 0 3 3h1M16 6h3a1 1 0 0 1 1 1v1a3 3 0 0 1-3 3h-1"/><path d="M12 13v4M8.5 20h7"/></symbol><symbol id="ico-kx-fire" viewBox="0 0 24 24"><path d="M12.5 3c.5 3.5-2 5.2-2 8 0 1.4 1 2.5 2.3 2.5 1.5 0 2.5-1.3 2.2-3 2.3 1.7 3.5 4.1 3 6.8-.5 2.5-2.8 4.2-6 4.2-3.6 0-6-2.4-6-6 0-3.4 2.3-6.6 6.5-12.5z"/></symbol><symbol id="ico-kx-bolt" viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 9-12h-6l0-8z"/></symbol><symbol id="ico-kx-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="ico-kx-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9.5 2.5h5M12 2.5v2.5M18 6l1.5-1.5"/></symbol><symbol id="ico-kx-warning" viewBox="0 0 24 24"><path d="M12 3L2.5 19.5h19L12 3z"/><path d="M12 9.5v4.5M12 17h.01"/></symbol><symbol id="ico-kx-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M9.5 12l2 2 3.5-3.5"/></symbol><symbol id="ico-kx-crown" viewBox="0 0 24 24"><path d="M3 17l2-10 4.5 4L12 5l2.5 6L19 7l2 10H3z"/><path d="M4 20h16"/></symbol><symbol id="ico-kx-star" viewBox="0 0 24 24"><path d="M12 3l2.6 5.4 6 .9-4.3 4.2 1 6-5.3-2.8-5.3 2.8 1-6-4.3-4.2 6-.9L12 3z"/></symbol><symbol id="ico-kx-chart" viewBox="0 0 24 24"><path d="M4 20h16M6 16v-5M10.5 16V8M15 16v-7M19.5 16V5"/></symbol><symbol id="ico-kx-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol><symbol id="ico-kx-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-8.5-9.2C2.4 7.3 4.8 4.5 8 4.5c1.8 0 3.3.9 4 2.2.7-1.3 2.2-2.2 4-2.2 3.2 0 5.6 2.8 4.5 6.3C19 15.6 12 20 12 20z"/></symbol><symbol id="ico-kx-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/></symbol><symbol id="ico-kx-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol><symbol id="ico-kx-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M18.5 3.5v3M17 5h3"/></symbol><symbol id="ico-kx-story" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 5.5h3M11.5 18.5h1"/></symbol></defs></svg>
+
 
   <!-- BAR SIMULASI INTERAKTIF FREE VS PRO -->
   
@@ -3278,8 +3342,15 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
             </div>
 
             <div id="wo-locked-banner" class="hidden" style="background:var(--success-soft); border:1px solid var(--success); border-radius:12px; padding:10px 12px; font-size:12px;">
-              <strong>&#10003; Log latihan tersimpan.</strong> Ketuk <strong>Edit Hasil</strong> pada gerakan untuk mengoreksi set.
-              <div id="wo-completed-duration" class="profile-note" style="margin-top:5px;"></div>
+              <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
+                <div>
+                  <strong><svg class="kx-svg-icon"><use href="#ico-kx-check"></use></svg> Log latihan tersimpan.</strong> Ketuk <strong>Edit Hasil</strong> pada gerakan untuk mengoreksi set.
+                  <div id="wo-completed-duration" class="profile-note" style="margin-top:5px;"></div>
+                </div>
+                <button type="button" class="btn btn-primary btn-xs" style="flex-shrink:0; white-space:nowrap;" onclick="ShareCardModal.openWorkout()">
+                  <svg class="kx-svg-icon"><use href="#ico-kx-share"></use></svg> Share Sesi
+                </button>
+              </div>
             </div>
 
             <div class="timer-banner" id="rest-timer-box">
@@ -3973,16 +4044,16 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
         <span class="nav-icon">🏠</span><span>Beranda</span>
       </button>
       <button type="button" class="nav-btn" data-tab="workout" onclick="App.switchTab('workout')">
-        <span class="nav-icon">🏋️</span><span>Latihan</span>
+        <span class="nav-icon"><svg class="kx-svg-icon"><use href="#ico-kx-nav-workout"></use></svg></span><span>Latihan</span>
       </button>
       <button type="button" class="nav-btn" data-tab="nutrition" onclick="App.switchTab('nutrition')">
-        <span class="nav-icon">🥗</span><span>Nutrisi</span>
+        <span class="nav-icon"><svg class="kx-svg-icon"><use href="#ico-kx-nav-nutrition"></use></svg></span><span>Nutrisi</span>
       </button>
       <button type="button" class="nav-btn" data-tab="biometric" onclick="App.switchTab('biometric')">
-        <span class="nav-icon">📈</span><span>Biometrik</span>
+        <span class="nav-icon"><svg class="kx-svg-icon"><use href="#ico-kx-nav-biometric"></use></svg></span><span>Biometrik</span>
       </button>
       <button type="button" class="nav-btn" data-tab="profile" onclick="App.switchTab('profile')">
-        <span class="nav-icon">👤</span><span>Profil</span>
+        <span class="nav-icon"><svg class="kx-svg-icon"><use href="#ico-kx-nav-profile"></use></svg></span><span>Profil</span>
       </button>
     </nav>
   </div>
@@ -4150,21 +4221,50 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
        ======================================================================= -->
   <div id="share-modal" class="modal-backdrop" onclick="if(event.target===this) ShareCardModal.close()">
     <div class="modal-sheet">
-      <div class="card-header">
+      <div class="card-header" style="margin-bottom:8px;">
         <div>
-          <span class="badge badge-accent">★ KINETIX PRO • ACHIEVEMENT CARD</span>
-          <h3 style="font-size:16px; margin-top:4px;">Kartu Pencapaian HD</h3>
+          <span class="badge badge-accent" id="share-modal-badge"><svg class="kx-svg-icon"><use href="#ico-kx-bolt"></use></svg> KINETIX • SOCIAL SHARE CARD</span>
+          <h3 style="font-size:16px; margin-top:4px;" id="share-modal-title">Kartu Pencapaian Sosmed</h3>
         </div>
         <button type="button" class="btn btn-secondary btn-xs" onclick="ShareCardModal.close()">Tutup ✕</button>
       </div>
-      <div style="background:var(--bg-canvas); border:1px solid var(--border-subtle); border-radius:14px; padding:10px; margin-bottom:12px;">
-        <canvas id="share-card-canvas" width="540" height="540" style="width:100%; height:auto; border-radius:10px; display:block;"></canvas>
+
+      <div class="kx-share-chip-row" id="share-mode-row">
+        <button type="button" class="kx-share-chip active" data-share-mode="workout" onclick="ShareCardModal.setMode('workout')">
+          <svg class="kx-svg-icon"><use href="#ico-kx-nav-workout"></use></svg> Sesi Latihan
+        </button>
+        <button type="button" class="kx-share-chip" data-share-mode="profile" onclick="ShareCardModal.setMode('profile')">
+          <svg class="kx-svg-icon"><use href="#ico-kx-trophy"></use></svg> Profil Pro
+        </button>
       </div>
-      <button type="button" class="btn btn-primary btn-full" onclick="ShareCardModal.downloadPng()">⬇️ Unduh Gambar PNG HD</button>
+
+      <div class="kx-share-chip-row">
+        <button type="button" class="kx-share-chip active" data-share-ratio="story" onclick="ShareCardModal.setRatio('story')">
+          <svg class="kx-svg-icon"><use href="#ico-kx-story"></use></svg> Story 9:16
+        </button>
+        <button type="button" class="kx-share-chip" data-share-ratio="feed" onclick="ShareCardModal.setRatio('feed')">
+          <svg class="kx-svg-icon"><use href="#ico-kx-target"></use></svg> Feed 1:1
+        </button>
+        <button type="button" class="kx-share-chip active" data-share-theme="volt" onclick="ShareCardModal.setTheme('volt')">Volt</button>
+        <button type="button" class="kx-share-chip" data-share-theme="mono" onclick="ShareCardModal.setTheme('mono')">Mono</button>
+        <button type="button" class="kx-share-chip" data-share-theme="cyber" onclick="ShareCardModal.setTheme('cyber')">Cyber</button>
+      </div>
+
+      <div style="background:var(--bg-canvas); border:1px solid var(--border-subtle); border-radius:14px; padding:10px; margin-bottom:12px; text-align:center;">
+        <canvas id="share-card-canvas" width="1080" height="1920"></canvas>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button type="button" class="btn btn-primary" onclick="ShareCardModal.shareSocial()">
+          <svg class="kx-svg-icon"><use href="#ico-kx-share"></use></svg> Bagikan ke Sosmed
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="ShareCardModal.downloadPng()">
+          <svg class="kx-svg-icon"><use href="#ico-kx-download"></use></svg> Simpan PNG HD
+        </button>
+      </div>
     </div>
   </div>
-
-  <script>
+<script>
     /* =========================================================================
        #MODULE: SCIENCE_CONSTANTS_AND_CATALOGS
        ========================================================================= */
@@ -9365,7 +9465,8 @@ const QuestEngine = {
         document.documentElement.style.setProperty('--topbar-height', h + 'px');
       };
       window.addEventListener('resize', update);
-      document.addEventListener('DOMContentLoaded', () => {
+      document.addEventListener('DOMContentLoaded', () => { try { SvgIconEngine.init(); } catch (_) {} });
+    document.addEventListener('DOMContentLoaded', () => {
         update();
         const tb = document.querySelector('.topbar');
         if (tb && !tb._roAttached && typeof ResizeObserver !== 'undefined') {
@@ -10737,74 +10838,748 @@ const QuestEngine = {
       }
     };
 
+    
+    /* =========================================================================
+       #MODULE: CUSTOM_GEOMETRIC_SVG_ICON_ENGINE
+       ========================================================================= */
+    const SvgIconEngine = {
+      MAP: {
+        '🏆': 'kx-trophy',
+        '🔥': 'kx-fire',
+        '⚡': 'kx-bolt',
+        '⏱️': 'kx-timer',
+        '⏱': 'kx-timer',
+        '⚠️': 'kx-warning',
+        '⚠': 'kx-warning',
+        '🛡️': 'kx-shield',
+        '🛡': 'kx-shield',
+        '👑': 'kx-crown',
+        '📊': 'kx-chart',
+        '🎯': 'kx-target',
+        '😴': 'kx-moon',
+        '🛌': 'kx-moon',
+        '🔒': 'kx-lock',
+        '✨': 'kx-sparkle',
+        '🏋️': 'kx-nav-workout',
+        '🏋': 'kx-nav-workout',
+        '🥗': 'kx-nav-nutrition',
+        '📅': 'kx-nav-schedule',
+        '🗓️': 'kx-nav-schedule',
+        '🗓': 'kx-nav-schedule'
+      },
+      svgMarkup(iconId) {
+        return `<svg class="kx-svg-icon" aria-hidden="true"><use href="#ico-${iconId}"></use></svg>`;
+      },
+      upgradeElement(rootEl = document.body) {
+        if (!rootEl) return;
+        const targets = rootEl.querySelectorAll('.card-title, .badge, .btn, .nav-icon, h2, h3, h4, .profile-stat small, .summary-chip');
+        const keys = Object.keys(this.MAP);
+        targets.forEach(el => {
+          if (el.dataset.kxSvgDone === '1' || el.querySelector('.kx-svg-icon')) return;
+          const firstNode = el.firstChild;
+          if (!firstNode || firstNode.nodeType !== Node.TEXT_NODE) return;
+          const txt = firstNode.nodeValue || '';
+          const trimmed = txt.trimStart();
+          for (const emoji of keys) {
+            if (trimmed.startsWith(emoji)) {
+              const rest = trimmed.slice(emoji.length);
+              firstNode.nodeValue = rest;
+              el.insertAdjacentHTML('afterbegin', this.svgMarkup(this.MAP[emoji]));
+              el.dataset.kxSvgDone = '1';
+              break;
+            }
+          }
+        });
+      },
+      init() {
+        this.upgradeElement(document.body);
+        if (this._obs) return;
+        let scheduled = false;
+        this._obs = new MutationObserver(() => {
+          if (scheduled) return;
+          scheduled = true;
+          requestAnimationFrame(() => {
+            scheduled = false;
+            this.upgradeElement(document.body);
+          });
+        });
+        this._obs.observe(document.body, { childList: true, subtree: true });
+      }
+    };
+
     const ShareCardModal = {
-      open() {
-        if (!State.isPro) {
+      mode: 'profile', // 'workout' | 'profile'
+      ratio: 'story',  // 'story' (1080x1920) | 'feed' (1080x1080)
+      theme: 'volt',   // 'volt' | 'mono' | 'cyber'
+      targetDateStr: null,
+      _avatarCache: { src: '', img: null },
+
+      getLatestCompletedSession() {
+        const displayed = typeof WorkoutEngine !== 'undefined' ? WorkoutEngine.displayedSession : null;
+        if (displayed && displayed.readOnly && Array.isArray(displayed.exercises)) return displayed;
+        if (this.targetDateStr && State.schedule?.completedDates?.[this.targetDateStr]) {
+          return State.schedule.completedDates[this.targetDateStr];
+        }
+        const dates = Object.keys(State.schedule?.completedDates || {}).sort();
+        if (!dates.length) return null;
+        return State.schedule.completedDates[dates[dates.length - 1]];
+      },
+
+      open(initialMode = 'profile') {
+        const latestSession = this.getLatestCompletedSession();
+        if (initialMode === 'profile' && !State.isPro) {
           DecisionModal.open(
-            '★ Fitur Khusus Kinetix Pro',
-            '<p>Pembuatan Kartu Pencapaian HD (PNG) untuk dibagikan ke media sosial tersedia pada paket <strong>Kinetix Pro</strong>. Aktifkan simulasi Pro sekarang untuk mencobanya.</p>',
+            '★ Fitur Khusus KinetiX Pro',
+            '<p>Kartu Profil Atlet HD khusus <strong>KinetiX Pro</strong>. Kamu tetap bisa membagikan kartu ringkasan setelah menyelesaikan sesi latihan, atau aktifkan Pro untuk membuka Kartu Profil Lengkap.</p>',
             [
-              { label: 'KinetiX Pro v1.0.0 Aktif ★', cls: 'btn-primary', onClick: () => { App.switchTab('profile'); } },
+              ...(latestSession ? [{ label: 'Bagikan Sesi Terakhir', cls: 'btn-primary', onClick: () => { this.openWorkout(latestSession.dateStr); } }] : []),
+              { label: 'Lihat KinetiX Pro ★', cls: latestSession ? 'btn-secondary' : 'btn-primary', onClick: () => { App.switchTab('profile'); } },
               { label: 'Tutup', cls: 'btn-secondary', onClick: () => {} }
             ]
           );
           return;
         }
+        this.mode = (initialMode === 'workout' && latestSession) ? 'workout' : 'profile';
+        if (latestSession) this.targetDateStr = latestSession.dateStr;
+        this.syncControls();
         document.getElementById('share-modal').classList.add('open');
         this.renderCard();
       },
+
+      openWorkout(dateStr = null) {
+        const displayed = typeof WorkoutEngine !== 'undefined' ? WorkoutEngine.displayedSession : null;
+        this.targetDateStr = dateStr || (displayed && displayed.readOnly ? displayed.dateStr : null);
+        const session = this.getLatestCompletedSession();
+        if (!session) {
+          DecisionModal.open('Belum ada sesi selesai', '<p>Selesaikan dan simpan sesi latihan terlebih dahulu untuk membuat kartu pencapaian ala Strava.</p>', [{ label: 'Tutup', cls: 'btn-secondary' }]);
+          return;
+        }
+        this.mode = 'workout';
+        this.syncControls();
+        document.getElementById('share-modal').classList.add('open');
+        this.renderCard();
+      },
+
       close() {
         document.getElementById('share-modal').classList.remove('open');
       },
+
+      setMode(nextMode) {
+        if (nextMode === 'profile' && !State.isPro) {
+          this.close();
+          this.open('profile');
+          return;
+        }
+        if (nextMode === 'workout' && !this.getLatestCompletedSession()) return;
+        this.mode = nextMode;
+        this.syncControls();
+        this.renderCard();
+      },
+
+      setRatio(nextRatio) {
+        this.ratio = nextRatio === 'feed' ? 'feed' : 'story';
+        this.syncControls();
+        this.renderCard();
+      },
+
+      setTheme(nextTheme) {
+        this.theme = ['volt', 'mono', 'cyber'].includes(nextTheme) ? nextTheme : 'volt';
+        this.syncControls();
+        this.renderCard();
+      },
+
+      syncControls() {
+        const hasSession = Boolean(this.getLatestCompletedSession());
+        document.querySelectorAll('[data-share-mode]').forEach(btn => {
+          const m = btn.getAttribute('data-share-mode');
+          btn.classList.toggle('active', m === this.mode);
+          if (m === 'workout') btn.style.opacity = hasSession ? '1' : '0.45';
+        });
+        document.querySelectorAll('[data-share-ratio]').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-share-ratio') === this.ratio);
+        });
+        document.querySelectorAll('[data-share-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-share-theme') === this.theme);
+        });
+        const titleEl = document.getElementById('share-modal-title');
+        if (titleEl) {
+          titleEl.textContent = this.mode === 'workout' ? 'Kartu Sesi Latihan (Ala Strava)' : 'Kartu Pro Athlete HD';
+        }
+      },
+
+      getPalette() {
+        if (this.theme === 'mono') {
+          return {
+            bgTop: '#060709', bgBot: '#111318', card: '#161920', cardBorder: '#2C323F',
+            accent: '#FFFFFF', accentSoft: 'rgba(255,255,255,0.12)', accentText: '#060709',
+            textPrimary: '#FFFFFF', textMuted: '#98A2B3', gridLine: 'rgba(255,255,255,0.05)'
+          };
+        }
+        if (this.theme === 'cyber') {
+          return {
+            bgTop: '#0A0714', bgBot: '#150D26', card: '#1B1230', cardBorder: '#3B2563',
+            accent: '#FF2A6D', accentSoft: 'rgba(255,42,109,0.16)', accentText: '#FFFFFF',
+            textPrimary: '#F8FAFC', textMuted: '#B4A9D6', gridLine: 'rgba(5,217,232,0.07)'
+          };
+        }
+        return {
+          bgTop: '#090B0E', bgBot: '#12161D', card: '#151A22', cardBorder: '#262E3D',
+          accent: '#C8FF00', accentSoft: 'rgba(200,255,0,0.14)', accentText: '#090B0E',
+          textPrimary: '#F3F5F8', textMuted: '#9AA4B2', gridLine: 'rgba(200,255,0,0.05)'
+        };
+      },
+
+      getTopPrList() {
+        const prs = State.schedule?.personalRecords || {};
+        return Object.entries(prs)
+          .map(([exId, rawKg]) => {
+            const kg = Number(rawKg);
+            if (!Number.isFinite(kg) || kg <= 0) return null;
+            const ex = typeof EXERCISE_DB !== 'undefined' ? EXERCISE_DB.find(item => item.id === exId) : null;
+            return { exId, name: ex ? ex.name : exId, kg };
+          })
+          .filter(Boolean)
+          .sort((a, b) => b.kg - a.kg);
+      },
+
+      getLifetimeStats() {
+        const completed = Object.values(State.schedule?.completedDates || {});
+        let totalVolumeKg = 0;
+        let totalSets = 0;
+        completed.forEach(sess => {
+          (sess.exercises || []).forEach(ex => {
+            (ex.sets || []).forEach(st => {
+              if (st.done && Number(st.w) > 0 && Number(st.r) > 0) {
+                totalVolumeKg += Number(st.w) * Number(st.r);
+                totalSets += 1;
+              }
+            });
+          });
+        });
+        return {
+          sessionCount: completed.length,
+          totalVolumeKg,
+          totalSets
+        };
+      },
+
+      getEquippedTitleText() {
+        const ids = Array.isArray(State.gamification?.equippedAchievementTitles) ? State.gamification.equippedAchievementTitles : [];
+        if (!ids.length || typeof GamificationEngine === 'undefined') return State.isPro ? 'PRO ATHLETE' : 'KINETIX ATHLETE';
+        const first = GamificationEngine.ACHIEVEMENTS.find(a => a.id === ids[0]);
+        if (!first) return State.isPro ? 'PRO ATHLETE' : 'KINETIX ATHLETE';
+        return (State.settings?.lang === 'en' ? first.enTitle : first.idTitle).toUpperCase();
+      },
+
+      roundRect(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      },
+
+      drawKinetixLogo(ctx, x, y, size, color) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = Math.max(4, size * 0.14);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        const s = size / 24;
+        ctx.beginPath();
+        ctx.moveTo(x + 4 * s, y + 3 * s);
+        ctx.lineTo(x + 4 * s, y + 21 * s);
+        ctx.moveTo(x + 4 * s, y + 12 * s);
+        ctx.lineTo(x + 13 * s, y + 3 * s);
+        ctx.moveTo(x + 9 * s, y + 11 * s);
+        ctx.lineTo(x + 17 * s, y + 21 * s);
+        ctx.moveTo(x + 13 * s, y + 7 * s);
+        ctx.lineTo(x + 21 * s, y + 7 * s);
+        ctx.moveTo(x + 18 * s, y + 4 * s);
+        ctx.lineTo(x + 21 * s, y + 7 * s);
+        ctx.lineTo(x + 18 * s, y + 10 * s);
+        ctx.stroke();
+        ctx.restore();
+      },
+
+      drawAvatar(ctx, cx, cy, radius, palette, avatarImg) {
+        ctx.save();
+        // Outer glow ring
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius + 7, 0, Math.PI * 2);
+        ctx.strokeStyle = palette.accent;
+        ctx.lineWidth = 5;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+
+        if (avatarImg && avatarImg.complete && avatarImg.naturalWidth > 0) {
+          const iw = avatarImg.naturalWidth;
+          const ih = avatarImg.naturalHeight;
+          const scale = Math.max((radius * 2) / iw, (radius * 2) / ih);
+          const dw = iw * scale;
+          const dh = ih * scale;
+          ctx.drawImage(avatarImg, cx - dw / 2, cy - dh / 2, dw, dh);
+        } else {
+          ctx.fillStyle = palette.card;
+          ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+          const initials = (State.user?.name || 'KX').trim().split(/s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase() || 'KX';
+          ctx.fillStyle = palette.accent;
+          ctx.font = `800 ${Math.round(radius * 0.78)}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(initials, cx, cy + 2);
+        }
+        ctx.restore();
+      },
+
+      trimText(ctx, text, maxWidth) {
+        const str = String(text || '');
+        if (ctx.measureText(str).width <= maxWidth) return str;
+        let out = str;
+        while (out.length > 1 && ctx.measureText(out + '…').width > maxWidth) {
+          out = out.slice(0, -1);
+        }
+        return out + '…';
+      },
+
       renderCard() {
         const canvas = document.getElementById('share-card-canvas');
-        const ctx = canvas.getContext('2d');
-        const gp = BiometricEngine.getGoalProfile();
-        const targets = BiometricEngine.getTargets();
-        const bestPrKg = Math.max(...Object.values(State.schedule.personalRecords));
-
-        ctx.fillStyle = '#0B0D10';
-        ctx.fillRect(0, 0, 540, 540);
-        ctx.strokeStyle = '#C8FF00';
-        ctx.lineWidth = 4;
-        ctx.strokeRect(18, 18, 504, 504);
-
-        ctx.fillStyle = '#C8FF00';
-        ctx.font = '800 26px sans-serif';
-        ctx.fillText('KinetiX • PRO ATHLETE', 42, 68);
-
-        ctx.fillStyle = '#F3F5F8';
-        ctx.font = '800 32px sans-serif';
-        ctx.fillText(State.user.name, 42, 118);
-
-        ctx.fillStyle = '#9AA4B2';
-        ctx.font = '600 18px sans-serif';
-        ctx.fillText(`Tujuan: ${gp.label} • ${TimeEngine.getTodayStr()}`, 42, 150);
-
-        const boxes = [
-          { lbl: 'BERAT BADAN', val: `${UnitHelper.toDisplay(State.user.weightKg)} ${State.settings.unit}`, y: 190 },
-          { lbl: 'REKOR BEBAN PR', val: `${UnitHelper.toDisplay(bestPrKg)} ${State.settings.unit}`, y: 280 },
-          { lbl: 'TARGET KALORI', val: `${targets.kcal} kkal`, y: 370 }
-        ];
-        boxes.forEach(b => {
-          ctx.fillStyle = '#14181F';
-          ctx.fillRect(42, b.y, 456, 72);
-          ctx.fillStyle = '#9AA4B2';
-          ctx.font = '700 13px sans-serif';
-          ctx.fillText(b.lbl, 60, b.y + 26);
-          ctx.fillStyle = '#C8FF00';
-          ctx.font = '800 24px sans-serif';
-          ctx.fillText(b.val, 60, b.y + 56);
-        });
-
-        ctx.fillStyle = '#647082';
-        ctx.font = '600 14px sans-serif';
-        ctx.fillText('Tervalidasi oleh KinetiX', 42, 492);
+        if (!canvas) return;
+        const avatarUrl = typeof ProfileAvatarEngine !== 'undefined' ? ProfileAvatarEngine.getSafeAvatarUrl() : (State.user?.avatarDataUrl || '');
+        if (avatarUrl && this._avatarCache.src !== avatarUrl) {
+          const img = new Image();
+          img.onload = () => { this._avatarCache = { src: avatarUrl, img }; this.drawCanvas(); };
+          img.onerror = () => { this._avatarCache = { src: avatarUrl, img: null }; this.drawCanvas(); };
+          img.src = avatarUrl;
+        }
+        this.drawCanvas();
       },
+
+      drawCanvas() {
+        const canvas = document.getElementById('share-card-canvas');
+        if (!canvas) return;
+        const isStory = this.ratio === 'story';
+        const W = 1080;
+        const H = isStory ? 1920 : 1080;
+        canvas.width = W;
+        canvas.height = H;
+
+        const ctx = canvas.getContext('2d');
+        const p = this.getPalette();
+        const unit = State.settings?.unit || 'kg';
+        const avatarImg = (this._avatarCache.src && this._avatarCache.img) ? this._avatarCache.img : null;
+
+        // 1. Background Gradient & Technical Grid
+        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+        bgGrad.addColorStop(0, p.bgTop);
+        bgGrad.addColorStop(1, p.bgBot);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.strokeStyle = p.gridLine;
+        ctx.lineWidth = 2;
+        const step = 72;
+        for (let gx = step; gx < W; gx += step) {
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+        }
+        for (let gy = step; gy < H; gy += step) {
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+        }
+
+        // Top Accent Energy Slash
+        const glow = ctx.createRadialGradient(W * 0.85, H * 0.08, 20, W * 0.85, H * 0.08, 520);
+        glow.addColorStop(0, p.accentSoft);
+        glow.addColorStop(1, 'transparent');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, W, H);
+
+        // Outer Frame Border
+        const pad = 44;
+        ctx.strokeStyle = p.cardBorder;
+        ctx.lineWidth = 3;
+        this.roundRect(ctx, pad, pad, W - pad * 2, H - pad * 2, 36);
+        ctx.stroke();
+
+        // Header Brand Bar
+        const innerX = 88;
+        const innerW = W - innerX * 2;
+        let curY = isStory ? 112 : 92;
+
+        this.drawKinetixLogo(ctx, innerX, curY - 6, 46, p.accent);
+        ctx.fillStyle = p.textPrimary;
+        ctx.font = '900 38px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('KINETIX', innerX + 62, curY + 30);
+
+        const tagLabel = this.mode === 'workout'
+          ? (State.isPro ? 'PRO WORKOUT LOG' : 'WORKOUT LOG')
+          : 'PRO ATHLETE CARD';
+        ctx.font = '800 22px sans-serif';
+        const tagW = ctx.measureText(tagLabel).width + 36;
+        ctx.fillStyle = p.accent;
+        this.roundRect(ctx, W - innerX - tagW, curY - 4, tagW, 44, 22);
+        ctx.fill();
+        ctx.fillStyle = p.accentText;
+        ctx.textAlign = 'center';
+        ctx.fillText(tagLabel, W - innerX - tagW / 2, curY + 25);
+        ctx.textAlign = 'left';
+
+        curY += isStory ? 105 : 82;
+
+        // Athlete Identity Row
+        const avatarR = isStory ? 54 : 44;
+        this.drawAvatar(ctx, innerX + avatarR, curY + avatarR, avatarR, p, avatarImg);
+
+        const textStartX = innerX + avatarR * 2 + 28;
+        ctx.fillStyle = p.textPrimary;
+        ctx.font = `800 ${isStory ? 44 : 36}px sans-serif`;
+        ctx.fillText(this.trimText(ctx, State.user?.name || 'KinetiX Athlete', innerW - avatarR * 2 - 40), textStartX, curY + (isStory ? 44 : 36));
+
+        const level = typeof GamificationEngine !== 'undefined' ? GamificationEngine.getLevel() : 1;
+        const streak = State.gamification?.streak || 0;
+        const titleStr = this.getEquippedTitleText();
+        ctx.fillStyle = p.accent;
+        ctx.font = '800 22px sans-serif';
+        ctx.fillText(`LV.${level} • ${titleStr}${streak > 0 ? ` • ${streak}D STREAK` : ''}`, textStartX, curY + (isStory ? 84 : 70));
+
+        curY += avatarR * 2 + (isStory ? 54 : 34);
+
+        if (this.mode === 'workout') {
+          const sess = this.getLatestCompletedSession();
+          const summary = (sess && typeof WorkoutEngine !== 'undefined')
+            ? WorkoutEngine.calculateSessionSummary(sess)
+            : { durationSec: 0, completedSets: 0, totalSets: 0, volumeKg: 0 };
+          const gp = BiometricEngine.getGoalProfile();
+
+          // Session Title Hero
+          ctx.fillStyle = p.textMuted;
+          ctx.font = '700 24px sans-serif';
+          ctx.fillText(`${sess?.dateStr || TimeEngine.getTodayStr()}  •  ${(sess?.splitCode || 'SESSION').toUpperCase()}  •  ${gp.label.toUpperCase()}`, innerX, curY);
+          curY += isStory ? 58 : 46;
+
+          ctx.fillStyle = p.textPrimary;
+          ctx.font = `900 ${isStory ? 56 : 44}px sans-serif`;
+          ctx.fillText(this.trimText(ctx, sess?.splitTitle || 'Sesi Latihan Selesai', innerW), innerX, curY);
+          curY += isStory ? 48 : 36;
+
+          // Find Top Lift in this workout
+          let topExName = '—';
+          let topWeightKg = 0;
+          let topReps = 0;
+          const exerciseRows = [];
+          (sess?.exercises || []).forEach(exItem => {
+            const dbEx = typeof EXERCISE_DB !== 'undefined' ? EXERCISE_DB.find(e => e.id === exItem.exId) : null;
+            const exName = dbEx ? dbEx.name : exItem.exId;
+            const doneSets = (exItem.sets || []).filter(st => st.done);
+            if (!doneSets.length) return;
+            let bestSet = doneSets[0];
+            doneSets.forEach(st => {
+              if ((Number(st.w) || 0) > (Number(bestSet.w) || 0) || ((Number(st.w) || 0) === (Number(bestSet.w) || 0) && (Number(st.r) || 0) > (Number(bestSet.r) || 0))) {
+                bestSet = st;
+              }
+            });
+            const wKg = Number(bestSet.w) || 0;
+            const reps = Number(bestSet.r) || 0;
+            if (wKg > topWeightKg) {
+              topWeightKg = wKg;
+              topReps = reps;
+              topExName = exName;
+            }
+            const prKg = Number(State.schedule?.personalRecords?.[exItem.exId]) || 0;
+            const isPr = wKg > 0 && prKg > 0 && wKg >= prKg;
+            exerciseRows.push({ name: exName, setsCount: doneSets.length, wKg, reps, isPr });
+          });
+
+          // Strava-Style 3-Column Telemetry Strip
+          const durText = sess?.durationSec ? WorkoutEngine.formatDuration(sess.durationSec) : 'Manual';
+          const volDisp = UnitHelper.toDisplay(summary.volumeKg || 0);
+          const volStr = `${Math.round(volDisp).toLocaleString('id-ID')} ${unit}`;
+          const topLiftStr = topWeightKg > 0 ? `${UnitHelper.toDisplay(topWeightKg)} ${unit}` : `${summary.completedSets} Set`;
+
+          const cols = [
+            { lbl: 'DURASI', val: durText, sub: `${summary.completedSets} Set Selesai` },
+            { lbl: 'TOTAL VOLUME', val: volStr, sub: `${exerciseRows.length} Gerakan` },
+            { lbl: 'TOP LIFT', val: topLiftStr, sub: topWeightKg > 0 ? `${topReps} rep • ${topExName}` : 'Bodyweight' }
+          ];
+          const colGap = 18;
+          const colW = (innerW - colGap * 2) / 3;
+          const colH = isStory ? 178 : 148;
+
+          cols.forEach((c, idx) => {
+            const cx = innerX + idx * (colW + colGap);
+            ctx.fillStyle = p.card;
+            this.roundRect(ctx, cx, curY, colW, colH, 22);
+            ctx.fill();
+            ctx.strokeStyle = idx === 1 ? p.accent : p.cardBorder;
+            ctx.lineWidth = idx === 1 ? 3 : 2;
+            ctx.stroke();
+
+            ctx.fillStyle = p.textMuted;
+            ctx.font = '800 20px sans-serif';
+            ctx.fillText(c.lbl, cx + 22, curY + 42);
+
+            ctx.fillStyle = idx === 1 ? p.accent : p.textPrimary;
+            ctx.font = `900 ${isStory ? 38 : 32}px sans-serif`;
+            ctx.fillText(this.trimText(ctx, c.val, colW - 44), cx + 22, curY + (isStory ? 98 : 84));
+
+            ctx.fillStyle = p.textMuted;
+            ctx.font = '600 20px sans-serif';
+            ctx.fillText(this.trimText(ctx, c.sub, colW - 44), cx + 22, curY + (isStory ? 142 : 122));
+          });
+
+          curY += colH + (isStory ? 44 : 28);
+
+          // Exercise Highlights List (Strava Split Breakdown style)
+          const maxRows = isStory ? 6 : 3;
+          const shownRows = exerciseRows.slice(0, maxRows);
+          if (shownRows.length) {
+            ctx.fillStyle = p.textMuted;
+            ctx.font = '800 22px sans-serif';
+            ctx.fillText('SOROTAN GERAKAN SESI INI', innerX, curY);
+            curY += 22;
+
+            const rowH = isStory ? 112 : 84;
+            const rowGap = isStory ? 16 : 12;
+            shownRows.forEach(item => {
+              ctx.fillStyle = p.card;
+              this.roundRect(ctx, innerX, curY, innerW, rowH, 20);
+              ctx.fill();
+              ctx.strokeStyle = p.cardBorder;
+              ctx.lineWidth = 2;
+              ctx.stroke();
+
+              // Left accent bar
+              ctx.fillStyle = item.isPr ? p.accent : p.cardBorder;
+              this.roundRect(ctx, innerX + 14, curY + 18, 8, rowH - 36, 4);
+              ctx.fill();
+
+              ctx.fillStyle = p.textPrimary;
+              ctx.font = `800 ${isStory ? 28 : 24}px sans-serif`;
+              const perfText = item.wKg > 0
+                ? `${UnitHelper.toDisplay(item.wKg)} ${unit} × ${item.reps}`
+                : `${item.reps} rep`;
+              const perfW = ctx.measureText(perfText).width;
+              ctx.fillText(this.trimText(ctx, item.name, innerW - perfW - 140), innerX + 38, curY + (isStory ? 50 : 40));
+
+              ctx.fillStyle = p.textMuted;
+              ctx.font = '600 21px sans-serif';
+              ctx.fillText(`${item.setsCount} set selesai`, innerX + 38, curY + (isStory ? 84 : 68));
+
+              ctx.fillStyle = item.isPr ? p.accent : p.textPrimary;
+              ctx.font = `900 ${isStory ? 30 : 25}px sans-serif`;
+              ctx.textAlign = 'right';
+              ctx.fillText(perfText, innerX + innerW - 26, curY + (isStory ? 52 : 42));
+
+              if (item.isPr) {
+                ctx.fillStyle = p.accent;
+                ctx.font = '900 18px sans-serif';
+                ctx.fillText('★ PERSONAL RECORD', innerX + innerW - 26, curY + (isStory ? 84 : 68));
+              }
+              ctx.textAlign = 'left';
+
+              curY += rowH + rowGap;
+            });
+          }
+        } else {
+          // PRO ATHLETE FLEX CARD
+          const gp = BiometricEngine.getGoalProfile();
+          const targets = BiometricEngine.getTargets();
+          const topPrs = this.getTopPrList();
+          const bestPr = topPrs[0] || null;
+          const lifetime = this.getLifetimeStats();
+
+          const weightStr = Number(State.user?.weightKg) > 0
+            ? `${UnitHelper.toDisplay(State.user.weightKg)} ${unit}`
+            : '—';
+          const bestPrStr = bestPr
+            ? `${UnitHelper.toDisplay(bestPr.kg)} ${unit}`
+            : '—';
+          const bestPrSub = bestPr ? bestPr.name : 'Belum ada rekor PR';
+
+          const totalVolDisp = UnitHelper.toDisplay(lifetime.totalVolumeKg);
+          const totalTonStr = totalVolDisp >= 1000
+            ? `${(totalVolDisp / 1000).toFixed(1)} ton`
+            : `${Math.round(totalVolDisp).toLocaleString('id-ID')} ${unit}`;
+
+          const tiles = [
+            { lbl: 'REKOR PR TERATAS', val: bestPrStr, sub: bestPrSub, hi: true },
+            { lbl: 'TOTAL TONASE ANGKATAN', val: totalTonStr, sub: `${lifetime.totalSets} Set Tervalidasi`, hi: false },
+            { lbl: 'SESI LATIHAN SELESAI', val: `${lifetime.sessionCount} Sesi`, sub: `Program: ${gp.label}`, hi: false },
+            { lbl: 'BERAT & TARGET HARIAN', val: weightStr, sub: `${targets.kcal} kkal • ${targets.protein}g Protein`, hi: false }
+          ];
+
+          const tileGap = 20;
+          const tileW = (innerW - tileGap) / 2;
+          const tileH = isStory ? 210 : 168;
+
+          tiles.forEach((t, idx) => {
+            const col = idx % 2;
+            const row = Math.floor(idx / 2);
+            const tx = innerX + col * (tileW + tileGap);
+            const ty = curY + row * (tileH + tileGap);
+
+            ctx.fillStyle = p.card;
+            this.roundRect(ctx, tx, ty, tileW, tileH, 24);
+            ctx.fill();
+            ctx.strokeStyle = t.hi ? p.accent : p.cardBorder;
+            ctx.lineWidth = t.hi ? 3 : 2;
+            ctx.stroke();
+
+            ctx.fillStyle = p.textMuted;
+            ctx.font = '800 20px sans-serif';
+            ctx.fillText(t.lbl, tx + 26, ty + 46);
+
+            ctx.fillStyle = t.hi ? p.accent : p.textPrimary;
+            ctx.font = `900 ${isStory ? 46 : 38}px sans-serif`;
+            ctx.fillText(this.trimText(ctx, t.val, tileW - 52), tx + 26, ty + (isStory ? 112 : 96));
+
+            ctx.fillStyle = p.textMuted;
+            ctx.font = '600 22px sans-serif';
+            ctx.fillText(this.trimText(ctx, t.sub, tileW - 52), tx + 26, ty + (isStory ? 162 : 138));
+          });
+
+          curY += tileH * 2 + tileGap + (isStory ? 46 : 28);
+
+          // Top 3 Personal Records Leaderboard
+          ctx.fillStyle = p.textMuted;
+          ctx.font = '800 22px sans-serif';
+          ctx.fillText('TOP PERSONAL RECORDS', innerX, curY);
+          curY += 22;
+
+          const top3 = topPrs.slice(0, isStory ? 4 : 2);
+          if (top3.length) {
+            const maxKg = top3[0].kg || 1;
+            const barH = isStory ? 116 : 86;
+            const barGap = isStory ? 16 : 12;
+            top3.forEach((pr, idx) => {
+              ctx.fillStyle = p.card;
+              this.roundRect(ctx, innerX, curY, innerW, barH, 20);
+              ctx.fill();
+              ctx.strokeStyle = p.cardBorder;
+              ctx.lineWidth = 2;
+              ctx.stroke();
+
+              const ratioFill = Math.max(0.18, pr.kg / maxKg);
+              ctx.fillStyle = p.accentSoft;
+              this.roundRect(ctx, innerX, curY, innerW * ratioFill, barH, 20);
+              ctx.fill();
+
+              ctx.fillStyle = p.accent;
+              ctx.font = '900 24px sans-serif';
+              ctx.fillText(`#0${idx + 1}`, innerX + 24, curY + (isStory ? 52 : 40));
+
+              ctx.fillStyle = p.textPrimary;
+              ctx.font = `800 ${isStory ? 28 : 24}px sans-serif`;
+              const prValText = `${UnitHelper.toDisplay(pr.kg)} ${unit}`;
+              const prValW = ctx.measureText(prValText).width;
+              ctx.fillText(this.trimText(ctx, pr.name, innerW - prValW - 140), innerX + 94, curY + (isStory ? 52 : 40));
+
+              if (isStory) {
+                ctx.fillStyle = p.textMuted;
+                ctx.font = '600 20px sans-serif';
+                ctx.fillText('Verified 1-Set Peak Load', innerX + 94, curY + 86);
+              }
+
+              ctx.fillStyle = idx === 0 ? p.accent : p.textPrimary;
+              ctx.font = `900 ${isStory ? 34 : 28}px sans-serif`;
+              ctx.textAlign = 'right';
+              ctx.fillText(prValText, innerX + innerW - 26, curY + (isStory ? 66 : 52));
+              ctx.textAlign = 'left';
+
+              curY += barH + barGap;
+            });
+          } else {
+            ctx.fillStyle = p.card;
+            this.roundRect(ctx, innerX, curY, innerW, 110, 20);
+            ctx.fill();
+            ctx.fillStyle = p.textMuted;
+            ctx.font = '600 24px sans-serif';
+            ctx.fillText('Selesaikan set latihan pertamamu untuk mencatat Personal Record otomatis.', innerX + 28, curY + 62);
+          }
+        }
+
+        // Bottom Brand Footer
+        const footY = H - 84;
+        ctx.strokeStyle = p.cardBorder;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(innerX, footY - 36);
+        ctx.lineTo(innerX + innerW, footY - 36);
+        ctx.stroke();
+
+        ctx.fillStyle = p.textMuted;
+        ctx.font = '700 22px sans-serif';
+        ctx.fillText(`Tervalidasi oleh KinetiX • ${TimeEngine.getTodayStr()}`, innerX, footY);
+
+        ctx.fillStyle = p.accent;
+        ctx.font = '800 22px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('#KinetiX  #StrengthLog', innerX + innerW, footY);
+        ctx.textAlign = 'left';
+      },
+
+      buildShareCaption() {
+        const unit = State.settings?.unit || 'kg';
+        if (this.mode === 'workout') {
+          const sess = this.getLatestCompletedSession();
+          const summary = (sess && typeof WorkoutEngine !== 'undefined') ? WorkoutEngine.calculateSessionSummary(sess) : { volumeKg: 0, completedSets: 0 };
+          const vol = Math.round(UnitHelper.toDisplay(summary.volumeKg || 0)).toLocaleString('id-ID');
+          return `Selesai latihan ${sess?.splitTitle || 'KinetiX'} (${sess?.durationSec ? WorkoutEngine.formatDuration(sess.durationSec) : 'Selesai'}) • Total Volume ${vol} ${unit} • ${summary.completedSets} set di KinetiX! #KinetiX #StrengthTraining`;
+        }
+        const topPr = this.getTopPrList()[0];
+        return topPr
+          ? `Rekor PR terbaru: ${topPr.name} ${UnitHelper.toDisplay(topPr.kg)} ${unit} di KinetiX! #KinetiX #PersonalRecord`
+          : `Progres latihan tervalidasi di KinetiX! #KinetiX #FitnessProgress`;
+      },
+
+      async shareSocial() {
+        const canvas = document.getElementById('share-card-canvas');
+        if (!canvas) return;
+        const filename = `Kinetix_${this.mode === 'workout' ? 'Workout' : 'Pro'}_${TimeEngine.getTodayStr()}.png`;
+        const caption = this.buildShareCaption();
+
+        canvas.toBlob(async blob => {
+          if (!blob) return;
+          if (PhoneStore.native && typeof PhoneStore.native.shareImage === 'function') {
+            try {
+              const reader = new FileReader();
+              const data = await new Promise((res, rej) => {
+                reader.onload = () => res(reader.result.split(',')[1]);
+                reader.onerror = rej;
+                reader.readAsDataURL(blob);
+              });
+              await PhoneStore.native.shareImage({ name: filename, data, text: caption });
+              return;
+            } catch (_) {
+              // Fallback ke export / download jika intent gagal
+            }
+          }
+          try {
+            const file = new File([blob], filename, { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], title: 'Pencapaian KinetiX', text: caption });
+              return;
+            }
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+          saveOrShareAndroidFile(blob, filename, 'Kartu Pencapaian KinetiX');
+        }, 'image/png');
+      },
+
       downloadPng() {
         const canvas = document.getElementById('share-card-canvas');
+        if (!canvas) return;
+        const filename = `Kinetix_${this.mode === 'workout' ? 'Workout' : 'Pro'}_${TimeEngine.getTodayStr()}.png`;
         canvas.toBlob(blob => {
-          if (blob) saveOrShareAndroidFile(blob, `Kinetix_Card_${TimeEngine.getTodayStr()}.png`, 'Kartu Prestasi KinetiX');
+          if (blob) saveOrShareAndroidFile(blob, filename, 'Kartu Prestasi KinetiX');
         }, 'image/png');
       }
     };
