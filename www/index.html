@@ -1390,7 +1390,7 @@ body.kx-free-tier .ai-fab {
   min-width: 0 !important;
 }
 
-/* === KINETIX_SVG_AND_STRAVA_SHARE_V1 === */
+/* === KINETIX_SVG_AND_STRAVA_SHARE_V2 === */
 .kx-svg-icon {
   width: 1.12em;
   height: 1.12em;
@@ -1412,12 +1412,12 @@ body.kx-free-tier .ai-fab {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 .kx-share-chip {
   flex: 1 1 auto;
   min-width: 0;
-  padding: 8px 10px;
+  padding: 7px 10px;
   border-radius: 10px;
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
@@ -1445,10 +1445,25 @@ html:not([data-theme="light"]) .kx-share-chip.active {
   max-height: 92vh;
   overflow-y: auto;
 }
+.kx-share-preview-stage {
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 10px;
+  margin-bottom: 12px;
+  text-align: center;
+  background-color: #12161D;
+  background-image:
+    linear-gradient(45deg, #1A202B 25%, transparent 25%),
+    linear-gradient(-45deg, #1A202B 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #1A202B 75%),
+    linear-gradient(-45deg, transparent 75%, #1A202B 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
 #share-card-canvas {
   width: auto !important;
   max-width: 100% !important;
-  max-height: 50vh !important;
+  max-height: 48vh !important;
   height: auto !important;
   margin: 0 auto;
   border-radius: 12px;
@@ -4228,18 +4243,32 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
     <div class="modal-sheet">
       <div class="card-header" style="margin-bottom:8px;">
         <div>
-          <span class="badge badge-accent" id="share-modal-badge"><svg class="kx-svg-icon"><use href="#ico-kx-bolt"></use></svg> KINETIX • SOCIAL SHARE CARD</span>
-          <h3 style="font-size:16px; margin-top:4px;" id="share-modal-title">Kartu Pencapaian Sosmed</h3>
+          <span class="badge badge-accent"><svg class="kx-svg-icon"><use href="#ico-kx-bolt"></use></svg> KINETIX • STRAVA-STYLE OVERLAY</span>
+          <h3 style="font-size:16px; margin-top:4px;" id="share-modal-title">Kartu Share Sosmed</h3>
         </div>
         <button type="button" class="btn btn-secondary btn-xs" onclick="ShareCardModal.close()">Tutup ✕</button>
       </div>
 
-      <div class="kx-share-chip-row" id="share-mode-row">
+      <input type="file" id="share-bg-photo-input" accept="image/*" style="display:none" onchange="ShareCardModal.handlePhotoUpload(event)" />
+
+      <div class="kx-share-chip-row">
         <button type="button" class="kx-share-chip active" data-share-mode="workout" onclick="ShareCardModal.setMode('workout')">
           <svg class="kx-svg-icon"><use href="#ico-kx-nav-workout"></use></svg> Sesi Latihan
         </button>
         <button type="button" class="kx-share-chip" data-share-mode="profile" onclick="ShareCardModal.setMode('profile')">
           <svg class="kx-svg-icon"><use href="#ico-kx-trophy"></use></svg> Profil Pro
+        </button>
+      </div>
+
+      <div class="kx-share-chip-row">
+        <button type="button" class="kx-share-chip" data-share-bg="photo" onclick="ShareCardModal.pickPhoto()">
+          <svg class="kx-svg-icon"><use href="#ico-kx-sparkle"></use></svg> <span id="share-photo-btn-lbl">Foto Latar</span>
+        </button>
+        <button type="button" class="kx-share-chip" data-share-bg="transparent" onclick="ShareCardModal.setBg('transparent')">
+          Stiker PNG
+        </button>
+        <button type="button" class="kx-share-chip active" data-share-bg="dark" onclick="ShareCardModal.setBg('dark')">
+          Gelap
         </button>
       </div>
 
@@ -4250,12 +4279,12 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
         <button type="button" class="kx-share-chip" data-share-ratio="feed" onclick="ShareCardModal.setRatio('feed')">
           <svg class="kx-svg-icon"><use href="#ico-kx-target"></use></svg> Feed 1:1
         </button>
-        <button type="button" class="kx-share-chip active" data-share-theme="volt" onclick="ShareCardModal.setTheme('volt')">Volt</button>
-        <button type="button" class="kx-share-chip" data-share-theme="mono" onclick="ShareCardModal.setTheme('mono')">Mono</button>
-        <button type="button" class="kx-share-chip" data-share-theme="cyber" onclick="ShareCardModal.setTheme('cyber')">Cyber</button>
+        <button type="button" class="kx-share-chip active" data-share-accent="volt" onclick="ShareCardModal.setAccent('volt')">Volt</button>
+        <button type="button" class="kx-share-chip" data-share-accent="white" onclick="ShareCardModal.setAccent('white')">Putih</button>
+        <button type="button" class="kx-share-chip" data-share-accent="crimson" onclick="ShareCardModal.setAccent('crimson')">Crimson</button>
       </div>
 
-      <div style="background:var(--bg-canvas); border:1px solid var(--border-subtle); border-radius:14px; padding:10px; margin-bottom:12px; text-align:center;">
+      <div class="kx-share-preview-stage">
         <canvas id="share-card-canvas" width="1080" height="1920"></canvas>
       </div>
 
@@ -10913,11 +10942,12 @@ const QuestEngine = {
     };
 
     const ShareCardModal = {
-      mode: 'profile', // 'workout' | 'profile'
-      ratio: 'story',  // 'story' (1080x1920) | 'feed' (1080x1080)
-      theme: 'volt',   // 'volt' | 'mono' | 'cyber'
+      mode: 'workout',     // 'workout' | 'profile'
+      bgMode: 'dark',      // 'photo' | 'transparent' | 'dark'
+      ratio: 'story',      // 'story' (1080x1920) | 'feed' (1080x1080)
+      accent: 'volt',      // 'volt' | 'white' | 'crimson'
       targetDateStr: null,
-      _avatarCache: { src: '', img: null },
+      bgPhotoImg: null,
 
       getLatestCompletedSession() {
         const displayed = typeof WorkoutEngine !== 'undefined' ? WorkoutEngine.displayedSession : null;
@@ -10981,14 +11011,48 @@ const QuestEngine = {
         this.renderCard();
       },
 
+      setBg(nextBg) {
+        if (nextBg === 'photo' && !this.bgPhotoImg) {
+          this.pickPhoto();
+          return;
+        }
+        this.bgMode = ['photo', 'transparent', 'dark'].includes(nextBg) ? nextBg : 'dark';
+        this.syncControls();
+        this.renderCard();
+      },
+
+      pickPhoto() {
+        const input = document.getElementById('share-bg-photo-input');
+        if (!input) return;
+        input.value = '';
+        input.click();
+      },
+
+      handlePhotoUpload(event) {
+        const file = event?.target?.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            this.bgPhotoImg = img;
+            this.bgMode = 'photo';
+            this.syncControls();
+            this.renderCard();
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      },
+
       setRatio(nextRatio) {
         this.ratio = nextRatio === 'feed' ? 'feed' : 'story';
         this.syncControls();
         this.renderCard();
       },
 
-      setTheme(nextTheme) {
-        this.theme = ['volt', 'mono', 'cyber'].includes(nextTheme) ? nextTheme : 'volt';
+      setAccent(nextAccent) {
+        this.accent = ['volt', 'white', 'crimson'].includes(nextAccent) ? nextAccent : 'volt';
         this.syncControls();
         this.renderCard();
       },
@@ -11000,38 +11064,40 @@ const QuestEngine = {
           btn.classList.toggle('active', m === this.mode);
           if (m === 'workout') btn.style.opacity = hasSession ? '1' : '0.45';
         });
+        document.querySelectorAll('[data-share-bg]').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-share-bg') === this.bgMode);
+        });
         document.querySelectorAll('[data-share-ratio]').forEach(btn => {
           btn.classList.toggle('active', btn.getAttribute('data-share-ratio') === this.ratio);
         });
-        document.querySelectorAll('[data-share-theme]').forEach(btn => {
-          btn.classList.toggle('active', btn.getAttribute('data-share-theme') === this.theme);
+        document.querySelectorAll('[data-share-accent]').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-share-accent') === this.accent);
         });
+        const photoLbl = document.getElementById('share-photo-btn-lbl');
+        if (photoLbl) {
+          photoLbl.textContent = this.bgPhotoImg ? 'Ganti Foto' : 'Foto Latar';
+        }
         const titleEl = document.getElementById('share-modal-title');
         if (titleEl) {
-          titleEl.textContent = this.mode === 'workout' ? 'Kartu Sesi Latihan (Ala Strava)' : 'Kartu Pro Athlete HD';
+          titleEl.textContent = this.mode === 'workout' ? 'Kartu Sesi Ala Strava' : 'Kartu Pro Athlete';
         }
       },
 
-      getPalette() {
-        if (this.theme === 'mono') {
-          return {
-            bgTop: '#060709', bgBot: '#111318', card: '#161920', cardBorder: '#2C323F',
-            accent: '#FFFFFF', accentSoft: 'rgba(255,255,255,0.12)', accentText: '#060709',
-            textPrimary: '#FFFFFF', textMuted: '#98A2B3', gridLine: 'rgba(255,255,255,0.05)'
-          };
-        }
-        if (this.theme === 'cyber') {
-          return {
-            bgTop: '#0A0714', bgBot: '#150D26', card: '#1B1230', cardBorder: '#3B2563',
-            accent: '#FF2A6D', accentSoft: 'rgba(255,42,109,0.16)', accentText: '#FFFFFF',
-            textPrimary: '#F8FAFC', textMuted: '#B4A9D6', gridLine: 'rgba(5,217,232,0.07)'
-          };
-        }
-        return {
-          bgTop: '#090B0E', bgBot: '#12161D', card: '#151A22', cardBorder: '#262E3D',
-          accent: '#C8FF00', accentSoft: 'rgba(200,255,0,0.14)', accentText: '#090B0E',
-          textPrimary: '#F3F5F8', textMuted: '#9AA4B2', gridLine: 'rgba(200,255,0,0.05)'
-        };
+      getAccentHex() {
+        if (this.accent === 'white') return '#FFFFFF';
+        if (this.accent === 'crimson') return '#FF2A6D';
+        return '#C8FF00';
+      },
+
+      formatCleanDuration(sec) {
+        const total = Math.max(0, Math.floor(Number(sec) || 0));
+        if (!total) return 'Manual';
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
+        if (h > 0) return `${h}h ${m}m`;
+        if (m > 0) return `${m}m ${s}s`;
+        return `${s}s`;
       },
 
       getTopPrList() {
@@ -11061,114 +11127,73 @@ const QuestEngine = {
             });
           });
         });
-        return {
-          sessionCount: completed.length,
-          totalVolumeKg,
-          totalSets
-        };
+        return { sessionCount: completed.length, totalVolumeKg, totalSets };
       },
 
-      getEquippedTitleText() {
-        const ids = Array.isArray(State.gamification?.equippedAchievementTitles) ? State.gamification.equippedAchievementTitles : [];
-        if (!ids.length || typeof GamificationEngine === 'undefined') return State.isPro ? 'PRO ATHLETE' : 'KINETIX ATHLETE';
-        const first = GamificationEngine.ACHIEVEMENTS.find(a => a.id === ids[0]);
-        if (!first) return State.isPro ? 'PRO ATHLETE' : 'KINETIX ATHLETE';
-        return (State.settings?.lang === 'en' ? first.enTitle : first.idTitle).toUpperCase();
+      drawPhotoCover(ctx, img, W, H) {
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        if (!iw || !ih) return;
+        const scale = Math.max(W / iw, H / ih);
+        const dw = iw * scale;
+        const dh = ih * scale;
+        ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+
+        // Subtle editorial vignette so white typography pops cleanly like Strava
+        const vig = ctx.createRadialGradient(W / 2, H * 0.48, W * 0.15, W / 2, H * 0.5, H * 0.72);
+        vig.addColorStop(0, 'rgba(0, 0, 0, 0.28)');
+        vig.addColorStop(1, 'rgba(0, 0, 0, 0.62)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, W, H);
       },
 
-      roundRect(ctx, x, y, w, h, r) {
-        const radius = Math.min(r, w / 2, h / 2);
-        ctx.beginPath();
-        ctx.moveTo(x + radius, y);
-        ctx.arcTo(x + w, y, x + w, y + h, radius);
-        ctx.arcTo(x + w, y + h, x, y + h, radius);
-        ctx.arcTo(x, y + h, x, y, radius);
-        ctx.arcTo(x, y, x + w, y, radius);
-        ctx.closePath();
-      },
-
-      drawKinetixLogo(ctx, x, y, size, color) {
+      drawKineticSignature(ctx, cx, cy, accentColor, isStory) {
         ctx.save();
-        ctx.strokeStyle = color;
-        ctx.lineWidth = Math.max(4, size * 0.14);
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.68)';
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetY = 4;
+
+        // Signature KinetiX Ascending Force Trajectory Vector (replaces Strava's orange GPS line)
+        const w = isStory ? 290 : 240;
+        const h = isStory ? 96 : 78;
+        const sx = cx - w / 2;
+        const sy = cy + h / 2;
+
+        ctx.strokeStyle = accentColor;
+        ctx.lineWidth = isStory ? 9 : 8;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        const s = size / 24;
-        ctx.beginPath();
-        ctx.moveTo(x + 4 * s, y + 3 * s);
-        ctx.lineTo(x + 4 * s, y + 21 * s);
-        ctx.moveTo(x + 4 * s, y + 12 * s);
-        ctx.lineTo(x + 13 * s, y + 3 * s);
-        ctx.moveTo(x + 9 * s, y + 11 * s);
-        ctx.lineTo(x + 17 * s, y + 21 * s);
-        ctx.moveTo(x + 13 * s, y + 7 * s);
-        ctx.lineTo(x + 21 * s, y + 7 * s);
-        ctx.moveTo(x + 18 * s, y + 4 * s);
-        ctx.lineTo(x + 21 * s, y + 7 * s);
-        ctx.lineTo(x + 18 * s, y + 10 * s);
-        ctx.stroke();
-        ctx.restore();
-      },
 
-      drawAvatar(ctx, cx, cy, radius, palette, avatarImg) {
-        ctx.save();
-        // Outer glow ring
         ctx.beginPath();
-        ctx.arc(cx, cy, radius + 7, 0, Math.PI * 2);
-        ctx.strokeStyle = palette.accent;
-        ctx.lineWidth = 5;
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + w * 0.28, sy - h * 0.34);
+        ctx.lineTo(sx + w * 0.44, sy - h * 0.16);
+        ctx.lineTo(sx + w * 0.88, sy - h * 0.88);
         ctx.stroke();
 
+        // Arrowhead at peak trajectory
+        const tipX = sx + w * 0.92;
+        const tipY = sy - h * 0.94;
         ctx.beginPath();
-        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-        ctx.closePath();
-        ctx.clip();
+        ctx.moveTo(tipX - 30, tipY + 4);
+        ctx.lineTo(tipX, tipY);
+        ctx.lineTo(tipX - 6, tipY + 30);
+        ctx.stroke();
 
-        if (avatarImg && avatarImg.complete && avatarImg.naturalWidth > 0) {
-          const iw = avatarImg.naturalWidth;
-          const ih = avatarImg.naturalHeight;
-          const scale = Math.max((radius * 2) / iw, (radius * 2) / ih);
-          const dw = iw * scale;
-          const dh = ih * scale;
-          ctx.drawImage(avatarImg, cx - dw / 2, cy - dh / 2, dw, dh);
-        } else {
-          ctx.fillStyle = palette.card;
-          ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
-          const initials = (State.user?.name || 'KX').trim().split(/s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase() || 'KX';
-          ctx.fillStyle = palette.accent;
-          ctx.font = `800 ${Math.round(radius * 0.78)}px sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(initials, cx, cy + 2);
-        }
+        // Bold KINETIX Wordmark below vector (replaces STRAVA wordmark)
+        const logoY = sy + (isStory ? 78 : 64);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `900 ${isStory ? 54 : 44}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        if ('letterSpacing' in ctx) ctx.letterSpacing = '6px';
+        ctx.fillText('KINETIX', cx + 3, logoY);
+        if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+
         ctx.restore();
-      },
-
-      trimText(ctx, text, maxWidth) {
-        const str = String(text || '');
-        if (ctx.measureText(str).width <= maxWidth) return str;
-        let out = str;
-        while (out.length > 1 && ctx.measureText(out + '…').width > maxWidth) {
-          out = out.slice(0, -1);
-        }
-        return out + '…';
       },
 
       renderCard() {
-        const canvas = document.getElementById('share-card-canvas');
-        if (!canvas) return;
-        const rawAvatar = typeof ProfileAvatarEngine?.getSafeAvatarUrl === 'function' ? ProfileAvatarEngine.getSafeAvatarUrl() : (State.user?.avatarDataUrl || '');
-        const avatarUrl = (typeof rawAvatar === 'string' && rawAvatar.startsWith('data:image/')) ? rawAvatar : '';
-        if (avatarUrl && this._avatarCache.src !== avatarUrl) {
-          const img = new Image();
-          img.onload = () => { this._avatarCache = { src: avatarUrl, img }; this.drawCanvas(); };
-          img.onerror = () => { this._avatarCache = { src: avatarUrl, img: null }; this.drawCanvas(); };
-          img.src = avatarUrl;
-        }
-        this.drawCanvas();
-      },
-
-      drawCanvas() {
         const canvas = document.getElementById('share-card-canvas');
         if (!canvas) return;
         const isStory = this.ratio === 'story';
@@ -11178,371 +11203,158 @@ const QuestEngine = {
         canvas.height = H;
 
         const ctx = canvas.getContext('2d');
-        const p = this.getPalette();
+        ctx.clearRect(0, 0, W, H);
+
+        // 1. Background Layer (Photo | Transparent Sticker | Dark Studio)
+        if (this.bgMode === 'photo' && this.bgPhotoImg) {
+          this.drawPhotoCover(ctx, this.bgPhotoImg, W, H);
+        } else if (this.bgMode === 'dark') {
+          const bg = ctx.createLinearGradient(0, 0, 0, H);
+          bg.addColorStop(0, '#090B0E');
+          bg.addColorStop(0.5, '#0F131A');
+          bg.addColorStop(1, '#080A0D');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, W, H);
+
+          const aura = ctx.createRadialGradient(W / 2, H * 0.45, 30, W / 2, H * 0.45, W * 0.72);
+          aura.addColorStop(0, this.accent === 'crimson' ? 'rgba(255,42,109,0.14)' : 'rgba(200,255,0,0.11)');
+          aura.addColorStop(1, 'transparent');
+          ctx.fillStyle = aura;
+          ctx.fillRect(0, 0, W, H);
+        }
+        // When this.bgMode === 'transparent', canvas stays pure alpha-transparent!
+
+        const accentColor = this.getAccentHex();
         const unit = State.settings?.unit || 'kg';
-        const avatarImg = (this._avatarCache.src && this._avatarCache.img) ? this._avatarCache.img : null;
+        const cx = W / 2;
 
-        // 1. Background Gradient & Technical Grid
-        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-        bgGrad.addColorStop(0, p.bgTop);
-        bgGrad.addColorStop(1, p.bgBot);
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, W, H);
-
-        ctx.strokeStyle = p.gridLine;
-        ctx.lineWidth = 2;
-        const step = 72;
-        for (let gx = step; gx < W; gx += step) {
-          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
-        }
-        for (let gy = step; gy < H; gy += step) {
-          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
-        }
-
-        // Top Accent Energy Slash
-        const glow = ctx.createRadialGradient(W * 0.85, H * 0.08, 20, W * 0.85, H * 0.08, 520);
-        glow.addColorStop(0, p.accentSoft);
-        glow.addColorStop(1, 'transparent');
-        ctx.fillStyle = glow;
-        ctx.fillRect(0, 0, W, H);
-
-        // Outer Frame Border
-        const pad = 44;
-        ctx.strokeStyle = p.cardBorder;
-        ctx.lineWidth = 3;
-        this.roundRect(ctx, pad, pad, W - pad * 2, H - pad * 2, 36);
-        ctx.stroke();
-
-        // Header Brand Bar
-        const innerX = 88;
-        const innerW = W - innerX * 2;
-        let curY = isStory ? 112 : 92;
-
-        this.drawKinetixLogo(ctx, innerX, curY - 6, 46, p.accent);
-        ctx.fillStyle = p.textPrimary;
-        ctx.font = '900 38px sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText('KINETIX', innerX + 62, curY + 30);
-
-        const tagLabel = this.mode === 'workout'
-          ? (State.isPro ? 'PRO WORKOUT LOG' : 'WORKOUT LOG')
-          : 'PRO ATHLETE CARD';
-        ctx.font = '800 22px sans-serif';
-        const tagW = ctx.measureText(tagLabel).width + 36;
-        ctx.fillStyle = p.accent;
-        this.roundRect(ctx, W - innerX - tagW, curY - 4, tagW, 44, 22);
-        ctx.fill();
-        ctx.fillStyle = p.accentText;
-        ctx.textAlign = 'center';
-        ctx.fillText(tagLabel, W - innerX - tagW / 2, curY + 25);
-        ctx.textAlign = 'left';
-
-        curY += isStory ? 105 : 82;
-
-        // Athlete Identity Row
-        const avatarR = isStory ? 54 : 44;
-        this.drawAvatar(ctx, innerX + avatarR, curY + avatarR, avatarR, p, avatarImg);
-
-        const textStartX = innerX + avatarR * 2 + 28;
-        ctx.fillStyle = p.textPrimary;
-        ctx.font = `800 ${isStory ? 44 : 36}px sans-serif`;
-        ctx.fillText(this.trimText(ctx, State.user?.name || 'KinetiX Athlete', innerW - avatarR * 2 - 40), textStartX, curY + (isStory ? 44 : 36));
-
-        const level = typeof GamificationEngine !== 'undefined' ? GamificationEngine.getLevel() : 1;
-        const streak = State.gamification?.streak || 0;
-        const titleStr = this.getEquippedTitleText();
-        ctx.fillStyle = p.accent;
-        ctx.font = '800 22px sans-serif';
-        ctx.fillText(`LV.${level} • ${titleStr}${streak > 0 ? ` • ${streak}D STREAK` : ''}`, textStartX, curY + (isStory ? 84 : 70));
-
-        curY += avatarR * 2 + (isStory ? 54 : 34);
+        // 2. Build the 3 Clean Strava-Style Metrics
+        let headerTag = '';
+        let metrics = [];
 
         if (this.mode === 'workout') {
           const sess = this.getLatestCompletedSession();
           const summary = (sess && typeof WorkoutEngine !== 'undefined')
             ? WorkoutEngine.calculateSessionSummary(sess)
-            : { durationSec: 0, completedSets: 0, totalSets: 0, volumeKg: 0 };
-          const gp = BiometricEngine.getGoalProfile();
+            : { totalVolumeKg: 0, totalSetsDone: 0, durationSec: 0 };
 
-          // Session Title Hero
-          ctx.fillStyle = p.textMuted;
-          ctx.font = '700 24px sans-serif';
-          ctx.fillText(`${sess?.dateStr || TimeEngine.getTodayStr()}  •  ${(sess?.splitCode || 'SESSION').toUpperCase()}  •  ${gp.label.toUpperCase()}`, innerX, curY);
-          curY += isStory ? 58 : 46;
-
-          ctx.fillStyle = p.textPrimary;
-          ctx.font = `900 ${isStory ? 56 : 44}px sans-serif`;
-          ctx.fillText(this.trimText(ctx, sess?.splitTitle || 'Sesi Latihan Selesai', innerW), innerX, curY);
-          curY += isStory ? 48 : 36;
-
-          // Find Top Lift in this workout
-          let topExName = '—';
+          let topExName = '';
           let topWeightKg = 0;
           let topReps = 0;
-          const exerciseRows = [];
           (sess?.exercises || []).forEach(exItem => {
             const dbEx = typeof EXERCISE_DB !== 'undefined' ? EXERCISE_DB.find(e => e.id === exItem.exId) : null;
             const exName = dbEx ? dbEx.name : exItem.exId;
-            const doneSets = (exItem.sets || []).filter(st => st.done);
-            if (!doneSets.length) return;
-            let bestSet = doneSets[0];
-            doneSets.forEach(st => {
-              if ((Number(st.w) || 0) > (Number(bestSet.w) || 0) || ((Number(st.w) || 0) === (Number(bestSet.w) || 0) && (Number(st.r) || 0) > (Number(bestSet.r) || 0))) {
-                bestSet = st;
+            (exItem.sets || []).forEach(st => {
+              if (!st.done) return;
+              const w = Number(st.w) || 0;
+              const r = Number(st.r) || 0;
+              if (w > topWeightKg || (w === topWeightKg && r > topReps)) {
+                topWeightKg = w;
+                topReps = r;
+                topExName = exName;
               }
             });
-            const wKg = Number(bestSet.w) || 0;
-            const reps = Number(bestSet.r) || 0;
-            if (wKg > topWeightKg) {
-              topWeightKg = wKg;
-              topReps = reps;
-              topExName = exName;
-            }
-            const prKg = Number(State.schedule?.personalRecords?.[exItem.exId]) || 0;
-            const isPr = wKg > 0 && prKg > 0 && wKg >= prKg;
-            exerciseRows.push({ name: exName, setsCount: doneSets.length, wKg, reps, isPr });
           });
 
-          // Strava-Style 3-Column Telemetry Strip
-          const durText = sess?.durationSec ? WorkoutEngine.formatDuration(sess.durationSec) : 'Manual';
-          const volDisp = UnitHelper.toDisplay(summary.volumeKg || 0);
-          const volStr = `${Math.round(volDisp).toLocaleString('id-ID')} ${unit}`;
-          const topLiftStr = topWeightKg > 0 ? `${UnitHelper.toDisplay(topWeightKg)} ${unit}` : `${summary.completedSets} Set`;
+          const rawTitle = (sess?.splitTitle || 'Workout Session').replace(/s*([^)]*)/g, '').trim();
+          headerTag = `${rawTitle.toUpperCase()}  •  ${sess?.dateStr || TimeEngine.getTodayStr()}`;
 
-          const cols = [
-            { lbl: 'DURASI', val: durText, sub: `${summary.completedSets} Set Selesai` },
-            { lbl: 'TOTAL VOLUME', val: volStr, sub: `${exerciseRows.length} Gerakan` },
-            { lbl: 'TOP LIFT', val: topLiftStr, sub: topWeightKg > 0 ? `${topReps} rep • ${topExName}` : 'Bodyweight' }
-          ];
-          const colGap = 18;
-          const colW = (innerW - colGap * 2) / 3;
-          const colH = isStory ? 178 : 148;
+          const volDisp = Math.round(UnitHelper.toDisplay(summary.totalVolumeKg || 0));
+          const m1 = volDisp > 0
+            ? { label: 'Volume', value: `${volDisp.toLocaleString('id-ID')} ${unit}`, sub: `${summary.totalSetsDone || 0} Sets` }
+            : { label: 'Sets', value: `${summary.totalSetsDone || 0} Sets`, sub: 'Bodyweight Session' };
 
-          cols.forEach((c, idx) => {
-            const cx = innerX + idx * (colW + colGap);
-            ctx.fillStyle = p.card;
-            this.roundRect(ctx, cx, curY, colW, colH, 22);
-            ctx.fill();
-            ctx.strokeStyle = idx === 1 ? p.accent : p.cardBorder;
-            ctx.lineWidth = idx === 1 ? 3 : 2;
-            ctx.stroke();
+          const m2 = topWeightKg > 0
+            ? { label: 'Top Lift', value: `${UnitHelper.toDisplay(topWeightKg)} ${unit} × ${topReps}`, sub: topExName }
+            : { label: 'Exercises', value: `${(sess?.exercises || []).length} Gerakan`, sub: '' };
 
-            ctx.fillStyle = p.textMuted;
-            ctx.font = '800 20px sans-serif';
-            ctx.fillText(c.lbl, cx + 22, curY + 42);
+          const m3 = { label: 'Time', value: this.formatCleanDuration(sess?.durationSec || 0), sub: '' };
 
-            ctx.fillStyle = idx === 1 ? p.accent : p.textPrimary;
-            ctx.font = `900 ${isStory ? 38 : 32}px sans-serif`;
-            ctx.fillText(this.trimText(ctx, c.val, colW - 44), cx + 22, curY + (isStory ? 98 : 84));
-
-            ctx.fillStyle = p.textMuted;
-            ctx.font = '600 20px sans-serif';
-            ctx.fillText(this.trimText(ctx, c.sub, colW - 44), cx + 22, curY + (isStory ? 142 : 122));
-          });
-
-          curY += colH + (isStory ? 44 : 28);
-
-          // Exercise Highlights List (Strava Split Breakdown style)
-          const maxRows = isStory ? 6 : 3;
-          const shownRows = exerciseRows.slice(0, maxRows);
-          if (shownRows.length) {
-            ctx.fillStyle = p.textMuted;
-            ctx.font = '800 22px sans-serif';
-            ctx.fillText('SOROTAN GERAKAN SESI INI', innerX, curY);
-            curY += 22;
-
-            const rowH = isStory ? 112 : 84;
-            const rowGap = isStory ? 16 : 12;
-            shownRows.forEach(item => {
-              ctx.fillStyle = p.card;
-              this.roundRect(ctx, innerX, curY, innerW, rowH, 20);
-              ctx.fill();
-              ctx.strokeStyle = p.cardBorder;
-              ctx.lineWidth = 2;
-              ctx.stroke();
-
-              // Left accent bar
-              ctx.fillStyle = item.isPr ? p.accent : p.cardBorder;
-              this.roundRect(ctx, innerX + 14, curY + 18, 8, rowH - 36, 4);
-              ctx.fill();
-
-              ctx.fillStyle = p.textPrimary;
-              ctx.font = `800 ${isStory ? 28 : 24}px sans-serif`;
-              const perfText = item.wKg > 0
-                ? `${UnitHelper.toDisplay(item.wKg)} ${unit} × ${item.reps}`
-                : `${item.reps} rep`;
-              const perfW = ctx.measureText(perfText).width;
-              ctx.fillText(this.trimText(ctx, item.name, innerW - perfW - 140), innerX + 38, curY + (isStory ? 50 : 40));
-
-              ctx.fillStyle = p.textMuted;
-              ctx.font = '600 21px sans-serif';
-              ctx.fillText(`${item.setsCount} set selesai`, innerX + 38, curY + (isStory ? 84 : 68));
-
-              ctx.fillStyle = item.isPr ? p.accent : p.textPrimary;
-              ctx.font = `900 ${isStory ? 30 : 25}px sans-serif`;
-              ctx.textAlign = 'right';
-              ctx.fillText(perfText, innerX + innerW - 26, curY + (isStory ? 52 : 42));
-
-              if (item.isPr) {
-                ctx.fillStyle = p.accent;
-                ctx.font = '900 18px sans-serif';
-                ctx.fillText('★ PERSONAL RECORD', innerX + innerW - 26, curY + (isStory ? 84 : 68));
-              }
-              ctx.textAlign = 'left';
-
-              curY += rowH + rowGap;
-            });
-          }
+          metrics = [m1, m2, m3];
         } else {
-          // PRO ATHLETE FLEX CARD
-          const gp = BiometricEngine.getGoalProfile();
-          const targets = BiometricEngine.getTargets();
-          const topPrs = this.getTopPrList();
-          const bestPr = topPrs[0] || null;
+          const topPr = this.getTopPrList()[0] || null;
           const lifetime = this.getLifetimeStats();
+          const level = typeof GamificationEngine !== 'undefined' ? GamificationEngine.getLevel() : 1;
+          const streak = State.gamification?.streak || 0;
 
-          const weightStr = Number(State.user?.weightKg) > 0
-            ? `${UnitHelper.toDisplay(State.user.weightKg)} ${unit}`
-            : '—';
-          const bestPrStr = bestPr
-            ? `${UnitHelper.toDisplay(bestPr.kg)} ${unit}`
-            : '—';
-          const bestPrSub = bestPr ? bestPr.name : 'Belum ada rekor PR';
+          headerTag = `${(State.user?.name || 'KINETIX ATHLETE').toUpperCase()}  •  LV.${level}`;
+
+          const m1 = topPr
+            ? { label: 'Top PR', value: `${UnitHelper.toDisplay(topPr.kg)} ${unit}`, sub: topPr.name }
+            : { label: 'Body Weight', value: Number(State.user?.weightKg) > 0 ? `${UnitHelper.toDisplay(State.user.weightKg)} ${unit}` : '—', sub: '' };
 
           const totalVolDisp = UnitHelper.toDisplay(lifetime.totalVolumeKg);
-          const totalTonStr = totalVolDisp >= 1000
+          const tonVal = totalVolDisp >= 1000
             ? `${(totalVolDisp / 1000).toFixed(1)} ton`
             : `${Math.round(totalVolDisp).toLocaleString('id-ID')} ${unit}`;
+          const m2 = { label: 'Total Volume', value: tonVal, sub: '' };
 
-          const tiles = [
-            { lbl: 'REKOR PR TERATAS', val: bestPrStr, sub: bestPrSub, hi: true },
-            { lbl: 'TOTAL TONASE ANGKATAN', val: totalTonStr, sub: `${lifetime.totalSets} Set Tervalidasi`, hi: false },
-            { lbl: 'SESI LATIHAN SELESAI', val: `${lifetime.sessionCount} Sesi`, sub: `Program: ${gp.label}`, hi: false },
-            { lbl: 'BERAT & TARGET HARIAN', val: weightStr, sub: `${targets.kcal} kkal • ${targets.protein}g Protein`, hi: false }
-          ];
+          const m3 = streak >= 2
+            ? { label: 'Workouts', value: `${lifetime.sessionCount} Sesi`, sub: `${streak} Day Streak` }
+            : { label: 'Workouts', value: `${lifetime.sessionCount} Sesi`, sub: '' };
 
-          const tileGap = 20;
-          const tileW = (innerW - tileGap) / 2;
-          const tileH = isStory ? 210 : 168;
-
-          tiles.forEach((t, idx) => {
-            const col = idx % 2;
-            const row = Math.floor(idx / 2);
-            const tx = innerX + col * (tileW + tileGap);
-            const ty = curY + row * (tileH + tileGap);
-
-            ctx.fillStyle = p.card;
-            this.roundRect(ctx, tx, ty, tileW, tileH, 24);
-            ctx.fill();
-            ctx.strokeStyle = t.hi ? p.accent : p.cardBorder;
-            ctx.lineWidth = t.hi ? 3 : 2;
-            ctx.stroke();
-
-            ctx.fillStyle = p.textMuted;
-            ctx.font = '800 20px sans-serif';
-            ctx.fillText(t.lbl, tx + 26, ty + 46);
-
-            ctx.fillStyle = t.hi ? p.accent : p.textPrimary;
-            ctx.font = `900 ${isStory ? 46 : 38}px sans-serif`;
-            ctx.fillText(this.trimText(ctx, t.val, tileW - 52), tx + 26, ty + (isStory ? 112 : 96));
-
-            ctx.fillStyle = p.textMuted;
-            ctx.font = '600 22px sans-serif';
-            ctx.fillText(this.trimText(ctx, t.sub, tileW - 52), tx + 26, ty + (isStory ? 162 : 138));
-          });
-
-          curY += tileH * 2 + tileGap + (isStory ? 46 : 28);
-
-          // Top 3 Personal Records Leaderboard
-          ctx.fillStyle = p.textMuted;
-          ctx.font = '800 22px sans-serif';
-          ctx.fillText('TOP PERSONAL RECORDS', innerX, curY);
-          curY += 22;
-
-          const top3 = topPrs.slice(0, isStory ? 4 : 2);
-          if (top3.length) {
-            const maxKg = top3[0].kg || 1;
-            const barH = isStory ? 116 : 86;
-            const barGap = isStory ? 16 : 12;
-            top3.forEach((pr, idx) => {
-              ctx.fillStyle = p.card;
-              this.roundRect(ctx, innerX, curY, innerW, barH, 20);
-              ctx.fill();
-              ctx.strokeStyle = p.cardBorder;
-              ctx.lineWidth = 2;
-              ctx.stroke();
-
-              const ratioFill = Math.max(0.18, pr.kg / maxKg);
-              ctx.fillStyle = p.accentSoft;
-              this.roundRect(ctx, innerX, curY, innerW * ratioFill, barH, 20);
-              ctx.fill();
-
-              ctx.fillStyle = p.accent;
-              ctx.font = '900 24px sans-serif';
-              ctx.fillText(`#0${idx + 1}`, innerX + 24, curY + (isStory ? 52 : 40));
-
-              ctx.fillStyle = p.textPrimary;
-              ctx.font = `800 ${isStory ? 28 : 24}px sans-serif`;
-              const prValText = `${UnitHelper.toDisplay(pr.kg)} ${unit}`;
-              const prValW = ctx.measureText(prValText).width;
-              ctx.fillText(this.trimText(ctx, pr.name, innerW - prValW - 140), innerX + 94, curY + (isStory ? 52 : 40));
-
-              if (isStory) {
-                ctx.fillStyle = p.textMuted;
-                ctx.font = '600 20px sans-serif';
-                ctx.fillText('Verified 1-Set Peak Load', innerX + 94, curY + 86);
-              }
-
-              ctx.fillStyle = idx === 0 ? p.accent : p.textPrimary;
-              ctx.font = `900 ${isStory ? 34 : 28}px sans-serif`;
-              ctx.textAlign = 'right';
-              ctx.fillText(prValText, innerX + innerW - 26, curY + (isStory ? 66 : 52));
-              ctx.textAlign = 'left';
-
-              curY += barH + barGap;
-            });
-          } else {
-            ctx.fillStyle = p.card;
-            this.roundRect(ctx, innerX, curY, innerW, 110, 20);
-            ctx.fill();
-            ctx.fillStyle = p.textMuted;
-            ctx.font = '600 24px sans-serif';
-            ctx.fillText('Selesaikan set latihan pertamamu untuk mencatat Personal Record otomatis.', innerX + 28, curY + 62);
-          }
+          metrics = [m1, m2, m3];
         }
 
-        // Bottom Brand Footer
-        const footY = H - 84;
-        ctx.strokeStyle = p.cardBorder;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(innerX, footY - 36);
-        ctx.lineTo(innerX + innerW, footY - 36);
-        ctx.stroke();
+        // 3. Draw Centered Floating Typography (Pure Strava Composition)
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 4;
 
-        ctx.fillStyle = p.textMuted;
-        ctx.font = '700 22px sans-serif';
-        ctx.fillText(`Tervalidasi oleh KinetiX • ${TimeEngine.getTodayStr()}`, innerX, footY);
+        let curY = isStory ? 440 : 210;
+        const blockGap = isStory ? 235 : 178;
 
-        ctx.fillStyle = p.accent;
-        ctx.font = '800 22px sans-serif';
-        ctx.textAlign = 'right';
-        ctx.fillText('#KinetiX  #StrengthLog', innerX + innerW, footY);
-        ctx.textAlign = 'left';
+        // Subtle top session/athlete tag
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+        ctx.font = `700 ${isStory ? 26 : 22}px sans-serif`;
+        if ('letterSpacing' in ctx) ctx.letterSpacing = '3px';
+        ctx.fillText(headerTag, cx, curY - (isStory ? 115 : 78));
+        if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+
+        metrics.forEach(item => {
+          // Small metric label (e.g. "Volume", "Top Lift", "Time")
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+          ctx.font = `600 ${isStory ? 34 : 28}px sans-serif`;
+          ctx.fillText(item.label, cx, curY);
+
+          // Hero bold value (e.g. "4,250 kg", "50 kg × 10", "48m 12s")
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = `900 ${isStory ? 96 : 74}px sans-serif`;
+          ctx.fillText(item.value, cx, curY + (isStory ? 96 : 74));
+
+          // Optional clean subtitle (e.g. exercise name)
+          if (item.sub) {
+            ctx.fillStyle = accentColor;
+            ctx.font = `700 ${isStory ? 28 : 23}px sans-serif`;
+            ctx.fillText(item.sub, cx, curY + (isStory ? 138 : 108));
+          }
+
+          curY += blockGap;
+        });
+        ctx.restore();
+
+        // 4. Signature Kinetic Trajectory Vector & KINETIX Wordmark
+        const sigY = curY + (isStory ? 15 : 0);
+        this.drawKineticSignature(ctx, cx, sigY, accentColor, isStory);
       },
 
       buildShareCaption() {
         const unit = State.settings?.unit || 'kg';
         if (this.mode === 'workout') {
           const sess = this.getLatestCompletedSession();
-          const summary = (sess && typeof WorkoutEngine !== 'undefined') ? WorkoutEngine.calculateSessionSummary(sess) : { volumeKg: 0, completedSets: 0 };
-          const vol = Math.round(UnitHelper.toDisplay(summary.volumeKg || 0)).toLocaleString('id-ID');
-          return `Selesai latihan ${sess?.splitTitle || 'KinetiX'} (${sess?.durationSec ? WorkoutEngine.formatDuration(sess.durationSec) : 'Selesai'}) • Total Volume ${vol} ${unit} • ${summary.completedSets} set di KinetiX! #KinetiX #StrengthTraining`;
+          const summary = (sess && typeof WorkoutEngine !== 'undefined')
+            ? WorkoutEngine.calculateSessionSummary(sess)
+            : { totalVolumeKg: 0, totalSetsDone: 0 };
+          const vol = Math.round(UnitHelper.toDisplay(summary.totalVolumeKg || 0)).toLocaleString('id-ID');
+          return `${sess?.splitTitle || 'Sesi Latihan'} • ${vol} ${unit} • ${this.formatCleanDuration(sess?.durationSec || 0)} di KinetiX #KinetiX`;
         }
         const topPr = this.getTopPrList()[0];
         return topPr
-          ? `Rekor PR terbaru: ${topPr.name} ${UnitHelper.toDisplay(topPr.kg)} ${unit} di KinetiX! #KinetiX #PersonalRecord`
-          : `Progres latihan tervalidasi di KinetiX! #KinetiX #FitnessProgress`;
+          ? `Top PR: ${topPr.name} ${UnitHelper.toDisplay(topPr.kg)} ${unit} di KinetiX #KinetiX`
+          : `Progres latihan di KinetiX #KinetiX`;
       },
 
       async shareSocial() {
@@ -11563,9 +11375,7 @@ const QuestEngine = {
               });
               await PhoneStore.native.shareImage({ name: filename, data, text: caption });
               return;
-            } catch (_) {
-              // Fallback ke export / download jika intent gagal
-            }
+            } catch (_) {}
           }
           try {
             const file = new File([blob], filename, { type: 'image/png' });
