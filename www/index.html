@@ -12486,8 +12486,6 @@ const QuestEngine = {
         'tinjau rencana': 'review plan',
         'Konsisten': 'Consistent',
         'Lencana Momentum': 'Momentum Badge',
-        'Gelar Iron Will': 'Title Iron Will',
-        'Gelar Konsisten': 'Title Consistent',
         'Sesi latihan ≥20 menit': 'Workout session ≥20 minutes',
         'Sesi minimal 20 menit:': 'Workout of at least 20 minutes:',
         ', maksimal 1 sesi per hari dan sebanyak hari latihan terjadwal per minggu.': ', maximum 1 session per day, limited to scheduled training days per week.',
@@ -13047,7 +13045,6 @@ const QuestEngine = {
         [/^(\d+) hari latihan • (\d+) hari hadir • streak (\d+) hari \(terbaik (\d+)\)$/, '$1 training days • $2 days present • $3-day streak (best: $4)'],
         [/^(\d+) hari latihan • (\d+) hari hadir • streak (\d+) hari \(terbaik (\d+)\) • (\d+) Streak Repair$/, '$1 training days • $2 days present • $3-day streak (best: $4) • $5 Streak Repair'],
         [/^Gunakan Streak Repair \((\d+)\)$/, 'Use Streak Repair ($1)'],
-        [/^🎁 Lv\.(\d+): Gelar (.+?)( • Dipakai)?$/, (_, level, title, equipped) => `🎁 Lv.${level}: Title ${translations[title] || translationsLower[title.toLocaleLowerCase('id')] || title}${equipped ? ' • Equipped' : ''}`],
         [/^🎁 Lv\.(\d+): (.+?)( • Dipakai)?$/, (_, level, title, equipped) => `🎁 Lv.${level}: ${translations[title] || translationsLower[title.toLocaleLowerCase('id')] || title}${equipped ? ' • Equipped' : ''}`],
         [/^(.+) • (\d+) \/ (\d+) hari$/, '$1 • $2 / $3 days'],
         [/^(\d+) sesi per hari dan sebanyak training day terjadwal per minggu\.$/, 'up to $1 session per day and no more than the scheduled training days per week.'],
@@ -13707,7 +13704,7 @@ const QuestEngine = {
       },
       getLevel(xp = State.gamification.xp) { return Math.floor(Math.max(0, xp) / this.LEVEL_XP) + 1; },
       rewardName(level) {
-        const rewards = ['Frame Pulse', 'Gelar Konsisten', 'Lencana Momentum', 'Frame Orbit', 'Gelar Iron Will'];
+        const rewards = ['Frame Pulse', 'Lencana Momentum', 'Frame Orbit'];
         return rewards[(Math.max(2, level) - 2) % rewards.length];
       },
       titleRequirement(item) {
@@ -14280,7 +14277,7 @@ const QuestEngine = {
         const preferredTime = document.getElementById('profile-training-time'); if (preferredTime) preferredTime.value = State.gamification.preferences.preferredTime;
         const rewardBox = document.getElementById('profile-reward-list');
         if (rewardBox) {
-          const levels = Array.from(new Set([...Array.from({ length: Math.max(0, level - 1) }, (_, index) => index + 2).slice(-5), Number(State.gamification.equippedRewardLevel)].filter(item => item >= 2 && item <= level))).sort((a, b) => a - b);
+          const levels = Array.from(new Set([...Array.from({ length: Math.max(0, level - 1) }, (_, index) => index + 2).slice(-3), Number(State.gamification.equippedRewardLevel)].filter(item => item >= 2 && item <= level))).sort((a, b) => a - b);
           rewardBox.innerHTML = levels.length ? levels.map(rewardLevel => `<button type="button" class="btn ${Number(State.gamification.equippedRewardLevel) === rewardLevel ? 'btn-primary' : 'btn-secondary'} btn-xs" onclick="GamificationEngine.equipReward(${rewardLevel})">🎁 Lv.${rewardLevel}: ${escapeHTMLText(this.rewardName(rewardLevel))}${Number(State.gamification.equippedRewardLevel) === rewardLevel ? ' • Dipakai' : ''}</button>`).join('') : '<span class="profile-note">Reward kosmetik pertama terbuka di Level 2.</span>';
         }
         const ledger = document.getElementById('profile-xp-log');
@@ -14292,7 +14289,7 @@ const QuestEngine = {
       equipReward(level) {
         const selected = Number(level);
         if (!Number.isInteger(selected) || selected < 2 || selected > this.getLevel()) return false;
-        State.gamification.equippedRewardLevel = selected;
+        State.gamification.equippedRewardLevel = Number(State.gamification.equippedRewardLevel) === selected ? 0 : selected;
         SyncEngine.markDirty();
         this.render();
         return true;
