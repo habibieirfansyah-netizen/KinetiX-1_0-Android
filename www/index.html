@@ -4861,10 +4861,13 @@ const EXERCISE_ALIASES = {"barbell_flat_bench_press": "Flat Barbell Bench Press"
       _insightCacheVal: null,
       computeInsights() {
         const rawHist = State.user.progressHistory || [];
-        const completedCount = Object.keys(State.schedule.completedDates || {}).length;
+        const completedDates = State.schedule.completedDates || {};
+        const completedKeys = Object.keys(completedDates).sort();
+        const completedCount = completedKeys.length;
         const firstItem = rawHist[0];
         const lastItem = rawHist[rawHist.length - 1];
-        const key = `${rawHist.length}|${firstItem?.date || ''}:${firstItem?.weightKg || ''}|${lastItem?.date || ''}:${lastItem?.weightKg || ''}|${State.user.weightKg}|${State.user.goal}|${State.user.personalTargetKg || ''}|${completedCount >= 6 ? 1 : 0}`;
+        const lastDateKey = completedKeys[completedKeys.length - 1] || '';
+        const key = `${rawHist.length}|${firstItem?.date || ''}:${firstItem?.weightKg || ''}|${lastItem?.date || ''}:${lastItem?.weightKg || ''}|${State.user.weightKg}|${State.user.goal}|${State.user.personalTargetKg || ''}|${completedCount}|${lastDateKey}`;
         if (this._insightCacheVal && this._insightCacheKey === key) return this._insightCacheVal;
 
         let first = null, latest = null;
@@ -4886,13 +4889,42 @@ const EXERCISE_ALIASES = {"barbell_flat_bench_press": "Flat Barbell Bench Press"
         const ratePerWeek = Math.max(0.25, Math.abs(weeklyWeightDeltaKg));
         const estWeeks = Math.min(36, Math.max(2, Math.round(distToGoalKg / ratePerWeek)));
 
-        const plateauStatus = completedCount >= 6
-          ? 'Terdeteksi akumulasi kelelahan 6 sesi — disarankan Deload ringan (-15% volume) minggu depan.'
-          : 'Progres e1RM stabil (+2.4% / siklus) — belum diperlukan deload.';
+        const sessionPeaks = [];
+        completedKeys.slice(-6).forEach(dKey => {
+          const sess = completedDates[dKey];
+          let maxE1rm = 0;
+          (sess?.exercises || []).forEach(ex => {
+            (ex?.sets || []).forEach(st => {
+              if (!st?.done || Number(st.w) <= 0 || Number(st.r) <= 0) return;
+              const effR = Number(st.r) + Math.max(0, Number(st.rir) || 0);
+              const e1 = Number(st.w) * (1 + effR / 30);
+              if (e1 > maxE1rm) maxE1rm = e1;
+            });
+          });
+          if (maxE1rm > 0) sessionPeaks.push(maxE1rm);
+        });
+
+        let plateauStatus;
+        if (sessionPeaks.length >= 3) {
+          const p3 = sessionPeaks[sessionPeaks.length - 1];
+          const p2 = sessionPeaks[sessionPeaks.length - 2];
+          const p1 = sessionPeaks[sessionPeaks.length - 3];
+          const step1 = ((p2 - p1) / p1) * 100;
+          const step2 = ((p3 - p2) / p2) * 100;
+          const totalPct = Math.round(((p3 - p1) / p1) * 1000) / 10;
+          if (step1 <= 0.5 && step2 <= 0.5) {
+            plateauStatus = `Plateau e1RM terdeteksi (${totalPct >= 0 ? '+' : ''}${totalPct}% dalam 3 sesi) — disarankan Deload ringan (-10% beban) minggu depan.`;
+          } else {
+            plateauStatus = `Progres e1RM aktual ${totalPct >= 0 ? '+' : ''}${totalPct}% dalam 3 sesi terakhir — belum diperlukan deload.`;
+          }
+        } else {
+          plateauStatus = `Tercatat ${completedCount} sesi — butuh minimal 3 sesi berbeban untuk analisis tren plateau e1RM.`;
+        }
 
         const recommendedTdeeShift = State.user.goal === 'fatloss' && weeklyWeightDeltaKg > -0.15
           ? -150
-          : (State.user.goal === 'hypertrophy' && weeklyWeightDeltaKg < 0.1 ? 150 : 0); if (typeof ScheduleEngine !== 'undefined' && ScheduleEngine._renderSixSevenInlineWarning) ScheduleEngine._renderSixSevenInlineWarning();
+          : (State.user.goal === 'hypertrophy' && weeklyWeightDeltaKg < 0.1 ? 150 : 0);
+        if (typeof ScheduleEngine !== 'undefined' && ScheduleEngine._renderSixSevenInlineWarning) ScheduleEngine._renderSixSevenInlineWarning();
 
         this._insightCacheKey = key;
         this._insightCacheVal = {
@@ -5680,22 +5712,42 @@ const QuestEngine = {
         const age = this.getAgeFromDob(u.dob);
         const gp = this.getGoalProfile();
         const bf = State.isPro ? u.bia?.bodyFatPct : null;
+        const sexOffset = u.sex === 'female' ? -161 : 5;
         const bmr = bf
           ? 370 + (21.6 * (u.weightKg * (1 - bf / 100)))
-          : (10 * u.weightKg) + (6.25 * u.heightCm) - (5 * age) + 5;
+          : (10 * u.weightKg) + (6.25 * u.heightCm) - (5 * age) + sexOffset;
 
-        const actFactor = 1.2 + (State.schedule.freqPerWeek * 0.065);
+        const freq = Math.min(7, Math.max(0, Number(State.schedule.freqPerWeek) || 4));
+        const actFactor = 1.2 + (freq * 0.065);
         const proOffset = includeAdaptiveOffset && State.isPro ? (State.nutrition.adaptiveTdeeOffset || 0) : 0;
         let tdee = Math.round(bmr * actFactor) + gp.kcalDelta + proOffset;
 
-        if (includeDayTypeFactor) tdee = State.nutrition.dayType === 'training' ? Math.round(tdee * 1.08) : Math.round(tdee * 0.92);
+        if (includeDayTypeFactor) {
+          const avgRaw = ((freq * 1.08) + ((7 - freq) * 0.92)) / 7;
+          const mult = (State.nutrition.dayType === 'training' ? 1.08 : 0.92) / (avgRaw || 1);
+          tdee = Math.max(1100, Math.round(tdee * mult));
+        }
 
-        const protein = Math.round(u.weightKg * gp.protPerKg);
-        const fat = Math.round((tdee * 0.25) / 9);
-        const carbs = Math.max(80, Math.round((tdee - (protein * 4) - (fat * 9)) / 4));
+        const hM = Math.max(1.0, (u.heightCm || 172) / 100);
+        const bmi = u.weightKg / (hM * hM);
+        let refWeightKg = u.weightKg;
+        if (bf && bf > 0 && bf < 70) {
+          const lbm = u.weightKg * (1 - bf / 100);
+          refWeightKg = Math.min(u.weightKg, lbm * 1.25);
+        } else if (bmi >= 30) {
+          const idealKg = 25 * hM * hM;
+          refWeightKg = idealKg + 0.4 * (u.weightKg - idealKg);
+        }
 
-        const minIdealKg = Math.round(21.5 * Math.pow(u.heightCm / 100, 2));
-        const maxIdealKg = Math.round(24.0 * Math.pow(u.heightCm / 100, 2));
+        const protein = Math.round(refWeightKg * gp.protPerKg);
+        let fat = Math.round((tdee * 0.25) / 9);
+        if ((protein * 4) + (fat * 9) > tdee) {
+          fat = Math.max(20, Math.round((tdee * 0.15) / 9));
+        }
+        const carbs = Math.max(0, Math.round((tdee - (protein * 4) - (fat * 9)) / 4));
+
+        const minIdealKg = Math.round(21.5 * Math.pow(hM, 2));
+        const maxIdealKg = Math.round(24.0 * Math.pow(hM, 2));
 
         return { kcal: tdee, protein, fat, carbs, minIdealKg, maxIdealKg, protPerKg: gp.protPerKg, age };
       },
@@ -7760,11 +7812,14 @@ const QuestEngine = {
         if (lastW <= 0) return { kg: 0, source: history.matchType, history };
         let suggestedKg = lastW;
         if (history.matchType === 'exact') {
-          const allTop = history.doneSets.every(s => s.r >= gp.repRange[1] && s.rir >= gp.targetRir);
+          const allTop = history.doneSets.every(s => (s.r >= gp.repRange[1] && s.rir >= gp.targetRir) || (s.r >= gp.repRange[0] && s.rir >= gp.targetRir + 2));
           const tooHard = history.doneSets.some(s => s.rir < gp.targetRir - 1);
           const dispW = UnitHelper.toDisplay(lastW);
-          if (allTop) suggestedKg = UnitHelper.toKg(UnitHelper.roundToIncrement(dispW + inc));
-          else if (tooHard && dispW > inc) suggestedKg = UnitHelper.toKg(UnitHelper.roundToIncrement(dispW - inc));
+          const effInc = (State.settings.unit === 'kg' && dispW > 0 && dispW < 15 && inc > 1.25) ? 1.25 : inc;
+          const stepUpDisp = effInc < inc ? Math.round((dispW + effInc) * 10) / 10 : UnitHelper.roundToIncrement(dispW + inc);
+          const stepDownDisp = effInc < inc ? Math.max(0, Math.round((dispW - effInc) * 10) / 10) : UnitHelper.roundToIncrement(dispW - inc);
+          if (allTop) suggestedKg = UnitHelper.toKg(stepUpDisp);
+          else if (tooHard && dispW > effInc) suggestedKg = UnitHelper.toKg(stepDownDisp);
         } else {
           const srcName = String(history.sourceMeta?.name || '').toLowerCase();
           const dstName = String(meta.name || '').toLowerCase();
@@ -8566,7 +8621,10 @@ const QuestEngine = {
         const belowTarget = completedSets.filter(set => Number(set.rir) < gp.targetRir);
         const atFailure = belowTarget.filter(set => Number(set.rir) === 0);
         const allPlannedDone = completedSets.length === (exItem?.sets || []).length && completedSets.length > 0;
-        const allAtTop = allPlannedDone && completedSets.every(set => Number(set.r) >= maxRep && Number(set.rir) >= gp.targetRir);
+        const allReadyToProgress = allPlannedDone && completedSets.every(set =>
+          (Number(set.r) >= maxRep && Number(set.rir) >= gp.targetRir) ||
+          (Number(set.r) >= minRep && Number(set.rir) >= gp.targetRir + 2)
+        );
         const weighted = completedSets.some(set => Number(set.w) > 0);
         let recommendation;
 
@@ -8575,14 +8633,14 @@ const QuestEngine = {
           recommendation = atFailure.length
             ? `Set ${setNumbers} berada di bawah target RIR ${gp.targetRir}${atFailure.length ? `, termasuk ${atFailure.length} set pada RIR 0 (tanpa repetisi tersisa)` : ''}. Jangan menaikkan repetisi atau beban. ${weighted ? 'Pada sesi berikutnya, pertahankan atau turunkan beban satu kelipatan terkecil dan hentikan set lebih awal.' : 'Kurangi target repetisi atau pilih variasi tanpa beban yang lebih mudah.'}`
             : `Set ${setNumbers} berada di bawah target RIR ${gp.targetRir}. Jangan menambah repetisi pada set tersebut; pertahankan beban dan akhiri set sedikit lebih awal pada sesi berikutnya.`;
-        } else if (allAtTop && weighted) {
-          recommendation = `Semua ${completedSets.length} set mencapai batas atas ${maxRep} repetisi dengan RIR sesuai target. Pada sesi berikutnya, naikkan beban satu kelipatan terkecil dan mulai kembali di sekitar ${minRep} repetisi.`;
-        } else if (allAtTop) {
-          recommendation = `Semua ${completedSets.length} set tanpa beban luar mencapai batas atas repetisi dengan RIR sesuai target. Pada sesi berikutnya, pertimbangkan variasi yang sedikit lebih sulit; jangan menambahkan beban secara otomatis.`;
+        } else if (allReadyToProgress && weighted) {
+          recommendation = `Semua ${completedSets.length} set telah melampaui target repetisi atau memiliki cadangan tenaga (RIR) tinggi di atas target. Pada sesi berikutnya, naikkan beban satu kelipatan terkecil dan mulai kembali di sekitar ${minRep} repetisi.`;
+        } else if (allReadyToProgress) {
+          recommendation = `Semua ${completedSets.length} set tanpa beban luar mencapai batas atas atau RIR tinggi. Pada sesi berikutnya, pertimbangkan menambah beban luar ringan atau variasi yang lebih menantang.`;
         } else if (completedSets.some(set => Number(set.r) < minRep)) {
           recommendation = `Ada set di bawah rentang ${minRep}–${maxRep} repetisi. Jangan menaikkan beban dulu; bangun repetisi ke rentang sasaran sambil menjaga RIR ${gp.targetRir}.`;
         } else {
-          recommendation = `Pertahankan beban untuk sesi berikutnya. Tambah paling banyak satu repetisi hanya pada set yang RIR-nya mencapai target dan masih di bawah ${maxRep}; jangan memaksakan kenaikan pada setiap set.`;
+          recommendation = `Pertahankan beban untuk sesi berikutnya. Tambah paling banyak satu repetisi pada set yang RIR-nya mencapai target dan masih di bawah ${maxRep} hingga siap naik beban.`;
         }
 
         return {
@@ -8592,7 +8650,7 @@ const QuestEngine = {
           targetRepRange: [minRep, maxRep],
           targetRir: gp.targetRir,
           allPlannedDone,
-          allAtTop,
+          allAtTop: allReadyToProgress,
           belowTargetCount: belowTarget.length,
           setResults: completedSets.map((set, index) => ({
             setNumber: exItem.sets.indexOf(set) + 1,
@@ -8600,7 +8658,7 @@ const QuestEngine = {
             r: Number(set.r) || 0,
             rir: Number(set.rir) || 0
           })),
-          recommendation: exMeta.assisted ? 'Bandingkan repetisi dan RIR pada tingkat bantuan yang sama. Jika set terlalu berat, gunakan bantuan lebih besar.' : recommendation
+          recommendation: exMeta.assisted ? 'Bandingkan repetisi dan RIR pada tingkat bantuan yang sama. Jika set terlalu ringan (RIR tinggi), kurangi beban bantuan pada set berikutnya.' : recommendation
         };
       },
 
@@ -8611,11 +8669,18 @@ const QuestEngine = {
         const rir = Number(setObj?.rir);
         const weightKg = Math.max(0, Number(setObj?.w) || 0);
         const dispW = UnitHelper.toDisplay(weightKg);
-        const inc = parseFloat(State.settings.increment) || 2.5;
+        const baseInc = parseFloat(State.settings.increment) || 2.5;
+        const effInc = (State.settings.unit === 'kg' && dispW > 0 && dispW < 15 && baseInc > 1.25) ? 1.25 : baseInc;
         const goal = State.user.goal || 'hypertrophy';
+        const stepDisp = (val, delta) => {
+          const next = Math.max(0, val + delta);
+          return effInc < baseInc ? Math.round(next * 10) / 10 : UnitHelper.roundToIncrement(next);
+        };
+
         const goalCoachingCue = isEn
           ? ({
               hypertrophy: 'Hypertrophy Focus: control a 2-3 second eccentric (lowering) phase and reach a full stretch at the bottom to maximize mechanical tension.',
+              weightgain: 'Mass Gain Focus: keep controlled eccentrics and steady progressive tension across your working sets.',
               strength: 'Maximal Strength Focus: drive the concentric phase as explosively as possible and maintain full-body bracing without pushing to failure.',
               fatloss: 'Fat Loss Focus: maintain working load to preserve muscle mass and stick to the rest timer to keep calorie density optimal.',
               endurance: 'Endurance Focus: keep a steady breathing rhythm and consistent tempo to build lactate tolerance and muscular work capacity.',
@@ -8623,22 +8688,14 @@ const QuestEngine = {
             }[goal] || 'Maintain clean technique and full control on every repetition.')
           : ({
               hypertrophy: 'Fokus Hypertrophy: jaga fase eksentrik (turun) 2-3 detik dan regangan penuh di posisi bawah untuk memaksimalkan ketegangan mekanis.',
+              weightgain: 'Fokus Surplus Massa: jaga fase turun terkontrol dan tingkatkan ketegangan mekanis secara bertahap.',
               strength: 'Fokus Maximal Strength: dorong fase konsentris se-eksplosif mungkin dan jaga kekakuan tubuh (bracing) tanpa memaksakan set hingga gagal.',
               fatloss: 'Fokus Fat Loss: pertahankan intensitas beban untuk menjaga massa otot dan patuhi timer istirahat agar densitas kalori tetap optimal.',
               endurance: 'Fokus Endurance: jaga ritme napas dan tempo konstan untuk meningkatkan toleransi laktat serta kapasitas kerja otot.',
               athletic: 'Fokus Athletic Power: utamakan kecepatan gerak puncak; hentikan set segera jika kecepatan dorongan mulai melambat.'
             }[goal] || 'Jaga teknik bersih dan kontrol penuh di setiap repetisi.');
 
-        if (exMeta.assisted) {
-          return {
-            type: 'assist',
-            msg: isEn
-              ? `Record the machine assistance weight. Higher assistance makes the movement lighter. Adjust assistance to approach target RIR ${gp.targetRir}. ${goalCoachingCue}`
-              : `Catat angka bantuan mesin. Bantuan lebih besar membuat gerakan lebih ringan. Sesuaikan bantuan agar mendekati target RIR ${gp.targetRir}. ${goalCoachingCue}`,
-            suggestedSet: null
-          };
-        }
-        const suggestedSet = { w: weightKg, r: Math.min(maxRep, Math.max(minRep, r)), rir: gp.targetRir };
+        const suggestedSet = { w: weightKg, r: Math.min(maxRep, Math.max(minRep, r || minRep)), rir: gp.targetRir };
         if (!Number.isInteger(r) || r < 1 || !Number.isInteger(rir) || rir < 0 || rir > 10 || !Number.isFinite(weightKg)) {
           return {
             type: 'invalid',
@@ -8648,12 +8705,54 @@ const QuestEngine = {
             suggestedSet: null
           };
         }
+
+        const rirSurplus = rir - gp.targetRir;
+        const stepMultiplier = (rirSurplus >= 3 && r >= minRep) ? 2 : 1;
+
+        if (exMeta.assisted) {
+          if ((r >= maxRep && rir >= gp.targetRir) || (r >= minRep && rirSurplus >= 2)) {
+            const lessAssistDisp = stepDisp(dispW, -(effInc * stepMultiplier));
+            suggestedSet.w = UnitHelper.toKg(lessAssistDisp);
+            suggestedSet.r = minRep;
+            return {
+              type: 'assisted-progress',
+              msg: isEn
+                ? `High reserve (RIR ${rir} vs target ${gp.targetRir}). Reduce machine assistance to ${lessAssistDisp} ${State.settings.unit} and reset to ${minRep} reps on the next set. ${goalCoachingCue}`
+                : `Cadangan tenaga tinggi (RIR ${rir} vs target ${gp.targetRir}). Kurangi bantuan mesin ke ${lessAssistDisp} ${State.settings.unit} dan mulai di ${minRep} rep pada set berikutnya. ${goalCoachingCue}`,
+              suggestedKg: suggestedSet.w,
+              suggestedSet
+            };
+          }
+          if (rir < gp.targetRir) {
+            const moreAssistDisp = stepDisp(dispW, effInc);
+            suggestedSet.w = UnitHelper.toKg(moreAssistDisp);
+            suggestedSet.r = Math.min(maxRep, Math.max(minRep, r));
+            return {
+              type: 'assisted-deload',
+              msg: isEn
+                ? `RIR ${rir} is below target (RIR ${gp.targetRir}). Increase assistance to ${moreAssistDisp} ${State.settings.unit} to keep form clean. ${goalCoachingCue}`
+                : `RIR ${rir} di bawah target (RIR ${gp.targetRir}). Tambah bantuan mesin ke ${moreAssistDisp} ${State.settings.unit} agar teknik tetap terjaga. ${goalCoachingCue}`,
+              suggestedKg: suggestedSet.w,
+              suggestedSet
+            };
+          }
+          suggestedSet.r = Math.min(maxRep, r + 1);
+          return {
+            type: 'assist',
+            msg: isEn
+              ? `Good control at ${dispW} ${State.settings.unit} assistance. Aim for ${suggestedSet.r} reps on the next set. ${goalCoachingCue}`
+              : `Kontrol bagus pada bantuan ${dispW} ${State.settings.unit}. Targetkan ${suggestedSet.r} rep pada set berikutnya. ${goalCoachingCue}`,
+            suggestedKg: weightKg,
+            suggestedSet
+          };
+        }
+
         if (rir < gp.targetRir) {
           const deficit = gp.targetRir - rir;
           const needsLoadReduction = rir === 0 || deficit >= 2 || r < minRep || goal === 'strength' || goal === 'athletic';
-          if (needsLoadReduction && weightKg > 0 && dispW > inc) {
-            const downDisp = Math.max(0, UnitHelper.roundToIncrement(dispW - inc));
-            suggestedSet.w = UnitHelper.toKg(downDisp < dispW ? downDisp : dispW - inc);
+          if (needsLoadReduction && weightKg > 0 && dispW > effInc) {
+            const downDisp = stepDisp(dispW, -effInc);
+            suggestedSet.w = UnitHelper.toKg(downDisp < dispW ? downDisp : Math.max(0, dispW - effInc));
           }
           suggestedSet.r = Math.min(maxRep, r);
           if (weightKg === 0 && needsLoadReduction) suggestedSet.r = Math.max(1, Math.min(r, maxRep) - 1);
@@ -8672,6 +8771,7 @@ const QuestEngine = {
             suggestedSet
           };
         }
+
         if (r < minRep) {
           suggestedSet.r = Math.min(minRep, r + 1);
           return {
@@ -8683,41 +8783,54 @@ const QuestEngine = {
             suggestedSet
           };
         }
-        if (r > maxRep) {
-          suggestedSet.r = maxRep;
-          const nextWDisp = weightKg > 0 ? UnitHelper.roundToIncrement(dispW + inc) : 0;
-          if (goal === 'strength' && weightKg > 0 && rir >= gp.targetRir + 1) {
+
+        if ((r >= maxRep && rir >= gp.targetRir) || (r >= minRep && rirSurplus >= 2)) {
+          if (weightKg > 0) {
+            const rawNextDisp = stepDisp(dispW, effInc * stepMultiplier);
+            const nextWDisp = rawNextDisp > dispW ? rawNextDisp : Math.round((dispW + effInc) * 10) / 10;
             suggestedSet.w = UnitHelper.toKg(nextWDisp);
             suggestedSet.r = minRep;
+            const reasonEn = rirSurplus >= 2
+              ? `Your reserve (RIR ${rir}) exceeded the ${gp.label} target (RIR ${gp.targetRir}) by +${rirSurplus}.`
+              : `You reached the upper ${gp.label} limit (${r} reps @ RIR ${rir}).`;
+            const reasonId = rirSurplus >= 2
+              ? `Cadangan tenaga (RIR ${rir}) melebihi target ${gp.label} (RIR ${gp.targetRir}) sebesar +${rirSurplus}.`
+              : `Anda mencapai batas atas zona ${gp.label} (${r} rep @ RIR ${rir}).`;
             return {
-              type: 'above-range-strength',
+              type: 'increase-load',
               msg: isEn
-                ? `${r} reps exceeded the Strength zone (${minRep}–${maxRep} reps) with high reserve (RIR ${rir}). Increase weight to ${nextWDisp} ${State.settings.unit} and reset to ${minRep} reps for optimal strength stimulus.`
-                : `${r} rep melampaui zona Strength (${minRep}–${maxRep} rep) dengan sisa tenaga tinggi (RIR ${rir}). Naikkan beban ke ${nextWDisp} ${State.settings.unit} dan reset ke ${minRep} rep agar stimulus kekuatan optimal.`,
+                ? `${reasonEn} Increase weight to ${nextWDisp} ${State.settings.unit} and reset to ${minRep} reps on the next set for optimal stimulus. ${goalCoachingCue}`
+                : `${reasonId} Naikkan beban ke ${nextWDisp} ${State.settings.unit} dan mulai di ${minRep} rep pada set berikutnya agar stimulus latihan optimal. ${goalCoachingCue}`,
+              suggestedKg: suggestedSet.w,
+              suggestedSet
+            };
+          } else {
+            const addLoadDisp = stepDisp(0, baseInc);
+            suggestedSet.w = UnitHelper.toKg(addLoadDisp);
+            suggestedSet.r = minRep;
+            return {
+              type: 'increase-load-bw',
+              msg: isEn
+                ? `Bodyweight set felt light (${r} reps @ RIR ${rir} vs target RIR ${gp.targetRir}). Add ${addLoadDisp} ${State.settings.unit} external load (or switch to a harder variation) at ${minRep} reps. ${goalCoachingCue}`
+                : `Set bodyweight terasa ringan (${r} rep @ RIR ${rir} vs target RIR ${gp.targetRir}). Tambahkan beban luar ${addLoadDisp} ${State.settings.unit} (atau pilih variasi lebih menantang) dengan target ${minRep} rep. ${goalCoachingCue}`,
               suggestedKg: suggestedSet.w,
               suggestedSet
             };
           }
-          return {
-            type: 'above-range',
-            msg: isEn
-              ? `${r} reps exceeded the upper limit for ${gp.label} (${maxRep} reps) at RIR ${rir}. Keep the current weight for this set and cap at ${maxRep} reps with a more controlled tempo; a load increase is scheduled for your next session.`
-              : `${r} rep melampaui batas atas ${gp.label} (${maxRep} rep) pada RIR ${rir}. Pertahankan beban di set ini dan tahan di ${maxRep} rep dengan tempo lebih terkontrol; kenaikan beban dijadwalkan untuk sesi berikutnya.`,
-            suggestedKg: weightKg,
-            suggestedSet
-          };
         }
-        if (rir >= gp.targetRir + 2 && r < maxRep) {
+
+        if (rir === gp.targetRir + 1 && r < maxRep) {
           suggestedSet.r = Math.min(maxRep, r + 1);
           return {
             type: 'room-to-progress',
             msg: isEn
-              ? `Energy reserve is still high (RIR ${rir} vs target ${gp.targetRir}). For your ${gp.label} goal, raise your target to ${suggestedSet.r} reps on the next set if technique stays solid.`
-              : `Cadangan tenaga masih tinggi (RIR ${rir} vs target ${gp.targetRir}). Untuk tujuan ${gp.label}, naikkan target ke ${suggestedSet.r} rep pada set berikutnya bila teknik tetap solid.`,
+              ? `Slightly above target reserve (RIR ${rir} vs target ${gp.targetRir}). Keep ${dispW} ${State.settings.unit} and aim for ${suggestedSet.r} reps on the next set. ${goalCoachingCue}`
+              : `Sedikit di atas target cadangan tenaga (RIR ${rir} vs target ${gp.targetRir}). Pertahankan ${dispW} ${State.settings.unit} dan targetkan ${suggestedSet.r} rep pada set berikutnya. ${goalCoachingCue}`,
             suggestedKg: weightKg,
             suggestedSet
           };
         }
+
         suggestedSet.r = r;
         return {
           type: 'on-target',

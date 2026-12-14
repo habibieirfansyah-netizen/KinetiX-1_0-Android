@@ -32,27 +32,47 @@
     var mult = Number(o.activityMultiplier) > 0 ? Number(o.activityMultiplier) : 1.55;
     var adj = Number(o.tdeeAdjustmentKcal) || 0;
     var weightKg = Math.max(30, Number(o.weightKg) || 70);
+    var heightCm = Number(o.heightCm) > 0 ? Number(o.heightCm) : 0;
     var goal = String(o.goalType || 'hypertrophy').toLowerCase();
     var isTraining = o.isTrainingDay !== false;
+    var trainDays = Math.min(7, Math.max(0, o.trainingDaysPerWeek !== undefined ? Number(o.trainingDaysPerWeek) : 4));
 
     var goalOffsets = {
       hypertrophy: 250,
+      weightgain: 450,
       fat_loss: -400,
+      fatloss: -400,
       cutting: -400,
       strength: 200,
       endurance: 150,
       power: 150,
+      athletic: 150,
       maintenance: 0
     };
 
     var baseTdee = (bmr * mult) + adj;
     var goalOffset = goalOffsets[goal] !== undefined ? goalOffsets[goal] : 0;
-    var dayMultiplier = isTraining ? 1.08 : 0.92;
+    var weeklyAvgRaw = ((trainDays * 1.08) + ((7 - trainDays) * 0.92)) / 7;
+    var normFactor = weeklyAvgRaw > 0 ? weeklyAvgRaw : 1;
+    var dayMultiplier = roundTo((isTraining ? 1.08 : 0.92) / normFactor, 4);
     var targetCalories = Math.max(1100, Math.round((baseTdee + goalOffset) * dayMultiplier));
 
-    var proteinPerKg = (goal === 'fat_loss' || goal === 'cutting') ? 2.1 : 1.9;
-    var proteinG = Math.round(weightKg * proteinPerKg);
+    var refWeightKg = weightKg;
+    if (heightCm > 0) {
+      var hM = heightCm / 100;
+      var bmi = weightKg / (hM * hM);
+      if (bmi >= 30) {
+        var idealKg = 25 * hM * hM;
+        refWeightKg = idealKg + 0.4 * (weightKg - idealKg);
+      }
+    }
+
+    var proteinPerKg = (goal === 'fat_loss' || goal === 'fatloss' || goal === 'cutting') ? 2.1 : 1.9;
+    var proteinG = Math.round(refWeightKg * proteinPerKg);
     var fatG = Math.round((targetCalories * 0.27) / 9);
+    if ((proteinG * 4) + (fatG * 9) > targetCalories) {
+      fatG = Math.max(20, Math.round((targetCalories * 0.15) / 9));
+    }
     var remainingKcal = targetCalories - (proteinG * 4) - (fatG * 9);
     var carbsG = Math.max(0, Math.round(remainingKcal / 4));
 

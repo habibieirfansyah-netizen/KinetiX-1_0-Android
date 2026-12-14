@@ -19,6 +19,13 @@
     return roundTo(Math.round(w / inc) * inc, 2);
   }
 
+  function getEffectiveIncrement(weight, baseIncrement) {
+    var w = Number(weight) || 0;
+    var inc = Number(baseIncrement) > 0 ? Number(baseIncrement) : 2.5;
+    if (w > 0 && w < 15 && inc > 1.25) return 1.25;
+    return inc;
+  }
+
   function calcE1RM(weight, reps, rir) {
     var w = Number(weight) || 0;
     var r = Math.max(0, Number(reps) || 0);
@@ -37,17 +44,20 @@
     var minRep = Math.max(1, Number(o.targetRepMin) || 8);
     var maxRep = Math.max(minRep, Number(o.targetRepMax) || 12);
     var targetRir = Math.max(0, Number(o.targetRir) || 2);
-    var inc = Number(o.increment) > 0 ? Number(o.increment) : 2.5;
+    var baseInc = Number(o.increment) > 0 ? Number(o.increment) : 2.5;
+    var inc = getEffectiveIncrement(weight, baseInc);
+    var rirSurplus = rir - targetRir;
+    var stepMultiplier = (rirSurplus >= 3 && reps >= minRep) ? 2 : 1;
 
     if (o.isAssisted) {
-      if (reps >= maxRep && rir >= targetRir) {
-        var lessAssist = Math.max(0, roundToIncrement(weight - inc, inc));
+      if ((reps >= maxRep && rir >= targetRir) || (reps >= minRep && rirSurplus >= 2)) {
+        var lessAssist = Math.max(0, roundToIncrement(weight - (inc * stepMultiplier), inc));
         return {
           action: 'decrease_assistance',
           deltaWeight: roundTo(lessAssist - weight, 2),
           suggestedWeight: lessAssist,
           targetReps: minRep,
-          reasonKey: 'assisted_progress'
+          reasonKey: rirSurplus >= 2 ? 'assisted_rir_surplus_up' : 'assisted_progress'
         };
       }
       if (reps < minRep || rir < targetRir - 1) {
@@ -70,13 +80,13 @@
     }
 
     if (o.isBodyweight && weight === 0) {
-      if (reps >= maxRep && rir >= targetRir) {
+      if ((reps >= maxRep && rir >= targetRir) || (reps >= minRep && rirSurplus >= 2)) {
         return {
           action: 'add_external_load',
-          deltaWeight: inc,
-          suggestedWeight: inc,
+          deltaWeight: baseInc,
+          suggestedWeight: baseInc,
           targetReps: minRep,
-          reasonKey: 'bw_add_load'
+          reasonKey: rirSurplus >= 2 ? 'bw_rir_surplus_load' : 'bw_add_load'
         };
       }
       return {
@@ -89,6 +99,15 @@
     }
 
     if (rir < targetRir - 1) {
+      if (weight <= 0) {
+        return {
+          action: 'hold_build_reps',
+          deltaWeight: 0,
+          suggestedWeight: 0,
+          targetReps: Math.max(1, Math.min(reps, maxRep) - 1),
+          reasonKey: 'zero_load_overshot'
+        };
+      }
       var reduced = Math.max(0, roundToIncrement(weight - inc, inc));
       return {
         action: 'reduce_load',
@@ -109,14 +128,14 @@
       };
     }
 
-    if (reps >= maxRep && rir >= targetRir) {
-      var nextLoad = roundToIncrement(weight + inc, inc);
+    if ((reps >= maxRep && rir >= targetRir) || (reps >= minRep && rirSurplus >= 2)) {
+      var nextLoad = weight > 0 ? roundToIncrement(weight + (inc * stepMultiplier), inc) : baseInc;
       return {
         action: 'increase_load',
         deltaWeight: roundTo(nextLoad - weight, 2),
         suggestedWeight: nextLoad,
         targetReps: minRep,
-        reasonKey: 'double_progression_up'
+        reasonKey: rirSurplus >= 2 ? 'rir_surplus_load_up' : 'double_progression_up'
       };
     }
 
@@ -140,11 +159,14 @@
     var pctChange = 0;
 
     if (history.length >= 3) {
-      var latest = history[history.length - 1];
-      var baseline = history[history.length - 3];
-      if (baseline > 0) {
-        pctChange = roundTo(((latest - baseline) / baseline) * 100, 2);
-        if (pctChange <= 0.5) plateauDetected = true;
+      var s3 = history[history.length - 1];
+      var s2 = history[history.length - 2];
+      var s1 = history[history.length - 3];
+      if (s1 > 0 && s2 > 0) {
+        pctChange = roundTo(((s3 - s1) / s1) * 100, 2);
+        var step1Pct = ((s2 - s1) / s1) * 100;
+        var step2Pct = ((s3 - s2) / s2) * 100;
+        if (step1Pct <= 0.5 && step2Pct <= 0.5) plateauDetected = true;
       }
     }
 
@@ -201,6 +223,7 @@
 
   return {
     roundToIncrement: roundToIncrement,
+    getEffectiveIncrement: getEffectiveIncrement,
     calcE1RM: calcE1RM,
     suggestNextSetLoad: suggestNextSetLoad,
     detectPlateauAndDeload: detectPlateauAndDeload,
@@ -296,17 +319,19 @@
     var cur = Number(o.currentWeightKg) || 0;
     var target = Number(o.targetWeightKg) || 0;
     if (cur <= 0 || target <= 0) {
-      return { status: 'missing_target', weeklyRateKg: 0, estimatedWeeks: null };
+      return { status: 'missing_target', weeklyRateKg: 0, estimatedWeeks: null, isAggressiveRate: false };
     }
     var diffKg = roundTo(target - cur, 2);
     if (Math.abs(diffKg) < 0.2) {
-      return { status: 'reached', weeklyRateKg: 0, estimatedWeeks: 0 };
+      return { status: 'reached', weeklyRateKg: 0, estimatedWeeks: 0, isAggressiveRate: false };
     }
 
     var goal = String(o.goalType || 'hypertrophy').toLowerCase();
     var defaultRates = {
       hypertrophy: 0.3,
+      weightgain: 0.4,
       fat_loss: -0.5,
+      fatloss: -0.5,
       cutting: -0.5,
       strength: 0.15,
       maintenance: 0
@@ -316,15 +341,19 @@
       : (defaultRates[goal] !== undefined ? defaultRates[goal] : (diffKg > 0 ? 0.3 : -0.4));
 
     if ((diffKg > 0 && rate <= 0) || (diffKg < 0 && rate >= 0)) {
-      return { status: 'direction_mismatch', weeklyRateKg: roundTo(rate, 2), estimatedWeeks: null };
+      return { status: 'direction_mismatch', weeklyRateKg: roundTo(rate, 2), estimatedWeeks: null, isAggressiveRate: false };
     }
 
+    var maxSafeLossPerWeek = cur * 0.01;
+    var maxSafeGainPerWeek = cur * 0.005;
+    var isAggressiveRate = (rate < 0 && Math.abs(rate) > maxSafeLossPerWeek) || (rate > 0 && rate > maxSafeGainPerWeek);
     var weeks = Math.ceil(Math.abs(diffKg / rate));
     return {
       status: 'on_track',
       diffKg: diffKg,
       weeklyRateKg: roundTo(rate, 2),
-      estimatedWeeks: weeks
+      estimatedWeeks: weeks,
+      isAggressiveRate: isAggressiveRate
     };
   }
 
@@ -371,27 +400,47 @@
     var mult = Number(o.activityMultiplier) > 0 ? Number(o.activityMultiplier) : 1.55;
     var adj = Number(o.tdeeAdjustmentKcal) || 0;
     var weightKg = Math.max(30, Number(o.weightKg) || 70);
+    var heightCm = Number(o.heightCm) > 0 ? Number(o.heightCm) : 0;
     var goal = String(o.goalType || 'hypertrophy').toLowerCase();
     var isTraining = o.isTrainingDay !== false;
+    var trainDays = Math.min(7, Math.max(0, o.trainingDaysPerWeek !== undefined ? Number(o.trainingDaysPerWeek) : 4));
 
     var goalOffsets = {
       hypertrophy: 250,
+      weightgain: 450,
       fat_loss: -400,
+      fatloss: -400,
       cutting: -400,
       strength: 200,
       endurance: 150,
       power: 150,
+      athletic: 150,
       maintenance: 0
     };
 
     var baseTdee = (bmr * mult) + adj;
     var goalOffset = goalOffsets[goal] !== undefined ? goalOffsets[goal] : 0;
-    var dayMultiplier = isTraining ? 1.08 : 0.92;
+    var weeklyAvgRaw = ((trainDays * 1.08) + ((7 - trainDays) * 0.92)) / 7;
+    var normFactor = weeklyAvgRaw > 0 ? weeklyAvgRaw : 1;
+    var dayMultiplier = roundTo((isTraining ? 1.08 : 0.92) / normFactor, 4);
     var targetCalories = Math.max(1100, Math.round((baseTdee + goalOffset) * dayMultiplier));
 
-    var proteinPerKg = (goal === 'fat_loss' || goal === 'cutting') ? 2.1 : 1.9;
-    var proteinG = Math.round(weightKg * proteinPerKg);
+    var refWeightKg = weightKg;
+    if (heightCm > 0) {
+      var hM = heightCm / 100;
+      var bmi = weightKg / (hM * hM);
+      if (bmi >= 30) {
+        var idealKg = 25 * hM * hM;
+        refWeightKg = idealKg + 0.4 * (weightKg - idealKg);
+      }
+    }
+
+    var proteinPerKg = (goal === 'fat_loss' || goal === 'fatloss' || goal === 'cutting') ? 2.1 : 1.9;
+    var proteinG = Math.round(refWeightKg * proteinPerKg);
     var fatG = Math.round((targetCalories * 0.27) / 9);
+    if ((proteinG * 4) + (fatG * 9) > targetCalories) {
+      fatG = Math.max(20, Math.round((targetCalories * 0.15) / 9));
+    }
     var remainingKcal = targetCalories - (proteinG * 4) - (fatG * 9);
     var carbsG = Math.max(0, Math.round(remainingKcal / 4));
 

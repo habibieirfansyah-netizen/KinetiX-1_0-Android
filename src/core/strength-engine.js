@@ -18,6 +18,13 @@
     return roundTo(Math.round(w / inc) * inc, 2);
   }
 
+  function getEffectiveIncrement(weight, baseIncrement) {
+    var w = Number(weight) || 0;
+    var inc = Number(baseIncrement) > 0 ? Number(baseIncrement) : 2.5;
+    if (w > 0 && w < 15 && inc > 1.25) return 1.25;
+    return inc;
+  }
+
   function calcE1RM(weight, reps, rir) {
     var w = Number(weight) || 0;
     var r = Math.max(0, Number(reps) || 0);
@@ -36,17 +43,20 @@
     var minRep = Math.max(1, Number(o.targetRepMin) || 8);
     var maxRep = Math.max(minRep, Number(o.targetRepMax) || 12);
     var targetRir = Math.max(0, Number(o.targetRir) || 2);
-    var inc = Number(o.increment) > 0 ? Number(o.increment) : 2.5;
+    var baseInc = Number(o.increment) > 0 ? Number(o.increment) : 2.5;
+    var inc = getEffectiveIncrement(weight, baseInc);
+    var rirSurplus = rir - targetRir;
+    var stepMultiplier = (rirSurplus >= 3 && reps >= minRep) ? 2 : 1;
 
     if (o.isAssisted) {
-      if (reps >= maxRep && rir >= targetRir) {
-        var lessAssist = Math.max(0, roundToIncrement(weight - inc, inc));
+      if ((reps >= maxRep && rir >= targetRir) || (reps >= minRep && rirSurplus >= 2)) {
+        var lessAssist = Math.max(0, roundToIncrement(weight - (inc * stepMultiplier), inc));
         return {
           action: 'decrease_assistance',
           deltaWeight: roundTo(lessAssist - weight, 2),
           suggestedWeight: lessAssist,
           targetReps: minRep,
-          reasonKey: 'assisted_progress'
+          reasonKey: rirSurplus >= 2 ? 'assisted_rir_surplus_up' : 'assisted_progress'
         };
       }
       if (reps < minRep || rir < targetRir - 1) {
@@ -69,13 +79,13 @@
     }
 
     if (o.isBodyweight && weight === 0) {
-      if (reps >= maxRep && rir >= targetRir) {
+      if ((reps >= maxRep && rir >= targetRir) || (reps >= minRep && rirSurplus >= 2)) {
         return {
           action: 'add_external_load',
-          deltaWeight: inc,
-          suggestedWeight: inc,
+          deltaWeight: baseInc,
+          suggestedWeight: baseInc,
           targetReps: minRep,
-          reasonKey: 'bw_add_load'
+          reasonKey: rirSurplus >= 2 ? 'bw_rir_surplus_load' : 'bw_add_load'
         };
       }
       return {
@@ -88,6 +98,15 @@
     }
 
     if (rir < targetRir - 1) {
+      if (weight <= 0) {
+        return {
+          action: 'hold_build_reps',
+          deltaWeight: 0,
+          suggestedWeight: 0,
+          targetReps: Math.max(1, Math.min(reps, maxRep) - 1),
+          reasonKey: 'zero_load_overshot'
+        };
+      }
       var reduced = Math.max(0, roundToIncrement(weight - inc, inc));
       return {
         action: 'reduce_load',
@@ -108,14 +127,14 @@
       };
     }
 
-    if (reps >= maxRep && rir >= targetRir) {
-      var nextLoad = roundToIncrement(weight + inc, inc);
+    if ((reps >= maxRep && rir >= targetRir) || (reps >= minRep && rirSurplus >= 2)) {
+      var nextLoad = weight > 0 ? roundToIncrement(weight + (inc * stepMultiplier), inc) : baseInc;
       return {
         action: 'increase_load',
         deltaWeight: roundTo(nextLoad - weight, 2),
         suggestedWeight: nextLoad,
         targetReps: minRep,
-        reasonKey: 'double_progression_up'
+        reasonKey: rirSurplus >= 2 ? 'rir_surplus_load_up' : 'double_progression_up'
       };
     }
 
@@ -139,11 +158,14 @@
     var pctChange = 0;
 
     if (history.length >= 3) {
-      var latest = history[history.length - 1];
-      var baseline = history[history.length - 3];
-      if (baseline > 0) {
-        pctChange = roundTo(((latest - baseline) / baseline) * 100, 2);
-        if (pctChange <= 0.5) plateauDetected = true;
+      var s3 = history[history.length - 1];
+      var s2 = history[history.length - 2];
+      var s1 = history[history.length - 3];
+      if (s1 > 0 && s2 > 0) {
+        pctChange = roundTo(((s3 - s1) / s1) * 100, 2);
+        var step1Pct = ((s2 - s1) / s1) * 100;
+        var step2Pct = ((s3 - s2) / s2) * 100;
+        if (step1Pct <= 0.5 && step2Pct <= 0.5) plateauDetected = true;
       }
     }
 
@@ -200,6 +222,7 @@
 
   return {
     roundToIncrement: roundToIncrement,
+    getEffectiveIncrement: getEffectiveIncrement,
     calcE1RM: calcE1RM,
     suggestNextSetLoad: suggestNextSetLoad,
     detectPlateauAndDeload: detectPlateauAndDeload,

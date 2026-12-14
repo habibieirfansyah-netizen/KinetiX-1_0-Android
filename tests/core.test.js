@@ -75,3 +75,34 @@ assert.ok(trainMacros.targetCalories > restMacros.targetCalories, 'Training day 
 assert.strictEqual(trainMacros.proteinG, 137);
 
 console.log('ALL 18 CORE UNIT TESTS PASSED!');
+
+// 4. Extended Logic Audit Regression Tests
+var rirSurplusUp = core.strength.suggestNextSetLoad({
+  weight: 60, reps: 8, rir: 5, targetRepMin: 8, targetRepMax: 12, targetRir: 2, increment: 2.5
+});
+assert.strictEqual(rirSurplusUp.action, 'increase_load', 'High RIR surplus must trigger load increase');
+assert.strictEqual(rirSurplusUp.suggestedWeight, 65, '+3 RIR surplus steps load by 2 increments');
+assert.strictEqual(rirSurplusUp.targetReps, 8);
+
+var microIncUp = core.strength.suggestNextSetLoad({
+  weight: 10, reps: 12, rir: 2, targetRepMin: 8, targetRepMax: 12, targetRir: 2, increment: 2.5
+});
+assert.strictEqual(microIncUp.suggestedWeight, 11.25, 'Light loads <15kg must use 1.25kg micro-increment');
+
+var singleDipNoFalsePlateau = core.strength.detectPlateauAndDeload({
+  e1rmHistory: [100, 108, 100.4], trainingDaysPerWeek: 4, readinessScore: 80
+});
+assert.strictEqual(singleDipNoFalsePlateau.plateauDetected, false, 'Single off-day dip must not trigger false plateau');
+
+var obeseMacroCap = core.nutrition.calculateAdaptiveTargets({
+  bmr: 2000, activityMultiplier: 1.4, goalType: 'fat_loss', isTrainingDay: false, weightKg: 125, heightCm: 170, trainingDaysPerWeek: 3
+});
+var macroKcalSum = (obeseMacroCap.proteinG * 4) + (obeseMacroCap.fatG * 9) + (obeseMacroCap.carbsG * 4);
+assert.ok(macroKcalSum <= obeseMacroCap.targetCalories + 15, 'Macro calorie sum must not overflow target calories');
+
+var aggressiveLoss = core.biometric.projectGoalTimeline({
+  currentWeightKg: 75, targetWeightKg: 65, goalType: 'fat_loss', weeklyRateKg: -1.5
+});
+assert.strictEqual(aggressiveLoss.isAggressiveRate, true, 'Loss >1% BW/week must flag aggressive rate');
+
+console.log('ALL EXTENDED LOGIC AUDIT TESTS PASSED!');

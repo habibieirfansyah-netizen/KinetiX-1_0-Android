@@ -86,17 +86,19 @@
     var cur = Number(o.currentWeightKg) || 0;
     var target = Number(o.targetWeightKg) || 0;
     if (cur <= 0 || target <= 0) {
-      return { status: 'missing_target', weeklyRateKg: 0, estimatedWeeks: null };
+      return { status: 'missing_target', weeklyRateKg: 0, estimatedWeeks: null, isAggressiveRate: false };
     }
     var diffKg = roundTo(target - cur, 2);
     if (Math.abs(diffKg) < 0.2) {
-      return { status: 'reached', weeklyRateKg: 0, estimatedWeeks: 0 };
+      return { status: 'reached', weeklyRateKg: 0, estimatedWeeks: 0, isAggressiveRate: false };
     }
 
     var goal = String(o.goalType || 'hypertrophy').toLowerCase();
     var defaultRates = {
       hypertrophy: 0.3,
+      weightgain: 0.4,
       fat_loss: -0.5,
+      fatloss: -0.5,
       cutting: -0.5,
       strength: 0.15,
       maintenance: 0
@@ -106,15 +108,19 @@
       : (defaultRates[goal] !== undefined ? defaultRates[goal] : (diffKg > 0 ? 0.3 : -0.4));
 
     if ((diffKg > 0 && rate <= 0) || (diffKg < 0 && rate >= 0)) {
-      return { status: 'direction_mismatch', weeklyRateKg: roundTo(rate, 2), estimatedWeeks: null };
+      return { status: 'direction_mismatch', weeklyRateKg: roundTo(rate, 2), estimatedWeeks: null, isAggressiveRate: false };
     }
 
+    var maxSafeLossPerWeek = cur * 0.01;
+    var maxSafeGainPerWeek = cur * 0.005;
+    var isAggressiveRate = (rate < 0 && Math.abs(rate) > maxSafeLossPerWeek) || (rate > 0 && rate > maxSafeGainPerWeek);
     var weeks = Math.ceil(Math.abs(diffKg / rate));
     return {
       status: 'on_track',
       diffKg: diffKg,
       weeklyRateKg: roundTo(rate, 2),
-      estimatedWeeks: weeks
+      estimatedWeeks: weeks,
+      isAggressiveRate: isAggressiveRate
     };
   }
 
