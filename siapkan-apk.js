@@ -16,6 +16,11 @@ if (fs.existsSync(ocrSrc)) {
   fs.cpSync(ocrSrc, path.join(web, 'assets', 'ocr'), { recursive: true });
   console.log('Modul OCR lazy-load disalin ke www/assets/ocr.');
 }
+const anatomySrc = path.join(__dirname, 'assets', 'anatomy');
+if (fs.existsSync(anatomySrc)) {
+  fs.cpSync(anatomySrc, path.join(web, 'assets', 'anatomy'), { recursive: true });
+  console.log('Aset SVG manekin anatomi disalin ke www/assets/anatomy.');
+}
 console.log('KinetiX.html siap di www/index.html.');
 
 // 2. Bangkitkan aset ikon launcher KinetiX (Adaptive Vector + Legacy PNG)
