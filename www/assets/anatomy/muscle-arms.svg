@@ -1,216 +1,119 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 510" width="520" height="510">
-  <defs>
-    <linearGradient id="kx-body-grad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#1B2230" stop-opacity="0.44"/>
-      <stop offset="100%" stop-color="#0D1118" stop-opacity="0.32"/>
-    </linearGradient>
-    <radialGradient id="kx-active-grad" cx="50%" cy="40%" r="65%">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
-      <stop offset="45%" stop-color="#C8FF00" stop-opacity="0.92"/>
-      <stop offset="100%" stop-color="#C8FF00" stop-opacity="0.72"/>
-    </radialGradient>
-    <filter id="kx-muscle-glow" x="-25%" y="-25%" width="150%" height="150%">
-      <feGaussianBlur stdDeviation="4.5" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
-  </defs>
-  <g id="mannequin-silhouette">
-    <path d="M 130 14
-   C 141 14 148 22 148 36
-   C 148 48 143 58 136 63
-   L 137 75
-   C 147 80 162 84 176 89
-   C 188 94 195 104 198 119
-   C 201 135 205 151 210 167
-   C 214 181 218 196 221 212
-   C 223 221 224 227 223 233
-   C 222 238 224 244 227 249
-   C 230 254 232 259 231 262
-   C 230 264 227 262 225 257
-   L 223 251
-   C 224 259 225 267 224 272
-   C 223 275 220 275 219 271
-   C 217 265 215 256 214 247
-   C 212 241 212 235 212 229
-   C 208 214 203 197 198 180
-   C 193 165 189 150 186 136
-   C 183 151 180 167 176 183
-   C 172 197 172 211 175 226
-   C 179 245 179 267 175 292
-   C 172 313 168 333 165 351
-   C 167 368 167 388 163 411
-   C 160 429 158 446 158 460
-   C 162 468 168 475 169 481
-   C 170 486 158 488 149 485
-   C 145 483 145 475 146 462
-   C 145 445 142 425 139 402
-   C 136 381 135 362 135 346
-   C 133 317 132 288 131 262
-   L 129 262
-   C 128 288 127 317 125 346
-   C 125 362 124 381 121 402
-   C 118 425 115 445 114 462
-   C 115 475 115 483 111 485
-   C 102 488 90 486 91 481
-   C 92 475 98 468 102 460
-   C 102 446 100 429 97 411
-   C 93 388 93 368 95 351
-   C 92 333 88 313 85 292
-   C 81 267 81 245 85 226
-   C 88 211 88 197 84 183
-   C 80 167 77 151 74 136
-   C 71 150 67 165 62 180
-   C 57 197 52 214 48 229
-   C 48 235 48 241 46 247
-   C 45 256 43 265 41 271
-   C 40 275 37 275 36 272
-   C 35 267 36 259 37 251
-   L 35 257
-   C 33 262 30 264 29 262
-   C 28 259 30 254 33 249
-   C 36 244 38 238 37 233
-   C 36 227 37 221 39 212
-   C 42 196 46 181 50 167
-   C 55 151 59 135 62 119
-   C 65 104 72 94 84 89
-   C 98 84 113 80 123 75
-   L 124 63
-   C 117 58 112 48 112 36
-   C 112 22 119 14 130 14 Z" fill="url(#kx-body-grad)" stroke="#FFFFFF" stroke-opacity="0.42" stroke-width="1.7" stroke-linejoin="round"/>
-    <path d="M 390 14
-   C 401 14 408 22 408 36
-   C 408 48 403 58 396 63
-   L 397 75
-   C 407 80 422 84 436 89
-   C 448 94 455 104 458 119
-   C 461 135 465 151 470 167
-   C 474 181 478 196 481 212
-   C 483 221 484 227 483 233
-   C 482 238 484 244 487 249
-   C 490 254 492 259 491 262
-   C 490 264 487 262 485 257
-   L 483 251
-   C 484 259 485 267 484 272
-   C 483 275 480 275 479 271
-   C 477 265 475 256 474 247
-   C 472 241 472 235 472 229
-   C 468 214 463 197 458 180
-   C 453 165 449 150 446 136
-   C 443 151 440 167 436 183
-   C 432 197 432 211 435 226
-   C 439 245 439 267 435 292
-   C 432 313 428 333 425 351
-   C 427 368 427 388 423 411
-   C 420 429 418 446 418 460
-   C 422 468 428 475 429 481
-   C 430 486 418 488 409 485
-   C 405 483 405 475 406 462
-   C 405 445 402 425 399 402
-   C 396 381 395 362 395 346
-   C 393 317 392 288 391 262
-   L 389 262
-   C 388 288 387 317 385 346
-   C 385 362 384 381 381 402
-   C 378 425 375 445 374 462
-   C 375 475 375 483 371 485
-   C 362 488 350 486 351 481
-   C 352 475 358 468 362 460
-   C 362 446 360 429 357 411
-   C 353 388 353 368 355 351
-   C 352 333 348 313 345 292
-   C 341 267 341 245 345 226
-   C 348 211 348 197 344 183
-   C 340 167 337 151 334 136
-   C 331 150 327 165 322 180
-   C 317 197 312 214 308 229
-   C 308 235 308 241 306 247
-   C 305 256 303 265 301 271
-   C 300 275 297 275 296 272
-   C 295 267 296 259 297 251
-   L 295 257
-   C 293 262 290 264 289 262
-   C 288 259 290 254 293 249
-   C 296 244 298 238 297 233
-   C 296 227 297 221 299 212
-   C 302 196 306 181 310 167
-   C 315 151 319 135 322 119
-   C 325 104 332 94 344 89
-   C 358 84 373 80 383 75
-   L 384 63
-   C 377 58 372 48 372 36
-   C 372 22 379 14 390 14 Z" fill="url(#kx-body-grad)" stroke="#FFFFFF" stroke-opacity="0.42" stroke-width="1.7" stroke-linejoin="round"/>
-    <path d="M 118 57 Q 130 67 142 57" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.15" stroke-linecap="round"/>
-    <path d="M 121 84 Q 103 88 85 91" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.15" stroke-linecap="round"/>
-    <path d="M 139 84 Q 157 88 175 91" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.15" stroke-linecap="round"/>
-    <path d="M 130 96 L 130 232" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.15" stroke-linecap="round"/>
-    <path d="M 103 345 Q 111 340 119 346" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.15" stroke-linecap="round"/>
-    <path d="M 157 345 Q 149 340 141 346" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.15" stroke-linecap="round"/>
-    <path d="M 390 78 L 390 218" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.15" stroke-linecap="round"/>
-    <path d="M 363 347 Q 371 351 379 346" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.15" stroke-linecap="round"/>
-    <path d="M 417 347 Q 409 351 401 346" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.15" stroke-linecap="round"/>
-  </g>
-  <g id="muscle-chest">
-      <path d="M 84 94 C 95 89 112 91 126 97 C 128 107 128 121 124 130 C 112 134 94 132 84 123 C 80 115 81 102 84 94 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 176 94 C 165 89 148 91 134 97 C 132 107 132 121 136 130 C 148 134 166 132 176 123 C 180 115 179 102 176 94 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-  </g>
-  <g id="muscle-shoulders">
-      <path d="M 80 90 C 68 93 62 104 61 118 C 66 122 74 118 79 108 C 82 101 82 95 80 90 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 180 90 C 192 93 198 104 199 118 C 194 122 186 118 181 108 C 178 101 178 95 180 90 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 340 90 C 328 93 322 104 321 118 C 326 122 334 118 339 108 C 342 101 342 95 340 90 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 440 90 C 452 93 458 104 459 118 C 454 122 446 118 441 108 C 438 101 438 95 440 90 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-  </g>
-  <g id="muscle-biceps" filter="url(#kx-muscle-glow)">
-      <path d="M 63 123 C 70 121 75 128 73 144 C 71 157 65 164 58 160 C 55 148 58 133 63 123 Z" fill="url(#kx-active-grad)" fill-opacity="0.92" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 55 169 C 61 167 65 177 61 196 C 57 210 51 221 47 224 C 44 221 45 207 48 191 C 50 180 52 172 55 169 Z" fill="url(#kx-active-grad)" fill-opacity="0.92" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 197 123 C 190 121 185 128 187 144 C 189 157 195 164 202 160 C 205 148 202 133 197 123 Z" fill="url(#kx-active-grad)" fill-opacity="0.92" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 205 169 C 199 167 195 177 199 196 C 203 210 209 221 213 224 C 216 221 215 207 212 191 C 210 180 208 172 205 169 Z" fill="url(#kx-active-grad)" fill-opacity="0.92" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="0.9" stroke-linejoin="round"/>
-  </g>
-  <g id="muscle-triceps" filter="url(#kx-muscle-glow)">
-      <path d="M 322 123 C 330 121 335 129 334 146 C 332 158 326 164 319 159 C 315 147 317 132 322 123 Z" fill="url(#kx-active-grad)" fill-opacity="0.92" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 315 169 C 321 167 325 177 321 196 C 317 210 311 221 307 224 C 304 221 305 207 308 191 C 310 180 312 172 315 169 Z" fill="url(#kx-active-grad)" fill-opacity="0.92" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 458 123 C 450 121 445 129 446 146 C 448 158 454 164 461 159 C 465 147 463 132 458 123 Z" fill="url(#kx-active-grad)" fill-opacity="0.92" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 465 169 C 459 167 455 177 459 196 C 463 210 469 221 473 224 C 476 221 475 207 472 191 C 470 180 468 172 465 169 Z" fill="url(#kx-active-grad)" fill-opacity="0.92" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="0.9" stroke-linejoin="round"/>
-  </g>
-  <g id="muscle-core">
-      <path d="M 112 137 C 117 136 123 136 127 138 L 127 154 C 122 155 116 155 111 153 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 111 158 C 116 157 122 157 127 158 L 127 176 C 122 177 116 177 112 175 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 113 180 C 117 179 122 179 127 180 L 127 212 C 122 215 117 210 115 200 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 91 136 C 98 137 104 140 106 146 L 107 194 C 102 199 97 196 93 187 C 90 170 90 151 91 136 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 148 137 C 143 136 137 136 133 138 L 133 154 C 138 155 144 155 149 153 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 149 158 C 144 157 138 157 133 158 L 133 176 C 138 177 144 177 148 175 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 147 180 C 143 179 138 179 133 180 L 133 212 C 138 215 143 210 145 200 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 169 136 C 162 137 156 140 154 146 L 153 194 C 158 199 163 196 167 187 C 170 170 170 151 169 136 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-  </g>
-  <g id="muscle-back">
-      <path d="M 387 79 L 387 142 C 379 138 372 126 367 112 C 362 101 360 94 363 88 C 372 84 380 81 387 79 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 344 116 C 353 118 363 128 372 143 L 383 183 C 374 189 362 189 354 182 C 347 162 344 138 344 116 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 369 188 C 376 187 382 187 386 189 L 386 221 C 379 223 372 221 368 214 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 393 79 L 393 142 C 401 138 408 126 413 112 C 418 101 420 94 417 88 C 408 84 400 81 393 79 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 436 116 C 427 118 417 128 408 143 L 397 183 C 406 189 418 189 426 182 C 433 162 436 138 436 116 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 411 188 C 404 187 398 187 394 189 L 394 221 C 401 223 408 221 412 214 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-  </g>
-  <g id="muscle-quads">
-      <path d="M 89 235 C 97 232 104 238 106 256 L 103 326 C 97 330 92 325 89 312 C 86 286 86 258 89 235 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 110 237 C 117 237 123 246 124 264 L 121 330 C 116 336 109 333 107 324 L 109 258 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 171 235 C 163 232 156 238 154 256 L 157 326 C 163 330 168 325 171 312 C 174 286 174 258 171 235 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 150 237 C 143 237 137 246 136 264 L 139 330 C 144 336 151 333 153 324 L 151 258 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-  </g>
-  <g id="muscle-glutes">
-      <path d="M 349 223 C 362 217 380 220 386 233 C 388 253 379 270 363 268 C 351 265 345 249 349 223 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 431 223 C 418 217 400 220 394 233 C 392 253 401 270 417 268 C 429 265 435 249 431 223 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-  </g>
-  <g id="muscle-hamstrings">
-      <path d="M 351 274 C 362 276 376 275 383 282 L 380 338 C 372 343 361 341 355 333 C 350 314 349 293 351 274 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 429 274 C 418 276 404 275 397 282 L 400 338 C 408 343 419 341 425 333 C 430 314 431 293 429 274 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-  </g>
-  <g id="muscle-calves">
-      <path d="M 97 362 C 103 359 109 364 111 384 C 111 404 107 424 104 438 L 100 438 C 97 416 96 386 97 362 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 163 362 C 157 359 151 364 149 384 C 149 404 153 424 156 438 L 160 438 C 163 416 164 386 163 362 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 356 360 C 364 354 375 358 379 377 C 380 398 375 419 370 438 L 363 438 C 358 416 354 386 356 360 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M 424 360 C 416 354 405 358 401 377 C 400 398 405 419 410 438 L 417 438 C 422 416 426 386 424 360 Z" fill="#FFFFFF" fill-opacity="0.11" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.9" stroke-linejoin="round"/>
-  </g>
+<defs>
+<linearGradient id="base" x2="0" y2="1"><stop stop-color="#252C34"/><stop offset="1" stop-color="#12171B"/></linearGradient>
+<radialGradient id="hit" cy="38%" r="70%"><stop stop-color="#E5FF70"/><stop offset="1" stop-color="#B4E600"/></radialGradient>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g id="mannequin-silhouette" fill="url(#base)" stroke="#939B9F" stroke-width="1.5" stroke-linejoin="round">
+  <path d="M 130 12 C 145 12 153 22 152 40 C 156 39 154 51 150 53 C 149 59 145 63 143 66 C 142 73 143 77 148 79 C 158 84 167 85 178 88 C 193 89 202 100 203 118 C 203 128 208 132 210 142 C 212 151 211 157 215 166 C 223 179 224 196 228 211 C 230 219 232 226 235 229 C 239 233 246 244 245 249 C 243 251 239 245 236 242 C 235 251 241 265 238 268 C 236 270 234 262 232 255 C 233 264 235 274 231 273 C 229 273 227 262 226 257 C 226 264 228 272 225 271 C 222 270 221 259 220 255 C 220 260 221 265 219 264 C 216 261 215 250 216 242 C 217 235 217 231 214 224 C 208 210 198 198 197 182 C 196 169 186 158 184 143 C 179 154 177 167 173 181 C 169 196 173 204 176 218 C 182 239 185 263 181 286 C 179 305 172 321 172 337 C 173 348 178 361 177 377 C 177 396 168 423 168 441 C 168 452 172 454 171 460 C 174 468 186 477 184 483 C 182 488 163 491 157 487 C 152 483 155 474 154 467 C 152 460 155 455 153 444 C 151 426 141 405 141 386 C 141 371 146 357 143 345 C 141 334 140 324 138 315 C 134 294 136 270 132 253 C 131 250 131 250 130 250 C 129 250 129 250 128 253 C 124 270 126 294 122 315 C 120 324 119 334 117 345 C 114 357 119 371 119 386 C 119 405 109 426 107 444 C 105 455 108 460 106 467 C 105 474 108 483 103 487 C 97 491 78 488 76 483 C 74 477 86 468 89 460 C 88 454 92 452 92 441 C 92 423 83 396 83 377 C 82 361 87 348 88 337 C 88 321 81 305 79 286 C 75 263 78 239 84 218 C 87 204 91 196 87 181 C 83 167 81 154 76 143 C 74 158 64 169 63 182 C 62 198 52 210 46 224 C 43 231 43 235 44 242 C 45 250 44 261 41 264 C 39 265 40 260 40 255 C 39 259 38 270 35 271 C 32 272 34 264 34 257 C 33 262 31 273 29 273 C 25 274 27 264 28 255 C 26 262 24 270 22 268 C 19 265 25 251 24 242 C 21 245 17 251 15 249 C 14 244 21 233 25 229 C 28 226 30 219 32 211 C 36 196 37 179 45 166 C 49 157 48 151 50 142 C 52 132 57 128 57 118 C 58 100 67 89 82 88 C 93 85 102 84 112 79 C 117 77 118 73 117 66 C 115 63 111 59 110 53 C 106 51 104 39 108 40 C 107 22 115 12 130 12 Z"/>
+  <path d="M 390 12 C 405 12 413 22 412 40 C 416 39 414 51 410 53 C 409 59 405 63 403 66 C 402 73 403 77 408 79 C 418 84 427 85 438 88 C 453 89 462 100 463 118 C 463 128 468 132 470 142 C 472 151 471 157 475 166 C 483 179 484 196 488 211 C 490 219 492 226 495 229 C 499 233 506 244 505 249 C 503 251 499 245 496 242 C 495 251 501 265 498 268 C 496 270 494 262 492 255 C 493 264 495 274 491 273 C 489 273 487 262 486 257 C 486 264 488 272 485 271 C 482 270 481 259 480 255 C 480 260 481 265 479 264 C 476 261 475 250 476 242 C 477 235 477 231 474 224 C 468 210 458 198 457 182 C 456 169 446 158 444 143 C 439 154 437 167 433 181 C 429 196 433 204 436 218 C 442 239 445 263 441 286 C 439 305 432 321 432 337 C 433 348 438 361 437 377 C 437 396 428 423 428 441 C 428 452 432 454 431 460 C 434 468 446 477 444 483 C 442 488 423 491 417 487 C 412 483 415 474 414 467 C 412 460 415 455 413 444 C 411 426 401 405 401 386 C 401 371 406 357 403 345 C 401 334 400 324 398 315 C 394 294 396 270 392 253 C 391 250 391 250 390 250 C 389 250 389 250 388 253 C 384 270 386 294 382 315 C 380 324 379 334 377 345 C 374 357 379 371 379 386 C 379 405 369 426 367 444 C 365 455 368 460 366 467 C 365 474 368 483 363 487 C 357 491 338 488 336 483 C 334 477 346 468 349 460 C 348 454 352 452 352 441 C 352 423 343 396 343 377 C 342 361 347 348 348 337 C 348 321 341 305 339 286 C 335 263 338 239 344 218 C 347 204 351 196 347 181 C 343 167 341 154 336 143 C 334 158 324 169 323 182 C 322 198 312 210 306 224 C 303 231 303 235 304 242 C 305 250 304 261 301 264 C 299 265 300 260 300 255 C 299 259 298 270 295 271 C 292 272 294 264 294 257 C 293 262 291 273 289 273 C 285 274 287 264 288 255 C 286 262 284 270 282 268 C 279 265 285 251 284 242 C 281 245 277 251 275 249 C 274 244 281 233 285 229 C 288 226 290 219 292 211 C 296 196 297 179 305 166 C 309 157 308 151 310 142 C 312 132 317 128 317 118 C 318 100 327 89 342 88 C 353 85 362 84 372 79 C 377 77 378 73 377 66 C 375 63 371 59 370 53 C 366 51 364 39 368 40 C 367 22 375 12 390 12 Z"/>
+</g>
+<g stroke="#FFFFFF" stroke-opacity=".20" fill="none">
+  <path d="M 117 66 Q 130 79 143 66"/>
+  <path d="M 130 94 L 130 137"/>
+  <path d="M 390 76 L 390 210"/>
+  <path d="M 117 72 Q 115 83 126 94 Q 108 88 89 92"/>
+  <path d="M 143 72 Q 145 83 134 94 Q 152 88 171 92"/>
+  <path d="M 88 201 Q 113 217 125 240"/>
+  <path d="M 172 201 Q 147 217 135 240"/>
+  <path d="M 114 336 Q 104 348 92 337"/>
+  <path d="M 146 336 Q 156 348 168 337"/>
+  <path d="M 103 452 Q 100 462 92 465"/>
+  <path d="M 157 452 Q 160 462 168 465"/>
+  <path d="M 376 65 Q 380 71 390 71"/>
+  <path d="M 404 65 Q 400 71 390 71"/>
+  <path d="M 375 347 Q 364 339 350 346"/>
+  <path d="M 405 347 Q 416 339 430 346"/>
+  <path d="M 366 467 Q 359 460 348 465"/>
+  <path d="M 414 467 Q 421 460 432 465"/>
+</g>
+<g fill="#FFFFFF" opacity=".09">
+  <path d="M 62 175 Q 54 179 47 169 C 35 188 39 205 32 225 Q 47 209 54 195 Z"/>
+  <path d="M 198 175 Q 206 179 213 169 C 225 188 221 205 228 225 Q 213 209 206 195 Z"/>
+  <path d="M 115 334 Q 103 340 91 332 Q 96 357 106 353 Q 112 347 115 334 Z"/>
+  <path d="M 145 334 Q 157 340 169 332 Q 164 357 154 353 Q 148 347 145 334 Z"/>
+  <path d="M 124 225 Q 109 218 90 211 Q 108 234 125 262 Z"/>
+  <path d="M 136 225 Q 151 218 170 211 Q 152 234 135 262 Z"/>
+  <path d="M 321 177 Q 313 182 305 170 Q 296 193 292 223 Q 313 205 321 177 Z"/>
+  <path d="M 459 177 Q 467 182 475 170 Q 484 193 488 223 Q 467 205 459 177 Z"/>
+  <path d="M 371 402 Q 362 414 350 399 Q 358 430 357 450 Q 360 459 363 447 Z"/>
+  <path d="M 409 402 Q 418 414 430 399 Q 422 430 423 450 Q 420 459 417 447 Z"/>
+</g>
+<g id="muscle-chest" fill="#FFFFFF" fill-opacity=".135">
+  <path d="M 127 101 C 116 96 99 91 89 96 C 83 101 81 115 75 122 C 83 126 86 136 102 138 C 115 139 126 135 127 129 Q 129 116 127 101 Z"/>
+  <path d="M 133 101 C 144 96 161 91 171 96 C 177 101 179 115 185 122 C 177 126 174 136 158 138 C 145 139 134 135 133 129 Q 131 116 133 101 Z"/>
+</g>
+<g id="muscle-shoulders" fill="#FFFFFF" fill-opacity=".135">
+  <path d="M 88 91 C 70 88 58 102 59 126 Q 72 125 78 114 Q 81 101 88 91 Z"/>
+  <path d="M 172 91 C 190 88 202 102 201 126 Q 188 125 182 114 Q 179 101 172 91 Z"/>
+  <path d="M 348 91 C 330 88 319 101 319 126 Q 330 123 339 112 Q 347 103 348 91 Z"/>
+  <path d="M 432 91 C 450 88 461 101 461 126 Q 450 123 441 112 Q 433 103 432 91 Z"/>
+</g>
+<g id="muscle-biceps" fill="url(#hit)" filter="url(#glow)">
+  <path d="M 74 121 Q 68 128 60 129 C 53 137 51 153 52 165 C 68 162 74 149 74 121 Z"/>
+  <path d="M 186 121 Q 192 128 200 129 C 207 137 209 153 208 165 C 192 162 186 149 186 121 Z"/>
+  <path d="M 75 143 Q 70 160 58 166 L 62 174 Q 70 164 75 143 Z"/>
+  <path d="M 185 143 Q 190 160 202 166 L 198 174 Q 190 164 185 143 Z"/>
+</g>
+<g id="muscle-triceps" fill="url(#hit)" filter="url(#glow)">
+  <path d="M 334 120 C 326 125 322 129 322 139 Q 324 153 317 168 Q 330 160 334 140 Z"/>
+  <path d="M 446 120 C 454 125 458 129 458 139 Q 456 153 463 168 Q 450 160 446 140 Z"/>
+  <path d="M 321 128 C 310 137 312 157 308 168 Q 315 172 319 157 Q 322 145 321 128 Z"/>
+  <path d="M 459 128 C 470 137 468 157 472 168 Q 465 172 461 157 Q 458 145 459 128 Z"/>
+</g>
+<g id="muscle-core" fill="#FFFFFF" fill-opacity=".135">
+  <path d="M 127 140 Q 118 143 108 140 L 110 154 Q 121 158 127 154 Z"/>
+  <path d="M 133 140 Q 142 143 152 140 L 150 154 Q 139 158 133 154 Z"/>
+  <path d="M 127 158 Q 118 160 110 157 L 111 172 Q 121 176 127 171 Z"/>
+  <path d="M 133 158 Q 142 160 150 157 L 149 172 Q 139 176 133 171 Z"/>
+  <path d="M 127 175 Q 119 179 111 175 L 112 190 Q 122 194 127 189 Z"/>
+  <path d="M 133 175 Q 141 179 149 175 L 148 190 Q 138 194 133 189 Z"/>
+  <path d="M 127 193 Q 119 196 112 193 Q 113 214 125 224 Q 128 219 127 193 Z"/>
+  <path d="M 133 193 Q 141 196 148 193 Q 147 214 135 224 Q 132 219 133 193 Z"/>
+  <path d="M 105 142 Q 90 139 80 131 Q 84 152 107 167 Z"/>
+  <path d="M 155 142 Q 170 139 180 131 Q 176 152 153 167 Z"/>
+  <path d="M 107 172 Q 96 161 86 155 C 91 172 93 184 90 199 L 110 212 Z"/>
+  <path d="M 153 172 Q 164 161 174 155 C 169 172 167 184 170 199 L 150 212 Z"/>
+</g>
+<g id="muscle-back" fill="#FFFFFF" fill-opacity=".135">
+  <path d="M 388 74 C 373 83 366 86 349 91 Q 370 106 377 133 L 388 151 Z"/>
+  <path d="M 392 74 C 407 83 414 86 431 91 Q 410 106 403 133 L 392 151 Z"/>
+  <path d="M 346 94 Q 361 104 370 128 Q 350 128 337 114 Z"/>
+  <path d="M 434 94 Q 419 104 410 128 Q 430 128 443 114 Z"/>
+  <path d="M 337 119 Q 356 133 371 133 C 379 149 382 168 384 183 Q 368 169 350 164 Z"/>
+  <path d="M 443 119 Q 424 133 409 133 C 401 149 398 168 396 183 Q 412 169 430 164 Z"/>
+  <path d="M 386 190 Q 367 172 351 169 Q 355 190 348 206 Q 369 202 386 219 Z"/>
+  <path d="M 394 190 Q 413 172 429 169 Q 425 190 432 206 Q 411 202 394 219 Z"/>
+</g>
+<g id="muscle-quads" fill="#FFFFFF" fill-opacity=".135">
+  <path d="M 86 221 C 78 251 76 286 90 321 Q 96 303 93 271 Q 90 244 86 221 Z"/>
+  <path d="M 174 221 C 182 251 184 286 170 321 Q 164 303 167 271 Q 170 244 174 221 Z"/>
+  <path d="M 93 222 C 88 253 100 294 102 322 C 117 292 110 241 93 222 Z"/>
+  <path d="M 167 222 C 172 253 160 294 158 322 C 143 292 150 241 167 222 Z"/>
+  <path d="M 112 251 C 119 284 107 308 106 324 Q 116 341 118 320 Q 125 277 112 251 Z"/>
+  <path d="M 148 251 C 141 284 153 308 154 324 Q 144 341 142 320 Q 135 277 148 251 Z"/>
+  <path d="M 100 324 Q 98 306 95 300 Q 89 316 92 326 Q 95 332 100 324 Z"/>
+  <path d="M 160 324 Q 162 306 165 300 Q 171 316 168 326 Q 165 332 160 324 Z"/>
+</g>
+<g id="muscle-glutes" fill="#FFFFFF" fill-opacity=".135">
+  <path d="M 386 226 C 375 213 354 204 347 216 Q 336 240 341 260 C 355 273 380 263 386 250 Z"/>
+  <path d="M 394 226 C 405 213 426 204 433 216 Q 444 240 439 260 C 425 273 400 263 394 250 Z"/>
+</g>
+<g id="muscle-hamstrings" fill="#FFFFFF" fill-opacity=".135">
+  <path d="M 381 259 Q 371 267 362 268 C 366 292 364 314 375 334 Q 382 308 381 259 Z"/>
+  <path d="M 399 259 Q 409 267 418 268 C 414 292 416 314 405 334 Q 398 308 399 259 Z"/>
+  <path d="M 359 269 Q 349 269 340 262 Q 341 299 350 331 C 363 315 362 289 359 269 Z"/>
+  <path d="M 421 269 Q 431 269 440 262 Q 439 299 430 331 C 417 315 418 289 421 269 Z"/>
+</g>
+<g id="muscle-calves" fill="#FFFFFF" fill-opacity=".135">
+  <path d="M 91 348 Q 79 373 95 420 L 99 445 Q 102 408 101 379 Q 100 358 91 348 Z"/>
+  <path d="M 169 348 Q 181 373 165 420 L 161 445 Q 158 408 159 379 Q 160 358 169 348 Z"/>
+  <path d="M 108 354 Q 102 368 108 407 Q 121 379 108 354 Z"/>
+  <path d="M 152 354 Q 158 368 152 407 Q 139 379 152 354 Z"/>
+  <path d="M 363 349 C 378 350 379 387 369 402 Q 357 401 363 349 Z"/>
+  <path d="M 417 349 C 402 350 401 387 411 402 Q 423 401 417 349 Z"/>
+  <path d="M 359 349 Q 342 355 347 387 Q 351 401 358 397 Q 362 366 359 349 Z"/>
+  <path d="M 421 349 Q 438 355 433 387 Q 429 401 422 397 Q 418 366 421 349 Z"/>
+</g>
 </svg>
