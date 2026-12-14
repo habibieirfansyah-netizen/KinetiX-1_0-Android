@@ -165,7 +165,7 @@ const ctxEval = {
   Number, Math, Object, String, Boolean
 };
 vm.createContext(ctxEval);
-vm.runInContext(`const evalRunner = { ${evalSetCode} };`, ctxEval);
+vm.runInContext(`globalThis.evalRunner = { ${evalSetCode} };`, ctxEval);
 
 const hypertrophySurplus = ctxEval.evalRunner.evaluateSetScience(
   { id: 'bench_press', assisted: false },
