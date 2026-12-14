@@ -32,6 +32,8 @@ function extractBlock(source, signature) {
 
 const kxCloneCode = extractBlock(mainScript, 'function kxClone(');
 const confirmFinishCode = extractBlock(mainScript, 'confirmFinishSession() {');
+const normEquipCode = extractBlock(mainScript, '_normalizeEquipment(');
+const equipScoreCode = extractBlock(mainScript, '_equipmentPriorityScore(');
 const resolveExerciseCode = extractBlock(mainScript, '_resolveExercise(exId,');
 
 // 2. Uji kxClone (objek bersarang, Date, & referensi sirkular)
@@ -131,7 +133,7 @@ if (!ctxResolve.EXERCISE_DB && ctxResolve.window.EXERCISE_DB) ctxResolve.EXERCIS
 vm.runInContext(`
   const EXERCISE_DB = window.__KX_EXERCISE_DB__;
   const EXERCISE_MAP = new Map(EXERCISE_DB.map(ex => [ex.id, ex]));
-  const resolverObj = { ${resolveExerciseCode} };
+  const resolverObj = { ${normEquipCode}, ${equipScoreCode}, ${resolveExerciseCode} };
   function runResolve(id, part) { return resolverObj._resolveExercise(id, part); }
 `, ctxResolve);
 
@@ -148,6 +150,30 @@ ctxResolve.State.user.injuries = [];
 const resValid = ctxResolve.runResolve('incline_db_press', 'push');
 assert.strictEqual(resValid.unresolved, false);
 assert.strictEqual(resValid.meta.id, 'incline_db_press');
+
+
+// 5. Uji evaluateSetScience langsung dari KinetiX.html (surplus RIR di tujuan Hypertrophy)
+const evalSetCode = extractBlock(mainScript, 'evaluateSetScience(exMeta,');
+const ctxEval = {
+  State: { user: { goal: 'hypertrophy' }, settings: { lang: 'id', unit: 'kg', increment: 2.5 } },
+  BiometricEngine: { getGoalProfile: () => ({ label: 'Hypertrophy', repRange: [8, 12], targetRir: 2 }) },
+  UnitHelper: {
+    toDisplay: v => Math.round(v * 10) / 10,
+    toKg: v => v,
+    roundToIncrement: v => Math.round(v / 2.5) * 2.5
+  },
+  Number, Math, Object, String, Boolean
+};
+vm.createContext(ctxEval);
+vm.runInContext(`const evalRunner = { ${evalSetCode} };`, ctxEval);
+
+const hypertrophySurplus = ctxEval.evalRunner.evaluateSetScience(
+  { id: 'bench_press', assisted: false },
+  { w: 60, r: 8, rir: 5 }
+);
+assert.strictEqual(hypertrophySurplus.type, 'increase-load', 'Hypertrophy dengan surplus +3 RIR wajib menyarankan naik beban');
+assert.strictEqual(hypertrophySurplus.suggestedSet.w, 65, 'Surplus +3 RIR menaikkan beban 2 kelipatan (60 -> 65 kg)');
+assert.strictEqual(hypertrophySurplus.suggestedSet.r, 8, 'Target repetisi di-reset ke batas bawah zona (8 rep)');
 
 console.log('ALL FASE 1 REGRESSION TESTS PASSED!');
 
