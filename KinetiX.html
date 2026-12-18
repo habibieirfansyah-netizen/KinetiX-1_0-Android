@@ -4409,6 +4409,282 @@ const GOAL_PROFILES = {
     const EXERCISE_DB = (window.__KX_EXERCISE_DB__ || []);
 const EXERCISE_MAP = new Map(EXERCISE_DB.map(ex => [ex.id, ex]));
 const getExerciseMeta = (id, fallback = EXERCISE_DB[0]) => (id ? EXERCISE_MAP.get(id) : null) || fallback;
+    // Primary movers and supporting regions used by the schedule and share card.
+    const MUSCLE_MAP = {
+      'incline_db_press': { primary: ['chest'], supporting: ['shoulders', 'triceps'] },
+      'machine_chest_press': { primary: ['chest'], supporting: ['shoulders', 'triceps'] },
+      'overhead_db_press': { primary: ['shoulders'], supporting: ['triceps'] },
+      'lateral_raise_db': { primary: ['shoulders'], supporting: ['back'] },
+      'tricep_rope_pushdown': { primary: ['triceps'], supporting: [] },
+      'lat_pulldown': { primary: ['back'], supporting: ['biceps', 'forearms'] },
+      'chest_supported_row': { primary: ['back'], supporting: ['biceps', 'shoulders', 'forearms'] },
+      'cable_face_pull': { primary: ['shoulders', 'back'], supporting: [] },
+      'incline-dumbbell-bicep-curl': { primary: ['biceps'], supporting: ['forearms'] },
+      'standing-dumbbell-bicep-curl': { primary: ['biceps'], supporting: ['forearms'] },
+      'leg_press_45': { primary: ['quads', 'glutes'], supporting: ['adductors'] },
+      'barbell_rdl': { primary: ['hamstrings', 'glutes'], supporting: ['back', 'core', 'forearms'] },
+      'seated_leg_curl': { primary: ['hamstrings'], supporting: ['calves'] },
+      'standing_calf_raise': { primary: ['calves'], supporting: [] },
+      'db_tricep_extension': { primary: ['triceps'], supporting: [] },
+      'db_one_arm_row': { primary: ['back'], supporting: ['biceps', 'shoulders', 'forearms'] },
+      'db_supported_row': { primary: ['back'], supporting: ['biceps', 'shoulders', 'forearms'] },
+      'db_reverse_fly': { primary: ['shoulders', 'back'], supporting: [] },
+      'db_goblet_squat': { primary: ['quads', 'glutes'], supporting: ['adductors', 'core'] },
+      'db_rdl': { primary: ['hamstrings', 'glutes'], supporting: ['back', 'core', 'forearms'] },
+      'db_glute_bridge': { primary: ['glutes'], supporting: ['hamstrings'] },
+      'db_calf_raise': { primary: ['calves'], supporting: [] },
+      'push_up': { primary: ['chest'], supporting: ['shoulders', 'triceps', 'core'] },
+      'knee_push_up': { primary: ['chest'], supporting: ['shoulders', 'triceps', 'core'] },
+      'pike_push_up': { primary: ['shoulders'], supporting: ['triceps', 'core'] },
+      'prone_y_raise': { primary: ['shoulders'], supporting: ['back'] },
+      'close_grip_push_up': { primary: ['triceps'], supporting: ['chest', 'shoulders'] },
+      'prone_lat_sweep': { primary: ['back'], supporting: ['shoulders'] },
+      'reverse_snow_angel': { primary: ['shoulders', 'back'], supporting: [] },
+      'prone_w_raise': { primary: ['shoulders', 'back'], supporting: [] },
+      'towel_biceps_curl': { primary: ['biceps'], supporting: ['forearms'] },
+      'bodyweight_squat': { primary: ['quads', 'glutes'], supporting: ['adductors', 'core'] },
+      'single_leg_hip_hinge': { primary: ['hamstrings', 'glutes'], supporting: ['core'] },
+      'hamstring_walkout': { primary: ['hamstrings'], supporting: ['glutes', 'core'] },
+      'bodyweight_calf_raise': { primary: ['calves'], supporting: [] },
+      'captains_chair_leg_raise': { primary: ['core'], supporting: [] },
+      'hanging_knee_raise': { primary: ['core'], supporting: ['forearms', 'back'] },
+      'hanging_leg_raise': { primary: ['core'], supporting: ['forearms', 'back'] },
+      'kneeling_cable_crunch': { primary: ['core'], supporting: [] },
+      'weighted_sit_up': { primary: ['core'], supporting: [] },
+      'cable_woodchopper': { primary: ['core'], supporting: ['shoulders'] },
+      'db_russian_twist': { primary: ['core'], supporting: [] },
+      'hip_adductor_machine': { primary: ['adductors'], supporting: [] },
+      'seated_calf_raise_machine': { primary: ['calves'], supporting: [] },
+      'smith_standing_calf_raise': { primary: ['calves'], supporting: [] },
+      'cable_pull_through': { primary: ['hamstrings', 'glutes'], supporting: ['core'] },
+      'conventional_deadlift': { primary: ['glutes', 'back'], supporting: ['quads', 'hamstrings', 'core', 'forearms'] },
+      'smith_rdl': { primary: ['hamstrings', 'glutes'], supporting: ['back', 'core', 'forearms'] },
+      'sumo_deadlift': { primary: ['glutes', 'quads', 'adductors'], supporting: ['hamstrings', 'back', 'core', 'forearms'] },
+      'lying_leg_curl': { primary: ['hamstrings'], supporting: ['calves'] },
+      'barbell_hip_thrust': { primary: ['glutes'], supporting: ['hamstrings'] },
+      'smith_hip_thrust': { primary: ['glutes'], supporting: ['hamstrings'] },
+      'cable_glute_kickback': { primary: ['glutes'], supporting: ['hamstrings'] },
+      'hip_abductor_machine': { primary: ['glutes'], supporting: [] },
+      'roman_chair_back_extension': { primary: ['back'], supporting: ['glutes', 'hamstrings'] },
+      'barbell_back_squat': { primary: ['quads', 'glutes'], supporting: ['adductors', 'core'] },
+      'barbell_bulgarian_split_squat': { primary: ['quads', 'glutes'], supporting: ['adductors', 'core'] },
+      'barbell_lunges': { primary: ['quads', 'glutes'], supporting: ['adductors', 'core'] },
+      'db_sumo_squat': { primary: ['quads', 'glutes', 'adductors'], supporting: ['core'] },
+      'barbell_front_squat': { primary: ['quads', 'glutes'], supporting: ['adductors', 'core'] },
+      'hack_squat_machine': { primary: ['quads', 'glutes'], supporting: ['adductors'] },
+      'smith_bulgarian_split_squat': { primary: ['quads', 'glutes'], supporting: ['adductors', 'core'] },
+      'smith_squat': { primary: ['quads', 'glutes'], supporting: ['adductors'] },
+      'smith_reverse_lunges': { primary: ['quads', 'glutes'], supporting: ['adductors', 'core'] },
+      'db_step_ups': { primary: ['quads', 'glutes'], supporting: ['adductors', 'core'] },
+      'db_walking_lunges': { primary: ['quads', 'glutes'], supporting: ['adductors', 'core'] },
+      'leg_extension_machine': { primary: ['quads'], supporting: [] },
+      'barbell_bicep_curl': { primary: ['biceps'], supporting: ['forearms'] },
+      'cable_bicep_curl': { primary: ['biceps'], supporting: ['forearms'] },
+      'db_hammer_curl': { primary: ['biceps', 'forearms'], supporting: [] },
+      'cable_hammer_rope_curl': { primary: ['biceps', 'forearms'], supporting: [] },
+      'db_concentration_curl': { primary: ['biceps'], supporting: ['forearms'] },
+      'preacher_curl_machine': { primary: ['biceps'], supporting: ['forearms'] },
+      'assisted_pull_up_machine': { primary: ['back'], supporting: ['biceps', 'forearms'] },
+      'chin_up': { primary: ['back'], supporting: ['biceps', 'forearms'] },
+      'close_reverse_lat_pulldown': { primary: ['back'], supporting: ['biceps', 'forearms'] },
+      'pull_up': { primary: ['back'], supporting: ['biceps', 'forearms'] },
+      'single_arm_cable_row': { primary: ['back'], supporting: ['biceps', 'shoulders', 'forearms'] },
+      'straight_arm_pulldown': { primary: ['back'], supporting: ['shoulders'] },
+      'bent_over_barbell_row': { primary: ['back'], supporting: ['biceps', 'shoulders', 'forearms', 'core'] },
+      'inverted_row': { primary: ['back'], supporting: ['biceps', 'shoulders', 'forearms'] },
+      'iso_lateral_row_machine': { primary: ['back'], supporting: ['biceps', 'shoulders', 'forearms'] },
+      'pendlay_row': { primary: ['back'], supporting: ['biceps', 'shoulders', 'forearms', 'core'] },
+      'seated_cable_row': { primary: ['back'], supporting: ['biceps', 'shoulders', 'forearms'] },
+      'smith_bent_over_row': { primary: ['back'], supporting: ['biceps', 'shoulders', 'forearms', 'core'] },
+      'barbell_upright_row': { primary: ['shoulders'], supporting: ['back'] },
+      'reverse_cable_fly': { primary: ['shoulders', 'back'], supporting: [] },
+      'rear_delt_fly_machine': { primary: ['shoulders', 'back'], supporting: [] },
+      'barbell_shrug': { primary: ['back'], supporting: ['forearms'] },
+      'db_shrug': { primary: ['back'], supporting: ['forearms'] },
+      'smith_shrug': { primary: ['back'], supporting: ['forearms'] },
+      'assisted_dip_machine': { primary: ['chest'], supporting: ['shoulders', 'triceps'] },
+      'chest_dips': { primary: ['chest'], supporting: ['shoulders', 'triceps'] },
+      'barbell_decline_bench_press': { primary: ['chest'], supporting: ['shoulders', 'triceps'] },
+      'flat-smith-bench-press': { primary: ['chest'], supporting: ['shoulders', 'triceps'] },
+      'incline-smith-bench-press': { primary: ['chest'], supporting: ['shoulders', 'triceps'] },
+      'barbell_flat_bench_press': { primary: ['chest'], supporting: ['shoulders', 'triceps'] },
+      'flat_db_press': { primary: ['chest'], supporting: ['shoulders', 'triceps'] },
+      'barbell_incline_bench_press': { primary: ['chest'], supporting: ['shoulders', 'triceps'] },
+      'mid_cable_chest_press': { primary: ['chest'], supporting: ['shoulders', 'triceps'] },
+      'db_chest_fly': { primary: ['chest'], supporting: ['shoulders'] },
+      'db_pullover': { primary: ['chest', 'back'], supporting: ['triceps'] },
+      'high_to_low_cable_crossover': { primary: ['chest'], supporting: ['shoulders'] },
+      'low_to_high_cable_fly': { primary: ['chest'], supporting: ['shoulders'] },
+      'pec_deck_fly_machine': { primary: ['chest'], supporting: ['shoulders'] },
+      'db_arnold_press': { primary: ['shoulders'], supporting: ['triceps'] },
+      'barbell_overhead_press': { primary: ['shoulders'], supporting: ['triceps', 'core'] },
+      'smith_shoulder_press': { primary: ['shoulders'], supporting: ['triceps'] },
+      'shoulder_press_machine': { primary: ['shoulders'], supporting: ['triceps'] },
+      'cable_front_raise': { primary: ['shoulders'], supporting: ['back'] },
+      'db_front_raise': { primary: ['shoulders'], supporting: ['back'] },
+      'cable_lateral_raise': { primary: ['shoulders'], supporting: ['back'] },
+      'close_grip_bench_press': { primary: ['triceps'], supporting: ['chest', 'shoulders'] },
+      'smith_close_grip_press': { primary: ['triceps'], supporting: ['chest', 'shoulders'] },
+      'tricep_dips': { primary: ['triceps'], supporting: ['chest', 'shoulders'] },
+      'db_tricep_kickback': { primary: ['triceps'], supporting: [] },
+      'cable_overhead_rope_extension': { primary: ['triceps'], supporting: [] },
+      'barbell_skullcrusher': { primary: ['triceps'], supporting: [] },
+      'plank': { primary: ['core'], supporting: ['shoulders', 'glutes'] },
+      'side-plank': { primary: ['core'], supporting: ['shoulders', 'glutes'] },
+      'dead-bug': { primary: ['core'], supporting: [] },
+      'bicycle-crunch': { primary: ['core'], supporting: [] },
+      'lying-leg-raise': { primary: ['core'], supporting: [] },
+      'mountain-climbers': { primary: ['core'], supporting: ['shoulders', 'quads'] },
+      'ab-wheel-rollout': { primary: ['core'], supporting: ['back', 'shoulders'] },
+      'pallof-press': { primary: ['core'], supporting: ['shoulders'] },
+      'bodyweight-reverse-lunges': { primary: ['quads', 'glutes'], supporting: ['adductors', 'core'] },
+      'bodyweight-bulgarian-split-squat': { primary: ['quads', 'glutes'], supporting: ['adductors', 'core'] },
+      'table-doorframe-inverted-row': { primary: ['back'], supporting: ['biceps', 'shoulders', 'forearms'] },
+    };
+
+    const LEGACY_MOVES = {bench_press: 'barbell_flat_bench_press', leg_curl: 'lying_leg_curl'};
+
+    const MUSCLE_LABELS = {
+      chest: ['Dada', 'Chest'], shoulders: ['Bahu', 'Shoulders'], back: ['Punggung', 'Back'],
+      biceps: ['Bisep', 'Biceps'], triceps: ['Trisep', 'Triceps'], forearms: ['Lengan bawah', 'Forearms'],
+      core: ['Otot inti', 'Core'], quads: ['Paha depan', 'Quads'], glutes: ['Bokong', 'Glutes'],
+      hamstrings: ['Paha belakang', 'Hamstrings'], calves: ['Betis', 'Calves'], adductors: ['Paha dalam', 'Inner thighs']
+    };
+
+    function muscleSummary(id) {
+      const muscles = MUSCLE_MAP[id];
+      if (!muscles) return '';
+      const en = State.settings.lang === 'en';
+      const names = keys => keys.map(key => MUSCLE_LABELS[key][en ? 1 : 0]).join(', ');
+      const main = (en ? 'Primary' : 'Utama') + ' · ' + names(muscles.primary);
+      if (!muscles.supporting.length) return main;
+      return main + '  /  ' + (en ? 'Supporting' : 'Pendukung') + ' · ' + names(muscles.supporting);
+    }
+
+    // Each column is a movement slot. Rotate alternatives within a slot across A/B/C.
+    const TRAINING_SLOTS = {
+      gym: {
+        push: [
+          ['barbell_incline_bench_press', 'barbell_flat_bench_press', 'machine_chest_press', 'barbell_decline_bench_press', 'flat-smith-bench-press', 'incline-smith-bench-press', 'mid_cable_chest_press'],
+          ['shoulder_press_machine', 'barbell_overhead_press', 'smith_shoulder_press'],
+          ['cable_lateral_raise', 'cable_front_raise', 'pec_deck_fly_machine', 'high_to_low_cable_crossover', 'low_to_high_cable_fly'],
+          ['tricep_rope_pushdown', 'cable_overhead_rope_extension', 'barbell_skullcrusher', 'close_grip_bench_press', 'smith_close_grip_press', 'tricep_dips', 'assisted_dip_machine', 'chest_dips'],
+        ],
+        pull: [
+          ['lat_pulldown', 'pull_up', 'close_reverse_lat_pulldown', 'assisted_pull_up_machine', 'chin_up'],
+          ['chest_supported_row', 'seated_cable_row', 'bent_over_barbell_row', 'single_arm_cable_row', 'iso_lateral_row_machine', 'pendlay_row', 'smith_bent_over_row', 'inverted_row'],
+          ['cable_face_pull', 'rear_delt_fly_machine', 'reverse_cable_fly', 'straight_arm_pulldown', 'barbell_shrug', 'smith_shrug'],
+          ['db_hammer_curl', 'cable_bicep_curl', 'barbell_bicep_curl', 'cable_hammer_rope_curl', 'preacher_curl_machine'],
+        ],
+        legs: [
+          ['leg_press_45', 'barbell_back_squat', 'hack_squat_machine', 'barbell_front_squat', 'barbell_bulgarian_split_squat', 'barbell_lunges', 'smith_bulgarian_split_squat', 'smith_squat', 'smith_reverse_lunges'],
+          ['barbell_rdl', 'barbell_hip_thrust', 'conventional_deadlift', 'smith_rdl', 'sumo_deadlift', 'smith_hip_thrust', 'cable_pull_through'],
+          ['seated_leg_curl', 'lying_leg_curl', 'leg_extension_machine', 'cable_glute_kickback', 'hip_abductor_machine', 'hip_adductor_machine', 'roman_chair_back_extension'],
+          ['standing_calf_raise', 'seated_calf_raise_machine', 'smith_standing_calf_raise'],
+        ],
+        upper: [
+          ['barbell_incline_bench_press', 'barbell_flat_bench_press', 'machine_chest_press'],
+          ['lat_pulldown', 'seated_cable_row', 'chin_up'],
+          ['shoulder_press_machine', 'db_hammer_curl', 'barbell_overhead_press'],
+          ['chest_supported_row', 'cable_face_pull', 'bent_over_barbell_row'],
+        ],
+        lower: [
+          ['leg_press_45', 'hack_squat_machine', 'barbell_back_squat'],
+          ['barbell_rdl', 'barbell_hip_thrust', 'conventional_deadlift'],
+          ['seated_leg_curl', 'lying_leg_curl', 'leg_extension_machine'],
+          ['kneeling_cable_crunch', 'hanging_leg_raise', 'cable_woodchopper', 'captains_chair_leg_raise', 'hanging_knee_raise', 'pallof-press'],
+        ],
+        full: [
+          ['leg_press_45', 'barbell_rdl', 'barbell_back_squat', 'barbell_front_squat'],
+          ['barbell_incline_bench_press', 'barbell_flat_bench_press', 'machine_chest_press'],
+          ['lat_pulldown', 'chest_supported_row', 'seated_cable_row'],
+          ['kneeling_cable_crunch', 'cable_woodchopper', 'hanging_leg_raise'],
+        ],
+      },
+      home: {
+        push: [
+          ['flat_db_press', 'incline_db_press'],
+          ['overhead_db_press', 'db_arnold_press'],
+          ['lateral_raise_db', 'db_chest_fly', 'db_front_raise'],
+          ['db_tricep_extension', 'db_tricep_kickback'],
+        ],
+        pull: [
+          ['db_one_arm_row', 'db_supported_row'],
+          ['db_reverse_fly', 'db_shrug'],
+          ['db_hammer_curl', 'incline-dumbbell-bicep-curl', 'standing-dumbbell-bicep-curl', 'db_concentration_curl'],
+          ['db_supported_row', 'db_one_arm_row'],
+        ],
+        legs: [
+          ['db_goblet_squat', 'db_sumo_squat', 'db_walking_lunges', 'db_step_ups'],
+          ['db_rdl', 'db_glute_bridge'],
+          ['db_walking_lunges', 'db_goblet_squat', 'db_step_ups', 'db_sumo_squat'],
+          ['db_calf_raise'],
+        ],
+        upper: [
+          ['flat_db_press', 'incline_db_press'],
+          ['db_one_arm_row', 'db_supported_row'],
+          ['overhead_db_press', 'db_arnold_press'],
+          ['db_hammer_curl', 'db_reverse_fly'],
+        ],
+        lower: [
+          ['db_goblet_squat', 'db_walking_lunges', 'db_sumo_squat'],
+          ['db_rdl', 'db_glute_bridge'],
+          ['db_calf_raise'],
+          ['db_russian_twist', 'weighted_sit_up'],
+        ],
+        full: [
+          ['db_goblet_squat', 'db_rdl', 'db_sumo_squat'],
+          ['flat_db_press', 'incline_db_press', 'overhead_db_press'],
+          ['db_one_arm_row', 'db_supported_row', 'db_reverse_fly'],
+          ['db_russian_twist', 'weighted_sit_up'],
+        ],
+      },
+      bodyweight: {
+        push: [
+          ['push_up', 'knee_push_up'],
+          ['pike_push_up'],
+          ['close_grip_push_up'],
+        ],
+        pull: [
+          ['prone_lat_sweep', 'prone_w_raise'],
+          ['reverse_snow_angel', 'prone_y_raise'],
+          ['towel_biceps_curl'],
+        ],
+        legs: [
+          ['bodyweight_squat', 'bodyweight-reverse-lunges'],
+          ['single_leg_hip_hinge', 'hamstring_walkout'],
+          ['bodyweight_calf_raise'],
+        ],
+        upper: [
+          ['push_up', 'pike_push_up'],
+          ['prone_lat_sweep', 'prone_w_raise'],
+          ['close_grip_push_up', 'knee_push_up'],
+          ['reverse_snow_angel', 'prone_y_raise'],
+        ],
+        lower: [
+          ['bodyweight_squat', 'bodyweight-reverse-lunges'],
+          ['single_leg_hip_hinge', 'hamstring_walkout'],
+          ['bodyweight_calf_raise'],
+          ['dead-bug', 'bicycle-crunch', 'lying-leg-raise', 'mountain-climbers'],
+        ],
+        full: [
+          ['bodyweight_squat', 'single_leg_hip_hinge', 'bodyweight-reverse-lunges'],
+          ['push_up', 'pike_push_up', 'knee_push_up'],
+          ['prone_lat_sweep', 'reverse_snow_angel', 'prone_w_raise'],
+          ['dead-bug', 'bicycle-crunch', 'lying-leg-raise', 'mountain-climbers'],
+        ],
+      },
+    };
+
+    const GOAL_PRIORITIES = {
+      strength: ['barbell_flat_bench_press', 'barbell_overhead_press', 'pull_up', 'bent_over_barbell_row', 'barbell_back_squat', 'conventional_deadlift', 'barbell_bicep_curl', 'close_grip_bench_press', 'flat_db_press', 'db_one_arm_row', 'db_rdl', 'db_goblet_squat', 'pike_push_up', 'bodyweight-reverse-lunges', 'single_leg_hip_hinge', 'close_grip_push_up'],
+      weightgain: ['barbell_incline_bench_press', 'shoulder_press_machine', 'lat_pulldown', 'chest_supported_row', 'leg_press_45', 'barbell_hip_thrust', 'db_hammer_curl', 'assisted_dip_machine', 'incline_db_press', 'db_supported_row', 'db_sumo_squat', 'db_glute_bridge', 'push_up', 'bodyweight_squat', 'hamstring_walkout'],
+      hypertrophy: ['barbell_incline_bench_press', 'shoulder_press_machine', 'lat_pulldown', 'chest_supported_row', 'leg_press_45', 'barbell_rdl', 'db_hammer_curl', 'cable_lateral_raise', 'flat_db_press', 'db_one_arm_row', 'db_goblet_squat', 'db_rdl', 'push_up', 'bodyweight_squat'],
+      fatloss: ['machine_chest_press', 'seated_cable_row', 'hack_squat_machine', 'barbell_hip_thrust', 'smith_shoulder_press', 'cable_woodchopper', 'db_walking_lunges', 'db_supported_row', 'db_arnold_press', 'mountain-climbers', 'bodyweight-reverse-lunges', 'hamstring_walkout', 'push_up'],
+      endurance: ['machine_chest_press', 'assisted_pull_up_machine', 'seated_cable_row', 'smith_squat', 'cable_pull_through', 'smith_shoulder_press', 'cable_bicep_curl', 'weighted_sit_up', 'db_supported_row', 'lateral_raise_db', 'db_walking_lunges', 'db_glute_bridge', 'knee_push_up', 'hamstring_walkout', 'bicycle-crunch'],
+      athletic: ['barbell_flat_bench_press', 'barbell_overhead_press', 'chin_up', 'pendlay_row', 'barbell_front_squat', 'barbell_hip_thrust', 'cable_woodchopper', 'db_one_arm_row', 'overhead_db_press', 'db_step_ups', 'db_rdl', 'pike_push_up', 'bodyweight-reverse-lunges', 'single_leg_hip_hinge', 'mountain-climbers'],
+      general: ['machine_chest_press', 'shoulder_press_machine', 'lat_pulldown', 'seated_cable_row', 'leg_press_45', 'barbell_hip_thrust', 'kneeling_cable_crunch', 'flat_db_press', 'db_supported_row', 'db_goblet_squat', 'db_glute_bridge', 'knee_push_up', 'bodyweight_squat', 'dead-bug'],
+    };
 const EXERCISE_ALIASES = {"barbell_flat_bench_press": "Flat Barbell Bench Press", "barbell_incline_bench_press": "Incline Barbell Bench Press", "barbell_decline_bench_press": "Decline Barbell Bench Press", "flat_db_press": "Flat Dumbbell Press", "incline_db_press": "Incline Dumbbell Press", "smith_bench_press": "Flat / Incline Smith Bench Press", "machine_chest_press": "Chest Press Machine", "mid_cable_chest_press": "Mid-Cable Chest Press", "chest_dips": "Chest Dips", "assisted_dip_machine": "Assisted Dip Machine", "db_chest_fly": "Dumbbell Fly", "db_pullover": "Dumbbell Pullover", "high_to_low_cable_crossover": "High-to-Low Cable Crossover", "low_to_high_cable_fly": "Low-to-High Cable Fly", "pec_deck_fly_machine": "Pec Deck Chest Fly Machine", "barbell_overhead_press": "Overhead Press (Military Press)", "overhead_db_press": "Seated / Standing Dumbbell Shoulder Press", "db_arnold_press": "Arnold Press", "smith_shoulder_press": "Seated Smith Shoulder Press", "shoulder_press_machine": "Shoulder Press Machine", "db_front_raise": "Dumbbell Front Raise", "cable_front_raise": "Cable Front Raise", "lateral_raise_db": "Dumbbell Lateral Raise", "cable_lateral_raise": "Cable Lateral Raise", "close_grip_bench_press": "Close-Grip Bench Press", "smith_close_grip_press": "Smith Close-Grip Press", "tricep_dips": "Tricep Dips", "barbell_skullcrusher": "Skullcrusher (Lying Tricep Extension)", "db_tricep_extension": "Dumbbell Overhead Tricep Extension", "db_tricep_kickback": "Dumbbell Tricep Kickback", "tricep_rope_pushdown": "Cable Tricep Pushdown", "cable_overhead_rope_extension": "Overhead Rope Extension", "lat_pulldown": "Wide-Grip Lat Pulldown", "close_reverse_lat_pulldown": "Lat Pulldown (Close / Reverse Grip)", "pull_up": "Pull-Up", "chin_up": "Chin-Up", "assisted_pull_up_machine": "Assisted Pull-Up Machine", "straight_arm_pulldown": "Straight-Arm Pulldown", "db_one_arm_row": "Single-Arm Dumbbell Row", "single_arm_cable_row": "Single-Arm Cable Row", "bent_over_barbell_row": "Bent-Over Barbell Row", "pendlay_row": "Pendlay Row", "smith_bent_over_row": "Smith Bent-Over Row", "seated_cable_row": "Seated Cable Row", "chest_supported_row": "Chest-Supported Machine Row", "iso_lateral_row_machine": "Iso-Lateral Row Machine", "db_supported_row": "Chest-Supported Dumbbell Row", "inverted_row": "Inverted Row (Palang Rendah)", "cable_face_pull": "Cable Face Pull", "db_reverse_fly": "Rear Delt Fly (Dumbbell)", "reverse_cable_fly": "Reverse Cable Fly", "rear_delt_fly_machine": "Reverse Pec Deck / Rear Delt Fly Machine", "barbell_upright_row": "Barbell Upright Row", "barbell_shrug": "Barbell Shrug", "db_shrug": "Dumbbell Shrug", "smith_shrug": "Smith Shrug", "barbell_bicep_curl": "Barbell Bicep Curl", "db_bicep_curl": "Alternating / Standing Dumbbell Bicep Curl", "db_hammer_curl": "Hammer Curl", "db_concentration_curl": "Concentration Curl", "cable_bicep_curl": "Cable Bicep Curl (Straight Bar / Rope)", "cable_hammer_rope_curl": "Hammer Rope Curl", "preacher_curl_machine": "Preacher Curl Machine", "barbell_back_squat": "Back Squat", "barbell_front_squat": "Front Squat", "smith_squat": "Smith Machine Squat", "hack_squat_machine": "Hack Squat Machine", "leg_press_45": "45° Leg Press Machine", "db_goblet_squat": "Goblet Squat", "db_sumo_squat": "Dumbbell Sumo Squat", "barbell_lunges": "Barbell Lunges", "db_walking_lunges": "Walking Lunges", "smith_reverse_lunges": "Smith Reverse Lunges", "barbell_bulgarian_split_squat": "Barbell Bulgarian Split Squat", "smith_bulgarian_split_squat": "Smith Bulgarian Split Squat", "db_step_ups": "Step-Ups", "leg_extension_machine": "Leg Extension", "conventional_deadlift": "Conventional Deadlift", "sumo_deadlift": "Sumo Deadlift", "barbell_rdl": "Romanian Deadlift (RDL)", "smith_rdl": "Smith Romanian Deadlift (RDL)", "db_rdl": "Dumbbell RDL", "cable_pull_through": "Cable Pull-Through", "seated_leg_curl": "Seated Leg Curl", "lying_leg_curl": "Lying Leg Curl", "barbell_hip_thrust": "Barbell Hip Thrust", "smith_hip_thrust": "Smith Hip Thrust", "cable_glute_kickback": "Cable Kickback (Glutes)", "hip_abductor_machine": "Hip Abductor Machine (Outer Thigh)", "hip_adductor_machine": "Hip Adductor Machine (Inner Thigh)", "roman_chair_back_extension": "Back Extension / Hyperextension (Roman Chair)", "standing_calf_raise": "Standing Calf Raise", "smith_standing_calf_raise": "Smith Standing Calf Raise (dengan pijakan step)", "seated_calf_raise_machine": "Seated Calf Raise", "hanging_leg_raise": "Hanging Leg Raise", "hanging_knee_raise": "Hanging Knee Raise", "captains_chair_leg_raise": "Captain's Chair Leg Raise", "kneeling_cable_crunch": "Kneeling Cable Crunch", "weighted_sit_up": "Weighted Sit-Up", "db_russian_twist": "Russian Twist", "cable_woodchopper": "Cable Woodchopper"};
 
     const MEAL_CATALOG = {
@@ -6644,7 +6920,7 @@ const QuestEngine = {
         if (freq === 4) {
           const codes = ['UPR-A', 'LWR-A', 'UPR-B', 'LWR-B'];
           const names = ['Upper Body A (Dada & Punggung)', 'Lower Body A (Kaki & Posterior)', 'Upper Body B (Bahu & Lengan)', 'Lower Body B (Kaki & Core)'];
-          const parts = ['upper', 'legs', 'upper', 'legs'];
+          const parts = ['upper', 'legs', 'upper', 'lower'];
           return { code: codes[slotIdx % 4], title: names[slotIdx % 4], bodyPart: parts[slotIdx % 4] };
         }
         const codes = ['PSH-A', 'PLL-A', 'LEG-A', 'PSH-B', 'PLL-B', 'LEG-B', 'FB-C'];
@@ -7059,33 +7335,31 @@ const QuestEngine = {
               return;
             }
             const plan = this.getSplitPlanForSlot(slotIdx);
-            const rawIds = WorkoutEngine.getExercisesForBodyPart(plan.bodyPart);
-            const equipLabel = { gym: 'Gym Lengkap', dumbbell: 'Dumbbell', bodyweight: 'Bodyweight' }[State.user?.equipment] || (State.user?.equipment || 'Gym');
-            const usedIds = new Set();
-            const itemsHtml = rawIds.map((id, idx) => {
-              const resolved = WorkoutEngine._resolveExercise(id, plan.bodyPart, usedIds);
-              if (resolved?.meta?.id) usedIds.add(resolved.meta.id);
-              const meta = resolved?.meta || EXERCISE_MAP.get(id) || { id, name: id, muscle: '' };
-              const subNote = resolved?.unresolved
-                ? `<div style="font-size:11px; color:var(--danger); font-weight:600; margin-top:2px;">${State.settings?.lang === 'en' ? '⚠️ Medical Safety Alert: Skip this movement or consult a physiotherapist for your active injury/equipment profile.' : '⚠️ Peringatan Keamanan Cedera: Lewati gerakan ini atau konsultasikan ke fisioterapis sesuai profil cedera/alatmu.'}</div>`
-                : resolved?.substitutedFrom
+            const en = State.settings.lang === 'en';
+            const rawIds = WorkoutEngine.getExercisesForBodyPart(plan.bodyPart, plan.code);
+            const equipLabel = { gym: en ? 'Full gym' : 'Gym Lengkap', home: 'Dumbbell', bodyweight: 'Bodyweight' }[State.user?.equipment] || (State.user?.equipment || 'Gym');
+            const exercises = WorkoutEngine.resolvePlan(rawIds, plan.bodyPart);
+            if (!exercises.length) return WorkoutEngine.showUnavailable();
+            const omitted = WorkoutEngine.omittedNotice(rawIds.length - exercises.length);
+            const itemsHtml = exercises.map((resolved, idx) => {
+              const meta = resolved.meta;
+              const subNote = resolved.substitutedFrom
                 ? `<div style="font-size:11px; color:var(--warning); margin-top:2px;">${State.settings?.lang === 'en' ? `Adjusted from ${escapeHTMLText(resolved.substitutedFrom)} (${resolved.substitutionReason === 'injury' ? 'injury protection' : 'equipment'})` : `Disesuaikan dari ${escapeHTMLText(resolved.substitutedFrom)} (${resolved.substitutionReason === 'injury' ? 'proteksi cedera' : 'alat'})`}</div>`
                 : '';
               return `<div style="display:flex; align-items:flex-start; gap:8px; padding:8px 10px; border:1px solid var(--border-subtle); border-radius:10px; background:var(--bg-surface-2);">
                 <span class="badge badge-info" style="flex-shrink:0; margin-top:1px;">${idx + 1}</span>
                 <div style="min-width:0; flex:1;">
                   <div style="font-weight:700; font-size:12px;">${escapeHTMLText(meta.name)}</div>
-                  <div style="font-size:11px; color:var(--text-secondary); margin-top:1px;">${escapeHTMLText(meta.muscle || plan.bodyPart.toUpperCase())} • 3 Set</div>
+                  <div style="font-size:11px; color:var(--text-secondary); margin-top:1px;">${muscleSummary(meta.id)} • 3 Set</div>
                   ${subNote}
                 </div>
               </div>`;
             }).join('');
-
             DecisionModal.open(
               `${dayName} • ${plan.code}`,
               `<div style="font-size:12px; font-weight:700; margin-bottom:2px;">${escapeHTMLText(plan.title)}</div>
                <div style="font-size:11px; color:var(--text-secondary); margin-bottom:10px;">${State?.settings?.lang === 'en' ? 'Auto-selected exercises for your equipment profile' : 'Daftar gerakan otomatis sesuai profil alat'} (<strong>${escapeHTMLText(equipLabel)}</strong>):</div>
-               <div style="display:flex; flex-direction:column; gap:6px; max-height:240px; overflow-y:auto;">${itemsHtml}</div>`,
+               <div style="display:flex; flex-direction:column; gap:6px; max-height:240px; overflow-y:auto;">${itemsHtml}</div>${omitted}`,
               [{ label: 'Tutup', cls: 'btn-primary', onClick: () => {} }]
             );
           };
@@ -7315,7 +7589,7 @@ const QuestEngine = {
 
       getExercisesForPackage(pkgKey) {
         const key = pkgKey === 'leg' ? 'legs' : pkgKey;
-        return WorkoutEngine.getExercisesForBodyPart(key);
+        return WorkoutEngine.resolvePlan(WorkoutEngine.getExercisesForBodyPart(key), key).map(result => result.meta.id);
       },
 
       isManual() {
@@ -7338,7 +7612,7 @@ const QuestEngine = {
         const todayStr = TimeEngine.getTodayStr();
         const existing = this.getEntry(todayStr);
         if (existing) {
-          const bodyPart = existing.pkgKey === 'lower' ? 'legs' : (existing.pkgKey === 'leg' ? 'legs' : existing.pkgKey);
+          const bodyPart = (existing.pkgKey === 'leg' ? 'legs' : existing.pkgKey);
           WorkoutEngine.openCustomSplit(existing.code, existing.title, existing.exerciseIds, todayStr, false, bodyPart);
           App.switchTab('workout');
           return;
@@ -7356,8 +7630,7 @@ const QuestEngine = {
 
         const exIds = this.getExercisesForPackage(activePkg);
         const exListHtml = exIds.map(id => {
-          const resolved = WorkoutEngine._resolveExercise(id, activePkg === 'lower' ? 'legs' : activePkg);
-          const meta = resolved?.meta || EXERCISE_MAP.get(id) || { id, name: id, muscle: '' };
+          const meta = EXERCISE_MAP.get(id);
           const checked = selectedSet.has(meta.id) || selectedSet.has(id) ? 'checked' : '';
           return `<label style="display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--border); border-radius:10px; cursor:pointer; background:var(--surface-2, rgba(255,255,255,0.03));">
             <input type="checkbox" class="manual-ex-check" value="${meta.id}" ${checked} style="width:16px; height:16px;" />
@@ -7376,7 +7649,7 @@ const QuestEngine = {
           </div>
           <div style="font-size:12px; font-weight:700; margin-bottom:6px;">2. Gerakan yang Akan Dilakukan:</div>
           <div id="manual-ex-checklist" style="display:flex; flex-direction:column; gap:6px; max-height:210px; overflow-y:auto;">
-            ${exListHtml}
+            ${exListHtml || (State.settings.lang === 'en' ? 'No matching exercises. Select another package.' : 'Tidak ada gerakan yang sesuai. Pilih paket lain.')}
           </div>
         `;
 
@@ -7390,7 +7663,8 @@ const QuestEngine = {
               onClick: () => {
                 const checks = [...document.querySelectorAll('#manual-ex-checklist .manual-ex-check:checked')];
                 const chosenIds = checks.map(el => el.value).filter(Boolean);
-                const finalIds = chosenIds.length ? chosenIds : this.getExercisesForPackage(activePkg);
+                if (!chosenIds.length) return WorkoutEngine.showUnavailable();
+                const finalIds = chosenIds;
                 const pkgMeta = this.PACKAGES.find(p => p.key === activePkg) || this.PACKAGES[0];
                 const store = this.ensureStore();
                 const isNewDay = !store[todayStr] && !(State.schedule?.completedDates || {})[todayStr];
@@ -7411,7 +7685,7 @@ const QuestEngine = {
                     App._tabDirty.home = true;
                     App._tabDirty.workout = true;
                   }
-                  const bodyPart = pkgMeta.key === 'lower' ? 'legs' : (pkgMeta.key === 'leg' ? 'legs' : pkgMeta.key);
+                  const bodyPart = (pkgMeta.key === 'leg' ? 'legs' : pkgMeta.key);
                   WorkoutEngine.openCustomSplit(pkgMeta.code, `${pkgMeta.label} (${pkgMeta.desc})`, finalIds, todayStr, false, bodyPart);
                   App.switchTab('workout');
                 };
@@ -7443,8 +7717,7 @@ const QuestEngine = {
 
         const exIds = this.getExercisesForPackage(activePkg);
         const exListHtml = exIds.map(id => {
-          const resolved = WorkoutEngine._resolveExercise(id, activePkg === 'lower' ? 'legs' : activePkg);
-          const meta = resolved?.meta || EXERCISE_MAP.get(id) || { id, name: id, muscle: '' };
+          const meta = EXERCISE_MAP.get(id);
           const checked = selectedSet.has(meta.id) || selectedSet.has(id) ? 'checked' : '';
           return `<label style="display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--border); border-radius:10px; cursor:pointer; background:var(--surface-2, rgba(255,255,255,0.03));">
             <input type="checkbox" class="manual-ex-check" value="${meta.id}" ${checked} style="width:16px; height:16px;" />
@@ -7463,7 +7736,7 @@ const QuestEngine = {
           </div>
           <div style="font-size:12px; font-weight:700; margin-bottom:6px;">2. Gerakan yang Akan Dilakukan:</div>
           <div id="manual-ex-checklist" style="display:flex; flex-direction:column; gap:6px; max-height:210px; overflow-y:auto;">
-            ${exListHtml}
+            ${exListHtml || (State.settings.lang === 'en' ? 'No matching exercises. Select another package.' : 'Tidak ada gerakan yang sesuai. Pilih paket lain.')}
           </div>
         `;
 
@@ -7533,7 +7806,8 @@ const QuestEngine = {
       saveSelection(dateStr, pkgKey) {
         const checks = [...document.querySelectorAll('#manual-ex-checklist .manual-ex-check:checked')];
         const chosenIds = checks.map(el => el.value).filter(Boolean);
-        const finalIds = chosenIds.length ? chosenIds : this.getExercisesForPackage(pkgKey);
+        if (!chosenIds.length) return WorkoutEngine.showUnavailable();
+        const finalIds = chosenIds;
         const pkgMeta = this.PACKAGES.find(p => p.key === pkgKey) || this.PACKAGES[0];
         const store = this.ensureStore();
         const isNewDay = !store[dateStr] && !(State.schedule?.completedDates || {})[dateStr];
@@ -7660,7 +7934,7 @@ const QuestEngine = {
             label: 'Mulai Latihan Ini',
             cls: 'btn-primary',
             onClick: () => {
-              const bodyPart = entry.pkgKey === 'lower' ? 'legs' : (entry.pkgKey === 'leg' ? 'legs' : entry.pkgKey);
+              const bodyPart = (entry.pkgKey === 'leg' ? 'legs' : entry.pkgKey);
               WorkoutEngine.openCustomSplit(entry.code, entry.title, entry.exerciseIds, dateStr, false, bodyPart);
               App.switchTab('workout');
             }
@@ -7995,50 +8269,55 @@ const QuestEngine = {
         return eq.includes('bodyweight') ? 0 : 5;
       },
 
-      getExercisesForBodyPart(bodyPart) {
-        const goal = State.user?.goal || 'hypertrophy';
-        const equip = this._normalizeEquipment();
+      getExercisesForBodyPart(bodyPart, code = '') {
+        const slots = TRAINING_SLOTS[this._normalizeEquipment()][bodyPart];
+        if (!slots) return [];
+        const variant = code.endsWith('-B') ? 1 : code.endsWith('-C') ? 2 : 0;
+        const priority = new Set(GOAL_PRIORITIES[State.user.goal]);
+        const selected = new Set();
+        for (const slot of slots) {
+          const ranked = [...slot].sort((a, b) => Number(priority.has(b)) - Number(priority.has(a)));
+          const offset = variant % ranked.length;
+          const ordered = ranked.slice(offset).concat(ranked.slice(0, offset));
+          const id = ordered.find(id => !selected.has(id) && this.available(EXERCISE_MAP.get(id)))
+            || ordered.find(id => !selected.has(id));
+          if (id) selected.add(id);
+        }
+        return [...selected];
+      },
 
-        if (equip === 'bodyweight') {
-          if (bodyPart === 'push') return ['push_up', 'pike_push_up', 'prone_y_raise', 'close_grip_push_up'];
-          if (bodyPart === 'pull') return ['table-doorframe-inverted-row', 'reverse_snow_angel', 'prone_w_raise', 'towel_biceps_curl'];
-          if (bodyPart === 'legs') return ['bodyweight_squat', 'single_leg_hip_hinge', 'hamstring_walkout', 'bodyweight_calf_raise'];
-          if (bodyPart === 'upper') return ['push_up', 'table-doorframe-inverted-row', 'pike_push_up', 'reverse_snow_angel'];
-          if (bodyPart === 'lower') return ['bodyweight-reverse-lunges', 'bodyweight-bulgarian-split-squat', 'hamstring_walkout', 'plank'];
-          return ['bodyweight_squat', 'push_up', 'table-doorframe-inverted-row', 'plank'];
-        }
+      available(exercise) {
+        return Boolean(exercise?.equipment.includes(this._normalizeEquipment())) &&
+          !exercise.contraindications?.some(key => State.user.injuries?.includes(key));
+      },
 
-        if (equip === 'home') {
-          if (bodyPart === 'push') return ['incline_db_press', 'overhead_db_press', 'lateral_raise_db', 'db_tricep_extension'];
-          if (bodyPart === 'pull') return ['db_one_arm_row', 'db_supported_row', 'db_reverse_fly', 'incline-dumbbell-bicep-curl'];
-          if (bodyPart === 'legs') return ['db_goblet_squat', 'db_rdl', 'db_glute_bridge', 'db_calf_raise'];
-          if (bodyPart === 'upper') return ['incline_db_press', 'db_one_arm_row', 'overhead_db_press', 'db_supported_row'];
-          if (bodyPart === 'lower') return ['db_walking_lunges', 'db_sumo_squat', 'db_glute_bridge', 'db_russian_twist'];
-          return ['db_goblet_squat', 'flat_db_press', 'db_one_arm_row', 'overhead_db_press'];
+      resolvePlan(ids, part) {
+        const used = new Set();
+        const plan = [];
+        for (const id of ids) {
+          if (!EXERCISE_MAP.has(id) || used.has(id)) continue;
+          const result = this._resolveExercise(id, part, used);
+          if (result.unresolved) continue;
+          used.add(result.meta.id);
+          plan.push(result);
         }
+        return plan;
+      },
 
-        // Full Commercial Gym: utamakan Barbell, Cable, Machine & Smith daripada Dumbbell
-        if (bodyPart === 'push') {
-          if (goal === 'strength') return ['barbell_flat_bench_press', 'barbell_overhead_press', 'cable_lateral_raise', 'tricep_rope_pushdown'];
-          return ['barbell_incline_bench_press', 'shoulder_press_machine', 'cable_lateral_raise', 'tricep_rope_pushdown'];
-        }
-        if (bodyPart === 'pull') {
-          if (goal === 'strength') return ['lat_pulldown', 'bent_over_barbell_row', 'cable_face_pull', 'barbell_bicep_curl'];
-          return ['lat_pulldown', 'chest_supported_row', 'cable_face_pull', 'cable_bicep_curl'];
-        }
-        if (bodyPart === 'legs') {
-          if (goal === 'strength') return ['barbell_back_squat', 'barbell_rdl', 'seated_leg_curl', 'standing_calf_raise'];
-          return ['leg_press_45', 'barbell_rdl', 'seated_leg_curl', 'standing_calf_raise'];
-        }
-        if (bodyPart === 'upper') {
-          if (goal === 'strength') return ['barbell_flat_bench_press', 'lat_pulldown', 'barbell_overhead_press', 'bent_over_barbell_row'];
-          return ['barbell_incline_bench_press', 'lat_pulldown', 'shoulder_press_machine', 'chest_supported_row'];
-        }
-        if (bodyPart === 'lower') {
-          if (goal === 'strength') return ['barbell_front_squat', 'conventional_deadlift', 'barbell_hip_thrust', 'hanging_leg_raise'];
-          return ['hack_squat_machine', 'lying_leg_curl', 'barbell_hip_thrust', 'kneeling_cable_crunch'];
-        }
-        return ['leg_press_45', 'barbell_incline_bench_press', 'lat_pulldown', 'cable_face_pull'];
+      omittedNotice(count) {
+        if (!count) return '';
+        return State.settings.lang === 'en'
+          ? `Exercises excluded by your filters or duplicates · ${count}`
+          : `Gerakan dilewati karena filter atau duplikasi · ${count}`;
+      },
+
+      showUnavailable() {
+        const en = State.settings.lang === 'en';
+        DecisionModal.open(en ? 'Check workout' : 'Periksa latihan',
+          en ? 'Choose a different exercise or package that matches your equipment and injury filters.'
+            : 'Pilih gerakan atau paket lain yang sesuai dengan alat dan filter cedera.',
+          [{label: en ? 'Close' : 'Tutup', cls: 'btn-secondary'}]);
+        return false;
       },
 
       getExerciseAlternatives(exId) {
@@ -8046,8 +8325,7 @@ const QuestEngine = {
         const equip = this._normalizeEquipment();
         const candidates = EXERCISE_DB.filter(ex => {
           if (ex.id === current.id || ex.bodyPart !== current.bodyPart) return false;
-          if (equip === 'bodyweight') return (ex.equipment || []).includes('bodyweight');
-          return true;
+          return this.available(ex);
         });
         const muscleGroup = ex => (ex.muscle || '').split('•')[0].trim().toLocaleLowerCase('id');
         const currentGroup = muscleGroup(current);
@@ -8066,9 +8344,8 @@ const QuestEngine = {
         const equip = this._normalizeEquipment();
         const group = ex => (ex.muscle || '').split('•')[0].trim().toLocaleLowerCase('id');
         const currentGroup = group(current);
-        const baseList = (equip === 'bodyweight' && !(current.equipment || []).includes('bodyweight'))
-          ? this.getExerciseAlternatives(exId)
-          : [current, ...this.getExerciseAlternatives(exId)];
+        const baseList = this.getExerciseAlternatives(exId);
+        if (this.available(current)) baseList.unshift(current);
         return baseList.sort((a, b) => {
           const aGroup = group(a), bGroup = group(b);
           const aEqScore = this._equipmentPriorityScore(a, equip);
@@ -8080,17 +8357,15 @@ const QuestEngine = {
       getExerciseCatalogSorted() {
         const equip = this._normalizeEquipment();
         const group = ex => (ex.muscle || '').split('•')[0].trim().toLocaleLowerCase('id');
-        const list = equip === 'bodyweight'
-          ? EXERCISE_DB.filter(ex => (ex.equipment || []).includes('bodyweight'))
-          : [...EXERCISE_DB];
+        const list = EXERCISE_DB.filter(ex => this.available(ex));
         return list.sort((a, b) =>
           this._equipmentPriorityScore(a, equip) - this._equipmentPriorityScore(b, equip) || group(a).localeCompare(group(b), 'id') || a.name.localeCompare(b.name, 'id')
         );
       },
 
       _resolveExercise(exId, targetBodyPart, usedIds = null) {
-        const fallbackPart = targetBodyPart && targetBodyPart !== 'full' && targetBodyPart !== 'upper' && targetBodyPart !== 'lower' ? targetBodyPart : 'pull';
-        const base = EXERCISE_MAP.get(exId) || EXERCISE_DB.find(e => e.bodyPart === fallbackPart) || EXERCISE_DB[0];
+        const base = EXERCISE_MAP.get(exId);
+        if (!base) return {meta: null, unresolved: true, conflictReasons: ['unavailable'], matchedInjuries: []};
         const equipment = this._normalizeEquipment();
         const userInj = State.user.injuries || [];
         const supportsEquipment = exercise => {
@@ -8107,145 +8382,34 @@ const QuestEngine = {
         };
         const injuryConflict = exercise => Boolean(exercise?.contraindications?.some(c => userInj.includes(c)));
         const isNotDuplicate = exercise => !usedIds || !usedIds.has(exercise.id);
-        const getSubGroup = exercise => {
-          const raw = (exercise?.muscle || '').split('•')[0].trim().toUpperCase();
-          if (raw.includes('BICEP')) return 'BICEPS';
-          if (raw.includes('TRICEP')) return 'TRICEPS';
-          if (raw.includes('CHEST')) return 'CHEST';
-          if (raw.includes('SIDE DELT') || raw === 'SHOULDERS') return 'SHOULDERS';
-          if (raw.includes('REAR DELT') || raw.includes('UPPER BACK') || raw.includes('TRAPS') || raw.includes('MID BACK') || raw.includes('LATS')) return 'BACK_UPPER';
-          if (raw.includes('QUAD')) return 'QUADS';
-          if (raw.includes('HAMSTRING') || raw.includes('HIP') || raw.includes('GLUTE') || raw.includes('LOWER BACK') || raw.includes('ADDUCTOR')) return 'POSTERIOR_LEG';
-          if (raw.includes('CALF') || raw.includes('CALVES')) return 'CALVES';
-          if (raw.includes('CORE') || raw.includes('ABS')) return 'CORE';
-          return raw || exercise?.bodyPart || 'GENERAL';
-        };
-        const isBiomechanicallyCompatible = (sourceEx, candEx) => {
-          const srcSub = getSubGroup(sourceEx);
-          const dstSub = getSubGroup(candEx);
-          if (srcSub === dstSub) return true;
-          const armSubs = new Set(['BICEPS', 'TRICEPS']);
-          if (armSubs.has(srcSub) !== armSubs.has(dstSub)) return false;
-          if ((srcSub === 'CALVES') !== (dstSub === 'CALVES')) return false;
-          return true;
-        };
-        const getConflictReasons = exercise => {
-          const reasons = [];
-          if (!exercise) return ['unavailable'];
-          if (!supportsEquipment(exercise)) reasons.push('equipment');
-          if (injuryConflict(exercise)) reasons.push('injury');
-          if (!matchesBodyPart(exercise)) reasons.push('bodyPart');
-          return reasons;
-        };
-        const isSafe = exercise => Boolean(exercise) && supportsEquipment(exercise) && matchesBodyPart(exercise) &&
+        const isSafe = exercise => exercise && supportsEquipment(exercise) && matchesBodyPart(exercise) &&
           !injuryConflict(exercise) && isNotDuplicate(exercise);
-
-        const mappedId = base.equipmentVariants?.[equipment];
-        const mappedCandidate = mappedId ? EXERCISE_MAP.get(mappedId) : null;
-        const validMapped = mappedCandidate && matchesBodyPart(mappedCandidate) && isBiomechanicallyCompatible(base, mappedCandidate) ? mappedCandidate : null;
-        const requested = validMapped || (supportsEquipment(base) ? base : null);
-
-        if (isSafe(requested)) {
-          return { meta: requested, substitutedFrom: null, substitutionReason: null, unresolved: false, conflictReasons: [], matchedInjuries: [] };
+        if (isSafe(base)) {
+          return {meta: base, unresolved: false, conflictReasons: [], matchedInjuries: []};
         }
-
-        const primaryRef = base;
-        const injuryTriggered = injuryConflict(base) || (requested ? injuryConflict(requested) : false);
-        let cursor = requested || base;
-        const visitedAlt = new Set([base.id, cursor?.id].filter(Boolean));
-        for (let depth = 0; depth < 5; depth++) {
-          const nextAltId = cursor?.alternativeId;
-          if (!nextAltId || visitedAlt.has(nextAltId)) break;
-          visitedAlt.add(nextAltId);
-          const altBase = EXERCISE_MAP.get(nextAltId);
-          if (!altBase) break;
-          const mappedAltId = altBase.equipmentVariants?.[equipment];
-          const altCandidate = mappedAltId ? EXERCISE_MAP.get(mappedAltId) : null;
-          const alt = (altCandidate && matchesBodyPart(altCandidate) ? altCandidate : null) || altBase;
-          if (isSafe(alt) && isBiomechanicallyCompatible(primaryRef, alt)) {
-            return {
-              meta: alt,
-              substitutedFrom: primaryRef.name,
-              substitutionReason: injuryTriggered ? 'injury' : 'equipment',
-              unresolved: false,
-              conflictReasons: [],
-              matchedInjuries: []
-            };
-          }
-          cursor = altBase;
+        const compatible = candidate => isSafe(candidate) && candidate.bodyPart === base.bodyPart &&
+          MUSCLE_MAP[base.id].primary.some(key => MUSCLE_MAP[candidate.id].primary.includes(key));
+        const mapped = EXERCISE_MAP.get(base.equipmentVariants?.[equipment]);
+        const alternate = EXERCISE_MAP.get(base.alternativeId);
+        const replacement = [mapped, alternate].find(compatible) ||
+          EXERCISE_DB.find(candidate => compatible(candidate) && candidate.pattern === base.pattern) ||
+          EXERCISE_DB.find(compatible);
+        if (replacement) {
+          return {meta: replacement, unresolved: false, substitutedFrom: base.name,
+            substitutionReason: injuryConflict(base) ? 'injury' : 'equipment',
+            conflictReasons: [], matchedInjuries: []};
         }
-
-        const preferredBodyPart = targetBodyPart && !['full', 'upper', 'lower'].includes(targetBodyPart) ? targetBodyPart : primaryRef.bodyPart;
-        const baseMuscle = (primaryRef.muscle || '').split('•')[0].trim().toLowerCase();
-        const sortByEquip = arr => [...arr].sort((a, b) => this._equipmentPriorityScore(a, equipment) - this._equipmentPriorityScore(b, equipment));
-        const sameExactMuscle = sortByEquip(EXERCISE_DB.filter(e => e.id !== primaryRef.id && e.bodyPart === preferredBodyPart &&
-          (e.muscle || '').split('•')[0].trim().toLowerCase() === baseMuscle && isSafe(e)))[0];
-        const isTemplateMismatch = !injuryTriggered && supportsEquipment(primaryRef) && !matchesBodyPart(primaryRef);
-        const subFrom = isTemplateMismatch ? null : primaryRef.name;
-        const subReason = isTemplateMismatch ? null : (injuryTriggered ? 'injury' : 'equipment');
-
-        if (sameExactMuscle) {
-          return {
-            meta: sameExactMuscle,
-            substitutedFrom: subFrom,
-            substitutionReason: subReason,
-            unresolved: false,
-            conflictReasons: [],
-            matchedInjuries: []
-          };
-        }
-
-        const compatibleSamePart = sortByEquip(EXERCISE_DB.filter(e => e.id !== primaryRef.id && e.bodyPart === preferredBodyPart &&
-          getSubGroup(e) === getSubGroup(primaryRef) && isSafe(e)))[0]
-          || sortByEquip(EXERCISE_DB.filter(e => e.id !== primaryRef.id && e.bodyPart === preferredBodyPart &&
-          isBiomechanicallyCompatible(primaryRef, e) && isSafe(e)))[0];
-        if (compatibleSamePart) {
-          return {
-            meta: compatibleSamePart,
-            substitutedFrom: subFrom,
-            substitutionReason: subReason,
-            unresolved: false,
-            conflictReasons: [],
-            matchedInjuries: []
-          };
-        }
-
-        if (targetBodyPart === 'upper') {
-          const upperAlt = sortByEquip(EXERCISE_DB.filter(e => e.id !== primaryRef.id && ['push', 'pull'].includes(e.bodyPart) &&
-            isBiomechanicallyCompatible(primaryRef, e) && isSafe(e)))[0];
-          if (upperAlt) {
-            return {
-              meta: upperAlt,
-              substitutedFrom: primaryRef.name,
-              substitutionReason: injuryTriggered ? 'injury' : 'equipment',
-              unresolved: false,
-              conflictReasons: [],
-              matchedInjuries: []
-            };
-          }
-        }
-
-        if (targetBodyPart === 'lower') {
-          const lowerAlt = sortByEquip(EXERCISE_DB.filter(e => e.id !== primaryRef.id && ['legs', 'core'].includes(e.bodyPart) &&
-            isBiomechanicallyCompatible(primaryRef, e) && isSafe(e)))[0];
-          if (lowerAlt) {
-            return {
-              meta: lowerAlt,
-              substitutedFrom: primaryRef.name,
-              substitutionReason: injuryTriggered ? 'injury' : 'equipment',
-              unresolved: false,
-              conflictReasons: [],
-              matchedInjuries: []
-            };
-          }
-        }
-
-        // Jika tidak ada satupun gerakan yang 100% aman secara biomekanika & cedera, tandai unresolved agar pengguna mendapat peringatan medis eksplisit
-        const conflictReasons = getConflictReasons(primaryRef);
-        const matchedInjuries = (primaryRef.contraindications || []).filter(c => userInj.includes(c));
+        const getConflictReasons = exercise => [
+          ...(!supportsEquipment(exercise) ? ['equipment'] : []),
+          ...(injuryConflict(exercise) ? ['injury'] : []),
+          ...(!matchesBodyPart(exercise) ? ['bodyPart'] : []),
+          ...(!isNotDuplicate(exercise) ? ['duplicate'] : [])
+        ];
+        const conflictReasons = getConflictReasons(base);
+        const matchedInjuries = (base.contraindications || []).filter(c => userInj.includes(c));
         return {
-          meta: primaryRef,
-          substitutedFrom: primaryRef.name,
+          meta: base,
+          substitutedFrom: base.name,
           substitutionReason: 'unresolved',
           unresolved: true,
           conflictReasons,
@@ -8257,17 +8421,22 @@ const QuestEngine = {
         const activeSorted = [...State.schedule.activeDays].sort((a, b) => a - b);
         const slotIdx = Math.max(0, activeSorted.indexOf(dayIdx));
         const plan = ScheduleEngine.getSplitPlanForSlot(slotIdx);
-        const rawIds = this.getExercisesForBodyPart(plan.bodyPart);
+        const rawIds = this.getExercisesForBodyPart(plan.bodyPart, plan.code);
         this.openCustomSplit(plan.code, plan.title, rawIds, dateStr, false, plan.bodyPart);
       },
 
       openCustomSplit(code, title, rawIds, dateStr, isExtraRestOverride, bodyPart = 'full') {
         const gp = BiometricEngine.getGoalProfile();
         const penalty = Boolean(State.schedule.restDayPenaltyFlag || isExtraRestOverride);
-        const usedIds = new Set();
-        const exercises = rawIds.map(id => {
-          const resolved = this._resolveExercise(id, bodyPart, usedIds);
-          if (resolved?.meta?.id) usedIds.add(resolved.meta.id);
+        const plan = this.resolvePlan(rawIds, bodyPart);
+        if (!plan.length) {
+          if (!this.displayedSession) {
+            document.getElementById('wo-active-wrapper').classList.add('hidden');
+            document.getElementById('wo-not-scheduled-lock').classList.remove('hidden');
+          }
+          return this.showUnavailable();
+        }
+        const exercises = plan.map(resolved => {
           const ex = resolved.meta;
           return {
             exId: ex.id,
@@ -8289,6 +8458,7 @@ const QuestEngine = {
         this.activeSession = {
           dateStr,
           splitCode: code,
+          excludedCount: rawIds.length - exercises.length,
           splitTitle: title,
           bodyPart,
           readOnly: false,
@@ -8400,6 +8570,7 @@ const QuestEngine = {
         const session = this.activeSession;
         const meta = EXERCISE_MAP.get(exId);
         if (!session || session.readOnly || session !== this.displayedSession || !meta) return;
+        if (!this.available(meta) || session.exercises.some(item => item.exId === exId)) return this.showUnavailable();
         session.exercises.push({
           exId: meta.id,
           substitutedFrom: null,
@@ -8471,6 +8642,11 @@ const QuestEngine = {
         const item = session?.exercises?.[exIdx];
         const meta = EXERCISE_MAP.get(newExId);
         if (!item || !meta) return;
+        if (!session.readOnly && (!this.available(meta) ||
+            session.exercises.some((other, i) => i !== exIdx && other.exId === newExId))) return this.showUnavailable();
+        item.unresolved = false;
+        item.matchedInjuries = [];
+        item.conflictReasons = [];
         if (!item.recommendedExId) {
           const prevMeta = EXERCISE_MAP.get(item.exId);
           item.recommendedExId = item.exId;
@@ -9005,6 +9181,7 @@ const QuestEngine = {
 
         const exItem = this.activeSession.exercises[exIdx];
         const setObj = exItem.sets[setIdx];
+        if (!setObj.done && !this.available(EXERCISE_MAP.get(exItem.exId))) return this.showUnavailable();
         if (setIdx > 0 && !exItem.sets[setIdx - 1].done) return;
         if (setObj.done && (exItem.sets.slice(setIdx + 1).some(set => set.done) || this.activeSession.exercises.slice(exIdx + 1).some(item => item.sets.some(set => set.done)))) return false;
 
@@ -9254,6 +9431,9 @@ const QuestEngine = {
         document.getElementById('wo-split-badge').textContent = `${s.splitCode} • ${gp.label.toUpperCase()}`;
         document.getElementById('wo-title').textContent = s.splitTitle;
         document.getElementById('wo-subtitle').textContent = `Tanggal: ${s.dateStr} • ${s.exercises.length} Gerakan${s.manualSession ? ' • Catatan manual tanpa timer' : ` • Target: ${gp.repRange[0]}–${gp.repRange[1]} Rep @ RIR ${gp.targetRir}`}`;
+        if (!s.readOnly && s.excludedCount > 0) {
+          document.getElementById('wo-subtitle').textContent += ' • ' + this.omittedNotice(s.excludedCount);
+        }
         const woInjNote = document.getElementById('wo-injury-subtitle-note');
         if (woInjNote) {
           const activeInjLabels = (State.user.injuries || []).map(id => INJURY_OPTIONS.find(o => o.id === id)?.label || id);
@@ -9327,7 +9507,9 @@ const QuestEngine = {
           card.className = 'card';
 
           let warningHtml = '';
-          if (exItem.unresolved || exItem.substitutionReason === 'unresolved') {
+          if (!s.readOnly && !this.available(exMeta)) {
+            warningHtml = `<p class="profile-note" role="alert">${State.settings.lang === 'en' ? 'Equipment or injury conflict. Replace this exercise before logging another set.' : 'Gerakan tidak sesuai dengan alat atau filter cedera. Ganti sebelum mencatat set berikutnya.'}</p>`;
+          } else if (exItem.unresolved || exItem.substitutionReason === 'unresolved') {
             const injLabels = (exItem.matchedInjuries || []).map(id => INJURY_OPTIONS.find(o => o.id === id)?.label || id);
             const reasonNotes = [];
             if ((exItem.conflictReasons || []).includes('injury') || injLabels.length) {
@@ -9341,7 +9523,7 @@ const QuestEngine = {
             </div>`;
           } else if (exItem.substitutionReason === 'injury' && exItem.substitutedFrom) {
             warningHtml = `<div style="background:var(--warning-soft); border:1px solid var(--warning); border-radius:8px; padding:7px 10px; font-size:11px; margin-bottom:8px;">
-              <strong>Personalisasi Keamanan Cedera:</strong> ${escapeHTMLText(exItem.substitutedFrom)} diganti otomatis dengan gerakan yang aman untuk kondisi cedera Anda.
+              <strong>Personalisasi Keamanan Cedera:</strong> ${escapeHTMLText(exItem.substitutedFrom)} diganti otomatis dengan gerakan yang sesuai dengan filter aktif.
             </div>`;
           }
           let loadHistoryHtml = '';
@@ -9357,7 +9539,8 @@ const QuestEngine = {
             const targetTag = loadInsight.kg > 0 ? ` • Saran beban sesi ini: <strong>${recDisp} ${unit}</strong>` : '';
             loadHistoryHtml = `<div style="background:var(--bg-surface-2); border:1px solid var(--border-subtle); border-radius:8px; padding:7px 10px; font-size:11px; margin-bottom:8px; color:var(--text-secondary);">${refTag}${targetTag}</div>`;
           }
-          const hasManualSwap = Boolean(exItem.recommendedExId && exItem.exId !== exItem.recommendedExId);
+          const hasManualSwap = Boolean(exItem.recommendedExId && exItem.exId !== exItem.recommendedExId &&
+            (s.readOnly || this.available(EXERCISE_MAP.get(exItem.recommendedExId))));
           const recName = exItem.recommendedExName || (EXERCISE_MAP.get(exItem.recommendedExId)?.name) || 'Rekomendasi Awal';
           const variationHtml = `<div class="input-group exercise-variation-group" style="display:flex; flex-direction:column; gap:6px;">
             <button type="button" class="btn btn-secondary" onclick="PhonePicker.exercise(${exIdx})">Cari pengganti gerakan</button>
@@ -9445,6 +9628,7 @@ const QuestEngine = {
               <div>
                 <span class="badge badge-info">${exMeta.muscle}</span>
                 <h3 style="font-size:16px; margin-top:4px;">${exMeta.name}</h3>
+                <div class="profile-note" data-no-i18n="1">${muscleSummary(exMeta.id)}</div>
                 <div class="card-sub">Target: ${exItem.sets.length} Set × ${gp.repRange[0]}–${gp.repRange[1]} Rep @ RIR ${gp.targetRir}</div>
               </div>
               <button type="button" class="btn btn-secondary btn-sm" onclick="GuideModal.open('${exMeta.id}')">▶ Panduan</button>
@@ -10965,8 +11149,8 @@ const QuestEngine = {
       ],
 
       // Geometri Manekin Anatomi Depan & Belakang (ViewBox 520 x 510, tools/build-anatomy.js)
-      ANATOMY_BODY: {"frontBody":["M 130 12 C 145 12 153 22 152 40 C 156 39 154 51 150 53 C 149 59 145 63 143 66 C 142 73 143 77 148 79 C 158 84 167 85 178 88 C 193 89 202 100 203 118 C 203 128 208 132 210 142 C 212 151 211 157 215 166 C 223 179 224 196 228 211 C 230 219 232 226 235 229 C 239 233 246 244 245 249 C 243 251 239 245 236 242 C 235 251 241 265 238 268 C 236 270 234 262 232 255 C 233 264 235 274 231 273 C 229 273 227 262 226 257 C 226 264 228 272 225 271 C 222 270 221 259 220 255 C 220 260 221 265 219 264 C 216 261 215 250 216 242 C 217 235 217 231 214 224 C 208 210 198 198 197 182 C 196 169 186 158 184 143 C 179 154 177 167 173 181 C 169 196 173 204 176 218 C 182 239 185 263 181 286 C 179 305 172 321 172 337 C 173 348 178 361 177 377 C 177 396 168 423 168 441 C 168 452 172 454 171 460 C 174 468 186 477 184 483 C 182 488 163 491 157 487 C 152 483 155 474 154 467 C 152 460 155 455 153 444 C 151 426 141 405 141 386 C 141 371 146 357 143 345 C 141 334 140 324 138 315 C 134 294 136 270 132 253 C 131 250 131 250 130 250 C 129 250 129 250 128 253 C 124 270 126 294 122 315 C 120 324 119 334 117 345 C 114 357 119 371 119 386 C 119 405 109 426 107 444 C 105 455 108 460 106 467 C 105 474 108 483 103 487 C 97 491 78 488 76 483 C 74 477 86 468 89 460 C 88 454 92 452 92 441 C 92 423 83 396 83 377 C 82 361 87 348 88 337 C 88 321 81 305 79 286 C 75 263 78 239 84 218 C 87 204 91 196 87 181 C 83 167 81 154 76 143 C 74 158 64 169 63 182 C 62 198 52 210 46 224 C 43 231 43 235 44 242 C 45 250 44 261 41 264 C 39 265 40 260 40 255 C 39 259 38 270 35 271 C 32 272 34 264 34 257 C 33 262 31 273 29 273 C 25 274 27 264 28 255 C 26 262 24 270 22 268 C 19 265 25 251 24 242 C 21 245 17 251 15 249 C 14 244 21 233 25 229 C 28 226 30 219 32 211 C 36 196 37 179 45 166 C 49 157 48 151 50 142 C 52 132 57 128 57 118 C 58 100 67 89 82 88 C 93 85 102 84 112 79 C 117 77 118 73 117 66 C 115 63 111 59 110 53 C 106 51 104 39 108 40 C 107 22 115 12 130 12 Z"],"backBody":["M 390 12 C 405 12 413 22 412 40 C 416 39 414 51 410 53 C 409 59 405 63 403 66 C 402 73 403 77 408 79 C 418 84 427 85 438 88 C 453 89 462 100 463 118 C 463 128 468 132 470 142 C 472 151 471 157 475 166 C 483 179 484 196 488 211 C 490 219 492 226 495 229 C 499 233 506 244 505 249 C 503 251 499 245 496 242 C 495 251 501 265 498 268 C 496 270 494 262 492 255 C 493 264 495 274 491 273 C 489 273 487 262 486 257 C 486 264 488 272 485 271 C 482 270 481 259 480 255 C 480 260 481 265 479 264 C 476 261 475 250 476 242 C 477 235 477 231 474 224 C 468 210 458 198 457 182 C 456 169 446 158 444 143 C 439 154 437 167 433 181 C 429 196 433 204 436 218 C 442 239 445 263 441 286 C 439 305 432 321 432 337 C 433 348 438 361 437 377 C 437 396 428 423 428 441 C 428 452 432 454 431 460 C 434 468 446 477 444 483 C 442 488 423 491 417 487 C 412 483 415 474 414 467 C 412 460 415 455 413 444 C 411 426 401 405 401 386 C 401 371 406 357 403 345 C 401 334 400 324 398 315 C 394 294 396 270 392 253 C 391 250 391 250 390 250 C 389 250 389 250 388 253 C 384 270 386 294 382 315 C 380 324 379 334 377 345 C 374 357 379 371 379 386 C 379 405 369 426 367 444 C 365 455 368 460 366 467 C 365 474 368 483 363 487 C 357 491 338 488 336 483 C 334 477 346 468 349 460 C 348 454 352 452 352 441 C 352 423 343 396 343 377 C 342 361 347 348 348 337 C 348 321 341 305 339 286 C 335 263 338 239 344 218 C 347 204 351 196 347 181 C 343 167 341 154 336 143 C 334 158 324 169 323 182 C 322 198 312 210 306 224 C 303 231 303 235 304 242 C 305 250 304 261 301 264 C 299 265 300 260 300 255 C 299 259 298 270 295 271 C 292 272 294 264 294 257 C 293 262 291 273 289 273 C 285 274 287 264 288 255 C 286 262 284 270 282 268 C 279 265 285 251 284 242 C 281 245 277 251 275 249 C 274 244 281 233 285 229 C 288 226 290 219 292 211 C 296 196 297 179 305 166 C 309 157 308 151 310 142 C 312 132 317 128 317 118 C 318 100 327 89 342 88 C 353 85 362 84 372 79 C 377 77 378 73 377 66 C 375 63 371 59 370 53 C 366 51 364 39 368 40 C 367 22 375 12 390 12 Z"],"internalLines":["M 117 66 Q 130 79 143 66","M 130 94 L 130 137","M 390 76 L 390 210","M 117 72 Q 115 83 126 94 Q 108 88 89 92","M 143 72 Q 145 83 134 94 Q 152 88 171 92","M 88 201 Q 113 217 125 240","M 172 201 Q 147 217 135 240","M 114 336 Q 104 348 92 337","M 146 336 Q 156 348 168 337","M 103 452 Q 100 462 92 465","M 157 452 Q 160 462 168 465","M 376 65 Q 380 71 390 71","M 404 65 Q 400 71 390 71","M 375 347 Q 364 339 350 346","M 405 347 Q 416 339 430 346","M 366 467 Q 359 460 348 465","M 414 467 Q 421 460 432 465"],"neutral":["M 62 175 Q 54 179 47 169 C 35 188 39 205 32 225 Q 47 209 54 195 Z","M 198 175 Q 206 179 213 169 C 225 188 221 205 228 225 Q 213 209 206 195 Z","M 115 334 Q 103 340 91 332 Q 96 357 106 353 Q 112 347 115 334 Z","M 145 334 Q 157 340 169 332 Q 164 357 154 353 Q 148 347 145 334 Z","M 124 225 Q 109 218 90 211 Q 108 234 125 262 Z","M 136 225 Q 151 218 170 211 Q 152 234 135 262 Z","M 321 177 Q 313 182 305 170 Q 296 193 292 223 Q 313 205 321 177 Z","M 459 177 Q 467 182 475 170 Q 484 193 488 223 Q 467 205 459 177 Z","M 371 402 Q 362 414 350 399 Q 358 430 357 450 Q 360 459 363 447 Z","M 409 402 Q 418 414 430 399 Q 422 430 423 450 Q 420 459 417 447 Z"]},
-      ANATOMY_MUSCLES: {"chest":["M 127 101 C 116 96 99 91 89 96 C 83 101 81 115 75 122 C 83 126 86 136 102 138 C 115 139 126 135 127 129 Q 129 116 127 101 Z","M 133 101 C 144 96 161 91 171 96 C 177 101 179 115 185 122 C 177 126 174 136 158 138 C 145 139 134 135 133 129 Q 131 116 133 101 Z"],"shoulders":["M 88 91 C 70 88 58 102 59 126 Q 72 125 78 114 Q 81 101 88 91 Z","M 172 91 C 190 88 202 102 201 126 Q 188 125 182 114 Q 179 101 172 91 Z","M 348 91 C 330 88 319 101 319 126 Q 330 123 339 112 Q 347 103 348 91 Z","M 432 91 C 450 88 461 101 461 126 Q 450 123 441 112 Q 433 103 432 91 Z"],"biceps":["M 74 121 Q 68 128 60 129 C 53 137 51 153 52 165 C 68 162 74 149 74 121 Z","M 186 121 Q 192 128 200 129 C 207 137 209 153 208 165 C 192 162 186 149 186 121 Z","M 75 143 Q 70 160 58 166 L 62 174 Q 70 164 75 143 Z","M 185 143 Q 190 160 202 166 L 198 174 Q 190 164 185 143 Z"],"triceps":["M 334 120 C 326 125 322 129 322 139 Q 324 153 317 168 Q 330 160 334 140 Z","M 446 120 C 454 125 458 129 458 139 Q 456 153 463 168 Q 450 160 446 140 Z","M 321 128 C 310 137 312 157 308 168 Q 315 172 319 157 Q 322 145 321 128 Z","M 459 128 C 470 137 468 157 472 168 Q 465 172 461 157 Q 458 145 459 128 Z"],"core":["M 127 140 Q 118 143 108 140 L 110 154 Q 121 158 127 154 Z","M 133 140 Q 142 143 152 140 L 150 154 Q 139 158 133 154 Z","M 127 158 Q 118 160 110 157 L 111 172 Q 121 176 127 171 Z","M 133 158 Q 142 160 150 157 L 149 172 Q 139 176 133 171 Z","M 127 175 Q 119 179 111 175 L 112 190 Q 122 194 127 189 Z","M 133 175 Q 141 179 149 175 L 148 190 Q 138 194 133 189 Z","M 127 193 Q 119 196 112 193 Q 113 214 125 224 Q 128 219 127 193 Z","M 133 193 Q 141 196 148 193 Q 147 214 135 224 Q 132 219 133 193 Z","M 105 142 Q 90 139 80 131 Q 84 152 107 167 Z","M 155 142 Q 170 139 180 131 Q 176 152 153 167 Z","M 107 172 Q 96 161 86 155 C 91 172 93 184 90 199 L 110 212 Z","M 153 172 Q 164 161 174 155 C 169 172 167 184 170 199 L 150 212 Z"],"back":["M 388 74 C 373 83 366 86 349 91 Q 370 106 377 133 L 388 151 Z","M 392 74 C 407 83 414 86 431 91 Q 410 106 403 133 L 392 151 Z","M 346 94 Q 361 104 370 128 Q 350 128 337 114 Z","M 434 94 Q 419 104 410 128 Q 430 128 443 114 Z","M 337 119 Q 356 133 371 133 C 379 149 382 168 384 183 Q 368 169 350 164 Z","M 443 119 Q 424 133 409 133 C 401 149 398 168 396 183 Q 412 169 430 164 Z","M 386 190 Q 367 172 351 169 Q 355 190 348 206 Q 369 202 386 219 Z","M 394 190 Q 413 172 429 169 Q 425 190 432 206 Q 411 202 394 219 Z"],"quads":["M 86 221 C 78 251 76 286 90 321 Q 96 303 93 271 Q 90 244 86 221 Z","M 174 221 C 182 251 184 286 170 321 Q 164 303 167 271 Q 170 244 174 221 Z","M 93 222 C 88 253 100 294 102 322 C 117 292 110 241 93 222 Z","M 167 222 C 172 253 160 294 158 322 C 143 292 150 241 167 222 Z","M 112 251 C 119 284 107 308 106 324 Q 116 341 118 320 Q 125 277 112 251 Z","M 148 251 C 141 284 153 308 154 324 Q 144 341 142 320 Q 135 277 148 251 Z","M 100 324 Q 98 306 95 300 Q 89 316 92 326 Q 95 332 100 324 Z","M 160 324 Q 162 306 165 300 Q 171 316 168 326 Q 165 332 160 324 Z"],"glutes":["M 386 226 C 375 213 354 204 347 216 Q 336 240 341 260 C 355 273 380 263 386 250 Z","M 394 226 C 405 213 426 204 433 216 Q 444 240 439 260 C 425 273 400 263 394 250 Z"],"hamstrings":["M 381 259 Q 371 267 362 268 C 366 292 364 314 375 334 Q 382 308 381 259 Z","M 399 259 Q 409 267 418 268 C 414 292 416 314 405 334 Q 398 308 399 259 Z","M 359 269 Q 349 269 340 262 Q 341 299 350 331 C 363 315 362 289 359 269 Z","M 421 269 Q 431 269 440 262 Q 439 299 430 331 C 417 315 418 289 421 269 Z"],"calves":["M 91 348 Q 79 373 95 420 L 99 445 Q 102 408 101 379 Q 100 358 91 348 Z","M 169 348 Q 181 373 165 420 L 161 445 Q 158 408 159 379 Q 160 358 169 348 Z","M 108 354 Q 102 368 108 407 Q 121 379 108 354 Z","M 152 354 Q 158 368 152 407 Q 139 379 152 354 Z","M 363 349 C 378 350 379 387 369 402 Q 357 401 363 349 Z","M 417 349 C 402 350 401 387 411 402 Q 423 401 417 349 Z","M 359 349 Q 342 355 347 387 Q 351 401 358 397 Q 362 366 359 349 Z","M 421 349 Q 438 355 433 387 Q 429 401 422 397 Q 418 366 421 349 Z"]},
+      ANATOMY_BODY: {"frontBody":["M 130 12 C 145 12 153 22 152 40 C 156 39 154 51 150 53 C 149 59 145 63 143 66 C 142 73 143 77 148 79 C 158 84 167 85 178 88 C 193 89 202 100 203 118 C 203 128 208 132 210 142 C 212 151 211 157 215 166 C 223 179 224 196 228 211 C 230 219 232 226 235 229 C 239 233 246 244 245 249 C 243 251 239 245 236 242 C 235 251 241 265 238 268 C 236 270 234 262 232 255 C 233 264 235 274 231 273 C 229 273 227 262 226 257 C 226 264 228 272 225 271 C 222 270 221 259 220 255 C 220 260 221 265 219 264 C 216 261 215 250 216 242 C 217 235 217 231 214 224 C 208 210 198 198 197 182 C 196 169 186 158 184 143 C 179 154 177 167 173 181 C 169 196 173 204 176 218 C 182 239 185 263 181 286 C 179 305 172 321 172 337 C 173 348 178 361 177 377 C 177 396 168 423 168 441 C 168 452 172 454 171 460 C 174 468 186 477 184 483 C 182 488 163 491 157 487 C 152 483 155 474 154 467 C 152 460 155 455 153 444 C 151 426 141 405 141 386 C 141 371 146 357 143 345 C 141 334 140 324 138 315 C 134 294 136 270 132 253 C 131 250 131 250 130 250 C 129 250 129 250 128 253 C 124 270 126 294 122 315 C 120 324 119 334 117 345 C 114 357 119 371 119 386 C 119 405 109 426 107 444 C 105 455 108 460 106 467 C 105 474 108 483 103 487 C 97 491 78 488 76 483 C 74 477 86 468 89 460 C 88 454 92 452 92 441 C 92 423 83 396 83 377 C 82 361 87 348 88 337 C 88 321 81 305 79 286 C 75 263 78 239 84 218 C 87 204 91 196 87 181 C 83 167 81 154 76 143 C 74 158 64 169 63 182 C 62 198 52 210 46 224 C 43 231 43 235 44 242 C 45 250 44 261 41 264 C 39 265 40 260 40 255 C 39 259 38 270 35 271 C 32 272 34 264 34 257 C 33 262 31 273 29 273 C 25 274 27 264 28 255 C 26 262 24 270 22 268 C 19 265 25 251 24 242 C 21 245 17 251 15 249 C 14 244 21 233 25 229 C 28 226 30 219 32 211 C 36 196 37 179 45 166 C 49 157 48 151 50 142 C 52 132 57 128 57 118 C 58 100 67 89 82 88 C 93 85 102 84 112 79 C 117 77 118 73 117 66 C 115 63 111 59 110 53 C 106 51 104 39 108 40 C 107 22 115 12 130 12 Z"],"backBody":["M 390 12 C 405 12 413 22 412 40 C 416 39 414 51 410 53 C 409 59 405 63 403 66 C 402 73 403 77 408 79 C 418 84 427 85 438 88 C 453 89 462 100 463 118 C 463 128 468 132 470 142 C 472 151 471 157 475 166 C 483 179 484 196 488 211 C 490 219 492 226 495 229 C 499 233 506 244 505 249 C 503 251 499 245 496 242 C 495 251 501 265 498 268 C 496 270 494 262 492 255 C 493 264 495 274 491 273 C 489 273 487 262 486 257 C 486 264 488 272 485 271 C 482 270 481 259 480 255 C 480 260 481 265 479 264 C 476 261 475 250 476 242 C 477 235 477 231 474 224 C 468 210 458 198 457 182 C 456 169 446 158 444 143 C 439 154 437 167 433 181 C 429 196 433 204 436 218 C 442 239 445 263 441 286 C 439 305 432 321 432 337 C 433 348 438 361 437 377 C 437 396 428 423 428 441 C 428 452 432 454 431 460 C 434 468 446 477 444 483 C 442 488 423 491 417 487 C 412 483 415 474 414 467 C 412 460 415 455 413 444 C 411 426 401 405 401 386 C 401 371 406 357 403 345 C 401 334 400 324 398 315 C 394 294 396 270 392 253 C 391 250 391 250 390 250 C 389 250 389 250 388 253 C 384 270 386 294 382 315 C 380 324 379 334 377 345 C 374 357 379 371 379 386 C 379 405 369 426 367 444 C 365 455 368 460 366 467 C 365 474 368 483 363 487 C 357 491 338 488 336 483 C 334 477 346 468 349 460 C 348 454 352 452 352 441 C 352 423 343 396 343 377 C 342 361 347 348 348 337 C 348 321 341 305 339 286 C 335 263 338 239 344 218 C 347 204 351 196 347 181 C 343 167 341 154 336 143 C 334 158 324 169 323 182 C 322 198 312 210 306 224 C 303 231 303 235 304 242 C 305 250 304 261 301 264 C 299 265 300 260 300 255 C 299 259 298 270 295 271 C 292 272 294 264 294 257 C 293 262 291 273 289 273 C 285 274 287 264 288 255 C 286 262 284 270 282 268 C 279 265 285 251 284 242 C 281 245 277 251 275 249 C 274 244 281 233 285 229 C 288 226 290 219 292 211 C 296 196 297 179 305 166 C 309 157 308 151 310 142 C 312 132 317 128 317 118 C 318 100 327 89 342 88 C 353 85 362 84 372 79 C 377 77 378 73 377 66 C 375 63 371 59 370 53 C 366 51 364 39 368 40 C 367 22 375 12 390 12 Z"],"internalLines":["M 117 66 Q 130 79 143 66","M 130 94 L 130 137","M 390 76 L 390 210","M 117 72 Q 115 83 126 94 Q 108 88 89 92","M 143 72 Q 145 83 134 94 Q 152 88 171 92","M 88 201 Q 113 217 125 240","M 172 201 Q 147 217 135 240","M 114 336 Q 104 348 92 337","M 146 336 Q 156 348 168 337","M 103 452 Q 100 462 92 465","M 157 452 Q 160 462 168 465","M 376 65 Q 380 71 390 71","M 404 65 Q 400 71 390 71","M 375 347 Q 364 339 350 346","M 405 347 Q 416 339 430 346","M 366 467 Q 359 460 348 465","M 414 467 Q 421 460 432 465"],"neutral":["M 115 334 Q 103 340 91 332 Q 96 357 106 353 Q 112 347 115 334 Z","M 145 334 Q 157 340 169 332 Q 164 357 154 353 Q 148 347 145 334 Z","M 124 225 Q 109 218 90 211 Q 108 234 125 262 Z","M 136 225 Q 151 218 170 211 Q 152 234 135 262 Z","M 371 402 Q 362 414 350 399 Q 358 430 357 450 Q 360 459 363 447 Z","M 409 402 Q 418 414 430 399 Q 422 430 423 450 Q 420 459 417 447 Z"]},
+      ANATOMY_MUSCLES: {"chest":["M 127 101 C 116 96 99 91 89 96 C 83 101 81 115 75 122 C 83 126 86 136 102 138 C 115 139 126 135 127 129 Q 129 116 127 101 Z","M 133 101 C 144 96 161 91 171 96 C 177 101 179 115 185 122 C 177 126 174 136 158 138 C 145 139 134 135 133 129 Q 131 116 133 101 Z"],"shoulders":["M 88 91 C 70 88 58 102 59 126 Q 72 125 78 114 Q 81 101 88 91 Z","M 172 91 C 190 88 202 102 201 126 Q 188 125 182 114 Q 179 101 172 91 Z","M 348 91 C 330 88 319 101 319 126 Q 330 123 339 112 Q 347 103 348 91 Z","M 432 91 C 450 88 461 101 461 126 Q 450 123 441 112 Q 433 103 432 91 Z"],"biceps":["M 74 121 Q 68 128 60 129 C 53 137 51 153 52 165 C 68 162 74 149 74 121 Z","M 186 121 Q 192 128 200 129 C 207 137 209 153 208 165 C 192 162 186 149 186 121 Z","M 75 143 Q 70 160 58 166 L 62 174 Q 70 164 75 143 Z","M 185 143 Q 190 160 202 166 L 198 174 Q 190 164 185 143 Z"],"triceps":["M 334 120 C 326 125 322 129 322 139 Q 324 153 317 168 Q 330 160 334 140 Z","M 446 120 C 454 125 458 129 458 139 Q 456 153 463 168 Q 450 160 446 140 Z","M 321 128 C 310 137 312 157 308 168 Q 315 172 319 157 Q 322 145 321 128 Z","M 459 128 C 470 137 468 157 472 168 Q 465 172 461 157 Q 458 145 459 128 Z"],"core":["M 127 140 Q 118 143 108 140 L 110 154 Q 121 158 127 154 Z","M 133 140 Q 142 143 152 140 L 150 154 Q 139 158 133 154 Z","M 127 158 Q 118 160 110 157 L 111 172 Q 121 176 127 171 Z","M 133 158 Q 142 160 150 157 L 149 172 Q 139 176 133 171 Z","M 127 175 Q 119 179 111 175 L 112 190 Q 122 194 127 189 Z","M 133 175 Q 141 179 149 175 L 148 190 Q 138 194 133 189 Z","M 127 193 Q 119 196 112 193 Q 113 214 125 224 Q 128 219 127 193 Z","M 133 193 Q 141 196 148 193 Q 147 214 135 224 Q 132 219 133 193 Z","M 105 142 Q 90 139 80 131 Q 84 152 107 167 Z","M 155 142 Q 170 139 180 131 Q 176 152 153 167 Z","M 107 172 Q 96 161 86 155 C 91 172 93 184 90 199 L 110 212 Z","M 153 172 Q 164 161 174 155 C 169 172 167 184 170 199 L 150 212 Z"],"back":["M 388 74 C 373 83 366 86 349 91 Q 370 106 377 133 L 388 151 Z","M 392 74 C 407 83 414 86 431 91 Q 410 106 403 133 L 392 151 Z","M 346 94 Q 361 104 370 128 Q 350 128 337 114 Z","M 434 94 Q 419 104 410 128 Q 430 128 443 114 Z","M 337 119 Q 356 133 371 133 C 379 149 382 168 384 183 Q 368 169 350 164 Z","M 443 119 Q 424 133 409 133 C 401 149 398 168 396 183 Q 412 169 430 164 Z","M 386 190 Q 367 172 351 169 Q 355 190 348 206 Q 369 202 386 219 Z","M 394 190 Q 413 172 429 169 Q 425 190 432 206 Q 411 202 394 219 Z"],"quads":["M 86 221 C 78 251 76 286 90 321 Q 96 303 93 271 Q 90 244 86 221 Z","M 174 221 C 182 251 184 286 170 321 Q 164 303 167 271 Q 170 244 174 221 Z","M 93 222 C 88 253 100 294 102 322 C 117 292 110 241 93 222 Z","M 167 222 C 172 253 160 294 158 322 C 143 292 150 241 167 222 Z","M 112 251 C 119 284 107 308 106 324 Q 116 341 118 320 Q 125 277 112 251 Z","M 148 251 C 141 284 153 308 154 324 Q 144 341 142 320 Q 135 277 148 251 Z","M 100 324 Q 98 306 95 300 Q 89 316 92 326 Q 95 332 100 324 Z","M 160 324 Q 162 306 165 300 Q 171 316 168 326 Q 165 332 160 324 Z"],"glutes":["M 386 226 C 375 213 354 204 347 216 Q 336 240 341 260 C 355 273 380 263 386 250 Z","M 394 226 C 405 213 426 204 433 216 Q 444 240 439 260 C 425 273 400 263 394 250 Z"],"hamstrings":["M 381 259 Q 371 267 362 268 C 366 292 364 314 375 334 Q 382 308 381 259 Z","M 399 259 Q 409 267 418 268 C 414 292 416 314 405 334 Q 398 308 399 259 Z","M 359 269 Q 349 269 340 262 Q 341 299 350 331 C 363 315 362 289 359 269 Z","M 421 269 Q 431 269 440 262 Q 439 299 430 331 C 417 315 418 289 421 269 Z"],"calves":["M 91 348 Q 79 373 95 420 L 99 445 Q 102 408 101 379 Q 100 358 91 348 Z","M 169 348 Q 181 373 165 420 L 161 445 Q 158 408 159 379 Q 160 358 169 348 Z","M 108 354 Q 102 368 108 407 Q 121 379 108 354 Z","M 152 354 Q 158 368 152 407 Q 139 379 152 354 Z","M 363 349 C 378 350 379 387 369 402 Q 357 401 363 349 Z","M 417 349 C 402 350 401 387 411 402 Q 423 401 417 349 Z","M 359 349 Q 342 355 347 387 Q 351 401 358 397 Q 362 366 359 349 Z","M 421 349 Q 438 355 433 387 Q 429 401 422 397 Q 418 366 421 349 Z"],"forearms":["M 62 175 Q 54 179 47 169 C 35 188 39 205 32 225 Q 47 209 54 195 Z","M 198 175 Q 206 179 213 169 C 225 188 221 205 228 225 Q 213 209 206 195 Z","M 321 177 Q 313 182 305 170 Q 296 193 292 223 Q 313 205 321 177 Z","M 459 177 Q 467 182 475 170 Q 484 193 488 223 Q 467 205 459 177 Z"],"adductors":["M 106 231 Q 114 236 125 265 L 120 302 Q 118 271 106 231 Z","M 154 231 Q 146 236 135 265 L 140 302 Q 142 271 154 231 Z"]},
 
       getLatestCompletedSession() {
         const displayed = typeof WorkoutEngine !== 'undefined' ? WorkoutEngine.displayedSession : null;
@@ -11122,79 +11306,28 @@ const QuestEngine = {
 
       // Pemetaan ID latihan & label otot -> bagian otot pada Manekin Anatomi
       detectExerciseMuscles(exId) {
-        const id = String(exId || '').toLowerCase();
-        const dbEx = typeof EXERCISE_DB !== 'undefined' ? EXERCISE_DB.find(e => e.id === exId) : null;
-        const tag = `${id} ${(dbEx?.muscle || '').toLowerCase()} ${(dbEx?.name || '').toLowerCase()}`;
-        const hit = new Set();
-
-        if (/chest|bench_press|db_press|chest_fly|pec_deck|cable_crossover|cable_fly|push_up|chest_dips|dip_machine|pullover/.test(tag)) {
-          hit.add('chest');
-          if (/incline|press|dip/.test(tag)) hit.add('shoulders');
-          if (/press|dip/.test(tag)) hit.add('triceps');
-        }
-        if (/shoulder|overhead_press|arnold_press|lateral_raise|front_raise|face_pull|rear_delt|reverse_fly|upright_row/.test(tag)) {
-          hit.add('shoulders');
-          if (/overhead|arnold|shoulder_press/.test(tag)) hit.add('triceps');
-          if (/face_pull|rear_delt|reverse_fly|upright/.test(tag)) hit.add('back');
-        }
-        if (/tricep|skullcrusher|pushdown|kickback|close_grip/.test(tag)) {
-          hit.add('triceps');
-        }
-        if (/bicep|curl/.test(tag)) {
-          hit.add('biceps');
-        }
-        if (/lat_pulldown|pull_up|chin_up|row|shrug|back_extension/.test(tag) && !/upright_row/.test(tag)) {
-          hit.add('back');
-          if (/pulldown|pull_up|chin_up|row/.test(tag)) hit.add('biceps');
-        }
-        if (/deadlift|rdl|leg_curl/.test(tag)) {
-          hit.add('hamstrings');
-          hit.add('glutes');
-          if (/deadlift/.test(tag)) hit.add('back');
-        }
-        if (/squat|leg_press|lunge|step_up|leg_extension|adductor/.test(tag)) {
-          hit.add('quads');
-          if (/squat|lunge|step_up|leg_press/.test(tag)) hit.add('glutes');
-        }
-        if (/hip_thrust|glute|abductor|pull_through/.test(tag)) {
-          hit.add('glutes');
-          hit.add('hamstrings');
-        }
-        if (/calf/.test(tag)) {
-          hit.add('calves');
-        }
-        if (/core|abs|leg_raise|knee_raise|crunch|sit_up|russian_twist|woodchopper/.test(tag)) {
-          hit.add('core');
-        }
-
-        if (!hit.size) hit.add('chest');
-        return [...hit];
+        const entry = MUSCLE_MAP[LEGACY_MOVES[exId] || exId];
+        return entry ? [...entry.primary, ...entry.supporting] : [];
       },
 
-      getSessionMuscleGroups(sess) {
+      getSessionMuscleGroups(sess, primary = new Set()) {
         const active = new Set();
-        (sess?.exercises || []).forEach(exItem => {
-          const hasDone = (exItem.sets || []).some(st => st.done);
-          if (!hasDone && (sess?.exercises || []).length > 1) return;
-          this.detectExerciseMuscles(exItem.exId).forEach(m => active.add(m));
-        });
-        if (!active.size && (sess?.exercises || []).length) {
-          this.detectExerciseMuscles(sess.exercises[0].exId).forEach(m => active.add(m));
+        for (const item of sess?.exercises || []) {
+          if (!item.sets?.some(set => set.done)) continue;
+          for (const key of MUSCLE_MAP[LEGACY_MOVES[item.exId] || item.exId]?.primary || []) primary.add(key);
+          for (const key of this.detectExerciseMuscles(item.exId)) active.add(key);
         }
         return active;
       },
 
-      getLifetimeMuscleGroups() {
+      getLifetimeMuscleGroups(primary = new Set()) {
         const active = new Set();
-        const completed = Object.values(State.schedule?.completedDates || {});
-        completed.forEach(sess => {
-          this.getSessionMuscleGroups(sess).forEach(m => active.add(m));
-        });
-        if (!active.size) {
-          Object.keys(this.ANATOMY_MUSCLES).forEach(m => active.add(m));
+        for (const session of Object.values(State.schedule?.completedDates || {})) {
+          for (const key of this.getSessionMuscleGroups(session, primary)) active.add(key);
         }
         return active;
       },
+
 
       getTopPrList() {
         const prs = State.schedule?.personalRecords || {};
@@ -11243,7 +11376,7 @@ const QuestEngine = {
       },
 
       // Render Manekin Anatomi Depan & Belakang Semi-Transparan
-      drawAnatomyMannequin(ctx, cx, topY, targetHeight, activeSet, accentColor) {
+      drawAnatomyMannequin(ctx, cx, topY, targetHeight, activeSet, accentColor, primary) {
         const vbW = 520;
         const vbH = 510;
         const scale = targetHeight / vbH;
@@ -11292,6 +11425,7 @@ const QuestEngine = {
           const group = new Path2D(paths.join(' '));
           ctx.save();
           if (activeSet.has(key)) {
+            if (!primary.has(key)) ctx.globalAlpha = 0.54;
             ctx.shadowColor = accentColor;
             ctx.shadowBlur = Math.max(2, 7 * scale);
             ctx.shadowOffsetY = 0;
@@ -11371,7 +11505,8 @@ const QuestEngine = {
         // 2. Siapkan 3 Metrik Utama & Kelompok Otot Aktif
         let headerTag = '';
         let metrics = [];
-        let activeMuscles = new Set(['chest']);
+        let activeMuscles = new Set();
+        const primary = new Set();
 
         if (this.mode === 'workout') {
           const sess = this.getLatestCompletedSession();
@@ -11379,7 +11514,7 @@ const QuestEngine = {
             ? WorkoutEngine.calculateSessionSummary(sess)
             : { totalVolumeKg: 0, totalSetsDone: 0, durationSec: 0 };
 
-          activeMuscles = this.getSessionMuscleGroups(sess);
+          activeMuscles = this.getSessionMuscleGroups(sess, primary);
 
           let topExName = '';
           let topWeightKg = 0;
@@ -11422,7 +11557,7 @@ const QuestEngine = {
           const lifetime = this.getLifetimeStats();
           const level = typeof GamificationEngine !== 'undefined' ? GamificationEngine.getLevel() : 1;
           const streak = State.gamification?.streak || 0;
-          activeMuscles = this.getLifetimeMuscleGroups();
+          activeMuscles = this.getLifetimeMuscleGroups(primary);
 
           headerTag = `${(State.user?.name || 'KINETIX ATHLETE').toUpperCase()}  •  LV.${level}`;
 
@@ -11482,10 +11617,32 @@ const QuestEngine = {
         // 4. Manekin Anatomi Depan & Belakang Semi-Transparan (Otot Terlatih Menyala)
         const mannequinY = curY - (isStory ? 18 : 18);
         const mannequinH = isStory ? 440 : 250;
-        this.drawAnatomyMannequin(ctx, cx, mannequinY, mannequinH, activeMuscles, accentColor);
+        this.drawAnatomyMannequin(ctx, cx, mannequinY, mannequinH, activeMuscles, accentColor, primary);
+
+        if (activeMuscles.size > primary.size) {
+          const en = State.settings.lang === 'en';
+          const y = mannequinY + mannequinH + (isStory ? 24 : 16);
+          ctx.save();
+          ctx.font = '600 ' + (isStory ? 24 : 19) + 'px sans-serif';
+          ctx.textBaseline = 'middle';
+          ctx.textAlign = 'left';
+          ctx.shadowColor = '#000';
+          ctx.shadowBlur = 5;
+          const drawKey = (x, label, alpha) => {
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = accentColor;
+            ctx.fillRect(x, y - 8, 16, 16);
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = '#fff';
+            ctx.fillText(label, x + 25, y);
+          };
+          drawKey(cx - 158, en ? 'Primary' : 'Utama', 1);
+          drawKey(cx - 6, en ? 'Supporting' : 'Pendukung', 0.54);
+          ctx.restore();
+        }
 
         // 5. Logo Wordmark Resmi KinetiX (dari KinetiX_Brand_Logo_Vector_Pack_v3)
-        const wordmarkY = mannequinY + mannequinH + (isStory ? 44 : 24);
+        const wordmarkY = mannequinY + mannequinH + (isStory ? 60 : 42);
         const wordmarkW = isStory ? 310 : 230;
         this.drawOfficialKinetiXWordmark(ctx, cx, wordmarkY, wordmarkW);
       },
@@ -11498,7 +11655,8 @@ const QuestEngine = {
             ? WorkoutEngine.calculateSessionSummary(sess)
             : { totalVolumeKg: 0, totalSetsDone: 0 };
           const vol = Math.round(UnitHelper.toDisplay(summary.totalVolumeKg || 0)).toLocaleString('id-ID');
-          return `${sess?.splitTitle || 'Sesi Latihan'} • ${vol} ${unit} • ${this.formatCleanDuration(sess?.durationSec || 0)} di KinetiX #KinetiX`;
+          const trained = [...this.getSessionMuscleGroups(sess)].map(key => MUSCLE_LABELS[key][State.settings.lang === 'en' ? 1 : 0]);
+          return `${sess?.splitTitle || 'Sesi Latihan'} • ${vol} ${unit} • ${this.formatCleanDuration(sess?.durationSec || 0)}${trained.length ? ' • ' + trained.join(', ') : ''} di KinetiX #KinetiX`;
         }
         const topPr = this.getTopPrList()[0];
         return topPr
@@ -11963,10 +12121,9 @@ const QuestEngine = {
         const has = (...terms) => terms.some(term => q.includes(normalize(term)));
         const equipmentName = { gym: 'gym lengkap', home: 'dumbbell di rumah', bodyweight: 'latihan tanpa alat' }[u.equipment] || u.equipment;
         const injuryNames = (u.injuries || []).map(id => INJURY_OPTIONS.find(item => item.id === id)?.label || id);
-        const exercisesFor = part => [...new Set(WorkoutEngine.getExercisesForBodyPart(part)
-          .map(id => WorkoutEngine._resolveExercise(id, part))
-          .filter(res => res && res.meta)
-          .map(res => res.unresolved ? `${res.meta.name} (perlu penyesuaian filter/alat)` : res.meta.name))];
+        const exercisesFor = (part, code) => WorkoutEngine.resolvePlan(
+          WorkoutEngine.getExercisesForBodyPart(part, code), part
+        ).map(result => result.meta.name);
         const repPlan = `${goal.repRange[0]}–${goal.repRange[1]} repetisi @ RIR ${goal.targetRir}`;
         const vary = (...choices) => choices[[...q].reduce((sum, char) => sum + char.charCodeAt(0), 0) % choices.length];
         let proposedAction = null;
@@ -11980,7 +12137,9 @@ const QuestEngine = {
         }
 
         if ((has('hari ini') && !has('kalori', 'makan', 'protein', 'nutrisi', 'berat', 'cedera', 'nyeri', 'capek', 'lelah')) || has('latihan apa', 'sesi hari', 'workout today', 'jadwal hari', 'should i train')) {
-          if (trainsToday) return { reply: `Hari ini adalah sesi ${todayPlan.title}. Untuk akses ${equipmentName}, gerakan yang diprogram: ${exercisesFor(todayPlan.bodyPart).join(', ')}. Target ${goal.label}: ${repPlan}; jeda gerakan utama ${goal.compoundRest} detik.`, proposedAction };
+          const todayExercises = trainsToday ? exercisesFor(todayPlan.bodyPart, todayPlan.code) : [];
+          if (trainsToday && !todayExercises.length) return {reply: State.settings.lang === 'en' ? 'No exercises match the active filters.' : 'Tidak ada gerakan yang sesuai dengan filter aktif.'};
+          if (trainsToday) return { reply: `Hari ini adalah sesi ${todayPlan.title}. Untuk akses ${equipmentName}, gerakan yang diprogram: ${todayExercises.join(', ')}. Target ${goal.label}: ${repPlan}; jeda gerakan utama ${goal.compoundRest} detik.`, proposedAction };
           const nextDay = activeDays.find(day => day > todayDow) ?? activeDays[0];
           const nextPlan = ScheduleEngine.getSplitPlanForSlot(Math.max(0, activeDays.indexOf(nextDay)));
           return { reply: `Hari ini terjadwal sebagai istirahat. Sesi selanjutnya ${DAY_FULL[nextDay]}: ${nextPlan.title}. Jika kamu merasa lelah, pertahankan hari pemulihan itu; bila jadwalmu berubah, edit hari aktif di Beranda.`, proposedAction };
@@ -12023,7 +12182,7 @@ const QuestEngine = {
         }
 
         if (has('alat', 'dumbbell', 'dumbel', 'tanpa alat', 'bodyweight', 'gym', 'home gym')) {
-          const sample = [...new Set(['push', 'pull', 'legs'].flatMap(exercisesFor))].slice(0, 8);
+          const sample = [...new Set(['push', 'pull', 'legs'].flatMap(part => exercisesFor(part)))].slice(0, 8);
           return { reply: `Profilmu sekarang memakai ${equipmentName}. Program mengambil variasi yang cocok dari alat itu. Contoh gerakanmu: ${sample.join(', ')}. Pilihan akses bisa diubah di Biometrik → Akses Alat & Lokasi.`, proposedAction };
         }
 
@@ -16126,16 +16285,16 @@ const PhonePicker = {
     const currentCorrelatedWithInjury = Boolean(current && userInj.length && (current.contraindications || []).some(c => userInj.includes(c)));
     const activeInjNames = userInj.map(id => INJURY_OPTIONS.find(o => o.id === id)?.label || id).join(', ');
     const terms={chest:'dada',shoulder:'bahu',delt:'bahu',tricep:'trisep',bicep:'bisep',back:'punggung',quad:'paha depan',hamstring:'paha belakang',glute:'bokong',calves:'betis',core:'perut inti',abs:'perut',lats:'punggung',trap:'trapesius'};
-    const safeCatalog = catalog.filter(ex=>ex.id!==current?.id && !(ex.contraindications || []).some(c=>userInj.includes(c)));
+    const safeCatalog = catalog.filter(ex=>!session.exercises.some(item => item.exId === ex.id) && !(ex.contraindications || []).some(c=>userInj.includes(c)));
     const orderedCatalog = currentCorrelatedWithInjury
       ? [...safeCatalog].sort((a, b) => Number(Boolean(b.sameMuscle || b.muscle === current?.muscle)) - Number(Boolean(a.sameMuscle || a.muscle === current?.muscle)))
       : safeCatalog;
     const items=orderedCatalog.map(ex=>{
-      const text=[ex.name,EXERCISE_ALIASES[ex.id]||'',ex.id.replaceAll('_',' '),ex.muscle,ex.pattern].join(' ').toLowerCase();
+      const text=[ex.name,muscleSummary(ex.id),...MUSCLE_MAP[ex.id].primary,...MUSCLE_MAP[ex.id].supporting,EXERCISE_ALIASES[ex.id]||'',ex.id.replaceAll('_',' '),ex.muscle,ex.pattern].join(' ').toLowerCase();
       const synonyms=Object.entries(terms).filter(([k])=>text.includes(k)).map(([,v])=>v).join(' ');
       const detailText = currentCorrelatedWithInjury
         ? `✓ Rekomendasi Lebih Aman (Bebas ${activeInjNames}) • ${ex.muscle}`
-        : ex.muscle;
+        : muscleSummary(ex.id);
       return {label:ex.name,detail:detailText,find:text+' '+synonyms,value:ex.id};
     });
     this.show(idx===null?'Tambahkan gerakan':'Ganti '+current.name,true,items,id=>{
@@ -18086,9 +18245,7 @@ tesseract.js-core
             } else if (isManual && typeof ManualScheduleController !== 'undefined') {
               const todayManualEntry = ManualScheduleController.getEntry(todayStr);
               if (todayManualEntry && !WorkoutEngine.activeSession) {
-                const bodyPart = (todayManualEntry.pkgKey === 'lower' || todayManualEntry.pkgKey === 'leg')
-                  ? 'legs'
-                  : todayManualEntry.pkgKey;
+                const bodyPart = todayManualEntry.pkgKey === 'leg' ? 'legs' : todayManualEntry.pkgKey;
                 WorkoutEngine.openCustomSplit(
                   todayManualEntry.code,
                   todayManualEntry.title,
