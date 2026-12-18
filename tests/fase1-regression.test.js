@@ -86,6 +86,9 @@ const ctxSession = {
 };
 vm.createContext(ctxSession);
 vm.runInContext(kxCloneCode, ctxSession);
+for (const fn of ['canProgressSet', 'setScore', 'nextLoad']) {
+  vm.runInContext(extractBlock(mainScript, 'function ' + fn + '('), ctxSession);
+}
 vm.runInContext(`
   globalThis.workoutStub = {
     activeSession: {
@@ -165,6 +168,7 @@ const ctxEval = {
   Number, Math, Object, String, Boolean
 };
 vm.createContext(ctxEval);
+for (const key of ['canProgressSet','nextLoad']) vm.runInContext(extractBlock(mainScript, 'function ' + key + '('), ctxEval);
 vm.runInContext(`globalThis.evalRunner = { ${evalSetCode} };`, ctxEval);
 
 const hypertrophySurplus = ctxEval.evalRunner.evaluateSetScience(
@@ -172,7 +176,7 @@ const hypertrophySurplus = ctxEval.evalRunner.evaluateSetScience(
   { w: 60, r: 8, rir: 5 }
 );
 assert.strictEqual(hypertrophySurplus.type, 'increase-load', 'Hypertrophy dengan surplus +3 RIR wajib menyarankan naik beban');
-assert.strictEqual(hypertrophySurplus.suggestedSet.w, 65, 'Surplus +3 RIR menaikkan beban 2 kelipatan (60 -> 65 kg)');
+assert.strictEqual(hypertrophySurplus.suggestedSet.w, 62.5, 'Kenaikan dibatasi satu langkah alat');
 assert.strictEqual(hypertrophySurplus.suggestedSet.r, 8, 'Target repetisi di-reset ke batas bawah zona (8 rep)');
 
 console.log('ALL FASE 1 REGRESSION TESTS PASSED!');

@@ -29,9 +29,10 @@ assert.strictEqual(assisted.suggestedWeight, 25);
 var deload = core.strength.detectPlateauAndDeload({
   e1rmHistory: [100, 100.2, 100.3], trainingDaysPerWeek: 6, readinessScore: 75
 });
-assert.strictEqual(deload.needsDeload, true);
-assert.strictEqual(deload.cnsWarning, true);
-assert.strictEqual(deload.deloadIntensityFactor, 0.9);
+assert.strictEqual(deload.plateauDetected, true);
+assert.strictEqual(deload.needsDeload, false);
+assert.strictEqual(deload.cnsWarning, false);
+assert.strictEqual(deload.deloadIntensityFactor, 1);
 
 // 2. Biometric Engine Tests
 assert.strictEqual(core.biometric.calculateAge('1997-07-07', '2026-12-02'), 29);
@@ -81,13 +82,13 @@ var rirSurplusUp = core.strength.suggestNextSetLoad({
   weight: 60, reps: 8, rir: 5, targetRepMin: 8, targetRepMax: 12, targetRir: 2, increment: 2.5
 });
 assert.strictEqual(rirSurplusUp.action, 'increase_load', 'High RIR surplus must trigger load increase');
-assert.strictEqual(rirSurplusUp.suggestedWeight, 65, '+3 RIR surplus steps load by 2 increments');
+assert.strictEqual(rirSurplusUp.suggestedWeight, 62.5, 'Surplus is limited to one selected increment');
 assert.strictEqual(rirSurplusUp.targetReps, 8);
 
 var microIncUp = core.strength.suggestNextSetLoad({
   weight: 10, reps: 12, rir: 2, targetRepMin: 8, targetRepMax: 12, targetRir: 2, increment: 2.5
 });
-assert.strictEqual(microIncUp.suggestedWeight, 11.25, 'Light loads <15kg must use 1.25kg micro-increment');
+assert.strictEqual(microIncUp.suggestedWeight, 10, 'No automatic increase above ten percent');
 
 var singleDipNoFalsePlateau = core.strength.detectPlateauAndDeload({
   e1rmHistory: [100, 108, 100.4], trainingDaysPerWeek: 4, readinessScore: 80

@@ -21,7 +21,7 @@
   function getEffectiveIncrement(weight, baseIncrement) {
     var w = Number(weight) || 0;
     var inc = Number(baseIncrement) > 0 ? Number(baseIncrement) : 2.5;
-    if (w > 0 && w < 15 && inc > 1.25) return 1.25;
+
     return inc;
   }
 
@@ -46,11 +46,12 @@
     var baseInc = Number(o.increment) > 0 ? Number(o.increment) : 2.5;
     var inc = getEffectiveIncrement(weight, baseInc);
     var rirSurplus = rir - targetRir;
-    var stepMultiplier = (rirSurplus >= 3 && reps >= minRep) ? 2 : 1;
+    if (o.rir == null || o.rir === '' || !Number.isInteger(Number(o.rir)) || Number(o.rir)<0 || Number(o.rir)>10 || !Number.isInteger(reps) || reps<1 || reps>100)
+      return {action:'invalid',suggestedWeight:null,reasonKey:'invalid_input'};
 
     if (o.isAssisted) {
-      if ((reps >= maxRep && rir >= targetRir) || (reps >= minRep && rirSurplus >= 2)) {
-        var lessAssist = Math.max(0, roundToIncrement(weight - (inc * stepMultiplier), inc));
+      if (weight >= inc && ((reps >= maxRep && rir >= targetRir) || (reps >= minRep && rirSurplus >= 2))) {
+        var lessAssist = Math.max(0, roundTo(weight - inc, 2));
         return {
           action: 'decrease_assistance',
           deltaWeight: roundTo(lessAssist - weight, 2),
@@ -60,7 +61,7 @@
         };
       }
       if (reps < minRep || rir < targetRir - 1) {
-        var moreAssist = roundToIncrement(weight + inc, inc);
+        var moreAssist = roundTo(weight + inc, 2);
         return {
           action: 'increase_assistance',
           deltaWeight: roundTo(moreAssist - weight, 2),
@@ -78,16 +79,7 @@
       };
     }
 
-    if (o.isBodyweight && weight === 0) {
-      if ((reps >= maxRep && rir >= targetRir) || (reps >= minRep && rirSurplus >= 2)) {
-        return {
-          action: 'add_external_load',
-          deltaWeight: baseInc,
-          suggestedWeight: baseInc,
-          targetReps: minRep,
-          reasonKey: rirSurplus >= 2 ? 'bw_rir_surplus_load' : 'bw_add_load'
-        };
-      }
+    if (weight === 0) {
       return {
         action: 'hold_build_reps',
         deltaWeight: 0,
@@ -107,7 +99,7 @@
           reasonKey: 'zero_load_overshot'
         };
       }
-      var reduced = Math.max(0, roundToIncrement(weight - inc, inc));
+      var reduced = Math.max(0, roundTo(weight - inc, 2));
       return {
         action: 'reduce_load',
         deltaWeight: roundTo(reduced - weight, 2),
@@ -128,7 +120,8 @@
     }
 
     if ((reps >= maxRep && rir >= targetRir) || (reps >= minRep && rirSurplus >= 2)) {
-      var nextLoad = weight > 0 ? roundToIncrement(weight + (inc * stepMultiplier), inc) : baseInc;
+      var nextLoad = roundTo(weight + inc, 2);
+      if (nextLoad > weight * 1.10 + 1e-8) return {action:'hold_build_reps',deltaWeight:0,suggestedWeight:weight,targetReps:reps,reasonKey:'increment_too_large'};
       return {
         action: 'increase_load',
         deltaWeight: roundTo(nextLoad - weight, 2),
@@ -151,9 +144,9 @@
     var o = opts || {};
     var history = Array.isArray(o.e1rmHistory) ? o.e1rmHistory.map(Number).filter(function (n) { return n > 0; }) : [];
     var daysPerWeek = Number(o.trainingDaysPerWeek) || 3;
-    var readiness = o.readinessScore !== undefined ? Number(o.readinessScore) : 85;
+    var readiness = o.readinessScore !== undefined ? Number(o.readinessScore) : null;
 
-    var cnsWarning = daysPerWeek >= 6 || readiness < 60;
+    var cnsWarning = false;
     var plateauDetected = false;
     var pctChange = 0;
 
@@ -165,18 +158,18 @@
         pctChange = roundTo(((s3 - s1) / s1) * 100, 2);
         var step1Pct = ((s2 - s1) / s1) * 100;
         var step2Pct = ((s3 - s2) / s2) * 100;
-        if (step1Pct <= 0.5 && step2Pct <= 0.5) plateauDetected = true;
+        if (Math.abs(step1Pct) <= 0.5 && Math.abs(step2Pct) <= 0.5) plateauDetected = true;
       }
     }
 
-    var needsDeload = plateauDetected || readiness < 55;
+    var needsDeload = false; // Descriptive trend only. No CNS diagnosis or automatic prescription.
     return {
       needsDeload: needsDeload,
       cnsWarning: cnsWarning,
       plateauDetected: plateauDetected,
       e1rmCycleChangePct: pctChange,
       deloadIntensityFactor: needsDeload ? 0.9 : 1.0,
-      deloadTargetRir: needsDeload ? 3 : 2
+      deloadTargetRir: null
     };
   }
 

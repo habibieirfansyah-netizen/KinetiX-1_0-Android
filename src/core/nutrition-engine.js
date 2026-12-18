@@ -38,13 +38,13 @@
     var trainDays = Math.min(7, Math.max(0, o.trainingDaysPerWeek !== undefined ? Number(o.trainingDaysPerWeek) : 4));
 
     var goalOffsets = {
-      hypertrophy: 250,
+      hypertrophy: 220,
       weightgain: 450,
-      fat_loss: -400,
-      fatloss: -400,
-      cutting: -400,
-      strength: 200,
-      endurance: 150,
+      fat_loss: -420,
+      fatloss: -420,
+      cutting: -420,
+      strength: 120,
+      endurance: 50,
       power: 150,
       athletic: 150,
       maintenance: 0
@@ -67,12 +67,13 @@
       }
     }
 
-    var proteinPerKg = (goal === 'fat_loss' || goal === 'fatloss' || goal === 'cutting') ? 2.1 : 1.9;
+    var proteinPerKg = ({fat_loss:2,fatloss:2,cutting:2,strength:1.8,athletic:1.8,power:1.8,endurance:1.6,general:1.6,maintenance:1.6})[goal] || 1.9;
     var proteinG = Math.round(refWeightKg * proteinPerKg);
-    var fatG = Math.round((targetCalories * 0.27) / 9);
+    var fatG = Math.round((targetCalories * 0.25) / 9);
     if ((proteinG * 4) + (fatG * 9) > targetCalories) {
       fatG = Math.max(20, Math.round((targetCalories * 0.15) / 9));
     }
+    proteinG = Math.min(proteinG, Math.max(0, Math.floor((targetCalories - fatG * 9)/4)));
     var remainingKcal = targetCalories - (proteinG * 4) - (fatG * 9);
     var carbsG = Math.max(0, Math.round(remainingKcal / 4));
 
