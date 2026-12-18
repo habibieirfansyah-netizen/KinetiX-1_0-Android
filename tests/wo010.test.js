@@ -69,6 +69,11 @@ test('WO10 real manual week, no duplicate date, profile and history safeguards',
   state.user.dob='2010-01-01';
   assert.equal(bio.referenceTargetKg(),null);
   assert.equal(bio.getTargets().validProfile,false);
+  assert.equal(bio.getTargets().kcal,0);
+  state.user.dob='1996-01-01';state.user.sex='';
+  assert.equal(bio.getTargets().validProfile,false);
+  assert.equal(bio.getTargets().protein,0);
+  assert.match(coach._generateContextualResponse('protein today').reply,/outside/);
   assert.equal(analytics.computeInsights().recommendedTdeeShift,0);
   assert.equal(work.evaluateSetScience(meta.get('bodyweight_squat'),{w:0,r:12,rir:5}).suggestedSet.w,0);
 });
