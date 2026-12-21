@@ -4,7 +4,11 @@
 @@kx ios
       <section id="view-workout" class="tab-view hidden" role="tabpanel" aria-labelledby="nav-tab-workout" tabindex="0">
 @@kx end
-                <div class="card hidden" id="wo-not-scheduled-lock">
+                <div class="card hidden" id="wo-filtered" role="status">
+          <p class="card-sub" id="wo-filtered-reason"></p>
+          <button type="button" id="wo-filtered-review" class="btn btn-secondary btn-full" onclick="AuthEngine.review()"></button>
+        </div>
+        <div class="card hidden" id="wo-not-scheduled-lock">
           <div id="wo-manual-empty-box" class="hidden">
             <span class="badge badge-info">📋 MODE JADWAL MANUAL</span>
             <h2 style="font-size:18px; margin-top:8px;">Belum Ada Jadwal Latihan Hari Ini</h2>

@@ -1,18 +1,31 @@
-      openScheduledDay(dayIdx, dateStr) {
+      openScheduledDay(dayIdx, dateStr, previewOnly = false) {
         const activeSorted = [...State.schedule.activeDays].sort((a, b) => a - b);
         const slotIdx = Math.max(0, activeSorted.indexOf(dayIdx));
         const plan = ScheduleEngine.getSplitPlanForSlot(slotIdx);
         const rawIds = this.getExercisesForBodyPart(plan.bodyPart, plan.code);
-        this.openCustomSplit(plan.code, plan.title, rawIds, dateStr, false, plan.bodyPart);
+        this.openCustomSplit(plan.code, plan.title, rawIds, dateStr, false, plan.bodyPart, previewOnly);
       },
 
-      openCustomSplit(code, title, rawIds, dateStr, isExtraRestOverride, bodyPart = 'full') {
+      openCustomSplit(code, title, rawIds, dateStr, isExtraRestOverride, bodyPart = 'full', previewOnly = false) {
         const gp = BiometricEngine.getGoalProfile();
         const penalty = Boolean(State.schedule.restDayPenaltyFlag || isExtraRestOverride);
         const plan = this.resolvePlan(rawIds, bodyPart);
         if (!plan.length) {
           if (!this.displayedSession) {
             document.getElementById('wo-active-wrapper').classList.add('hidden');
+            if (previewOnly && State.trainingProfile) {
+              const en = State.settings.lang === 'en';
+              const ready = AdaptiveTraining.eligible(State,TimeEngine.getTodayStr());
+              document.getElementById('wo-not-scheduled-lock').classList.add('hidden');
+              document.getElementById('wo-filtered').classList.remove('hidden');
+              document.getElementById('wo-filtered-reason').textContent = ready ?
+                (en?'No scheduled movements match your equipment and exclusions. Review your plan or equipment.':'Tidak ada gerakan terjadwal yang sesuai alat dan batasanmu. Periksa program atau alat latihan.') :
+                (en?'Guidance is paused. Review your training check or record completed activity.':'Saran ditunda. Periksa kondisi latihan atau catat aktivitas yang sudah dilakukan.');
+              const review = document.getElementById('wo-filtered-review');
+              review.textContent = en?'Training check':'Kondisi latihan';
+              review.classList.toggle('hidden',ready);
+              return false;
+            }
             document.getElementById('wo-not-scheduled-lock').classList.remove('hidden');
           }
           return this.showUnavailable();
@@ -1088,13 +1101,14 @@
         const todayDow = TimeEngine.now.getDay();
         const isTodayScheduled = State.schedule.activeDays.includes(todayDow);
         const todayCompleted = State.schedule.completedDates[todayStr];
+        document.getElementById('wo-filtered')?.classList.add('hidden');
 
         if (!this.displayedSession) {
           if (todayCompleted) {
             this.activeSession = kxClone(todayCompleted);
             this.activeSession.readOnly = true;
           } else if (isTodayScheduled) {
-            this.openScheduledDay(todayDow, todayStr);
+            this.openScheduledDay(todayDow, todayStr, true);
             return;
           } else {
             document.getElementById('wo-not-scheduled-lock').classList.remove('hidden');
