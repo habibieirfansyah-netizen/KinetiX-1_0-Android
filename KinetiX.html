@@ -3637,7 +3637,7 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
             </div>
             <div class="input-group">
               <label class="input-label">Kelipatan Beban Alat</label>
-              <select id="set-increment" aria-label="Kelipatan Beban Alat" class="select-field" onchange="SettingsEngine.update('increment', parseFloat(this.value))"><option value="1.25">1.25 kg</option><option value="2.5" selected>2.5 kg</option><option value="5">5 kg</option></select>
+              <select id="set-increment" aria-label="Kelipatan Beban Alat" class="select-field" onchange="SettingsEngine.update('increment', parseFloat(this.value))"><option value="0.5">0.5 kg</option><option value="1">1 kg</option><option value="1.25">1.25 kg</option><option value="2.5" selected>2.5 kg</option><option value="5">5 kg</option></select>
             </div>
           </div>
 
@@ -5034,10 +5034,10 @@ const AdaptiveTraining = (() => {
     const kg = pair[0]?.item.sets[0]?.w;
     if (pair.length !== 2 || pair[0].date === pair[1].date || !(kg > 0) || !Number.isFinite(kg)) return null;
     const d = dose(c,meta,gp);
-    if (d.cautious || step > kg*0.10 + 1e-9) return null;
+    if (d.simple || d.cautious || step > kg*0.10 + 1e-9) return null;
     for (const {item} of pair) {
       const a = item.adaptive;
-      if (!a || a.logOnly || a.cautious || a.goal !== c.goal || a.equipment !== c.equipment ||
+      if (!a || a.simple || a.logOnly || a.cautious || a.goal !== c.goal || a.equipment !== c.equipment ||
           item.technique !== true || item.pain || item.sets.length !== a.sets || a.sets !== pair[0].item.adaptive.sets ||
           a.range?.[1] !== d.range[1] || !item.sets.every(x => x.done && x.w === kg &&
             x.r >= d.range[1] && x.r <= 100 && Number.isInteger(x.rir) &&
@@ -8952,7 +8952,7 @@ const QuestEngine = {
             <strong>Set ${setIdx + 1}${labelSuffix}</strong>
             <input id="exercise-edit-${exIdx}-${setIdx}-w" type="number" min="0" step="0.1" value="${UnitHelper.toDisplay(set.w)}" class="input-field" aria-label="Beban set ${setIdx + 1}" ${disAttr} />
             <input id="exercise-edit-${exIdx}-${setIdx}-r" type="number" min="0" max="100" step="1" value="${set.r}" class="input-field" aria-label="Repetisi set ${setIdx + 1}" ${disAttr} />
-            <input id="exercise-edit-${exIdx}-${setIdx}-rir" type="number" min="0" max="10" step="1" value="${set.rir ?? ''}" class="input-field" aria-label="RIR set ${setIdx + 1}" ${disAttr} />
+            <input id="exercise-edit-${exIdx}-${setIdx}-rir" ${item.adaptive?.simple ? 'disabled' : ''} type="number"  min="0" max="10" step="1" value="${set.rir ?? ''}" class="input-field" aria-label="RIR set ${setIdx + 1}" ${disAttr} />
           </div>`;
         }).join('');
         const meta = EXERCISE_MAP.get(item.exId) || EXERCISE_DB[0];
@@ -8986,7 +8986,8 @@ const QuestEngine = {
         values.forEach((value, setIdx) => {
           if (value.locked) return;
           item.technique = false;
-          if (value.rir != null) item.sets[setIdx].effort = null;
+          if (item.adaptive?.simple) value.rir = null;
+          else if (value.rir != null) item.sets[setIdx].effort = null;
           item.sets[setIdx].entered = {w:true,r:true,rir:value.rir != null};
           Object.assign(item.sets[setIdx], { w: UnitHelper.toKg(value.w), r: value.r, rir: value.rir, advice: null });
         });
@@ -9433,6 +9434,7 @@ const QuestEngine = {
         currSt.w = Number(prevSt.w) || 0;
         currSt.r = Number(prevSt.r) || 0;
         currSt.rir = exItem.adaptive ? null : prevSt.rir;
+        if (exItem.adaptive) { currSt.effort = null; exItem.technique = false; }
         currSt.entered = {
           w: currSt.w > 0 || Boolean(prevSt.entered?.w),
           r: currSt.r > 0 || Boolean(prevSt.entered?.r),
@@ -14279,7 +14281,7 @@ const QuestEngine = {
         const sel = document.getElementById('set-increment');
         if (!sel) return;
         const unit = (State?.settings?.unit === 'lbs') ? 'lbs' : 'kg';
-        const opts = unit === 'lbs' ? [2.5, 5, 10] : [1.25, 2.5, 5];
+        const opts = unit === 'lbs' ? [1, 2.5, 5, 10] : [0.5, 1, 1.25, 2.5, 5];
         const cur = Number(State?.settings?.increment) || (unit === 'lbs' ? 5 : 2.5);
         sel.innerHTML = opts.map(v => `<option value="${v}" ${Math.abs(cur - v) < 0.01 ? 'selected' : ''}>${v} ${unit}</option>`).join('');
       }

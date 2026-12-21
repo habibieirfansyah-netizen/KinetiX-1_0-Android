@@ -66,7 +66,7 @@
             </div>
             <div class="input-group">
               <label class="input-label">Kelipatan Beban Alat</label>
-              <select id="set-increment" aria-label="Kelipatan Beban Alat" class="select-field" onchange="SettingsEngine.update('increment', parseFloat(this.value))"><option value="1.25">1.25 kg</option><option value="2.5" selected>2.5 kg</option><option value="5">5 kg</option></select>
+              <select id="set-increment" aria-label="Kelipatan Beban Alat" class="select-field" onchange="SettingsEngine.update('increment', parseFloat(this.value))"><option value="0.5">0.5 kg</option><option value="1">1 kg</option><option value="1.25">1.25 kg</option><option value="2.5" selected>2.5 kg</option><option value="5">5 kg</option></select>
             </div>
           </div>
 

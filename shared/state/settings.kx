@@ -65,7 +65,7 @@
         const sel = document.getElementById('set-increment');
         if (!sel) return;
         const unit = (State?.settings?.unit === 'lbs') ? 'lbs' : 'kg';
-        const opts = unit === 'lbs' ? [2.5, 5, 10] : [1.25, 2.5, 5];
+        const opts = unit === 'lbs' ? [1, 2.5, 5, 10] : [0.5, 1, 1.25, 2.5, 5];
         const cur = Number(State?.settings?.increment) || (unit === 'lbs' ? 5 : 2.5);
         sel.innerHTML = opts.map(v => `<option value="${v}" ${Math.abs(cur - v) < 0.01 ? 'selected' : ''}>${v} ${unit}</option>`).join('');
       }

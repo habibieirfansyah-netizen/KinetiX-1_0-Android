@@ -1622,6 +1622,16 @@ html body #view-nutrition #meal-slots-container>.card,
 html body #view-workout #exercise-list-container>.card,
 html body #view-workout #wo-active-wrapper>:is(.card,#md-workout-metrics,#wo-sticky-timers) {margin-block:0!important}
 html[data-theme-choice="kinetix-daylight"] #md-timer-dock:not(:empty) {display:block;min-width:0}
+/* In WebKit overflow-x:hidden can make body the sticky containing block.
+   Reserve the measured header height only while the clock is docked. */
+html[data-theme-choice="kinetix-daylight"] body:not(.kinetix-modal-open) {overflow-x:clip}
+#main-app.kx-clock-pinned>.topbar {
+  position:fixed!important;top:0;left:0;right:0;margin-inline:auto;
+  width:100%;max-width:540px;box-sizing:border-box;z-index:40;
+}
+#main-app.kx-clock-pinned::before {
+  content:"";display:block;flex:0 0 var(--kx-clock-height,0px);
+}
 html[data-theme-choice="kinetix-daylight"] #md-timer-dock>#wo-sticky-timers {inset:auto!important;transform:none!important;visibility:visible;opacity:1}
 html body .kx-footnote {order:99;padding:4px;font-size:11px!important;line-height:1.45;color:var(--text-secondary)}
 #week-strip-container,#calendar-grid {grid-template-columns:repeat(7,minmax(0,1fr))}

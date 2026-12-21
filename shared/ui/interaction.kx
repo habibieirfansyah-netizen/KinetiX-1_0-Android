@@ -314,6 +314,13 @@ const ModernDaylight=(()=>{
  for(const k of ['protein','carbs','fat']){const v=num(totals[k]),t=num(targets[k]),p=cap(pct(v,t));set('md-nut-'+k,fmt(v)+(targets.validProfile===false?'':' / '+fmt(t))+' g');const fill=by('md-nut-'+k+'-fill');if(fill){fill.style.width=p+'%';fill.parentElement.setAttribute('aria-valuenow',String(p));}}
  document.querySelectorAll('#view-nutrition [data-md-id]').forEach(n=>{const val=en()?n.dataset.mdEn:n.dataset.mdId;if(n.textContent!==val)n.textContent=val;});
  }
+ let clockHeaderObserver;
+ function measureClockHeader() {
+   const app=by('main-app');
+   if (!app?.classList.contains('kx-clock-pinned')) return;
+   const height=Math.ceil(app.querySelector('.topbar').getBoundingClientRect().height)+'px';
+   if (app.style.getPropertyValue('--kx-clock-height')!==height) app.style.setProperty('--kx-clock-height',height);
+ }
  function syncTimerDock(session) {
    if (!initialized) return;
    const dock = by('md-timer-dock'), timer = by('wo-sticky-timers');
@@ -379,6 +386,18 @@ const ModernDaylight=(()=>{
 @@kx end
 @@kx ios
    if (!pin && timer.parentElement === dock) by('md-workout-metrics').after(timer);
+   const app=by('main-app');
+   if (app && app.classList.contains('kx-clock-pinned')!==Boolean(pin)) {
+     app.classList.toggle('kx-clock-pinned',Boolean(pin));
+     clockHeaderObserver?.disconnect();
+     if (pin) {
+       measureClockHeader();
+       if (typeof ResizeObserver !== 'undefined') {
+         clockHeaderObserver ||= new ResizeObserver(measureClockHeader);
+         clockHeaderObserver.observe(dock.parentElement);
+       }
+     } else app.style.removeProperty('--kx-clock-height');
+   }
  }
  function workoutClock(session,sec){syncTimerDock(session);if(!active())return;const n=Math.max(0,Math.floor(Number(sec)||0));set("md-wo-duration",session?.manualSession&&!n?"—":WorkoutEngine.formatDuration(n));}
  function workoutMetrics(session,summary){if(!active()||!session||!summary)return;const planned=(session.exercises||[]).reduce((n,e)=>n+(e.sets||[]).length,0),done=summary.totalSetsDone||0;set("md-wo-volume",Number(UnitHelper.toDisplay(summary.totalVolumeKg||0)).toLocaleString(en()?"en-US":"id-ID",{maximumFractionDigits:1}));set("md-wo-unit",State.settings.unit);set("md-wo-sets",done+"/"+planned);const fill=by("md-wo-progress"),percent=planned?Math.min(100,Math.round(done/planned*100)):0;if(fill){fill.style.width=percent+"%";fill.parentElement.setAttribute("aria-valuenow",String(percent));}workoutClock(session,summary.durationSec);}

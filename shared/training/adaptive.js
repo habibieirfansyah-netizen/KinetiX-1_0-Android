@@ -102,10 +102,10 @@ const AdaptiveTraining = (() => {
     const kg = pair[0]?.item.sets[0]?.w;
     if (pair.length !== 2 || pair[0].date === pair[1].date || !(kg > 0) || !Number.isFinite(kg)) return null;
     const d = dose(c,meta,gp);
-    if (d.cautious || step > kg*0.10 + 1e-9) return null;
+    if (d.simple || d.cautious || step > kg*0.10 + 1e-9) return null;
     for (const {item} of pair) {
       const a = item.adaptive;
-      if (!a || a.logOnly || a.cautious || a.goal !== c.goal || a.equipment !== c.equipment ||
+      if (!a || a.simple || a.logOnly || a.cautious || a.goal !== c.goal || a.equipment !== c.equipment ||
           item.technique !== true || item.pain || item.sets.length !== a.sets || a.sets !== pair[0].item.adaptive.sets ||
           a.range?.[1] !== d.range[1] || !item.sets.every(x => x.done && x.w === kg &&
             x.r >= d.range[1] && x.r <= 100 && Number.isInteger(x.rir) &&

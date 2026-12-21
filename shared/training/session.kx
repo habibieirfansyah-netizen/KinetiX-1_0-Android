@@ -300,7 +300,7 @@
             <input id="exercise-edit-${exIdx}-${setIdx}-w" type="number" min="0" step="0.01" value="${UnitHelper.toDisplay(set.w)}" class="input-field" aria-label="Beban set ${setIdx + 1}" ${disAttr} />
 @@kx end
             <input id="exercise-edit-${exIdx}-${setIdx}-r" type="number" min="0" max="100" step="1" value="${set.r}" class="input-field" aria-label="Repetisi set ${setIdx + 1}" ${disAttr} />
-            <input id="exercise-edit-${exIdx}-${setIdx}-rir" type="number" min="0" max="10" step="1" value="${set.rir ?? ''}" class="input-field" aria-label="RIR set ${setIdx + 1}" ${disAttr} />
+            <input id="exercise-edit-${exIdx}-${setIdx}-rir" ${item.adaptive?.simple ? 'disabled' : ''} type="number"  min="0" max="10" step="1" value="${set.rir ?? ''}" class="input-field" aria-label="RIR set ${setIdx + 1}" ${disAttr} />
           </div>`;
         }).join('');
         const meta = EXERCISE_MAP.get(item.exId) || EXERCISE_DB[0];
@@ -334,7 +334,8 @@
         values.forEach((value, setIdx) => {
           if (value.locked) return;
           item.technique = false;
-          if (value.rir != null) item.sets[setIdx].effort = null;
+          if (item.adaptive?.simple) value.rir = null;
+          else if (value.rir != null) item.sets[setIdx].effort = null;
           item.sets[setIdx].entered = {w:true,r:true,rir:value.rir != null};
           Object.assign(item.sets[setIdx], { w: UnitHelper.toKg(value.w), r: value.r, rir: value.rir, advice: null });
         });
@@ -790,6 +791,7 @@
         currSt.w = Number(prevSt.w) || 0;
         currSt.r = Number(prevSt.r) || 0;
         currSt.rir = exItem.adaptive ? null : prevSt.rir;
+        if (exItem.adaptive) { currSt.effort = null; exItem.technique = false; }
         currSt.entered = {
           w: currSt.w > 0 || Boolean(prevSt.entered?.w),
           r: currSt.r > 0 || Boolean(prevSt.entered?.r),
