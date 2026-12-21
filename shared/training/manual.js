@@ -33,157 +33,171 @@
       },
 
       openStartTodayModal(preselectPkg = 'push') {
-        const todayStr = TimeEngine.getTodayStr();
-        const existing = this.getEntry(todayStr);
-        if (existing) {
-          const bodyPart = (existing.pkgKey === 'leg' ? 'legs' : existing.pkgKey);
-          WorkoutEngine.openCustomSplit(existing.code, existing.title, existing.exerciseIds, todayStr, false, bodyPart);
-          App.switchTab('workout');
-          return;
-        }
-        const activePkg = preselectPkg || 'push';
-        const selectedSet = new Set(this.getExercisesForPackage(activePkg));
-
-        const pkgButtonsHtml = this.PACKAGES.map(p => {
-          const isSel = p.key === activePkg;
-          return `<button type="button" class="btn ${isSel ? 'btn-primary' : 'btn-secondary'} btn-xs" style="padding:8px 10px; text-align:left; display:flex; flex-direction:column; gap:2px;" onclick="ManualScheduleController.openStartTodayModal('${p.key}')">
-            <strong>${p.label} (${p.code})</strong>
-            <span style="font-size:11px; opacity:0.85;">${p.desc}</span>
-          </button>`;
-        }).join('');
-
-        const exIds = this.getExercisesForPackage(activePkg);
-        const exListHtml = exIds.map(id => {
-          const meta = EXERCISE_MAP.get(id);
-          const checked = selectedSet.has(meta.id) || selectedSet.has(id) ? 'checked' : '';
-          return `<label style="display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--border); border-radius:10px; cursor:pointer; background:var(--surface-2, rgba(255,255,255,0.03));">
-            <input type="checkbox" class="manual-ex-check" value="${meta.id}" ${checked} style="width:16px; height:16px;" />
-            <span style="display:flex; flex-direction:column; flex:1; min-width:0;">
-              <strong style="font-size:12px;">${meta.name}</strong>
-              <small style="font-size:11px; color:var(--text-secondary);">${meta.muscle || activePkg.toUpperCase()}</small>
-            </span>
-          </label>`;
-        }).join('');
-
-        const bodyHtml = `
-          <div style="font-size:12px; color:var(--text-secondary); margin-bottom:8px;">Tanggal: <strong>${todayStr}</strong></div>
-          <div style="font-size:12px; font-weight:700; margin-bottom:6px;">1. Pilih Paket Latihan:</div>
-          <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; margin-bottom:12px;">
-            ${pkgButtonsHtml}
-          </div>
-          <div style="font-size:12px; font-weight:700; margin-bottom:6px;">2. Gerakan yang Akan Dilakukan:</div>
-          <div id="manual-ex-checklist" style="display:flex; flex-direction:column; gap:6px; max-height:210px; overflow-y:auto;">
-            ${exListHtml || (State.settings.lang === 'en' ? 'No matching exercises. Select another package.' : 'Tidak ada gerakan yang sesuai. Pilih paket lain.')}
-          </div>
-        `;
-
-        DecisionModal.open(
-          'Mau Latihan apa hari ini?',
-          bodyHtml,
-          [
-            {
-              label: 'Mulai Latihan Sekarang',
-              cls: 'btn-primary',
-              onClick: () => {
-                const checks = [...document.querySelectorAll('#manual-ex-checklist .manual-ex-check:checked')];
-                const chosenIds = checks.map(el => el.value).filter(Boolean);
-                if (!chosenIds.length) return WorkoutEngine.showUnavailable();
-                const finalIds = chosenIds;
-                const pkgMeta = this.PACKAGES.find(p => p.key === activePkg) || this.PACKAGES[0];
-                const store = this.ensureStore();
-                const isNewDay = !store[todayStr] && !(State.schedule?.completedDates || {})[todayStr];
-                const projectedWeekCount = this.getWeekScheduledCount(todayStr, true);
-
-                const launchSession = () => {
-                  store[todayStr] = {
-                    pkgKey: pkgMeta.key,
-                    code: pkgMeta.code,
-                    title: `${pkgMeta.label} (${pkgMeta.desc})`,
-                    exerciseIds: finalIds,
-                    updatedAt: new Date().toISOString()
-                  };
-                  SyncEngine.markDirty();
-                  State.schedule._manualRev = (State.schedule._manualRev || 0) + 1;
-                  ScheduleEngine._calDirty = true;
-                  if (typeof App !== 'undefined' && App._tabDirty) {
-                    App._tabDirty.home = true;
-                    App._tabDirty.workout = true;
-                  }
-                  const bodyPart = (pkgMeta.key === 'leg' ? 'legs' : pkgMeta.key);
-                  WorkoutEngine.openCustomSplit(pkgMeta.code, `${pkgMeta.label} (${pkgMeta.desc})`, finalIds, todayStr, false, bodyPart);
-                  App.switchTab('workout');
-                };
-
-                if (isNewDay && projectedWeekCount >= 6) {
-                  setTimeout(() => this.promptManualSixSevenWarning(projectedWeekCount, launchSession), 40);
-                  return;
-                }
-                launchSession();
-              }
-            }
-          ]
-        );
+        const date = TimeEngine.getTodayStr(), entry = this.getEntry(date);
+        if (entry) return this.launch(date,entry);
+        this.openDayPicker(date,preselectPkg,true);
       },
 
-      openDayPicker(dateStr, preselectPkg = null) {
+      launch(date,entry) {
+        const current = WorkoutEngine.activeSession;
+        if (current && (WorkoutEngine.isSessionStarted(current) || current.exercises.some(e=>e.sets.some(s=>Object.values(s.entered||{}).some(Boolean))))) return App.switchTab('workout');
+        WorkoutEngine.openCustomSplit(entry.code,entry.title,entry.exerciseIds,date,false,'full',true,true);
+      },
+
+      openDayPicker(dateStr, preselectPkg = null, start = false) {
         const existing = this.getEntry(dateStr);
-        const activePkg = preselectPkg || existing?.pkgKey || 'push';
-        const useSavedExercises = Boolean(existing && existing.pkgKey === activePkg && Array.isArray(existing.exerciseIds) && existing.exerciseIds.length);
-        const selectedSet = new Set(useSavedExercises ? existing.exerciseIds : this.getExercisesForPackage(activePkg));
-
-        const pkgButtonsHtml = this.PACKAGES.map(p => {
-          const isSel = p.key === activePkg;
-          return `<button type="button" class="btn ${isSel ? 'btn-primary' : 'btn-secondary'} btn-xs" style="padding:8px 10px; text-align:left; display:flex; flex-direction:column; gap:2px;" onclick="ManualScheduleController._switchPopupPackage('${dateStr}', '${p.key}')">
-            <strong>${p.label} (${p.code})</strong>
-            <span style="font-size:11px; opacity:0.85;">${p.desc}</span>
-          </button>`;
-        }).join('');
-
-        const exIds = this.getExercisesForPackage(activePkg);
-        const exListHtml = exIds.map(id => {
-          const meta = EXERCISE_MAP.get(id);
-          const checked = selectedSet.has(meta.id) || selectedSet.has(id) ? 'checked' : '';
-          return `<label style="display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--border); border-radius:10px; cursor:pointer; background:var(--surface-2, rgba(255,255,255,0.03));">
-            <input type="checkbox" class="manual-ex-check" value="${meta.id}" ${checked} style="width:16px; height:16px;" />
-            <span style="display:flex; flex-direction:column; flex:1; min-width:0;">
-              <strong style="font-size:12px;">${meta.name}</strong>
-              <small style="font-size:11px; color:var(--text-secondary);">${meta.muscle || activePkg.toUpperCase()}</small>
-            </span>
-          </label>`;
-        }).join('');
-
-        const bodyHtml = `
-          <div style="font-size:12px; color:var(--text-secondary); margin-bottom:8px;">Tanggal: <strong>${dateStr}</strong></div>
-          <div style="font-size:12px; font-weight:700; margin-bottom:6px;">1. Pilih Paket Latihan:</div>
-          <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; margin-bottom:12px;">
-            ${pkgButtonsHtml}
-          </div>
-          <div style="font-size:12px; font-weight:700; margin-bottom:6px;">2. Gerakan yang Akan Dilakukan:</div>
-          <div id="manual-ex-checklist" style="display:flex; flex-direction:column; gap:6px; max-height:210px; overflow-y:auto;">
-            ${exListHtml || (State.settings.lang === 'en' ? 'No matching exercises. Select another package.' : 'Tidak ada gerakan yang sesuai. Pilih paket lain.')}
-          </div>
-        `;
-
-        const actions = [
-          {
-            label: 'Simpan Jadwal',
-            cls: 'btn-primary',
-            onClick: () => this.saveSelection(dateStr, activePkg)
-          }
-        ];
-        if (existing) {
-          actions.push({
-            label: 'Hapus Jadwal',
-            cls: 'btn-secondary',
-            onClick: () => this.removeEntry(dateStr)
-          });
-        }
-
-        DecisionModal.open('Mau Latihan apa hari ini?', bodyHtml, actions);
+        const pkg = this.PACKAGES.find(p=>p.key===(preselectPkg || existing?.pkgKey)) || this.PACKAGES[0];
+        const saved = existing?.pkgKey === pkg.key && Array.isArray(existing.exerciseIds);
+        const ids = saved ? existing.exerciseIds : this.getExercisesForPackage(pkg.key);
+        this.draft = {dateStr,pkg,start,rows:[...new Set(ids)].map(id=>({id,checked:true}))};
+        this.renderDraft();
       },
 
-      _switchPopupPackage(dateStr, pkgKey) {
-        this.openDayPicker(dateStr, pkgKey);
+      tr(id,en) { return State.settings.lang === 'en' ? en : id; },
+
+      renderDraft() {
+        const {dateStr,pkg,start,rows} = this.draft;
+        const t = this.tr;
+        const names = ['Chest, shoulders, triceps','Back and biceps','Quads, hamstrings, glutes and calves','Upper body','Legs and core','Whole body'];
+        const packs = this.PACKAGES.map((p,i)=>`<button type="button" class="btn ${pkg===p?'btn-primary':'btn-secondary'} btn-xs" aria-pressed="${pkg===p}" onclick="ManualScheduleController.switchPackage(${i})">
+          <strong>${p.label} (${p.code})</strong><small>${t(p.desc,names[i])}</small></button>`).join('');
+        const actions = [{label:start?t('Mulai latihan','Start workout'):t('Simpan jadwal','Save schedule'),cls:'btn-primary',
+          onClick:()=>this.saveSelection(dateStr,pkg.key)}];
+        if (this.getEntry(dateStr)) actions.push({label:t('Hapus jadwal','Remove schedule'),cls:'btn-secondary',onClick:()=>this.removeEntry(dateStr)});
+        DecisionModal.open(t('Atur latihan','Plan workout')+' · '+dateStr,
+          `<div class="kx-packs">${packs}</div>
+          <div id="manual-ex-checklist"></div>
+          <button type="button" class="btn btn-secondary btn-full" id="kx-add-move" onclick="ManualScheduleController.search(-1)">＋ ${t('Tambah gerakan','Add exercise')}</button>`,actions);
+        this.renderRows();
+      },
+
+      switchPackage(index) {
+        const d=this.draft, pkg=this.PACKAGES[index];
+        if (!pkg || d.pkg===pkg) return;
+        d.packages ||= new Map();
+        d.packages.set(d.pkg.key,d.rows);
+        d.pkg=pkg;
+        d.rows=d.packages.get(pkg.key) || this.getExercisesForPackage(pkg.key).map(id=>({id,checked:true}));
+        this.renderDraft();
+      },
+
+      renderRows() {
+        const list=document.getElementById('manual-ex-checklist'), t=this.tr;
+        const {rows}=this.draft;
+        list.innerHTML=rows.map(({id,checked},i)=>{
+          const meta=EXERCISE_MAP.get(id), safe=WorkoutEngine.available(meta);
+          const name=escapeHTMLText(meta?.name || t('Tidak tersedia','Unavailable'));
+          return `<div class="kx-move" data-pos="${i}">
+            <button type="button" class="kx-grip" aria-label="${t('Geser atau ketuk untuk mengurutkan','Drag or tap to reorder')} ${name}" aria-haspopup="true">
+              <svg width="18" height="24" viewBox="0 0 18 24" fill="currentColor" aria-hidden="true">${[5,12,19].map(y=>`<circle cx="6" cy="${y}" r="1.6"/><circle cx="12" cy="${y}" r="1.6"/>`).join('')}</svg>
+            </button>
+            <label><input type="checkbox" class="manual-ex-check" ${safe&&checked?'checked':''} ${safe?'':'disabled'} onchange="ManualScheduleController.draft.rows[${i}].checked=this.checked">
+              <span><strong>${name}</strong><small>${safe?escapeHTMLText(meta.muscle || ''):t('Ganti gerakan ini','Replace this exercise')}</small></span></label>
+            <button type="button" class="kx-find" aria-label="${t('Ganti','Replace')} ${name}" onclick="ManualScheduleController.search(${i})">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg>
+            </button></div>`;
+        }).join('') || `<p class="card-sub">${t('Tambahkan gerakan sesuai alat dan batasanmu.','Add exercises matching your equipment and exclusions.')}</p>`;
+        list.querySelectorAll('.kx-grip').forEach((handle,i)=>this.bindGrip(handle,i,list));
+        const save=document.querySelector('#decision-actions .btn-primary');
+        if (save) {
+          const validate=()=>{save.disabled=!rows.some(r=>r.checked && WorkoutEngine.available(EXERCISE_MAP.get(r.id)));};
+          list.onchange=validate;
+          validate();
+        }
+      },
+
+      move(from,to) {
+        const rows=this.draft.rows;
+        if (from===to || from<0 || to<0 || from>=rows.length || to>=rows.length) return;
+        rows.splice(to,0,rows.splice(from,1)[0]);
+      },
+
+      bindGrip(handle,index,list) {
+        let origin, target, dragged=false;
+        const row=handle.parentElement;
+        const finish=(commit)=>{
+          row.classList.remove('kx-dragging');
+          list.querySelectorAll('.kx-drop').forEach(el=>el.classList.remove('kx-drop'));
+          if (commit && target!==index) {
+            this.move(index,target);
+            this.renderRows();
+            list.children[target].scrollIntoView({block:'nearest'});
+          }
+        };
+        handle.onpointerdown=e=>{
+          if(!e.isPrimary || e.button!==0)return;
+          origin=e.clientY;target=index;dragged=false;
+          handle.setPointerCapture(e.pointerId);
+        };
+        handle.onpointermove=e=>{
+          if (!handle.hasPointerCapture(e.pointerId) || Math.abs(e.clientY-origin)<5 && !dragged) return;
+          dragged=true;row.classList.add('kx-dragging');
+          const box=list.getBoundingClientRect();
+          if(e.clientY<box.top+26)list.scrollTop-=10;
+          if(e.clientY>box.bottom-26)list.scrollTop+=10;
+          let distance=Infinity;
+          Array.from(list.children).forEach((el,j)=>{
+            const rect=el.getBoundingClientRect(),delta=Math.abs(e.clientY-rect.top-rect.height/2);
+            if(delta<distance){target=j;distance=delta;}
+            el.classList.remove('kx-drop');
+          });
+          list.children[target].classList.add('kx-drop');
+        };
+        handle.onpointerup=e=>{if(handle.hasPointerCapture(e.pointerId))finish(dragged);};
+        handle.onpointercancel=()=>finish(false);
+        handle.onkeydown=e=>{
+          if (!['ArrowUp','ArrowDown'].includes(e.key))return;
+          e.preventDefault();
+          target=index+(e.key==='ArrowUp'?-1:1);
+          if(list.children[target]){finish(true);list.children[target].querySelector('button').focus();}
+        };
+        handle.onclick=e=>{
+          if (dragged && e.detail) return;
+          const t=this.tr, options=[];
+          if(index)options.push({label:t('Geser ke atas','Move up'),cls:'btn-secondary',onClick:()=>{this.move(index,index-1);this.renderDraft();}});
+          if(index+1<this.draft.rows.length)options.push({label:t('Geser ke bawah','Move down'),cls:'btn-secondary',onClick:()=>{this.move(index,index+1);this.renderDraft();}});
+          options.push({label:t('Hapus gerakan','Remove exercise'),cls:'btn-secondary',onClick:()=>{this.draft.rows.splice(index,1);this.renderDraft();}},
+            {label:t('Kembali','Back'),cls:'btn-primary',onClick:()=>this.renderDraft()});
+          DecisionModal.open(t('Atur gerakan','Edit exercise'),escapeHTMLText(EXERCISE_MAP.get(this.draft.rows[index].id)?.name||''),options);
+        };
+      },
+
+      search(index) {
+        const t=this.tr, d=this.draft;
+        const part=EXERCISE_MAP.get(d.rows[index]?.id)?.bodyPart || d.pkg.key;
+        const used=new Set(d.rows.map(r=>r.id));
+        const options=WorkoutEngine.getExerciseCatalogSorted().filter(ex=>!used.has(ex.id))
+          .sort((a,b)=>Number(b.bodyPart===part)-Number(a.bodyPart===part));
+        DecisionModal.open(index<0?t('Tambah gerakan','Add exercise'):t('Ganti gerakan','Replace exercise'),
+          `<input id="kx-move-query" class="input-field" type="search" aria-label="${t('Cari gerakan','Search exercises')}" placeholder="${t('Nama gerakan atau otot','Exercise or muscle')}"><div id="kx-move-results"></div>`,
+          [{label:t('Kembali','Back'),cls:'btn-secondary',onClick:()=>this.renderDraft()}]);
+        const field=document.getElementById('kx-move-query'), results=document.getElementById('kx-move-results');
+        field.oninput=()=>{
+          const q=field.value.trim().toLowerCase();
+          results.replaceChildren();
+          for(const ex of options){
+            if(![ex.name,ex.muscle,ex.bodyPart].join(' ').toLowerCase().includes(q))continue;
+            const button=document.createElement('button');
+            button.type='button';button.className='kx-choice';
+            button.innerHTML='<strong>'+escapeHTMLText(ex.name)+'</strong><small>'+escapeHTMLText(ex.muscle||'')+'</small>';
+            button.onclick=()=>{
+              d.rows.splice(index<0?d.rows.length:index,index<0?0:1,{id:ex.id,checked:true});
+              this.renderDraft();
+              document.getElementById('manual-ex-checklist').children[index<0?d.rows.length-1:index]?.scrollIntoView({block:'nearest'});
+            };
+            results.append(button);
+          }
+          if(!results.childElementCount) results.textContent=t('Tidak ada gerakan yang cocok.','No matching exercises.');
+          results.scrollTop=0;
+        };
+        field.oninput();
+      },
+
+      promptManualSixSevenWarning(count,commit) {
+        const t=this.tr;
+        DecisionModal.open(t('Periksa jadwal','Review schedule'),t('Hari latihan minggu ini','Training days this week')+' · '+count,
+          [{label:t('Kembali','Back'),cls:'btn-secondary',onClick:()=>this.renderDraft()},
+           {label:t('Simpan','Save'),cls:'btn-primary',onClick:commit}]);
       },
 
       getWeekDateStrings(dateStr) {
@@ -228,10 +242,9 @@
       },
 
       saveSelection(dateStr, pkgKey) {
-        const checks = [...document.querySelectorAll('#manual-ex-checklist .manual-ex-check:checked')];
-        const chosenIds = checks.map(el => el.value).filter(Boolean);
-        if (!chosenIds.length) return WorkoutEngine.showUnavailable();
-        const finalIds = chosenIds;
+        const {rows,start}=this.draft;
+        const finalIds=[...new Set(rows.filter(r=>r.checked && WorkoutEngine.available(EXERCISE_MAP.get(r.id))).map(r=>r.id))];
+        if(!finalIds.length) return this.renderDraft();
         const pkgMeta = this.PACKAGES.find(p => p.key === pkgKey) || this.PACKAGES[0];
         const store = this.ensureStore();
         const isNewDay = !store[dateStr] && !(State.schedule?.completedDates || {})[dateStr];
@@ -252,7 +265,11 @@
             if (typeof App.markTabDirty === 'function') { App.markTabDirty('home'); App.markTabDirty('workout'); }
             else if (App._tabDirty && typeof App._tabDirty === 'object') { App._tabDirty.home = true; App._tabDirty.workout = true; }
           }
+          const preview=WorkoutEngine.activeSession;
+          if(preview?.dateStr===dateStr && !preview.readOnly && !WorkoutEngine.isSessionStarted(preview) &&
+             !preview.exercises.some(e=>e.sets.some(s=>s.done || Object.values(s.entered||{}).some(Boolean)))) WorkoutEngine.activeSession=null;
           App._refreshScheduleFast();
+          if(start)this.launch(dateStr,store[dateStr]);
         };
 
         if (isNewDay && projectedWeekCount >= 6) {
@@ -359,8 +376,7 @@
             cls: 'btn-primary',
             onClick: () => {
               const bodyPart = (entry.pkgKey === 'leg' ? 'legs' : entry.pkgKey);
-              WorkoutEngine.openCustomSplit(entry.code, entry.title, entry.exerciseIds, dateStr, false, bodyPart);
-              App.switchTab('workout');
+              this.launch(dateStr,entry);
             }
           });
         }

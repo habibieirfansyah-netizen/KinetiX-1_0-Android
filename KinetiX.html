@@ -3071,6 +3071,33 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
 </style>
 </head>
 <body>
+<style>
+.kx-packs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.kx-packs .btn{display:flex;flex-direction:column;align-items:flex-start;gap:3px;white-space:normal;text-align:left;padding:9px!important;height:auto;min-width:0}
+.kx-packs small,.kx-move small,.kx-choice small{font-weight:400;font-size:11px;line-height:1.35;display:block;opacity:.82}
+#manual-ex-checklist,#kx-move-results{display:grid;gap:6px;max-height:min(36vh,300px);overflow:auto;margin:8px 0;overscroll-behavior:contain}
+#kx-move-results{max-height:45vh}
+.kx-move,.kx-choice{display:flex;align-items:center;background:var(--bg-surface-2);color:var(--text-primary);border:1px solid var(--border-subtle);border-radius:12px;min-width:0}
+.kx-choice{display:block;text-align:left;padding:12px;width:100%;font:inherit}
+.kx-move label{display:flex;align-items:center;gap:7px;min-width:0;flex:1;padding-block:9px;cursor:pointer;overflow-wrap:anywhere}
+.kx-move strong,.kx-choice strong{font-size:13px;line-height:1.3}
+.kx-move input{flex:none;width:16px;height:16px;accent-color:var(--accent)}
+.kx-find,.kx-grip{display:grid;place-items:center;flex:none;color:var(--accent);background:none;border:0;width:44px;min-height:46px;cursor:pointer}
+.kx-grip{width:34px;touch-action:none;cursor:grab;color:var(--text-secondary);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.kx-grip svg,.kx-find svg{pointer-events:none}
+.kx-dragging{opacity:.55}
+.kx-drop,.kx-choice:focus-visible,.kx-choice:hover{border-color:var(--accent);background:var(--accent-soft)}
+html[data-theme="light"] .kx-map{--kx-highlight:#297bfa}
+.kx-map{--kx-highlight:var(--accent);padding:14px;margin-bottom:10px;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:18px}
+.kx-map header,.kx-map .kx-legend{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.kx-map small,.kx-map p{color:var(--text-secondary);font-size:12px}
+.kx-map canvas{display:block;width:min(100%,256px);height:auto;margin:auto}
+.kx-map .kx-legend{font-size:12px;justify-content:center;gap:20px}
+.kx-legend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--kx-highlight)}
+.kx-legend .kx-support:before{opacity:.54}
+.kx-map p{margin:7px 0 0;text-align:center;line-height:1.45;text-transform:capitalize}
+</style>
+
   <svg id="kx-svg-sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none"><defs><symbol id="ico-kx-brand" viewBox="0 0 24 24"><path d="M5 4v16M5 12l7-8M9.5 11.5L17 20M13 8h6M16.5 5.5L19.5 8l-3 2.5"/></symbol><symbol id="ico-kx-nav-home" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-6h4v6"/></symbol><symbol id="ico-kx-nav-schedule" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 9h18M8 13h3v3H8zM14 13h2M14 16h2"/></symbol><symbol id="ico-kx-nav-workout" viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 9v6M20.5 9v6M6.5 12h11"/></symbol><symbol id="ico-kx-nav-nutrition" viewBox="0 0 24 24"><path d="M4 12h16a8 8 0 0 1-16 0z"/><path d="M8 12c0-3 2-5 4-7 2 2 4 4 4 7M12 5v7"/></symbol><symbol id="ico-kx-nav-biometric" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/><circle cx="19" cy="6" r="1.5"/></symbol><symbol id="ico-kx-nav-profile" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><circle cx="12" cy="10" r="2.5"/><path d="M8.2 16.2a4.5 4.5 0 0 1 7.6 0"/></symbol><symbol id="ico-kx-share" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></symbol><symbol id="ico-kx-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 18h14"/></symbol><symbol id="ico-kx-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a1 1 0 0 0-1 1v1a3 3 0 0 0 3 3h1M16 6h3a1 1 0 0 1 1 1v1a3 3 0 0 1-3 3h-1"/><path d="M12 13v4M8.5 20h7"/></symbol><symbol id="ico-kx-fire" viewBox="0 0 24 24"><path d="M12.5 3c.5 3.5-2 5.2-2 8 0 1.4 1 2.5 2.3 2.5 1.5 0 2.5-1.3 2.2-3 2.3 1.7 3.5 4.1 3 6.8-.5 2.5-2.8 4.2-6 4.2-3.6 0-6-2.4-6-6 0-3.4 2.3-6.6 6.5-12.5z"/></symbol><symbol id="ico-kx-bolt" viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 9-12h-6l0-8z"/></symbol><symbol id="ico-kx-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="ico-kx-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9.5 2.5h5M12 2.5v2.5M18 6l1.5-1.5"/></symbol><symbol id="ico-kx-warning" viewBox="0 0 24 24"><path d="M12 3L2.5 19.5h19L12 3z"/><path d="M12 9.5v4.5M12 17h.01"/></symbol><symbol id="ico-kx-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M9.5 12l2 2 3.5-3.5"/></symbol><symbol id="ico-kx-crown" viewBox="0 0 24 24"><path d="M3 17l2-10 4.5 4L12 5l2.5 6L19 7l2 10H3z"/><path d="M4 20h16"/></symbol><symbol id="ico-kx-star" viewBox="0 0 24 24"><path d="M12 3l2.6 5.4 6 .9-4.3 4.2 1 6-5.3-2.8-5.3 2.8 1-6-4.3-4.2 6-.9L12 3z"/></symbol><symbol id="ico-kx-chart" viewBox="0 0 24 24"><path d="M4 20h16M6 16v-5M10.5 16V8M15 16v-7M19.5 16V5"/></symbol><symbol id="ico-kx-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol><symbol id="ico-kx-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-8.5-9.2C2.4 7.3 4.8 4.5 8 4.5c1.8 0 3.3.9 4 2.2.7-1.3 2.2-2.2 4-2.2 3.2 0 5.6 2.8 4.5 6.3C19 15.6 12 20 12 20z"/></symbol><symbol id="ico-kx-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/></symbol><symbol id="ico-kx-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol><symbol id="ico-kx-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M18.5 3.5v3M17 5h3"/></symbol><symbol id="ico-kx-story" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 5.5h3M11.5 18.5h1"/></symbol></defs></svg>
 
 
@@ -3297,9 +3324,7 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
             </select>
           </div>
           <div class="card-sub" id="schedule-card-sub" style="margin-bottom:10px; line-height:1.45;">Ketuk hari untuk ganti aktif/istirahat dan tahan hari untuk melihat gerakannya. 6–7 hari memicu peringatan CNS.</div>
-          <div id="manual-medical-advisory" class="hidden" style="background:var(--bg-surface-2); border:1px solid var(--border-subtle); border-radius:12px; padding:10px 12px; margin-bottom:10px; font-size:12px; color:var(--text-secondary); line-height:1.45;">
-            🩺 <strong>Saran Mode Manual:</strong> Disarankan berkonsultasi dengan <strong>tenaga medis / personal trainer</strong> agar struktur latihan, beban, dan pemulihan tetap sesuai dengan tujuan Anda.
-          </div>
+
           <div id="cns-six-seven-inline-warning" class="hidden" style="background:var(--warning-soft); border:1px solid var(--warning); border-radius:12px; padding:10px 12px; margin-bottom:10px; font-size:12px;"></div>
           <div class="week-strip" id="week-strip-container"></div>
         </div>
@@ -3332,6 +3357,12 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
           <div class="card-sub" id="calendar-history-hint" style="margin-top:8px;">Ketuk tanggal yang sudah lewat untuk membuka log latihan.</div>
         </div>
 
+        <section class="kx-map" data-no-i18n="1">
+          <header><strong>Otot terlatih</strong><small>7 hari terakhir</small></header>
+          <canvas id="kx-muscle-map" role="img" width="540" height="530"></canvas>
+          <div class="kx-legend"><span class="kx-primary"></span><span class="kx-support"></span></div>
+          <p></p>
+        </section>
         <!-- History Latihan & Achievement PR -->
         <div class="card">
           <div class="card-header">
@@ -3938,7 +3969,7 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
               <div class="profile-equipped-titles" id="profile-preferences-titles" aria-label="Gelar yang sedang dipakai" onclick="GamificationEngine.toggleTitlePicker(event)" style="cursor:pointer;"><span class="profile-title-empty">Belum memakai gelar (Tekan untuk lihat gelar)</span></div>
             </div>
           </div>
-            <button type="button" class="btn btn-secondary btn-full" onclick="AuthEngine.review()" id="training-check">Kondisi latihan</button>
+            <button type="button" style="font:inherit;font-size:12px;color:var(--accent);border:0;background:none;text-decoration:underline;min-height:44px" onclick="AuthEngine.review()" id="training-check">Kondisi latihan</button>
           <div class="profile-form-grid" style="margin-top:12px;">
             <div class="input-group"><label class="input-label" for="profile-experience">Pengalaman latihan</label><select id="profile-experience" class="select-field" onchange="GamificationEngine.updatePreference('experience',this.value)"><option value="new">Baru mulai</option><option value="regular">Rutin latihan</option><option value="experienced">Berpengalaman</option></select></div>
             <div class="input-group"><label class="input-label" for="profile-session-length">Durasi sesi favorit</label><select id="profile-session-length" class="select-field" onchange="GamificationEngine.updatePreference('sessionMinutes',this.value)"><option value="30">Sekitar 30 menit</option><option value="45">Sekitar 45 menit</option><option value="60">Sekitar 60 menit</option><option value="75">75 menit atau lebih</option></select></div>
@@ -4956,7 +4987,7 @@ const AdaptiveTraining = (() => {
       version: 1, level, returning: p.returning === true,
       safety: ['ok','limited','stop'].includes(p.safety) ? p.safety : 'unset',
       resetOn: /^\d{4}-\d{2}-\d{2}$/.test(p.resetOn) ? p.resetOn : '',
-      recovery: p.recovery === 'low' ? 'low' : 'normal'
+      recovery: 'normal'
     };
     state.user.experience = level === 'first' ? 'beginner' : level === 'unknown' ? '' : level;
     state.gamification.preferences.experience = preferences[levels.indexOf(level)] || 'new';
@@ -5842,15 +5873,10 @@ const AdaptiveTraining = (() => {
       const tr = (id,english) => en ? english : id;
       DecisionModal.open(tr('Kondisi latihan','Training check'),
         '<p>'+tr('Hentikan latihan bila nyeri, pusing atau sesak tidak biasa. Cari bantuan medis. Saran hanya untuk dewasa tanpa keluhan atau larangan latihan.','Stop with pain, dizziness or unusual breathlessness. Seek medical help. Suggestions are for symptom-free adults without restrictions.')+'</p>'+
-        '<label>'+tr('Tanggal lahir','Date of birth')+'<input type="date" class="input-field" id="check-dob" value="'+escapeHTMLText(State.user.dob || '')+'"></label>'+
-        '<label><input id="check-return" type="checkbox" '+(p.returning?'checked':'')+'> '+tr('Mulai kembali setelah jeda','Returning from a break')+'</label><br>'+
-        '<label><input id="check-low" type="checkbox" '+(p.recovery==='low'?'checked':'')+'> '+tr('Pemulihan kurang','Low recovery')+'</label>',
+        (!State.user.dob ? '<p>'+tr('Lengkapi tanggal lahir di Biometrik.','Enter your date of birth in Biometrics.')+'</p>' : ''),
         ['ok','limited'].map((s,i)=>({label:i?tr('Ada batasan · catat saja','Restrictions · track only'):tr('Tanpa keluhan atau batasan','No symptoms or restrictions'),cls:i?'btn-secondary':'btn-primary',onClick:()=>{
-          State.user.dob = document.getElementById('check-dob').value;
-          const returning = document.getElementById('check-return').checked;
-          if ((returning && !p.returning) || s !== p.safety) p.resetOn = TimeEngine.getTodayStr();
-          p.returning = returning;
-          p.recovery = document.getElementById('check-low').checked ? 'low' : 'normal';
+          if (s !== p.safety) p.resetOn = TimeEngine.getTodayStr();
+          p.recovery = 'normal';
           p.safety = s;
           SyncEngine.markDirty();
           App.renderAll();
@@ -7531,6 +7557,7 @@ const QuestEngine = {
       },
 
       render() {
+        if(typeof ShareCardModal!=='undefined' && typeof document!=='undefined' && document.getElementById('kx-muscle-map')) ShareCardModal.renderMuscleWeek();
         const _freqEl = document.getElementById('freq-select');
         if (_freqEl) {
           const targetVal = State.schedule.isManualMode ? 'manual' : (State.schedule.freqPerWeek ? String(State.schedule.freqPerWeek) : 'manual');
@@ -7549,8 +7576,7 @@ const QuestEngine = {
             ? 'Mengisi jadwal latihan 6-7 hari memicu peringatan CNS'
             : 'Ketuk hari untuk ganti aktif/istirahat dan tahan hari untuk melihat gerakannya. 6–7 hari memicu peringatan CNS.';
         }
-        const advEl = document.getElementById('manual-medical-advisory');
-        if (advEl) advEl.classList.toggle('hidden', !State.schedule.isManualMode);
+
 
         if (!State.schedule.isManualMode && Array.isArray(State.schedule.activeDays) && State.schedule.activeDays.length === 1) {
           const fallbackDay = State.schedule.activeDays[0] === 2 ? 4 : 2;
@@ -7879,157 +7905,171 @@ const QuestEngine = {
       },
 
       openStartTodayModal(preselectPkg = 'push') {
-        const todayStr = TimeEngine.getTodayStr();
-        const existing = this.getEntry(todayStr);
-        if (existing) {
-          const bodyPart = (existing.pkgKey === 'leg' ? 'legs' : existing.pkgKey);
-          WorkoutEngine.openCustomSplit(existing.code, existing.title, existing.exerciseIds, todayStr, false, bodyPart);
-          App.switchTab('workout');
-          return;
-        }
-        const activePkg = preselectPkg || 'push';
-        const selectedSet = new Set(this.getExercisesForPackage(activePkg));
-
-        const pkgButtonsHtml = this.PACKAGES.map(p => {
-          const isSel = p.key === activePkg;
-          return `<button type="button" class="btn ${isSel ? 'btn-primary' : 'btn-secondary'} btn-xs" style="padding:8px 10px; text-align:left; display:flex; flex-direction:column; gap:2px;" onclick="ManualScheduleController.openStartTodayModal('${p.key}')">
-            <strong>${p.label} (${p.code})</strong>
-            <span style="font-size:11px; opacity:0.85;">${p.desc}</span>
-          </button>`;
-        }).join('');
-
-        const exIds = this.getExercisesForPackage(activePkg);
-        const exListHtml = exIds.map(id => {
-          const meta = EXERCISE_MAP.get(id);
-          const checked = selectedSet.has(meta.id) || selectedSet.has(id) ? 'checked' : '';
-          return `<label style="display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--border); border-radius:10px; cursor:pointer; background:var(--surface-2, rgba(255,255,255,0.03));">
-            <input type="checkbox" class="manual-ex-check" value="${meta.id}" ${checked} style="width:16px; height:16px;" />
-            <span style="display:flex; flex-direction:column; flex:1; min-width:0;">
-              <strong style="font-size:12px;">${meta.name}</strong>
-              <small style="font-size:11px; color:var(--text-secondary);">${meta.muscle || activePkg.toUpperCase()}</small>
-            </span>
-          </label>`;
-        }).join('');
-
-        const bodyHtml = `
-          <div style="font-size:12px; color:var(--text-secondary); margin-bottom:8px;">Tanggal: <strong>${todayStr}</strong></div>
-          <div style="font-size:12px; font-weight:700; margin-bottom:6px;">1. Pilih Paket Latihan:</div>
-          <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; margin-bottom:12px;">
-            ${pkgButtonsHtml}
-          </div>
-          <div style="font-size:12px; font-weight:700; margin-bottom:6px;">2. Gerakan yang Akan Dilakukan:</div>
-          <div id="manual-ex-checklist" style="display:flex; flex-direction:column; gap:6px; max-height:210px; overflow-y:auto;">
-            ${exListHtml || (State.settings.lang === 'en' ? 'No matching exercises. Select another package.' : 'Tidak ada gerakan yang sesuai. Pilih paket lain.')}
-          </div>
-        `;
-
-        DecisionModal.open(
-          'Mau Latihan apa hari ini?',
-          bodyHtml,
-          [
-            {
-              label: 'Mulai Latihan Sekarang',
-              cls: 'btn-primary',
-              onClick: () => {
-                const checks = [...document.querySelectorAll('#manual-ex-checklist .manual-ex-check:checked')];
-                const chosenIds = checks.map(el => el.value).filter(Boolean);
-                if (!chosenIds.length) return WorkoutEngine.showUnavailable();
-                const finalIds = chosenIds;
-                const pkgMeta = this.PACKAGES.find(p => p.key === activePkg) || this.PACKAGES[0];
-                const store = this.ensureStore();
-                const isNewDay = !store[todayStr] && !(State.schedule?.completedDates || {})[todayStr];
-                const projectedWeekCount = this.getWeekScheduledCount(todayStr, true);
-
-                const launchSession = () => {
-                  store[todayStr] = {
-                    pkgKey: pkgMeta.key,
-                    code: pkgMeta.code,
-                    title: `${pkgMeta.label} (${pkgMeta.desc})`,
-                    exerciseIds: finalIds,
-                    updatedAt: new Date().toISOString()
-                  };
-                  SyncEngine.markDirty();
-                  State.schedule._manualRev = (State.schedule._manualRev || 0) + 1;
-                  ScheduleEngine._calDirty = true;
-                  if (typeof App !== 'undefined' && App._tabDirty) {
-                    App._tabDirty.home = true;
-                    App._tabDirty.workout = true;
-                  }
-                  const bodyPart = (pkgMeta.key === 'leg' ? 'legs' : pkgMeta.key);
-                  WorkoutEngine.openCustomSplit(pkgMeta.code, `${pkgMeta.label} (${pkgMeta.desc})`, finalIds, todayStr, false, bodyPart);
-                  App.switchTab('workout');
-                };
-
-                if (isNewDay && projectedWeekCount >= 6) {
-                  setTimeout(() => this.promptManualSixSevenWarning(projectedWeekCount, launchSession), 40);
-                  return;
-                }
-                launchSession();
-              }
-            }
-          ]
-        );
+        const date = TimeEngine.getTodayStr(), entry = this.getEntry(date);
+        if (entry) return this.launch(date,entry);
+        this.openDayPicker(date,preselectPkg,true);
       },
 
-      openDayPicker(dateStr, preselectPkg = null) {
+      launch(date,entry) {
+        const current = WorkoutEngine.activeSession;
+        if (current && (WorkoutEngine.isSessionStarted(current) || current.exercises.some(e=>e.sets.some(s=>Object.values(s.entered||{}).some(Boolean))))) return App.switchTab('workout');
+        WorkoutEngine.openCustomSplit(entry.code,entry.title,entry.exerciseIds,date,false,'full',true,true);
+      },
+
+      openDayPicker(dateStr, preselectPkg = null, start = false) {
         const existing = this.getEntry(dateStr);
-        const activePkg = preselectPkg || existing?.pkgKey || 'push';
-        const useSavedExercises = Boolean(existing && existing.pkgKey === activePkg && Array.isArray(existing.exerciseIds) && existing.exerciseIds.length);
-        const selectedSet = new Set(useSavedExercises ? existing.exerciseIds : this.getExercisesForPackage(activePkg));
-
-        const pkgButtonsHtml = this.PACKAGES.map(p => {
-          const isSel = p.key === activePkg;
-          return `<button type="button" class="btn ${isSel ? 'btn-primary' : 'btn-secondary'} btn-xs" style="padding:8px 10px; text-align:left; display:flex; flex-direction:column; gap:2px;" onclick="ManualScheduleController._switchPopupPackage('${dateStr}', '${p.key}')">
-            <strong>${p.label} (${p.code})</strong>
-            <span style="font-size:11px; opacity:0.85;">${p.desc}</span>
-          </button>`;
-        }).join('');
-
-        const exIds = this.getExercisesForPackage(activePkg);
-        const exListHtml = exIds.map(id => {
-          const meta = EXERCISE_MAP.get(id);
-          const checked = selectedSet.has(meta.id) || selectedSet.has(id) ? 'checked' : '';
-          return `<label style="display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--border); border-radius:10px; cursor:pointer; background:var(--surface-2, rgba(255,255,255,0.03));">
-            <input type="checkbox" class="manual-ex-check" value="${meta.id}" ${checked} style="width:16px; height:16px;" />
-            <span style="display:flex; flex-direction:column; flex:1; min-width:0;">
-              <strong style="font-size:12px;">${meta.name}</strong>
-              <small style="font-size:11px; color:var(--text-secondary);">${meta.muscle || activePkg.toUpperCase()}</small>
-            </span>
-          </label>`;
-        }).join('');
-
-        const bodyHtml = `
-          <div style="font-size:12px; color:var(--text-secondary); margin-bottom:8px;">Tanggal: <strong>${dateStr}</strong></div>
-          <div style="font-size:12px; font-weight:700; margin-bottom:6px;">1. Pilih Paket Latihan:</div>
-          <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; margin-bottom:12px;">
-            ${pkgButtonsHtml}
-          </div>
-          <div style="font-size:12px; font-weight:700; margin-bottom:6px;">2. Gerakan yang Akan Dilakukan:</div>
-          <div id="manual-ex-checklist" style="display:flex; flex-direction:column; gap:6px; max-height:210px; overflow-y:auto;">
-            ${exListHtml || (State.settings.lang === 'en' ? 'No matching exercises. Select another package.' : 'Tidak ada gerakan yang sesuai. Pilih paket lain.')}
-          </div>
-        `;
-
-        const actions = [
-          {
-            label: 'Simpan Jadwal',
-            cls: 'btn-primary',
-            onClick: () => this.saveSelection(dateStr, activePkg)
-          }
-        ];
-        if (existing) {
-          actions.push({
-            label: 'Hapus Jadwal',
-            cls: 'btn-secondary',
-            onClick: () => this.removeEntry(dateStr)
-          });
-        }
-
-        DecisionModal.open('Mau Latihan apa hari ini?', bodyHtml, actions);
+        const pkg = this.PACKAGES.find(p=>p.key===(preselectPkg || existing?.pkgKey)) || this.PACKAGES[0];
+        const saved = existing?.pkgKey === pkg.key && Array.isArray(existing.exerciseIds);
+        const ids = saved ? existing.exerciseIds : this.getExercisesForPackage(pkg.key);
+        this.draft = {dateStr,pkg,start,rows:[...new Set(ids)].map(id=>({id,checked:true}))};
+        this.renderDraft();
       },
 
-      _switchPopupPackage(dateStr, pkgKey) {
-        this.openDayPicker(dateStr, pkgKey);
+      tr(id,en) { return State.settings.lang === 'en' ? en : id; },
+
+      renderDraft() {
+        const {dateStr,pkg,start,rows} = this.draft;
+        const t = this.tr;
+        const names = ['Chest, shoulders, triceps','Back and biceps','Quads, hamstrings, glutes and calves','Upper body','Legs and core','Whole body'];
+        const packs = this.PACKAGES.map((p,i)=>`<button type="button" class="btn ${pkg===p?'btn-primary':'btn-secondary'} btn-xs" aria-pressed="${pkg===p}" onclick="ManualScheduleController.switchPackage(${i})">
+          <strong>${p.label} (${p.code})</strong><small>${t(p.desc,names[i])}</small></button>`).join('');
+        const actions = [{label:start?t('Mulai latihan','Start workout'):t('Simpan jadwal','Save schedule'),cls:'btn-primary',
+          onClick:()=>this.saveSelection(dateStr,pkg.key)}];
+        if (this.getEntry(dateStr)) actions.push({label:t('Hapus jadwal','Remove schedule'),cls:'btn-secondary',onClick:()=>this.removeEntry(dateStr)});
+        DecisionModal.open(t('Atur latihan','Plan workout')+' · '+dateStr,
+          `<div class="kx-packs">${packs}</div>
+          <div id="manual-ex-checklist"></div>
+          <button type="button" class="btn btn-secondary btn-full" id="kx-add-move" onclick="ManualScheduleController.search(-1)">＋ ${t('Tambah gerakan','Add exercise')}</button>`,actions);
+        this.renderRows();
+      },
+
+      switchPackage(index) {
+        const d=this.draft, pkg=this.PACKAGES[index];
+        if (!pkg || d.pkg===pkg) return;
+        d.packages ||= new Map();
+        d.packages.set(d.pkg.key,d.rows);
+        d.pkg=pkg;
+        d.rows=d.packages.get(pkg.key) || this.getExercisesForPackage(pkg.key).map(id=>({id,checked:true}));
+        this.renderDraft();
+      },
+
+      renderRows() {
+        const list=document.getElementById('manual-ex-checklist'), t=this.tr;
+        const {rows}=this.draft;
+        list.innerHTML=rows.map(({id,checked},i)=>{
+          const meta=EXERCISE_MAP.get(id), safe=WorkoutEngine.available(meta);
+          const name=escapeHTMLText(meta?.name || t('Tidak tersedia','Unavailable'));
+          return `<div class="kx-move" data-pos="${i}">
+            <button type="button" class="kx-grip" aria-label="${t('Geser atau ketuk untuk mengurutkan','Drag or tap to reorder')} ${name}" aria-haspopup="true">
+              <svg width="18" height="24" viewBox="0 0 18 24" fill="currentColor" aria-hidden="true">${[5,12,19].map(y=>`<circle cx="6" cy="${y}" r="1.6"/><circle cx="12" cy="${y}" r="1.6"/>`).join('')}</svg>
+            </button>
+            <label><input type="checkbox" class="manual-ex-check" ${safe&&checked?'checked':''} ${safe?'':'disabled'} onchange="ManualScheduleController.draft.rows[${i}].checked=this.checked">
+              <span><strong>${name}</strong><small>${safe?escapeHTMLText(meta.muscle || ''):t('Ganti gerakan ini','Replace this exercise')}</small></span></label>
+            <button type="button" class="kx-find" aria-label="${t('Ganti','Replace')} ${name}" onclick="ManualScheduleController.search(${i})">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg>
+            </button></div>`;
+        }).join('') || `<p class="card-sub">${t('Tambahkan gerakan sesuai alat dan batasanmu.','Add exercises matching your equipment and exclusions.')}</p>`;
+        list.querySelectorAll('.kx-grip').forEach((handle,i)=>this.bindGrip(handle,i,list));
+        const save=document.querySelector('#decision-actions .btn-primary');
+        if (save) {
+          const validate=()=>{save.disabled=!rows.some(r=>r.checked && WorkoutEngine.available(EXERCISE_MAP.get(r.id)));};
+          list.onchange=validate;
+          validate();
+        }
+      },
+
+      move(from,to) {
+        const rows=this.draft.rows;
+        if (from===to || from<0 || to<0 || from>=rows.length || to>=rows.length) return;
+        rows.splice(to,0,rows.splice(from,1)[0]);
+      },
+
+      bindGrip(handle,index,list) {
+        let origin, target, dragged=false;
+        const row=handle.parentElement;
+        const finish=(commit)=>{
+          row.classList.remove('kx-dragging');
+          list.querySelectorAll('.kx-drop').forEach(el=>el.classList.remove('kx-drop'));
+          if (commit && target!==index) {
+            this.move(index,target);
+            this.renderRows();
+            list.children[target].scrollIntoView({block:'nearest'});
+          }
+        };
+        handle.onpointerdown=e=>{
+          if(!e.isPrimary || e.button!==0)return;
+          origin=e.clientY;target=index;dragged=false;
+          handle.setPointerCapture(e.pointerId);
+        };
+        handle.onpointermove=e=>{
+          if (!handle.hasPointerCapture(e.pointerId) || Math.abs(e.clientY-origin)<5 && !dragged) return;
+          dragged=true;row.classList.add('kx-dragging');
+          const box=list.getBoundingClientRect();
+          if(e.clientY<box.top+26)list.scrollTop-=10;
+          if(e.clientY>box.bottom-26)list.scrollTop+=10;
+          let distance=Infinity;
+          Array.from(list.children).forEach((el,j)=>{
+            const rect=el.getBoundingClientRect(),delta=Math.abs(e.clientY-rect.top-rect.height/2);
+            if(delta<distance){target=j;distance=delta;}
+            el.classList.remove('kx-drop');
+          });
+          list.children[target].classList.add('kx-drop');
+        };
+        handle.onpointerup=e=>{if(handle.hasPointerCapture(e.pointerId))finish(dragged);};
+        handle.onpointercancel=()=>finish(false);
+        handle.onkeydown=e=>{
+          if (!['ArrowUp','ArrowDown'].includes(e.key))return;
+          e.preventDefault();
+          target=index+(e.key==='ArrowUp'?-1:1);
+          if(list.children[target]){finish(true);list.children[target].querySelector('button').focus();}
+        };
+        handle.onclick=e=>{
+          if (dragged && e.detail) return;
+          const t=this.tr, options=[];
+          if(index)options.push({label:t('Geser ke atas','Move up'),cls:'btn-secondary',onClick:()=>{this.move(index,index-1);this.renderDraft();}});
+          if(index+1<this.draft.rows.length)options.push({label:t('Geser ke bawah','Move down'),cls:'btn-secondary',onClick:()=>{this.move(index,index+1);this.renderDraft();}});
+          options.push({label:t('Hapus gerakan','Remove exercise'),cls:'btn-secondary',onClick:()=>{this.draft.rows.splice(index,1);this.renderDraft();}},
+            {label:t('Kembali','Back'),cls:'btn-primary',onClick:()=>this.renderDraft()});
+          DecisionModal.open(t('Atur gerakan','Edit exercise'),escapeHTMLText(EXERCISE_MAP.get(this.draft.rows[index].id)?.name||''),options);
+        };
+      },
+
+      search(index) {
+        const t=this.tr, d=this.draft;
+        const part=EXERCISE_MAP.get(d.rows[index]?.id)?.bodyPart || d.pkg.key;
+        const used=new Set(d.rows.map(r=>r.id));
+        const options=WorkoutEngine.getExerciseCatalogSorted().filter(ex=>!used.has(ex.id))
+          .sort((a,b)=>Number(b.bodyPart===part)-Number(a.bodyPart===part));
+        DecisionModal.open(index<0?t('Tambah gerakan','Add exercise'):t('Ganti gerakan','Replace exercise'),
+          `<input id="kx-move-query" class="input-field" type="search" aria-label="${t('Cari gerakan','Search exercises')}" placeholder="${t('Nama gerakan atau otot','Exercise or muscle')}"><div id="kx-move-results"></div>`,
+          [{label:t('Kembali','Back'),cls:'btn-secondary',onClick:()=>this.renderDraft()}]);
+        const field=document.getElementById('kx-move-query'), results=document.getElementById('kx-move-results');
+        field.oninput=()=>{
+          const q=field.value.trim().toLowerCase();
+          results.replaceChildren();
+          for(const ex of options){
+            if(![ex.name,ex.muscle,ex.bodyPart].join(' ').toLowerCase().includes(q))continue;
+            const button=document.createElement('button');
+            button.type='button';button.className='kx-choice';
+            button.innerHTML='<strong>'+escapeHTMLText(ex.name)+'</strong><small>'+escapeHTMLText(ex.muscle||'')+'</small>';
+            button.onclick=()=>{
+              d.rows.splice(index<0?d.rows.length:index,index<0?0:1,{id:ex.id,checked:true});
+              this.renderDraft();
+              document.getElementById('manual-ex-checklist').children[index<0?d.rows.length-1:index]?.scrollIntoView({block:'nearest'});
+            };
+            results.append(button);
+          }
+          if(!results.childElementCount) results.textContent=t('Tidak ada gerakan yang cocok.','No matching exercises.');
+          results.scrollTop=0;
+        };
+        field.oninput();
+      },
+
+      promptManualSixSevenWarning(count,commit) {
+        const t=this.tr;
+        DecisionModal.open(t('Periksa jadwal','Review schedule'),t('Hari latihan minggu ini','Training days this week')+' · '+count,
+          [{label:t('Kembali','Back'),cls:'btn-secondary',onClick:()=>this.renderDraft()},
+           {label:t('Simpan','Save'),cls:'btn-primary',onClick:commit}]);
       },
 
       getWeekDateStrings(dateStr) {
@@ -8074,10 +8114,9 @@ const QuestEngine = {
       },
 
       saveSelection(dateStr, pkgKey) {
-        const checks = [...document.querySelectorAll('#manual-ex-checklist .manual-ex-check:checked')];
-        const chosenIds = checks.map(el => el.value).filter(Boolean);
-        if (!chosenIds.length) return WorkoutEngine.showUnavailable();
-        const finalIds = chosenIds;
+        const {rows,start}=this.draft;
+        const finalIds=[...new Set(rows.filter(r=>r.checked && WorkoutEngine.available(EXERCISE_MAP.get(r.id))).map(r=>r.id))];
+        if(!finalIds.length) return this.renderDraft();
         const pkgMeta = this.PACKAGES.find(p => p.key === pkgKey) || this.PACKAGES[0];
         const store = this.ensureStore();
         const isNewDay = !store[dateStr] && !(State.schedule?.completedDates || {})[dateStr];
@@ -8098,7 +8137,11 @@ const QuestEngine = {
             if (typeof App.markTabDirty === 'function') { App.markTabDirty('home'); App.markTabDirty('workout'); }
             else if (App._tabDirty && typeof App._tabDirty === 'object') { App._tabDirty.home = true; App._tabDirty.workout = true; }
           }
+          const preview=WorkoutEngine.activeSession;
+          if(preview?.dateStr===dateStr && !preview.readOnly && !WorkoutEngine.isSessionStarted(preview) &&
+             !preview.exercises.some(e=>e.sets.some(s=>s.done || Object.values(s.entered||{}).some(Boolean)))) WorkoutEngine.activeSession=null;
           App._refreshScheduleFast();
+          if(start)this.launch(dateStr,store[dateStr]);
         };
 
         if (isNewDay && projectedWeekCount >= 6) {
@@ -8205,8 +8248,7 @@ const QuestEngine = {
             cls: 'btn-primary',
             onClick: () => {
               const bodyPart = (entry.pkgKey === 'leg' ? 'legs' : entry.pkgKey);
-              WorkoutEngine.openCustomSplit(entry.code, entry.title, entry.exerciseIds, dateStr, false, bodyPart);
-              App.switchTab('workout');
+              this.launch(dateStr,entry);
             }
           });
         }
@@ -8677,6 +8719,12 @@ const QuestEngine = {
         };
       },
 
+      resolveCustomPlan(ids,gp) {
+        // A saved manual order is intentional. Never substitute or silently trim additions.
+        const ctx=State.trainingProfile && AdaptiveTraining.context(State,TimeEngine.getTodayStr());
+        const items=[...new Set(ids)].map(id=>EXERCISE_MAP.get(id)).filter(meta=>this.available(meta));
+        return items.map(meta=>({meta,adaptive:ctx ? AdaptiveTraining.dose(ctx,meta,gp) || {logOnly:true,sets:1,simple:true} : null}));
+      },
       openScheduledDay(dayIdx, dateStr, previewOnly = false) {
         const activeSorted = [...State.schedule.activeDays].sort((a, b) => a - b);
         const slotIdx = Math.max(0, activeSorted.indexOf(dayIdx));
@@ -8685,10 +8733,10 @@ const QuestEngine = {
         this.openCustomSplit(plan.code, plan.title, rawIds, dateStr, false, plan.bodyPart, previewOnly);
       },
 
-      openCustomSplit(code, title, rawIds, dateStr, isExtraRestOverride, bodyPart = 'full', previewOnly = false) {
+      openCustomSplit(code, title, rawIds, dateStr, isExtraRestOverride, bodyPart = 'full', previewOnly = false, custom = false) {
         const gp = BiometricEngine.getGoalProfile();
         const penalty = Boolean(State.schedule.restDayPenaltyFlag || isExtraRestOverride);
-        const plan = this.resolvePlan(rawIds, bodyPart);
+        const plan = custom ? this.resolveCustomPlan(rawIds,gp) : this.resolvePlan(rawIds, bodyPart);
         if (!plan.length) {
           if (!this.displayedSession) {
             document.getElementById('wo-active-wrapper').classList.add('hidden');
@@ -8737,7 +8785,7 @@ const QuestEngine = {
           isExtraRestSession: Boolean(isExtraRestOverride),
           durationSec: 0,
           penaltyApplied: penalty,
-          manualSession: false,
+          manualSession: Boolean(custom && plan[0]?.adaptive?.logOnly),
           started: false,
           exercises
         };
@@ -8757,17 +8805,28 @@ const QuestEngine = {
           this.toggleStopwatchManual();
           return true;
         }
-        DecisionModal.open('Mulai latihan?', `<p>Sesi <strong>${escapeHTMLText(session.splitTitle)}</strong> siap. Timer latihan baru berjalan setelah kamu menekan tombol mulai.</p>`, [
-          { label: 'Mulai latihan', cls: 'btn-primary', onClick: () => this.confirmStartSession() },
+        DecisionModal.open('Mulai latihan?', `<p>Sesi <strong>${escapeHTMLText(session.splitTitle)}</strong> siap. Timer latihan baru berjalan setelah kamu menekan tombol mulai.</p><label><input id="kx-light" type="checkbox"> ${State.settings.lang==='en'?'Lighter workout today':'Latihan lebih ringan hari ini'}</label>`, [
+          { label: 'Mulai latihan', cls: 'btn-primary', onClick: () => this.confirmStartSession(Boolean(document.getElementById('kx-light')?.checked)) },
           { label: 'Belum, nanti saja', cls: 'btn-secondary', onClick: () => {} }
         ]);
         return true;
       },
 
-      confirmStartSession() {
+      confirmStartSession(light = false) {
         const session = this.activeSession;
         if (!session || session.readOnly || session.manualSession || this.stopwatchRunning) return false;
         if (State.trainingProfile && (session.exercises.some(i=>i.pain) || !AdaptiveTraining.eligible(State,TimeEngine.getTodayStr()))) return false;
+        if(light && !this.isSessionStarted(session) && State.trainingProfile){
+          const context=AdaptiveTraining.context(State,TimeEngine.getTodayStr());
+          context.low=true;
+          for(const item of session.exercises){
+            if(!item.adaptive || item.sets.some(x=>x.done || Object.values(x.entered||{}).some(Boolean)))continue;
+            item.adaptive=AdaptiveTraining.dose(context,EXERCISE_MAP.get(item.exId),BiometricEngine.getGoalProfile());
+            item.sets=item.sets.slice(0,item.adaptive.sets);
+          }
+          session.light=true;
+          this.render();
+        }
         this.toggleStopwatchManual();
         return this.stopwatchRunning;
       },
@@ -9476,6 +9535,16 @@ const QuestEngine = {
         st.entered.rir = numeric;
         PhoneStore.save();
       },
+      exerciseActions(i) {
+        const en=State.settings.lang==='en', s=this.displayedSession;
+        const actions=[];
+        if (!s.readOnly && State.trainingProfile && !s.manualSession)
+          actions.push({label:en?'Pain · Stop workout':'Nyeri · Hentikan latihan',cls:'btn-danger',onClick:()=>this.stopForPain(i)});
+        if (!s.readOnly && !s.exercises.some(x=>x.pain))
+          actions.push({label:en?'Add set':'Tambah set',cls:'btn-secondary',onClick:()=>WorkoutEngine.addExtraSet(i)});
+        actions.push({label:en?'Edit results':'Edit hasil',cls:'btn-secondary',onClick:()=>WorkoutEngine.openExerciseEditor(i)});
+        DecisionModal.open(EXERCISE_MAP.get(s.exercises[i].exId)?.name||'','',actions);
+      },
       stopForPain(i) {
         if (!this.activeSession || this.historySession || this.activeSession.readOnly) return;
         this.activeSession.exercises[i].pain = true;
@@ -9596,7 +9665,11 @@ const QuestEngine = {
         setObj.entered ||= { w: false, r: false, rir: false };
         setObj.entered[field] = raw !== '';
         if (field === 'w') setObj.w = raw === '' ? 0 : UnitHelper.toKg(Math.max(0, parseFloat(raw) || 0));
-        else setObj[field] = raw === '' ? 0 : parseInt(raw, 10) || 0;
+        else if(field==='rir') {
+          setObj.effort=null;
+          setObj.rir=raw===''?null:Number(raw);
+          setObj.entered.rir=Number.isInteger(setObj.rir) && setObj.rir>=0 && setObj.rir<=10;
+        } else setObj[field] = raw === '' ? 0 : parseInt(raw, 10) || 0;
         PhoneStore.save();
       },
 
@@ -9620,8 +9693,14 @@ const QuestEngine = {
         const duration = this.activeSession.manualSession
           ? (this.activeSession.durationSec ? `${this.formatDuration(this.activeSession.durationSec)} (diisi manual)` : 'belum dicatat')
           : this.formatDuration(this.activeSession.durationSec);
-        DecisionModal.open('Selesaikan latihan?', `<p>Yakin ingin menyimpan sesi latihan ini ke riwayat?</p><p style="margin-top:8px;">Durasi tercatat: <strong>${escapeHTMLText(duration)}</strong>.</p><p style="margin-top:8px;">XP latihan diberikan jika durasi mencapai minimal 20 menit. Hasil latihan masih dapat dikoreksi dari riwayat.</p>`, [
-          { label: 'Ya, simpan latihan', cls: 'btn-primary', onClick: () => this.confirmFinishSession() },
+        const confirmation=this.activeSession.exercises.some(i=>i.adaptive && !i.adaptive.simple && i.sets.some(x=>x.done));
+        const technique=confirmation ? '<label><input id="kx-session-form" type="checkbox"> '+(State.settings.lang==='en'?'Technique stayed consistent across all completed sets':'Teknik konsisten pada semua set yang selesai')+'</label>' : '';
+        DecisionModal.open('Selesaikan latihan?', `<p>Yakin ingin menyimpan sesi latihan ini ke riwayat?</p><p style="margin-top:8px;">Durasi tercatat: <strong>${escapeHTMLText(duration)}</strong>.</p><p style="margin-top:8px;">XP latihan diberikan jika durasi mencapai minimal 20 menit. Hasil latihan masih dapat dikoreksi dari riwayat.</p>${technique}`, [
+          { label: 'Ya, simpan latihan', cls: 'btn-primary', onClick: () => {
+            const confirmed=confirmation && document.getElementById('kx-session-form')?.checked===true;
+            for(const item of this.activeSession.exercises)item.technique=confirmed && !item.pain;
+            this.confirmFinishSession();
+          } },
           { label: 'Kembali latihan', cls: 'btn-secondary', onClick: () => {} }
         ]);
         return true;
@@ -9873,7 +9952,7 @@ const QuestEngine = {
             </div>`;
           }
           let loadHistoryHtml = '';
-          const loadInsight = s.manualSession || !canGuide ? null : LoadIntelligence.getRecommendedNextLoadKg(exItem.exId, s.dateStr);
+          const loadInsight = s.manualSession || s.light || !canGuide ? null : LoadIntelligence.getRecommendedNextLoadKg(exItem.exId, s.dateStr);
           if (canGuide && loadInsight && loadInsight.history) {
             const h = loadInsight.history;
             const prevDisp = UnitHelper.toDisplay(h.bestSet.w);
@@ -9885,14 +9964,12 @@ const QuestEngine = {
             const targetTag = loadInsight.kg > 0 ? ` • Saran beban sesi ini: <strong>${recDisp} ${unit}</strong>` : '';
             loadHistoryHtml = `<div style="background:var(--bg-surface-2); border:1px solid var(--border-subtle); border-radius:8px; padding:7px 10px; font-size:11px; margin-bottom:8px; color:var(--text-secondary);">${refTag}${targetTag}</div>`;
           }
-          if (State.trainingProfile && !s.readOnly && !s.manualSession) {
-            loadHistoryHtml += !canGuide ? '<p role="alert">'+(enDose?'Stop training. Review your training check.':'Hentikan latihan. Periksa kondisi latihan.')+'</p>' :
-              `<div class="profile-note"><button type="button" class="btn btn-secondary btn-xs" onclick="WorkoutEngine.stopForPain(${exIdx})">${enDose?'Pain · Stop':'Nyeri · Berhenti'}</button>
-              ${dose && !dose.simple ? `<label><input type="checkbox" ${exItem.technique?'checked':''} onchange="WorkoutEngine.activeSession.exercises[${exIdx}].technique=this.checked;PhoneStore.save()"> ${enDose?'Technique consistent':'Teknik konsisten'}</label>` : ''}</div>`;
-          }
+          if (State.trainingProfile && !s.readOnly && !s.manualSession && !canGuide)
+            loadHistoryHtml += '<p role="alert">'+(enDose?'Stop training. Review your training check.':'Hentikan latihan. Periksa kondisi latihan.')+'</p>';
           const hasManualSwap = Boolean(exItem.recommendedExId && exItem.exId !== exItem.recommendedExId &&
             (s.readOnly || this.available(EXERCISE_MAP.get(exItem.recommendedExId))));
           const recName = exItem.recommendedExName || (EXERCISE_MAP.get(exItem.recommendedExId)?.name) || 'Rekomendasi Awal';
+          const actionMenu = `<button type="button" class="btn btn-secondary btn-xs" onclick="WorkoutEngine.exerciseActions(${exIdx})">••• ${enDose?'Options':'Opsi'}</button>`;
           const variationHtml = `<div class="input-group exercise-variation-group" style="display:flex; flex-direction:column; gap:6px;">
             <button type="button" class="btn btn-secondary" onclick="PhonePicker.exercise(${exIdx})">Cari pengganti gerakan</button>
             ${hasManualSwap ? `<button type="button" class="btn btn-secondary btn-xs" style="border-color:var(--accent); color:var(--accent);" onclick="WorkoutEngine.restoreRecommendedExercise(${exIdx})">Kembali ke Rekomendasi (${escapeHTMLText(recName)})</button>` : ''}
@@ -9923,7 +10000,7 @@ const QuestEngine = {
                   onfocus="WorkoutEngine.markSetInputTouched(${exIdx}, ${setIdx}, 'w', this)" oninput="WorkoutEngine.updateSetInput(${exIdx}, ${setIdx}, 'w', this.value)" />
                 <input type="number" min="1" max="100" step="1" inputmode="numeric" placeholder="${State?.settings?.lang === 'en' ? 'Empty' : 'Kosong'}" data-empty="${valR === '' ? '1' : '0'}" aria-label="Set ${setIdx + 1} Repetisi" class="set-input tabular" value="${valR}" ${isLocked || s.readOnly || st.done ? 'disabled' : ''}
                   onfocus="WorkoutEngine.markSetInputTouched(${exIdx}, ${setIdx}, 'r', this)" oninput="WorkoutEngine.updateSetInput(${exIdx}, ${setIdx}, 'r', this.value)" />
-              ${dose ? `<select class="set-input" aria-label="${enDose?'Effort':'Usaha'} ${setIdx+1}" ${s.readOnly || st.done || isLocked?'disabled':''} onchange="WorkoutEngine.setEffort(${exIdx},${setIdx},this.value)">
+              ${dose?.simple ? `<select class="set-input" aria-label="${enDose?'Effort':'Usaha'} ${setIdx+1}" ${s.readOnly || st.done || isLocked?'disabled':''} onchange="WorkoutEngine.setEffort(${exIdx},${setIdx},this.value)">
                 <option value="">—</option>${effortOptions.map(([v,id,en])=>`<option value="${v}" ${String(st.effort ?? st.rir)===v?'selected':''}>${enDose?en:id}</option>`).join('')}</select>` : `
                 <input type="number" min="0" max="10" step="1" inputmode="numeric" placeholder="${State?.settings?.lang === 'en' ? 'Empty' : 'Kosong'}" data-empty="${valRir === '' ? '1' : '0'}" aria-label="Set ${setIdx + 1} RIR" class="set-input tabular" value="${valRir}" ${isLocked || s.readOnly || st.done ? 'disabled' : ''}
                   onfocus="WorkoutEngine.markSetInputTouched(${exIdx}, ${setIdx}, 'rir', this)" oninput="WorkoutEngine.updateSetInput(${exIdx}, ${setIdx}, 'rir', this.value)" />
@@ -9999,8 +10076,7 @@ const QuestEngine = {
             
             ${setsHtml}
             <div class="exercise-card-actions">
-              <button type="button" class="btn btn-secondary btn-xs" onclick="WorkoutEngine.openExerciseEditor(${exIdx})">Edit Hasil</button>
-              ${!s.readOnly ? `<button type="button" class="btn btn-secondary btn-xs" onclick="WorkoutEngine.addExtraSet(${exIdx})">+ Tambah Set Ekstra</button>` : ''}
+              ${actionMenu}
             </div>`;
           container.appendChild(card);
         });
@@ -11694,6 +11770,38 @@ const QuestEngine = {
           for (const key of this.detectExerciseMuscles(item.exId)) active.add(key);
         }
         return active;
+      },
+
+      renderMuscleWeek() {
+        const canvas=document.getElementById('kx-muscle-map');
+        if(!canvas || typeof Path2D==='undefined')return;
+        const today=TimeEngine.getTodayStr(), from=new Date(today+'T00:00:00Z');
+        from.setUTCDate(from.getUTCDate()-6);
+        const start=from.toISOString().slice(0,10);
+        const sessions=Object.entries(State.schedule.completedDates||{})
+          .filter(([day])=>day>=start && day<=today).map(([,session])=>session);
+        const current=WorkoutEngine.activeSession;
+        if(current && !current.readOnly && current.dateStr>=start && current.dateStr<=today)sessions.push(current);
+        const primary=new Set(), active=new Set();
+        for(const session of sessions)for(const key of this.getSessionMuscleGroups(session,primary))active.add(key);
+        const en=State.settings.lang==='en', section=canvas.closest('section');
+        const accent=getComputedStyle(section).getPropertyValue('--kx-highlight').trim() || '#a6e900';
+        const signature=JSON.stringify([[...active].sort(),[...primary].sort(),en,accent]);
+        if(canvas.dataset.signature===signature)return;
+        const ctx=canvas.getContext('2d');
+        if(!ctx)return;
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        this.drawAnatomyMannequin(ctx,canvas.width/2,10,canvas.height-20,active,accent,primary);
+        const labels={chest:'Dada',back:'Punggung',biceps:'Bisep',triceps:'Trisep',forearms:'Lengan bawah',shoulders:'Bahu',quads:'Paha depan',hamstrings:'Paha belakang',glutes:'Bokong',calves:'Betis',abs:'Perut',core:'Inti',traps:'Trapezius',delts:'Bahu',lower_back:'Punggung bawah'};
+        const names=Array.from(active,key=>en?key.replaceAll('_',' '):labels[key]||key.replaceAll('_',' ')).join(', ');
+        const title=en?'Muscles trained':'Otot terlatih';
+        section.querySelector('strong').textContent=title;
+        section.querySelector('small').textContent=en?'Last 7 days':'7 hari terakhir';
+        section.querySelector('.kx-primary').textContent=en?'Primary':'Utama';
+        section.querySelector('.kx-support').textContent=en?'Supporting':'Pendukung';
+        section.querySelector('p').textContent=names || (en?'Complete a set to highlight muscles.':'Selesaikan satu set untuk melihat otot yang dilatih.');
+        canvas.setAttribute('aria-label',title+' · '+names);
+        canvas.dataset.signature=signature;
       },
 
       getLifetimeMuscleGroups(primary = new Set()) {
@@ -18391,9 +18499,8 @@ tesseract.js-core
                   todayManualEntry.exerciseIds,
                   todayStr,
                   false,
-                  bodyPart
+                  'full',true,true
                 );
-                WorkoutEngine.render();
               }
             }
             syncLockBoxesOnly();

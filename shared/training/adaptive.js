@@ -20,7 +20,7 @@ const AdaptiveTraining = (() => {
       version: 1, level, returning: p.returning === true,
       safety: ['ok','limited','stop'].includes(p.safety) ? p.safety : 'unset',
       resetOn: /^\d{4}-\d{2}-\d{2}$/.test(p.resetOn) ? p.resetOn : '',
-      recovery: p.recovery === 'low' ? 'low' : 'normal'
+      recovery: 'normal'
     };
     state.user.experience = level === 'first' ? 'beginner' : level === 'unknown' ? '' : level;
     state.gamification.preferences.experience = preferences[levels.indexOf(level)] || 'new';

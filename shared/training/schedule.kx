@@ -461,6 +461,7 @@
       },
 
       render() {
+        if(typeof ShareCardModal!=='undefined' && typeof document!=='undefined' && document.getElementById('kx-muscle-map')) ShareCardModal.renderMuscleWeek();
         const _freqEl = document.getElementById('freq-select');
         if (_freqEl) {
           const targetVal = State.schedule.isManualMode ? 'manual' : (State.schedule.freqPerWeek ? String(State.schedule.freqPerWeek) : 'manual');
@@ -488,8 +489,7 @@
             : (en ? 'Tap to switch training and rest days. Hold to see exercises.' : 'Ketuk untuk ganti latihan atau istirahat. Tahan untuk melihat gerakan.');
 @@kx end
         }
-        const advEl = document.getElementById('manual-medical-advisory');
-        if (advEl) advEl.classList.toggle('hidden', !State.schedule.isManualMode);
+
 
         if (!State.schedule.isManualMode && Array.isArray(State.schedule.activeDays) && State.schedule.activeDays.length === 1) {
           const fallbackDay = State.schedule.activeDays[0] === 2 ? 4 : 2;

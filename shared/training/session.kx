@@ -1,3 +1,9 @@
+      resolveCustomPlan(ids,gp) {
+        // A saved manual order is intentional. Never substitute or silently trim additions.
+        const ctx=State.trainingProfile && AdaptiveTraining.context(State,TimeEngine.getTodayStr());
+        const items=[...new Set(ids)].map(id=>EXERCISE_MAP.get(id)).filter(meta=>this.available(meta));
+        return items.map(meta=>({meta,adaptive:ctx ? AdaptiveTraining.dose(ctx,meta,gp) || {logOnly:true,sets:1,simple:true} : null}));
+      },
       openScheduledDay(dayIdx, dateStr, previewOnly = false) {
         const activeSorted = [...State.schedule.activeDays].sort((a, b) => a - b);
         const slotIdx = Math.max(0, activeSorted.indexOf(dayIdx));
@@ -6,10 +12,10 @@
         this.openCustomSplit(plan.code, plan.title, rawIds, dateStr, false, plan.bodyPart, previewOnly);
       },
 
-      openCustomSplit(code, title, rawIds, dateStr, isExtraRestOverride, bodyPart = 'full', previewOnly = false) {
+      openCustomSplit(code, title, rawIds, dateStr, isExtraRestOverride, bodyPart = 'full', previewOnly = false, custom = false) {
         const gp = BiometricEngine.getGoalProfile();
         const penalty = Boolean(State.schedule.restDayPenaltyFlag || isExtraRestOverride);
-        const plan = this.resolvePlan(rawIds, bodyPart);
+        const plan = custom ? this.resolveCustomPlan(rawIds,gp) : this.resolvePlan(rawIds, bodyPart);
         if (!plan.length) {
           if (!this.displayedSession) {
             document.getElementById('wo-active-wrapper').classList.add('hidden');
@@ -58,7 +64,7 @@
           isExtraRestSession: Boolean(isExtraRestOverride),
           durationSec: 0,
           penaltyApplied: penalty,
-          manualSession: false,
+          manualSession: Boolean(custom && plan[0]?.adaptive?.logOnly),
           started: false,
           exercises
         };
@@ -78,17 +84,28 @@
           this.toggleStopwatchManual();
           return true;
         }
-        DecisionModal.open('Mulai latihan?', `<p>Sesi <strong>${escapeHTMLText(session.splitTitle)}</strong> siap. Timer latihan baru berjalan setelah kamu menekan tombol mulai.</p>`, [
-          { label: 'Mulai latihan', cls: 'btn-primary', onClick: () => this.confirmStartSession() },
+        DecisionModal.open('Mulai latihan?', `<p>Sesi <strong>${escapeHTMLText(session.splitTitle)}</strong> siap. Timer latihan baru berjalan setelah kamu menekan tombol mulai.</p><label><input id="kx-light" type="checkbox"> ${State.settings.lang==='en'?'Lighter workout today':'Latihan lebih ringan hari ini'}</label>`, [
+          { label: 'Mulai latihan', cls: 'btn-primary', onClick: () => this.confirmStartSession(Boolean(document.getElementById('kx-light')?.checked)) },
           { label: 'Belum, nanti saja', cls: 'btn-secondary', onClick: () => {} }
         ]);
         return true;
       },
 
-      confirmStartSession() {
+      confirmStartSession(light = false) {
         const session = this.activeSession;
         if (!session || session.readOnly || session.manualSession || this.stopwatchRunning) return false;
         if (State.trainingProfile && (session.exercises.some(i=>i.pain) || !AdaptiveTraining.eligible(State,TimeEngine.getTodayStr()))) return false;
+        if(light && !this.isSessionStarted(session) && State.trainingProfile){
+          const context=AdaptiveTraining.context(State,TimeEngine.getTodayStr());
+          context.low=true;
+          for(const item of session.exercises){
+            if(!item.adaptive || item.sets.some(x=>x.done || Object.values(x.entered||{}).some(Boolean)))continue;
+            item.adaptive=AdaptiveTraining.dose(context,EXERCISE_MAP.get(item.exId),BiometricEngine.getGoalProfile());
+            item.sets=item.sets.slice(0,item.adaptive.sets);
+          }
+          session.light=true;
+          this.render();
+        }
         this.toggleStopwatchManual();
 @@kx ios
         if (typeof UIInteractionGuard !== 'undefined') requestAnimationFrame(UIInteractionGuard.syncStickyTimerOffset);
@@ -823,6 +840,16 @@
         st.entered.rir = numeric;
         PhoneStore.save();
       },
+      exerciseActions(i) {
+        const en=State.settings.lang==='en', s=this.displayedSession;
+        const actions=[];
+        if (!s.readOnly && State.trainingProfile && !s.manualSession)
+          actions.push({label:en?'Pain · Stop workout':'Nyeri · Hentikan latihan',cls:'btn-danger',onClick:()=>this.stopForPain(i)});
+        if (!s.readOnly && !s.exercises.some(x=>x.pain))
+          actions.push({label:en?'Add set':'Tambah set',cls:'btn-secondary',onClick:()=>WorkoutEngine.addExtraSet(i)});
+        actions.push({label:en?'Edit results':'Edit hasil',cls:'btn-secondary',onClick:()=>WorkoutEngine.openExerciseEditor(i)});
+        DecisionModal.open(EXERCISE_MAP.get(s.exercises[i].exId)?.name||'','',actions);
+      },
       stopForPain(i) {
         if (!this.activeSession || this.historySession || this.activeSession.readOnly) return;
         this.activeSession.exercises[i].pain = true;
@@ -943,7 +970,11 @@
         setObj.entered ||= { w: false, r: false, rir: false };
         setObj.entered[field] = raw !== '';
         if (field === 'w') setObj.w = raw === '' ? 0 : UnitHelper.toKg(Math.max(0, parseFloat(raw) || 0));
-        else setObj[field] = raw === '' ? 0 : parseInt(raw, 10) || 0;
+        else if(field==='rir') {
+          setObj.effort=null;
+          setObj.rir=raw===''?null:Number(raw);
+          setObj.entered.rir=Number.isInteger(setObj.rir) && setObj.rir>=0 && setObj.rir<=10;
+        } else setObj[field] = raw === '' ? 0 : parseInt(raw, 10) || 0;
         PhoneStore.save();
       },
 
@@ -970,8 +1001,14 @@
         const duration = this.activeSession.manualSession
           ? (this.activeSession.durationSec ? `${this.formatDuration(this.activeSession.durationSec)} (diisi manual)` : 'belum dicatat')
           : this.formatDuration(this.activeSession.durationSec);
-        DecisionModal.open('Selesaikan latihan?', `<p>Yakin ingin menyimpan sesi latihan ini ke riwayat?</p><p style="margin-top:8px;">Durasi tercatat: <strong>${escapeHTMLText(duration)}</strong>.</p><p style="margin-top:8px;">XP latihan diberikan jika durasi mencapai minimal 20 menit. Hasil latihan masih dapat dikoreksi dari riwayat.</p>`, [
-          { label: 'Ya, simpan latihan', cls: 'btn-primary', onClick: () => this.confirmFinishSession() },
+        const confirmation=this.activeSession.exercises.some(i=>i.adaptive && !i.adaptive.simple && i.sets.some(x=>x.done));
+        const technique=confirmation ? '<label><input id="kx-session-form" type="checkbox"> '+(State.settings.lang==='en'?'Technique stayed consistent across all completed sets':'Teknik konsisten pada semua set yang selesai')+'</label>' : '';
+        DecisionModal.open('Selesaikan latihan?', `<p>Yakin ingin menyimpan sesi latihan ini ke riwayat?</p><p style="margin-top:8px;">Durasi tercatat: <strong>${escapeHTMLText(duration)}</strong>.</p><p style="margin-top:8px;">XP latihan diberikan jika durasi mencapai minimal 20 menit. Hasil latihan masih dapat dikoreksi dari riwayat.</p>${technique}`, [
+          { label: 'Ya, simpan latihan', cls: 'btn-primary', onClick: () => {
+            const confirmed=confirmation && document.getElementById('kx-session-form')?.checked===true;
+            for(const item of this.activeSession.exercises)item.technique=confirmed && !item.pain;
+            this.confirmFinishSession();
+          } },
           { label: 'Kembali latihan', cls: 'btn-secondary', onClick: () => {} }
         ]);
         return true;
@@ -1263,7 +1300,7 @@
             </div>`;
           }
           let loadHistoryHtml = '';
-          const loadInsight = s.manualSession || !canGuide ? null : LoadIntelligence.getRecommendedNextLoadKg(exItem.exId, s.dateStr);
+          const loadInsight = s.manualSession || s.light || !canGuide ? null : LoadIntelligence.getRecommendedNextLoadKg(exItem.exId, s.dateStr);
           if (canGuide && loadInsight && loadInsight.history) {
             const h = loadInsight.history;
             const prevDisp = UnitHelper.toDisplay(h.bestSet.w);
@@ -1275,14 +1312,12 @@
             const targetTag = loadInsight.kg > 0 ? ` • Saran beban sesi ini: <strong>${recDisp} ${unit}</strong>` : '';
             loadHistoryHtml = `<div style="background:var(--bg-surface-2); border:1px solid var(--border-subtle); border-radius:8px; padding:7px 10px; font-size:11px; margin-bottom:8px; color:var(--text-secondary);">${refTag}${targetTag}</div>`;
           }
-          if (State.trainingProfile && !s.readOnly && !s.manualSession) {
-            loadHistoryHtml += !canGuide ? '<p role="alert">'+(enDose?'Stop training. Review your training check.':'Hentikan latihan. Periksa kondisi latihan.')+'</p>' :
-              `<div class="profile-note"><button type="button" class="btn btn-secondary btn-xs" onclick="WorkoutEngine.stopForPain(${exIdx})">${enDose?'Pain · Stop':'Nyeri · Berhenti'}</button>
-              ${dose && !dose.simple ? `<label><input type="checkbox" ${exItem.technique?'checked':''} onchange="WorkoutEngine.activeSession.exercises[${exIdx}].technique=this.checked;PhoneStore.save()"> ${enDose?'Technique consistent':'Teknik konsisten'}</label>` : ''}</div>`;
-          }
+          if (State.trainingProfile && !s.readOnly && !s.manualSession && !canGuide)
+            loadHistoryHtml += '<p role="alert">'+(enDose?'Stop training. Review your training check.':'Hentikan latihan. Periksa kondisi latihan.')+'</p>';
           const hasManualSwap = Boolean(exItem.recommendedExId && exItem.exId !== exItem.recommendedExId &&
             (s.readOnly || this.available(EXERCISE_MAP.get(exItem.recommendedExId))));
           const recName = exItem.recommendedExName || (EXERCISE_MAP.get(exItem.recommendedExId)?.name) || 'Rekomendasi Awal';
+          const actionMenu = `<button type="button" class="btn btn-secondary btn-xs" onclick="WorkoutEngine.exerciseActions(${exIdx})">••• ${enDose?'Options':'Opsi'}</button>`;
           const variationHtml = `<div class="input-group exercise-variation-group" style="display:flex; flex-direction:column; gap:6px;">
             <button type="button" class="btn btn-secondary" onclick="PhonePicker.exercise(${exIdx})">Cari pengganti gerakan</button>
             ${hasManualSwap ? `<button type="button" class="btn btn-secondary btn-xs" style="border-color:var(--accent); color:var(--accent);" onclick="WorkoutEngine.restoreRecommendedExercise(${exIdx})">Kembali ke Rekomendasi (${escapeHTMLText(recName)})</button>` : ''}
@@ -1323,7 +1358,7 @@
                 <input type="number" min="1" max="100" step="1" inputmode="numeric" placeholder="${State.settings.lang === 'en' ? 'reps' : 'rep'}" data-empty="${valR === '' ? '1' : '0'}" aria-label="Set ${setIdx + 1} ${State.settings.lang === 'en' ? 'Reps' : 'Repetisi'}" class="set-input tabular" value="${valR}" ${isLocked || s.readOnly || st.done ? 'disabled' : ''}
 @@kx end
                   onfocus="WorkoutEngine.markSetInputTouched(${exIdx}, ${setIdx}, 'r', this)" oninput="WorkoutEngine.updateSetInput(${exIdx}, ${setIdx}, 'r', this.value)" />
-              ${dose ? `<select class="set-input" aria-label="${enDose?'Effort':'Usaha'} ${setIdx+1}" ${s.readOnly || st.done || isLocked?'disabled':''} onchange="WorkoutEngine.setEffort(${exIdx},${setIdx},this.value)">
+              ${dose?.simple ? `<select class="set-input" aria-label="${enDose?'Effort':'Usaha'} ${setIdx+1}" ${s.readOnly || st.done || isLocked?'disabled':''} onchange="WorkoutEngine.setEffort(${exIdx},${setIdx},this.value)">
                 <option value="">—</option>${effortOptions.map(([v,id,en])=>`<option value="${v}" ${String(st.effort ?? st.rir)===v?'selected':''}>${enDose?en:id}</option>`).join('')}</select>` : `
 @@kx android
                 <input type="number" min="0" max="10" step="1" inputmode="numeric" placeholder="${State?.settings?.lang === 'en' ? 'Empty' : 'Kosong'}" data-empty="${valRir === '' ? '1' : '0'}" aria-label="Set ${setIdx + 1} RIR" class="set-input tabular" value="${valRir}" ${isLocked || s.readOnly || st.done ? 'disabled' : ''}
@@ -1446,8 +1481,7 @@
             
             ${setsHtml}
             <div class="exercise-card-actions">
-              <button type="button" class="btn btn-secondary btn-xs" onclick="WorkoutEngine.openExerciseEditor(${exIdx})">Edit Hasil</button>
-              ${!s.readOnly ? `<button type="button" class="btn btn-secondary btn-xs" onclick="WorkoutEngine.addExtraSet(${exIdx})">+ Tambah Set Ekstra</button>` : ''}
+              ${actionMenu}
 @@kx end
 @@kx ios
               <div class="profile-note" data-no-i18n="1">${muscleSummary(exMeta.id)}</div>
@@ -1456,8 +1490,7 @@
               ${warningHtml}${loadHistoryHtml}
               ${setsHtml}
               <div class="exercise-card-actions">
-                <button type="button" class="btn btn-secondary btn-xs" onclick="WorkoutEngine.openExerciseEditor(${exIdx})">Edit Hasil</button>
-                ${!s.readOnly ? `<button type="button" class="btn btn-secondary btn-xs" onclick="WorkoutEngine.addExtraSet(${exIdx})">+ Tambah Set Ekstra</button>` : ''}
+                ${actionMenu}
               </div>
 @@kx end
             </div>`;

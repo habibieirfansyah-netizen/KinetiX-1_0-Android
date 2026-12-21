@@ -113,9 +113,7 @@
 @@kx ios
           <div class="card-sub" id="schedule-card-sub" style="margin-bottom:10px; line-height:1.45;">Ketuk untuk ganti latihan atau istirahat. Tahan untuk melihat gerakan.</div>
 @@kx end
-          <div id="manual-medical-advisory" class="hidden" style="background:var(--bg-surface-2); border:1px solid var(--border-subtle); border-radius:12px; padding:10px 12px; margin-bottom:10px; font-size:12px; color:var(--text-secondary); line-height:1.45;">
-            🩺 <strong>Saran Mode Manual:</strong> Disarankan berkonsultasi dengan <strong>tenaga medis / personal trainer</strong> agar struktur latihan, beban, dan pemulihan tetap sesuai dengan tujuan Anda.
-          </div>
+
           <div id="cns-six-seven-inline-warning" class="hidden" style="background:var(--warning-soft); border:1px solid var(--warning); border-radius:12px; padding:10px 12px; margin-bottom:10px; font-size:12px;"></div>
           <div class="week-strip" id="week-strip-container"></div>
         </div>
@@ -159,6 +157,12 @@
 @@kx end
         </div>
 
+        <section class="kx-map" data-no-i18n="1">
+          <header><strong>Otot terlatih</strong><small>7 hari terakhir</small></header>
+          <canvas id="kx-muscle-map" role="img" width="540" height="530"></canvas>
+          <div class="kx-legend"><span class="kx-primary"></span><span class="kx-support"></span></div>
+          <p></p>
+        </section>
         <!-- History Latihan & Achievement PR -->
         <div class="card">
           <div class="card-header">

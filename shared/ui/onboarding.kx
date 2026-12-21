@@ -134,15 +134,10 @@
       const tr = (id,english) => en ? english : id;
       DecisionModal.open(tr('Kondisi latihan','Training check'),
         '<p>'+tr('Hentikan latihan bila nyeri, pusing atau sesak tidak biasa. Cari bantuan medis. Saran hanya untuk dewasa tanpa keluhan atau larangan latihan.','Stop with pain, dizziness or unusual breathlessness. Seek medical help. Suggestions are for symptom-free adults without restrictions.')+'</p>'+
-        '<label>'+tr('Tanggal lahir','Date of birth')+'<input type="date" class="input-field" id="check-dob" value="'+escapeHTMLText(State.user.dob || '')+'"></label>'+
-        '<label><input id="check-return" type="checkbox" '+(p.returning?'checked':'')+'> '+tr('Mulai kembali setelah jeda','Returning from a break')+'</label><br>'+
-        '<label><input id="check-low" type="checkbox" '+(p.recovery==='low'?'checked':'')+'> '+tr('Pemulihan kurang','Low recovery')+'</label>',
+        (!State.user.dob ? '<p>'+tr('Lengkapi tanggal lahir di Biometrik.','Enter your date of birth in Biometrics.')+'</p>' : ''),
         ['ok','limited'].map((s,i)=>({label:i?tr('Ada batasan · catat saja','Restrictions · track only'):tr('Tanpa keluhan atau batasan','No symptoms or restrictions'),cls:i?'btn-secondary':'btn-primary',onClick:()=>{
-          State.user.dob = document.getElementById('check-dob').value;
-          const returning = document.getElementById('check-return').checked;
-          if ((returning && !p.returning) || s !== p.safety) p.resetOn = TimeEngine.getTodayStr();
-          p.returning = returning;
-          p.recovery = document.getElementById('check-low').checked ? 'low' : 'normal';
+          if (s !== p.safety) p.resetOn = TimeEngine.getTodayStr();
+          p.recovery = 'normal';
           p.safety = s;
           SyncEngine.markDirty();
           App.renderAll();

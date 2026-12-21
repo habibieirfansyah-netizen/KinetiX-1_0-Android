@@ -86,9 +86,8 @@
                   todayManualEntry.exerciseIds,
                   todayStr,
                   false,
-                  bodyPart
+                  'full',true,true
                 );
-                WorkoutEngine.render();
               }
             }
             syncLockBoxesOnly();
