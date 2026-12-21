@@ -11,12 +11,13 @@ function section(a,b){
 const today='2026-12-20';
 const state={user:{dob:'1990-05-01',equipment:'gym',injuries:[],goal:'hypertrophy'},schedule:{completedDates:{}},
   settings:{lang:'en'},gamification:{preferences:{experience:'regular',sessionMinutes:45}}};
-const {A,E,goals,slots,injuries,db}=new Function('window','State','today',[
+const {A,E,S,goals,slots,injuries,db}=new Function('window','State','today',[
   section('const GOAL_PROFILES =','const EXERCISE_ALIASES ='),
+  section('const ScheduleEngine =','const ManualScheduleController ='),
   section('const AdaptiveTraining =','})();')+'})();',
   section('const WorkoutEngine =','handleStartButton() {')+'};',
   'const TimeEngine={getTodayStr:()=>today},BiometricEngine={getGoalProfile:()=>GOAL_PROFILES[State.user.goal]};',
-  'return {A:AdaptiveTraining,E:WorkoutEngine,goals:GOAL_PROFILES,slots:TRAINING_SLOTS,injuries:INJURY_OPTIONS,db:EXERCISE_DB};'
+  'return {S:ScheduleEngine,A:AdaptiveTraining,E:WorkoutEngine,goals:GOAL_PROFILES,slots:TRAINING_SLOTS,injuries:INJURY_OPTIONS,db:EXERCISE_DB};'
 ].join('\n'))(data,state,today);
 
 test('WO11 migration never infers regular from legacy default, preserves logs and gates prescriptions',()=>{
@@ -90,4 +91,26 @@ test('WO11 load decisions need comparable, controlled evidence and never invent 
   }
   assert.equal(A.context(state,'2027-02-12').returning,true);
   assert.equal(A.context(state,'2027-02-12').sessions.length,0);
+});
+
+test('WO11 distinct weekly variants and core work in short Lower B plans',()=>{
+  state.schedule.completedDates={};
+  for(const equipment of Object.keys(slots)) for(const goal of Object.keys(goals))
+  for(const level of ['first','beginner','intermediate','advanced']) for(const returning of [false,true])
+  for(const minutes of [30,45,60,75]) for(let freq=1;freq<=7;freq++){
+    Object.assign(state.user,{equipment,goal,injuries:[]});
+    state.trainingProfile={level,returning,safety:'ok'};
+    state.gamification.preferences.sessionMinutes=minutes;
+    state.schedule.freqPerWeek=freq;
+    const seen=new Set();
+    for(let slot=0;slot<freq;slot++){
+      const {bodyPart,code}=S.getSplitPlanForSlot(slot);
+      const plan=E.resolvePlan(E.getExercisesForBodyPart(bodyPart,code),bodyPart);
+      assert.ok(plan.length);
+      if(code==='LWR-B') assert.ok(plan.some(row=>row.meta.bodyPart==='core'));
+      const key=plan.map(row=>row.meta.id).sort().join();
+      assert.ok(!seen.has(key),[equipment,goal,level,minutes,freq,code,key].join(' '));
+      seen.add(key);
+    }
+  }
 });

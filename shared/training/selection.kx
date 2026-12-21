@@ -33,11 +33,17 @@
         const priority = new Set(GOAL_PRIORITIES[State.user.goal]);
         const adaptive = State.trainingProfile && AdaptiveTraining.context(State,TimeEngine.getTodayStr());
         const selected = new Set();
-        for (const slot of slots) {
+        // Keep the core slot in short Lower B sessions. Rotate accessories
+        // independently of the stability preference for primary movements.
+        const sequence = adaptive?.eligible && bodyPart==='lower' && slots.length===4 ?
+          [slots[0],slots[1],slots[3],slots[2]] : slots;
+        for (const [index,slot] of sequence.entries()) {
           const ranked = [...slot].sort((a, b) => Number(priority.has(b)) - Number(priority.has(a)));
           const offset = variant % ranked.length;
           const ordered = ranked.slice(offset).concat(ranked.slice(0, offset));
-          if (adaptive?.eligible) ordered.sort((a,b) => AdaptiveTraining.rank(adaptive,EXERCISE_MAP.get(b))-AdaptiveTraining.rank(adaptive,EXERCISE_MAP.get(a)));
+          const stableSlot = bodyPart === 'full' ? index !== 2 :
+            index === 0 && !(bodyPart === 'push' && State.user.equipment === 'bodyweight');
+          if (adaptive?.eligible && stableSlot) ordered.sort((a,b) => AdaptiveTraining.rank(adaptive,EXERCISE_MAP.get(b))-AdaptiveTraining.rank(adaptive,EXERCISE_MAP.get(a)));
           const id = ordered.find(id => !selected.has(id) && this.available(EXERCISE_MAP.get(id)))
             || ordered.find(id => !selected.has(id));
           if (id) selected.add(id);
