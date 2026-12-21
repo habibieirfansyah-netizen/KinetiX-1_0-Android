@@ -1,0 +1,217 @@
+    /* =========================================================================
+       #MODULE: WORKOUT_ENGINE
+       ========================================================================= */
+    const PRCelebration = {
+      messageCursors: Object.create(null),
+      activeAchievement: null,
+
+      getEntries() {
+        return Object.entries(State.schedule.personalRecords || {})
+          .filter(([exId, kg]) => EXERCISE_DB.some(ex => ex.id === exId) && Number(kg) > 0)
+          .sort(([aId], [bId]) => {
+            const a = EXERCISE_MAP.get(aId);
+            const b = EXERCISE_MAP.get(bId);
+            const group = ex => (ex.muscle || '').split('•')[0].trim();
+            return group(a).localeCompare(group(b), 'en') || a.name.localeCompare(b.name, 'en');
+          });
+      },
+
+      openList() {
+        this.renderList();
+@@kx android
+        document.getElementById('pr-list-modal').classList.add('open');
+@@kx end
+@@kx ios
+        ModalInteraction.open('pr-list-modal', {
+          onEscape: () => this.closeList(),
+          initialFocus: '.card-header .btn-secondary'
+        });
+@@kx end
+      },
+
+      closeList() {
+@@kx android
+        document.getElementById('pr-list-modal').classList.remove('open');
+@@kx end
+@@kx ios
+        ModalInteraction.close('pr-list-modal');
+@@kx end
+      },
+
+      renderList() {
+        const entries = this.getEntries();
+        const countNote = document.getElementById('pr-list-count-note');
+        const list = document.getElementById('pr-list-container');
+        countNote.textContent = `${entries.length} Personal Record tersimpan. Pilih rekor untuk membuka sertifikat.`;
+        list.replaceChildren();
+        if (!entries.length) {
+          const empty = document.createElement('div');
+          empty.className = 'card-sub';
+          empty.textContent = 'Belum ada Personal Record. Selesaikan set dengan beban terbaik untuk mulai mengumpulkan rekor.';
+          list.appendChild(empty);
+          return;
+        }
+
+        entries.forEach(([exId, kg]) => {
+          const meta = EXERCISE_MAP.get(exId);
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'pr-list-row';
+          row.setAttribute('aria-label', `Lihat Personal Record ${meta.name}, ${UnitHelper.toDisplay(kg)} ${State.settings.unit}`);
+          const info = document.createElement('span');
+          info.className = 'pr-list-row-info';
+          const name = document.createElement('strong');
+          name.textContent = meta.name;
+          const muscle = document.createElement('small');
+          muscle.textContent = meta.muscle || 'Latihan';
+          const weight = document.createElement('span');
+          weight.className = 'pr-list-row-weight';
+          weight.textContent = `${UnitHelper.toDisplay(kg)} ${State.settings.unit}`;
+          info.append(name, muscle);
+          row.append(info, weight);
+          row.addEventListener('click', () => {
+            this.closeList();
+            this.open(exId, kg, null, false);
+          });
+          list.appendChild(row);
+        });
+      },
+
+      getAchievementDate(exId, weightKg) {
+        const sessions = Object.values(State.schedule.completedDates || {})
+          .filter(session => (session.exercises || []).some(item =>
+            item.exId === exId && (item.sets || []).some(set => set.done && Number(set.w) >= Number(weightKg) - 0.001)
+          ))
+          .sort((a, b) => String(b.dateStr || '').localeCompare(String(a.dateStr || '')));
+        return sessions[0]?.dateStr || '';
+      },
+
+      open(exId, weightKg, previousKg = null, isNewRecord = false, achievementDate = '') {
+        const meta = EXERCISE_MAP.get(exId) || EXERCISE_DB[0];
+        const weight = Number(weightKg) || 0;
+        const prior = Number(previousKg) || 0;
+        const unit = State.settings.unit;
+        const shownWeight = UnitHelper.toDisplay(weight);
+        const shownDelta = prior > 0 && weight > prior ? UnitHelper.toDisplay(weight - prior) : 0;
+        const exerciseName = meta.name;
+        const weightText = `**${shownWeight} ${unit}**`;
+        const exerciseText = `**${exerciseName}**`;
+        const deltaText = `**${shownDelta} ${unit}**`;
+        const firstTimeMessages = [
+          `🏅 **Milestone Tercapai!** Anda baru saja menaklukkan beban ${weightText} di ${exerciseText} untuk pertama kalinya.`
+        ];
+        const newRecordMessages = [
+          `🏆 **NEW MAX PR!** Anda berhasil mengangkat ${weightText} pada ${exerciseText}—rekor terberat Anda sepanjang masa!`,
+          `💥 **Rekor Beban Pecah!** ${weightText} di ${exerciseText} berhasil ditaklukkan. Kekuatan Anda resmi naik level!`,
+          `🚀 **Lebih Berat, Lebih Kuat!** Anda baru saja melampaui rekor lama sebesar ${deltaText} pada latihan ${exerciseText}.`,
+          `👑 **Raja Beban Baru!** Angkatan ${weightText} pada ${exerciseText} kini menjadi standar kekuatan terbaru Anda.`,
+          `🔥 **Tembus Batas!** Selamat, ${weightText} untuk ${exerciseText} tercatat sebagai beban tertinggi Anda!`,
+          `⚡ **Kekuatan Maksimal!** Tidak ada yang bisa menghentikan Anda. PR baru ${weightText} di ${exerciseText} resmi terkunci!`
+        ];
+        const replayMessages = [
+          `🏆 **MAX PR TERSIMPAN!** Catatan terbaik Anda: ${weightText} pada ${exerciseText}. Siap jadi target berikutnya!`,
+          `💥 **Pencapaian Tercatat!** ${weightText} di ${exerciseText} masih jadi bukti kekuatan Anda.`,
+          `👑 **Standar Kekuatan Anda!** Rekor ${weightText} pada ${exerciseText} tersimpan rapi di riwayat.`,
+          `🔥 **Top Lift Anda!** ${exerciseText} di ${weightText} — pencapaian yang layak dibanggakan!`,
+          `⚡ **Achievement Terkunci!** Rekor ${weightText} di ${exerciseText} siap Anda lampaui kapan-kapan.`
+        ];
+        const isFirstRecord = isNewRecord && prior <= 0;
+        const messagePool = isFirstRecord ? firstTimeMessages : (isNewRecord ? newRecordMessages : replayMessages);
+        const messageKey = `${exId}:${isFirstRecord ? 'first' : (isNewRecord ? 'new' : 'replay')}`;
+        const previousMessageIndex = this.messageCursors[messageKey];
+        const messageOptions = messagePool.map((message, index) => ({ message, index })).filter(item => item.index !== previousMessageIndex);
+        const selectedMessage = messageOptions[Math.floor(Math.random() * messageOptions.length)] || { message: messagePool[0], index: 0 };
+        this.messageCursors[messageKey] = selectedMessage.index;
+        const message = selectedMessage.message;
+        const plainMessage = message.replace(/\*\*(.*?)\*\*/g, '$1');
+        const safeMessage = message.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]))
+          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+        document.getElementById('pr-status-badge').textContent = isNewRecord ? 'NEW PERSONAL RECORD' : 'PERSONAL BEST';
+        document.getElementById('pr-recipient').textContent = State.user.name || 'Kinetix Athlete';
+        document.getElementById('pr-ex-name').textContent = exerciseName;
+        document.getElementById('pr-weight-val').textContent = `${shownWeight} ${unit}`;
+        const recordDate = achievementDate || this.getAchievementDate(exId, weight);
+        const dateEl = document.getElementById('pr-issued-date');
+        if (recordDate) {
+          const [year, month, day] = recordDate.split('-').map(Number);
+          const parsedDate = new Date(year, month - 1, day);
+          dateEl.textContent = Number.isNaN(parsedDate.getTime())
+            ? recordDate
+            : parsedDate.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+        } else {
+          dateEl.textContent = 'On file';
+        }
+        const deltaChip = document.getElementById('pr-delta-chip');
+        deltaChip.textContent = shownDelta ? `↑ ${shownDelta} ${unit} above previous best` : '';
+        deltaChip.classList.toggle('hidden', !shownDelta);
+        document.getElementById('pr-motivation-message').innerHTML = safeMessage;
+        document.getElementById('pr-share-feedback').textContent = '';
+        this.activeAchievement = { exerciseName, shownWeight, unit, message: plainMessage };
+@@kx android
+        document.getElementById('pr-modal').classList.add('open');
+@@kx end
+@@kx ios
+        ModalInteraction.open('pr-modal', {
+          onEscape: () => this.close(),
+          initialFocus: '.pr-celebration-actions .btn-secondary'
+        });
+@@kx end
+      },
+
+      close() {
+@@kx android
+        document.getElementById('pr-modal').classList.remove('open');
+@@kx end
+@@kx ios
+        ModalInteraction.close('pr-modal');
+@@kx end
+      },
+
+      async share() {
+        if (!this.activeAchievement) return;
+        const { exerciseName, shownWeight, unit, message } = this.activeAchievement;
+        const shareText = `🏆 Rekor latihan saya: ${exerciseName} — ${shownWeight} ${unit}.\n${message}\n#Kinetix`;
+        const feedback = document.getElementById('pr-share-feedback');
+        if (PhoneStore.native) {
+          await PhoneStore.native.share({text:shareText});return;
+        }
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: 'Pencapaian latihan baru', text: shareText });
+            feedback.textContent = 'Pencapaian siap dibagikan. Semangat terus!';
+            return;
+          } catch (error) {
+            if (error?.name === 'AbortError') return;
+          }
+        }
+
+        try {
+          if (navigator.clipboard?.writeText) {
+            try {
+              await navigator.clipboard.writeText(shareText);
+              feedback.textContent = 'Teks pencapaian disalin. Kamu bisa menempelkannya untuk dibagikan.';
+              return;
+            } catch (_) { /* lanjut ke salin manual sebagai fallback */ }
+          }
+          if (typeof document.execCommand === 'function') {
+            const field = document.createElement('textarea');
+            field.value = shareText;
+            field.setAttribute('readonly', '');
+            field.style.position = 'fixed';
+            field.style.opacity = '0';
+            document.body.appendChild(field);
+            field.select();
+            const copied = document.execCommand('copy');
+            field.remove();
+            if (!copied) throw new Error('Clipboard unavailable');
+            feedback.textContent = 'Teks pencapaian disalin. Kamu bisa menempelkannya untuk dibagikan.';
+            return;
+          }
+          throw new Error('Clipboard unavailable');
+        } catch (_) {
+          feedback.textContent = 'Pembagian atau penyalinan belum tersedia di perangkat ini.';
+        }
+      }
+    };
+

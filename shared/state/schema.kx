@@ -1,0 +1,388 @@
+    /* =========================================================================
+       #MODULE: DEFAULT_STATE_FACTORY (RELEASE)
+       ========================================================================= */
+        function createFreshUserState(profile = {}) {
+      const today = TimeEngine.getTodayStr();
+      const rawW = Number(profile.weightKg); const weightKg = (profile.weightKg !== '' && profile.weightKg != null && Number.isFinite(rawW) && rawW > 0) ? Math.max(20, Math.min(500, rawW)) : null;
+      const rawH = Number(profile.heightCm); const heightCm = (profile.heightCm !== '' && profile.heightCm != null && Number.isFinite(rawH) && rawH > 0) ? Math.max(90, Math.min(250, rawH)) : null;
+      const goal = GOAL_PROFILES[profile.goal] ? profile.goal : 'hypertrophy';
+      const experiencePreference = { beginner: 'new', intermediate: 'regular', advanced: 'experienced' }[profile.experience] || 'regular';
+      const equipment = ['gym', 'home', 'bodyweight'].includes(profile.equipment) ? profile.equipment : 'gym';
+      const name = String(profile.name || '').trim().slice(0, 40);
+      const dob = /^\d{4}-\d{2}-\d{2}$/.test(profile.dob || '') ? profile.dob : '';
+
+      return {
+        isLoggedIn: Boolean(profile.completed),
+        isPro: false,
+        proTrialUntil: null,
+        vouchers: [],
+        activeTab: 'home',
+        lastSyncedTime: new Date().toISOString(),
+        user: {
+          name,
+          email: '',
+          dob,
+          sex: ['male', 'female'].includes(profile.sex) ? profile.sex : '',
+          heightCm,
+          weightKg,
+          goal,
+          equipment,
+          experience: ['beginner', 'intermediate', 'advanced'].includes(profile.experience) ? profile.experience : '',
+          injuries: [],
+          bia: {},
+          measurements: {},
+          progressHistory: weightKg != null ? [{ date: today, weightKg, bia: {}, measurements: {} }] : []
+        },
+@@kx android
+        settings: { theme: 'default-dark', lang: 'id', unit: 'kg', increment: 2.5 },
+@@kx end
+@@kx ios
+        settings: { theme: profile.theme || 'kinetix-daylight', lang: 'id', unit: 'kg', increment: 2.5 },
+@@kx end
+        schedule: {
+          freqPerWeek: 0,
+          isManualMode: true,
+          activeDays: [],
+          restDayPenaltyFlag: false,
+          completedDates: {},
+          prescriptions: {},
+          personalRecords: {}
+        },
+        nutrition: {
+          dayType: 'training',
+          manualOverride: false,
+          filter: 'all',
+          selected: { breakfast: 'b1', lunch: 'l1', dinner: 'd1', snack: 's1' },
+          customIngredients: {},
+          eaten: { breakfast: false, lunch: false, dinner: false, snack: false },
+          consumedMeals: {},
+          customFoods: [],
+          dayCompleted: false,
+          adaptiveTdeeOffset: 0,
+          dailyHistory: []
+        },
+        gamification: {
+          xp: 0,
+          xpLedger: [],
+          workoutAwards: [],
+          dailyCheckins: {},
+          dailyPresence: {},
+          earnedAchievements: {},
+          streakRepairItems: 0,
+          streakRepairMilestones: [],
+          repairedDates: {},
+          checkinReminder: false,
+          preferences: { experience: experiencePreference, sessionMinutes: '60', preferredTime: 'any' },
+          equippedRewardLevel: 0,
+          equippedAchievementTitles: []
+        },
+        social: {
+@@kx android
+          nearbyEnabled: false,
+          workoutStatusVisible: false,
+@@kx end
+          friends: [],
+          chats: [],
+          partyQuests: [],
+          calendarEvents: []
+        },
+        aiHistory: []
+      };
+    }
+
+    function createDefaultState() {
+      return createFreshUserState({ completed: false });
+@@kx ios
+    }
+
+    function kxLocalizedXpNote(note, lang = State.settings.lang) {
+      if (lang !== 'en') return String(note || '');
+      return String(note || '')
+        .replace(/^Sesi /, 'Session ')
+        .replace(/(\d+) jam\b/g, '$1h').replace(/(\d+) mnt\b/g, '$1m').replace(/(\d+) dtk\b/g, '$1s')
+        .replace('Belum mendapat XP: sesi harus berlangsung minimal 20 menit.', 'No XP earned: sessions must last at least 20 minutes.')
+        .replace('XP sesi untuk tanggal ini sudah diberikan.', 'Workout XP for this date has already been awarded.')
+        .replace('Batas XP latihan pada minggu tersebut sudah tercapai.', 'The weekly workout XP limit has been reached.')
+        .replace('Sesi tersimpan tanpa XP.', 'Session saved without XP.')
+        .replace(/Voucher Pro 1 hari didapat di Level (\d+)!/g, 'One-day Pro voucher earned at Level $1!');
+@@kx end
+    }
+
+    function kxWorkoutText(key, p = {}, lang = State.settings.lang) {
+      const en = lang === 'en';
+      const entries = {
+        allSets: en ? `All Sets Evaluation (${p.done}/${p.total})` : `Evaluasi seluruh set (${p.done}/${p.total})`,
+        below: en ? `Set ${p.sets} is below the target RIR of ${p.rir}. Do not increase repetitions for those sets; maintain the weight and end the sets slightly earlier in your next session.` : `Set ${p.sets} berada di bawah target RIR ${p.rir}. Jangan menambah repetisi pada set tersebut; pertahankan beban dan akhiri set sedikit lebih awal pada sesi berikutnya.`,
+        failure: en ? `Set ${p.sets} is below the target RIR of ${p.rir}, including ${p.count} set(s) at RIR 0 (no repetitions in reserve). Do not increase repetitions or weight. ${p.weighted ? 'Next session, maintain or reduce the weight by the smallest increment and end sets earlier.' : 'Reduce the repetition target or choose an easier bodyweight variation.'}` : `Set ${p.sets} berada di bawah target RIR ${p.rir}, termasuk ${p.count} set pada RIR 0 (tanpa repetisi tersisa). Jangan menaikkan repetisi atau beban. ${p.weighted ? 'Pada sesi berikutnya, pertahankan atau turunkan beban satu kelipatan terkecil dan hentikan set lebih awal.' : 'Kurangi target repetisi atau pilih variasi tanpa beban yang lebih mudah.'}`,
+        topWeighted: en ? `All ${p.count} sets reached the upper limit of ${p.max} repetitions at the target RIR. Next session, increase the weight by the smallest increment and restart at around ${p.min} repetitions.` : `Semua ${p.count} set mencapai batas atas ${p.max} repetisi dengan RIR sesuai target. Pada sesi berikutnya, naikkan beban satu kelipatan terkecil dan mulai kembali di sekitar ${p.min} repetisi.`,
+        topBodyweight: en ? `All ${p.count} bodyweight sets reached the upper repetition limit at the target RIR. Next session, consider a slightly harder variation; do not automatically add weight.` : `Semua ${p.count} set tanpa beban luar mencapai batas atas repetisi dengan RIR sesuai target. Pada sesi berikutnya, pertimbangkan variasi yang sedikit lebih sulit; jangan menambahkan beban secara otomatis.`,
+        lowReps: en ? `Some sets are below the ${p.min}–${p.max} repetition range. Do not increase weight yet; build repetitions into the target range while maintaining RIR ${p.rir}.` : `Ada set di bawah rentang ${p.min}–${p.max} repetisi. Jangan menaikkan beban dulu; bangun repetisi ke rentang sasaran sambil menjaga RIR ${p.rir}.`,
+        maintain: en ? `Maintain the weight next session. Add at most one repetition only to sets that meet the RIR target and remain below ${p.max}; do not force progression on every set.` : `Pertahankan beban untuk sesi berikutnya. Tambah paling banyak satu repetisi hanya pada set yang RIR-nya mencapai target dan masih di bawah ${p.max}; jangan memaksakan kenaikan pada setiap set.`,
+        assisted: en ? 'Compare repetitions and RIR at the same assistance level. If a set is too difficult, increase assistance.' : 'Bandingkan repetisi dan RIR pada tingkat bantuan yang sama. Jika set terlalu berat, gunakan bantuan lebih besar.',
+      };
+      return entries[key] || '';
+    }
+
+    function escapeHTMLText(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+    }
+
+@@kx ios
+    // Restrict avatar data URLs to raster formats and a bounded Base64 payload.
+@@kx end
+    function isSafeImageDataUrl(value) {
+@@kx android
+      return typeof value === 'string' && value.length <= 8000000 &&
+        /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/i.test(value);
+@@kx end
+@@kx ios
+      if (typeof value !== 'string' || value.length > 1400000) return false;
+      const match = /^data:image\/(?:jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(value);
+      return Boolean(match && match[0] === value && match[1].length % 4 === 0);
+    }
+
+    function renderSafeProfileAvatar(container, data, initials) {
+      container.textContent = '';
+      const img = document.createElement('img');
+      img.alt = 'Foto profil';
+      img.onerror = () => {
+        if (State.user.avatarDataUrl === data) State.user.avatarDataUrl = '';
+        if (img.parentNode === container) container.textContent = initials;
+      };
+      img.src = data;
+      container.appendChild(img);
+@@kx end
+    }
+
+    function sanitizeStateValue(value, depth = 0, budget = { nodes: 0 }) {
+      budget.nodes += 1;
+      if (budget.nodes > (budget.limit ?? 50000) || depth > 24) throw new Error('Cadangan terlalu kompleks.');
+      if (typeof value === 'string') return value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').slice(0, 5000);
+      if (typeof value === 'number') {
+        if (!Number.isFinite(value) || Math.abs(value) > 1000000) throw new Error('Angka di luar batas aman.');
+        return value;
+      }
+      if (typeof value === 'boolean' || value === null) return value;
+      if (Array.isArray(value)) {
+        if (value.length > 5000 && budget.limit !== Infinity) throw new Error('Cadangan melebihi batas jumlah record.');
+        return value.map(item => sanitizeStateValue(item, depth + 1, budget));
+      }
+      if (value && typeof value === 'object') {
+        const clean = {};
+        const keys = Object.keys(value);
+        if (keys.length > 5000 && budget.limit !== Infinity) throw new Error('Cadangan melebihi batas jumlah record.');
+        keys.forEach(key => {
+          if (!/^[a-zA-Z0-9_-]{1,80}$/.test(key) || ['__proto__', 'prototype', 'constructor'].includes(key)) return;
+          clean[key] = key === 'avatarDataUrl' ? (isSafeImageDataUrl(value[key]) ? value[key] : '') : sanitizeStateValue(value[key], depth + 1, budget);
+        });
+        return clean;
+      }
+      throw new Error('Tipe data cadangan tidak didukung.');
+    }
+
+    function mergeSafeState(defaultValue, importedValue) {
+      if (Array.isArray(defaultValue)) return Array.isArray(importedValue) ? importedValue : defaultValue;
+      if (defaultValue && typeof defaultValue === 'object') {
+        const incoming = importedValue && typeof importedValue === 'object' && !Array.isArray(importedValue) ? importedValue : {};
+        const merged = {};
+        new Set([...Object.keys(defaultValue), ...Object.keys(incoming)]).forEach(key => {
+          const base = defaultValue[key];
+          if (Object.prototype.hasOwnProperty.call(incoming, key)) {
+            merged[key] = base === undefined ? incoming[key] : mergeSafeState(base, incoming[key]);
+          } else {
+            merged[key] = base;
+          }
+        });
+        return merged;
+      }
+      if (typeof defaultValue === 'number') return typeof importedValue === 'number' ? importedValue : defaultValue;
+      if (typeof defaultValue === 'boolean') return typeof importedValue === 'boolean' ? importedValue : defaultValue;
+      if (typeof defaultValue === 'string') return typeof importedValue === 'string' ? importedValue : defaultValue;
+      return importedValue === undefined ? defaultValue : importedValue;
+    }
+
+    function parseStorageRevision(value) {
+      if (value === undefined || value === null) return 0;
+      if ((typeof value !== 'string' && typeof value !== 'number') || !/^\d{1,15}$/.test(String(value))) throw new Error('Revision penyimpanan tidak valid.');
+      return Number(value);
+    }
+
+    function normalizeState(rawState, defaults = createDefaultState(), trustedLocal = false) {
+      const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+      if (!isRecord(rawState) || !isRecord(rawState.user) || !isRecord(rawState.schedule)) throw new Error('Struktur data pengguna tidak valid.');
+      for (const key of ['settings','nutrition','gamification','social']) {
+        if (Object.prototype.hasOwnProperty.call(rawState,key) && !isRecord(rawState[key])) throw new Error('Struktur '+key+' tidak valid.');
+      }
+      const revision = trustedLocal ? parseStorageRevision(rawState.storageRevision) : 0;
+      const safe = sanitizeStateValue(rawState, 0, {nodes:0, limit:trustedLocal ? Infinity : 250000});
+      if (safe.user.equipment === 'dumbbell') safe.user.equipment = 'home';
+      // On reload, saved dictionaries are authoritative even when an entry was removed.
+      for (const [group, keys] of [['schedule',['completedDates','personalRecords','prescriptions','manualDates']],['gamification',['dailyCheckins','dailyPresence','earnedAchievements','repairedDates']],['nutrition',['consumedMeals','customIngredients']]]) {
+        for (const key of keys) if (Object.hasOwn(safe[group] || {}, key)) defaults[group][key] = {};
+      }
+      const state = mergeSafeState(defaults, safe);
+      if (![0,150,-150].includes(state.nutrition?.adaptiveTdeeOffset)) state.nutrition.adaptiveTdeeOffset=0;
+      state.storageRevision = String(revision);
+      if (safe.user?.progressHistory?.at(-1)?.scaleReport) {
+        state.user.bia = {...safe.user.bia}; state.user.measurements = {...safe.user.measurements};
+      }
+      const validDate = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) && new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value;
+      const exerciseIds = new Set(EXERCISE_DB.map(exercise => exercise.id));
+      const numericKeys = new Set(['heightCm', 'weightKg', 'skeletalMuscleKg', 'muscleMassKg', 'fatMassKg', 'boneMassKg', 'leanBodyMassKg', 'w', 'r', 'rir', 'suggestedKg', 'freqPerWeek', 'durationSec', 'bodyFatPct', 'bodyWaterPct', 'proteinPct', 'subFatPct', 'visceralFat', 'metabolicAge', 'neck', 'shoulder', 'chest', 'waist', 'hip', 'bicep', 'thigh', 'calf', 'p', 'c', 'f', 'protein', 'carbs', 'fat', 'targetProtein', 'kcal', 'targetKcal', 'bmrKcal', 'increment', 'bodyWaterKg', 'skeletalMusclePct', 'bmiReported', 'whrReported', 'physicalAge', 'targetWeightKg', 'personalTargetKg']);
+      const legacyExMap = {
+        barbell_bench_press: 'barbell_flat_bench_press',
+        incline_bench_press: 'barbell_incline_bench_press',
+        db_shoulder_press: 'overhead_db_press',
+        overhead_press: 'barbell_overhead_press',
+        barbell_row: 'bent_over_barbell_row',
+        lateral_raise: 'lateral_raise_db',
+        tricep_pushdown: 'tricep_rope_pushdown',
+        bicep_curl: 'db_bicep_curl',
+        leg_extension: 'leg_extension_machine',
+        leg_curl: 'seated_leg_curl',
+        squat: 'barbell_back_squat',
+        deadlift: 'conventional_deadlift',
+        romanian_deadlift: 'barbell_rdl',
+        calf_raise: 'standing_calf_raise'
+      };
+      const normalizeExIds = (node) => {
+        if (Array.isArray(node)) return node.forEach(normalizeExIds);
+        if (node && typeof node === 'object') {
+          if (typeof node.exId === 'string' && legacyExMap[node.exId]) {
+            node.exId = legacyExMap[node.exId];
+          }
+          Object.values(node).forEach(normalizeExIds);
+        }
+      };
+      normalizeExIds(state);
+      const scan = (value, key = '') => {
+        if (Array.isArray(value)) return value.forEach(item => scan(item, key));
+        if (!value || typeof value !== 'object') {
+          if (['date', 'dateStr', 'dob'].includes(key) && value && !validDate(value)) throw new Error(`Tanggal ${key} tidak valid.`);
+          if (key === 'exId' && value && !exerciseIds.has(value)) throw new Error('ID gerakan tidak dikenal.');
+          if (numericKeys.has(key) && value !== null && value !== '' && typeof value !== 'number') throw new Error(`Nilai ${key} harus berupa angka.`);
+          if (typeof value === 'number') {
+            const ranges = {
+              bodyWaterKg:[0,500], skeletalMusclePct:[0,100], bmiReported:[5,150], whrReported:[0.2,3], physicalAge:[1,150], targetWeightKg:[20,500], personalTargetKg:[20,500], heightCm: [90, 250], weightKg: [20, 500], skeletalMuscleKg: [0, 1000], muscleMassKg: [0, 1000], fatMassKg: [0, 1000], boneMassKg: [0, 1000], leanBodyMassKg: [0, 1000], w: [0, 1000], suggestedKg: [0, 1000], r: [0, 1000], rir: [0, 10],
+              freqPerWeek: [0, 7], durationSec: [0, 86400], bodyFatPct: [0, 100], bodyWaterPct: [0, 100], proteinPct: [0, 100], subFatPct: [0, 100],
+              visceralFat: [0, 100], metabolicAge: [0, 150], neck: [0, 300], shoulder: [0, 300], chest: [0, 300], waist: [0, 300], hip: [0, 300], bicep: [0, 300], thigh: [0, 300], calf: [0, 300],
+              p: [0, 2000], c: [0, 2000], f: [0, 2000], protein: [0, 2000], carbs: [0, 2000], fat: [0, 2000], targetProtein: [0, 2000]
+            };
+            if (ranges[key] && (value < ranges[key][0] || value > ranges[key][1])) throw new Error(`Nilai ${key} di luar batas aman.`);
+            if (['kcal', 'targetKcal', 'bmrKcal'].includes(key) && (value < 0 || value > 20000)) throw new Error(`Nilai ${key} di luar batas aman.`);
+          }
+          return;
+        }
+        if (key === 'entered') {
+          if (Object.keys(value).some(k => !['w','r','rir'].includes(k) || typeof value[k] !== 'boolean')) throw Error('Penanda isian set tidak valid.');
+          return;
+        }
+        if (key === 'scaleReport') {
+          if (typeof value.source !== 'string' || value.source.length>40 || typeof value.time !== 'string' || (value.time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(value.time))) throw Error('Identitas pengukuran tidak valid.');
+          const units=value.units;
+          if (!units || typeof units!=='object' || Array.isArray(units) || Object.values(units).some(unit=>!['kg','lb','%','cm','kkal','kg/m²','rasio','level','th'].includes(unit))) throw Error('Satuan pengukuran tidak valid.');
+          return;
+        }
+        Object.entries(value).forEach(([childKey, child]) => scan(child, childKey));
+      };
+      scan(state);
+      if (!['gym', 'home', 'bodyweight'].includes(state.user.equipment)) throw new Error('Pilihan akses alat tidak valid.');
+      if (!['male', 'female', 'unknown'].includes(state.user.sex)) state.user.sex = 'unknown';
+      if (!Object.prototype.hasOwnProperty.call(GOAL_PROFILES, state.user.goal)) throw new Error('Pilihan tujuan latihan tidak valid.');
+      if (!Array.isArray(state.user.injuries)) state.user.injuries = [];
+      state.user.injuries = state.user.injuries.filter(id => INJURY_OPTIONS.some(item => item.id === id));
+      state.gamification ||= defaults.gamification;
+      state.gamification.xp = Math.max(0, Math.min(1000000, Number(state.gamification.xp) || 0));
+      state.gamification.xpLedger = (state.gamification.xpLedger || []).filter(item => item && validDate(item.date) && Number.isInteger(Number(item.xp)) && Number(item.xp) >= 10 && Number(item.xp) <= 200 && typeof item.activity === 'string').slice(-200).map(item => ({ date: item.date, xp: Number(item.xp), activity: item.activity.slice(0, 80) }));
+      state.gamification.workoutAwards = (state.gamification.workoutAwards || []).filter(item => item && validDate(item.date) && Number(item.xp) === 25).slice(-1000);
+      const rawCheckins = state.gamification.dailyCheckins && typeof state.gamification.dailyCheckins === 'object' ? state.gamification.dailyCheckins : {};
+      state.gamification.dailyCheckins = Object.fromEntries(Object.entries(rawCheckins).filter(([date, kind]) => validDate(date) && ['nutrition', 'review', 'rest', 'presence'].includes(kind)).slice(-5000));
+      const savedPresence = state.gamification.dailyPresence && typeof state.gamification.dailyPresence === 'object' ? state.gamification.dailyPresence : {};
+      const knownActivityDates = new Set([
+        ...Object.keys(state.gamification.dailyCheckins),
+        ...Object.keys(state.schedule.completedDates || {}),
+        ...(state.nutrition.dailyHistory || []).map(item => item?.date),
+        ...(state.user.progressHistory || []).map(item => item?.date),
+        ...(state.gamification.workoutAwards || []).map(item => item?.date)
+      ]);
+      Object.entries(savedPresence).forEach(([date, present]) => { if (present === true && validDate(date)) knownActivityDates.add(date); });
+      state.gamification.dailyPresence = Object.fromEntries([...knownActivityDates].filter(validDate).sort().slice(-5000).map(date => [date, true]));
+      const earned = state.gamification.earnedAchievements && typeof state.gamification.earnedAchievements === 'object' ? state.gamification.earnedAchievements : {};
+      state.gamification.earnedAchievements = Object.fromEntries(Object.entries(earned).filter(([id, date]) => /^[a-z0-9_-]{1,80}$/.test(id) && validDate(date)).slice(-100));
+      state.gamification.streakRepairItems = Math.max(0, Math.min(10000, Math.floor(Number(state.gamification.streakRepairItems) || 0)));
+      state.gamification.streakRepairMilestones = [...new Set((state.gamification.streakRepairMilestones || []).filter(value => Number.isInteger(value) && value >= 30 && value <= 100000 && value % 30 === 0))].sort((a, b) => a - b).slice(-500);
+      const repaired = state.gamification.repairedDates && typeof state.gamification.repairedDates === 'object' ? state.gamification.repairedDates : {};
+      state.gamification.repairedDates = Object.fromEntries(Object.entries(repaired).filter(([date, used]) => validDate(date) && used === true).slice(-5000));
+      state.gamification.preferences ||= { experience: 'new', sessionMinutes: 45, preferredTime: 'any' };
+      state.gamification.preferences = { experience: 'new', sessionMinutes: 45, preferredTime: 'any', ...state.gamification.preferences };
+      if (!['new', 'regular', 'experienced'].includes(state.gamification.preferences.experience)) state.gamification.preferences.experience = 'new';
+      if (![30, 45, 60, 75].includes(Number(state.gamification.preferences.sessionMinutes))) state.gamification.preferences.sessionMinutes = 45;
+      if (!['any', 'morning', 'afternoon', 'evening'].includes(state.gamification.preferences.preferredTime)) state.gamification.preferences.preferredTime = 'any';
+      state.gamification.equippedRewardLevel = Math.max(0, Math.floor(Number(state.gamification.equippedRewardLevel) || 0));
+      const savedAchievementTitles = Array.isArray(state.gamification.equippedAchievementTitles) && state.gamification.equippedAchievementTitles.length
+        ? state.gamification.equippedAchievementTitles
+        : [state.gamification.equippedAchievementTitle];
+      state.gamification.equippedAchievementTitles = [...new Set(savedAchievementTitles.filter(id => typeof id === 'string' && /^[a-z0-9_-]{1,80}$/.test(id)))].slice(0, 3);
+      delete state.gamification.equippedAchievementTitle;
+      state.proTrialUntil = typeof state.proTrialUntil === 'string' && Number.isFinite(Date.parse(state.proTrialUntil)) ? state.proTrialUntil : null;
+      state.vouchers = (state.vouchers || []).filter(voucher => voucher && typeof voucher.id === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(voucher.id) && typeof voucher.code === 'string' && /^[A-Z0-9-]{1,40}$/.test(voucher.code) && Number(voucher.days) === 1 && ['available', 'redeemed'].includes(voucher.status)).slice(-200).map(voucher => ({ ...voucher, code: voucher.code.slice(0, 40), source: String(voucher.source || 'Voucher').slice(0, 50), issuedLevel: Math.max(0, Number(voucher.issuedLevel) || 0) }));
+      // Retire test grants while preserving earned vouchers and previously unlocked titles.
+      const retiredTestGrant = state.vouchers.some(v => v.code === 'KINETIX-PRO-1D' && v.expiresAt === state.proTrialUntil);
+      state.vouchers = state.vouchers.filter(v => v.code !== 'KINETIX-PRO-1D');
+      const redeemedTrial = state.vouchers.some(v => v.status === 'redeemed' &&
+        v.expiresAt === state.proTrialUntil && v.issuedLevel >= 5 && v.issuedLevel % 5 === 0 &&
+        v.id === `level-${v.issuedLevel}` && v.code === `KINETIX-LV${v.issuedLevel}-PRO1D`);
+      if (retiredTestGrant || !redeemedTrial || !(Date.parse(state.proTrialUntil) > Date.now())) {
+        state.proTrialUntil = null;
+        state.isPro = false;
+      }
+      const currentLevel = Math.floor(state.gamification.xp / 100) + 1;
+      for (let level = 5; level <= currentLevel && state.vouchers.length < 200; level += 5) {
+        if (!state.vouchers.some(voucher => Number(voucher.issuedLevel) === level)) state.vouchers.push({ id: `level-${level}`, code: `KINETIX-LV${level}-PRO1D`, source: `Hadiah Level ${level}`, issuedLevel: level, days: 1, status: 'available' });
+      }
+      state.social ||= defaults.social;
+@@kx ios
+      delete state.social.nearbyEnabled;
+      delete state.social.workoutStatusVisible;
+@@kx end
+      state.social.friends = (state.social.friends || []).filter(friend => friend && typeof friend.id === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(friend.id) && typeof friend.name === 'string').slice(0, 100).map(friend => ({ ...friend, name: friend.name.trim().slice(0, 30), status: 'friend' }));
+      state.social.chats = (state.social.chats || []).filter(message => message && typeof message.friendId === 'string' && typeof message.text === 'string').slice(-500).map(message => ({ ...message, text: message.text.slice(0, 240), sender: String(message.sender || 'Kamu').slice(0, 30), time: String(message.time || '').slice(0, 40) }));
+      state.social.partyQuests = (state.social.partyQuests || []).filter(quest => quest && typeof quest.id === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(quest.id) && Array.isArray(quest.members)).slice(-100).map(quest => ({ ...quest, title: String(quest.title || 'Quest party').slice(0, 60), members: quest.members.filter(member => member && typeof member.id === 'string' && (member.id === 'self' || /^[a-zA-Z0-9_-]{1,80}$/.test(member.id))).slice(0, 20).map(member => ({ ...member, name: String(member.name || 'Anggota').slice(0, 30), done: Boolean(member.done) })) }));
+      state.social.calendarEvents = (state.social.calendarEvents || []).filter(event => event && typeof event.id === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(event.id) && typeof event.date === 'string').slice(-200).map(event => ({ ...event, title: String(event.title || 'Latihan bareng').slice(0, 60), time: String(event.time || '18:00').slice(0, 5), friendName: String(event.friendName || 'Teman').slice(0, 30) }));
+      state.schedule.activeDays = [...new Set((state.schedule.activeDays || []).filter(day => Number.isInteger(day) && day >= 0 && day <= 6))]; if (!state.schedule.manualDates || typeof state.schedule.manualDates !== 'object') state.schedule.manualDates = {}; state.schedule.isManualMode = Boolean(safe.schedule.isManualMode || Number(state.schedule.freqPerWeek) === 0);
+      if (!['training', 'rest'].includes(state.nutrition.dayType)) state.nutrition.dayType = 'training';
+      if (!['kg', 'lbs'].includes(state.settings.unit)) state.settings.unit = 'kg';
+@@kx android
+      if (!['default-dark', 'default-light', 'default-system', 'default-amoled', 'default-crimson', 'default-nord', 'dark', 'light', 'system', 'winamp-amber', 'winamp-cobalt'].includes(state.settings.theme)) state.settings.theme = 'dark';
+@@kx end
+@@kx ios
+      if (!['kinetix-daylight', 'default-dark', 'default-light', 'default-system', 'default-amoled', 'default-crimson', 'default-nord', 'dark', 'light', 'system', 'winamp-amber', 'winamp-cobalt'].includes(state.settings.theme)) state.settings.theme = 'default-light';
+@@kx end
+      if (!['home', 'workout', 'nutrition', 'biometric', 'profile'].includes(state.activeTab)) state.activeTab = 'home';
+      state.user.progressHistory = Array.isArray(state.user.progressHistory) ? state.user.progressHistory : [];
+      state.nutrition.customFoods = (state.nutrition.customFoods || []).slice(-500);
+      state.nutrition.dailyHistory = (Array.isArray(state.nutrition.dailyHistory) ? state.nutrition.dailyHistory : []).map(item => {
+        const record = item && typeof item === 'object' ? item : {};
+        return { ...record, meals: Array.isArray(record.meals) ? record.meals.slice(0, 100) : [] };
+      });
+      const sessions = Object.entries(state.schedule.completedDates || {}).sort(([a], [b]) => a.localeCompare(b));
+      state.schedule.completedDates = Object.fromEntries(sessions.map(([date, session]) => {
+        const record = session && typeof session === 'object' ? session : {};
+        const exercises = Array.isArray(record.exercises) ? record.exercises.slice(0, 100).map(exercise => {
+          const item = exercise && typeof exercise === 'object' ? exercise : {};
+          return { ...item, sets: Array.isArray(item.sets) ? item.sets.slice(0, 100) : [] };
+        }) : [];
+        return [date, { ...record, exercises }];
+      }));
+      state.aiHistory = (state.aiHistory || []).filter(message => message && ['user', 'ai'].includes(message.role) && typeof message.text === 'string').slice(-200);
+      state.isLoggedIn = Boolean(rawState && rawState.isLoggedIn);
+      return state;
+    }
+
+    let State = createDefaultState();
+    State.nutrition ||= {};
+    State.nutrition.consumedMeals ||= {};
+    State.nutrition.customIngredients ||= {};
+    State.nutrition.customFoods ||= [];
+    State.nutrition.dailyHistory ||= [];
+

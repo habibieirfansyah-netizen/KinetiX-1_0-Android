@@ -1,0 +1,55 @@
+  <script>
+    /* #MODULE: CORE_ENGINE_BRIDGE */
+    (function initKinetixCoreBridge() {
+      if (typeof window === 'undefined' || !window.KinetixCore) return;
+      if (typeof window.calcE1RM === 'function') {
+        var origCalcE1RM = window.calcE1RM;
+        window.calcE1RM = function(w, r, rir) {
+          var res = window.KinetixCore.strength.calcE1RM(w, r, rir);
+          return typeof res === 'number' && !isNaN(res) ? res : origCalcE1RM(w, r, rir);
+        };
+      }
+      if (typeof window.calculateAge === 'function') {
+        var origCalculateAge = window.calculateAge;
+        window.calculateAge = function(dob, ref) {
+          var age = window.KinetixCore.biometric.calculateAge(dob, ref);
+          return typeof age === 'number' ? age : origCalculateAge(dob, ref);
+        };
+      }
+    })();
+  </script>
+  <script>
+    /* #MODULE: UI_MODULAR_BRIDGE */
+    (function initKinetixUiBridge() {
+      if (typeof window === 'undefined' || !window.KinetixUI) return;
+      window.KinetixUI.events.attach(document);
+
+      // Sinkronkan aktivasi tab navigasi bawah dengan lifecycle controller
+      document.addEventListener('click', function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('[data-tab], [data-view], .nav-item, .tab-btn') : null;
+        if (!btn) return;
+        var target = btn.getAttribute('data-tab') || btn.getAttribute('data-view');
+        if (!target && btn.getAttribute('onclick')) {
+          var m = btn.getAttribute('onclick').match(/view-(home|workout|nutrition|biometric|profile)/);
+          if (m) target = m[0];
+        }
+        if (target) {
+          window.KinetixUI.tabs.onTabActivated(target);
+        }
+      }, true);
+
+      // Wrap switchTab / showView global bila tersedia tanpa mengubah perilaku aslinya
+      ['switchTab', 'showView', 'navigateTo'].forEach(function (fnName) {
+        if (typeof window[fnName] === 'function' && !window[fnName]._kxWrapped) {
+          var orig = window[fnName];
+          var wrapped = function (target) {
+            var res = orig.apply(this, arguments);
+            if (target) window.KinetixUI.tabs.onTabActivated(target);
+            return res;
+          };
+          wrapped._kxWrapped = true;
+          window[fnName] = wrapped;
+        }
+      });
+    })();
+  </script>

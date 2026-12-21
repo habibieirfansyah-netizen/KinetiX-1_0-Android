@@ -1,0 +1,822 @@
+      adjustIngredientQty(mealId, ingIdx, delta) {
+        const allMeals = Object.values(MEAL_CATALOG).flat();
+        const meal = allMeals.find(m => m.id === mealId);
+        if (!meal) return;
+        if (!State.nutrition.customIngredients[mealId]) State.nutrition.customIngredients[mealId] = {};
+@@kx ios
+        const n = State.nutrition;
+        const loggedSlot = Object.keys(n.eaten).find(key => n.eaten[key] &&
+          (n.consumedMeals?.[key]?.mealId || n.selected[key]) === mealId);
+        const saved = loggedSlot && n.consumedMeals?.[loggedSlot]?.ingredients;
+        if (loggedSlot) {
+          const items = saved || this._getEffectiveIngredients(meal, false);
+          items.forEach((item, i) => { n.customIngredients[mealId][i] = item.qty / this.getDayPortionFactor(); });
+          n.selected[loggedSlot] = mealId;
+        }
+@@kx end
+        const displayedQty = this._getEffectiveIngredients(meal)[ingIdx].qty;
+        const adjustedDisplayQty = Math.max(0, Math.round((displayedQty + delta) * 10) / 10);
+        State.nutrition.customIngredients[mealId][ingIdx] = adjustedDisplayQty / this.getDayPortionFactor();
+        Object.entries(State.nutrition.selected || {}).forEach(([slot, selectedId]) => {
+          if (selectedId === mealId && State.nutrition.eaten[slot]) {
+            State.nutrition.consumedMeals[slot] = this.makeConsumedMealRecord(slot, meal);
+          }
+        });
+        this.syncTodayHistory();
+        SyncEngine.markDirty();
+        this.render();
+      },
+
+      addCustomFood() {
+        const name = document.getElementById('custom-food-name').value.trim();
+        const kcal = parseFloat(document.getElementById('custom-food-kcal').value) || 0;
+        const p = Math.max(0, parseFloat(document.getElementById('custom-food-prot').value) || 0);
+        const c = Math.max(0, parseFloat(document.getElementById('custom-food-carb').value) || 0);
+        const f = Math.max(0, parseFloat(document.getElementById('custom-food-fat').value) || 0);
+        if (!name || kcal <= 0) return;
+
+        const editId = document.getElementById('custom-food-edit-id').value;
+        if (editId) {
+          const existing = State.nutrition.customFoods.find(food => food.id === editId);
+          if (existing) Object.assign(existing, { name, kcal, p, c, f });
+        } else {
+          State.nutrition.customFoods.push({ id: 'cf_' + Date.now(), name, kcal, p, c, f });
+        }
+        this.cancelCustomFoodEdit();
+        this.syncTodayHistory();
+        SyncEngine.markDirty();
+        this.render();
+      },
+
+      editCustomFood(id) {
+        const food = State.nutrition.customFoods.find(item => item.id === id);
+        if (!food) return;
+        document.getElementById('custom-food-edit-id').value = food.id;
+        document.getElementById('custom-food-name').value = food.name;
+        document.getElementById('custom-food-kcal').value = food.kcal;
+        document.getElementById('custom-food-prot').value = food.p;
+        document.getElementById('custom-food-carb').value = food.c;
+        document.getElementById('custom-food-fat').value = food.f;
+        document.getElementById('custom-food-submit').textContent = 'Simpan Perubahan Makanan';
+        document.getElementById('custom-food-cancel').classList.remove('hidden');
+        document.getElementById('custom-food-name').focus();
+      },
+
+      cancelCustomFoodEdit() {
+        ['custom-food-name', 'custom-food-kcal', 'custom-food-prot', 'custom-food-carb', 'custom-food-fat', 'custom-food-edit-id'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+        const submit = document.getElementById('custom-food-submit');
+        if (submit) submit.textContent = '+ Tambahkan ke Log Hari Ini';
+        document.getElementById('custom-food-cancel')?.classList.add('hidden');
+      },
+
+      removeCustomFood(id) {
+        DecisionModal.open('Hapus makanan dari log?', '<p>Entri makanan ini akan dihapus dari asupan hari ini.</p>', [
+          { label: 'Hapus Makanan', cls: 'btn-danger', onClick: () => this.confirmRemoveCustomFood(id) },
+          { label: 'Batal', cls: 'btn-secondary' }
+        ]);
+      },
+
+      confirmRemoveCustomFood(id) {
+        State.nutrition.customFoods = State.nutrition.customFoods.filter(f => f.id !== id);
+        this.syncTodayHistory();
+        SyncEngine.markDirty();
+        this.render();
+      },
+
+      getTotals() {
+        const slots = ['breakfast', 'lunch', 'dinner', 'snack'];
+        let kcal = 0, protein = 0, carbs = 0, fat = 0;
+        slots.forEach(key => {
+          if (State.nutrition.eaten[key]) {
+            const list = MEAL_CATALOG[key];
+            const chosen = list.find(m => m.id === State.nutrition.selected[key]) || list[0];
+            // Old saved logs predate portion scaling; preserve their original quantities.
+            const mac = State.nutrition.consumedMeals[key]?.macros || this._calcMealMacros(chosen, false);
+            kcal += mac.kcal;
+            protein += mac.p ?? mac.protein ?? 0;
+            carbs += mac.c ?? mac.carbs ?? 0;
+            fat += mac.f ?? mac.fat ?? 0;
+          }
+        });
+        State.nutrition.customFoods.forEach(cf => {
+          kcal += cf.kcal;
+          protein += cf.p;
+          carbs += cf.c;
+          fat += cf.f;
+        });
+        return { kcal, protein, carbs, fat };
+      },
+
+      getDailyFoodSnapshot() {
+        const foods = [];
+        ['breakfast', 'lunch', 'dinner', 'snack'].forEach(slot => {
+          if (!State.nutrition.eaten[slot]) return;
+          const saved = State.nutrition.consumedMeals[slot] || {};
+          const mealId = saved.mealId || State.nutrition.selected[slot];
+          const meal = MEAL_CATALOG[slot].find(item => item.id === mealId) || MEAL_CATALOG[slot][0];
+          const macros = saved.macros || this._calcMealMacros(meal, false);
+          foods.push({
+            id: `meal-${slot}`, source: 'menu', slot, mealId: meal.id, name: meal.name,
+            ingredients: saved.ingredients || this._getEffectiveIngredients(meal, false).map(item => ({ name: item.name, qty: item.qty, unit: item.unit, kcal: item.kcal, p: item.p, c: item.c, f: item.f })),
+            kcal: macros.kcal, protein: macros.p ?? macros.protein ?? 0, carbs: macros.c ?? macros.carbs ?? 0, fat: macros.f ?? macros.fat ?? 0
+          });
+        });
+        State.nutrition.customFoods.forEach(food => foods.push({
+          id: food.id, source: 'manual', name: food.name, kcal: food.kcal, protein: food.p, carbs: food.c, fat: food.f
+        }));
+        return foods;
+      },
+
+      syncTodayHistory() {
+        if (!State.nutrition.dayCompleted) return;
+        const today = TimeEngine.getTodayStr();
+        const entry = State.nutrition.dailyHistory.find(item => item.date === today);
+        if (!entry) {
+          State.nutrition.dayCompleted = false;
+          return;
+        }
+        const targets = BiometricEngine.getTargets();
+        const totals = this.getTotals();
+        const goal = BiometricEngine.getGoalProfile();
+        const gap = targets.protein - totals.protein;
+        Object.assign(entry, {
+          dayType: State.nutrition.dayType,
+          kcal: totals.kcal, targetKcal: targets.kcal, protein: totals.protein, targetProtein: targets.protein,
+          carbs: totals.carbs, fat: totals.fat,
+          meals: this.getDailyFoodSnapshot(),
+          evaluation: !targets.validProfile ? 'Catatan makanan tanpa target.' : gap > 15
+            ? `Protein hari ini ${totals.protein}g / ${targets.protein}g (kurang ~${gap}g dari target ${goal.label}). Tambahkan sumber protein tinggi di sarapan/makan siang besok.`
+            : `Asupan ${totals.kcal} kkal & ${totals.protein}g protein selaras dengan target ${goal.label}. Pertahankan ritme ini esok hari.`
+        });
+        SyncEngine.markDirty();
+      },
+
+      /**
+       * Menampilkan dialog konfirmasi sebelum menyimpan rekap nutrisi harian
+       * dan menyusun saran evaluasi untuk esok hari.
+       */
+      confirmCompleteDailyLog() {
+        const isEn = State.settings?.lang === 'en';
+        DecisionModal.open(
+          isEn ? 'Confirm Daily Food Summary' : 'Konfirmasi Simpan Rekap Nutrisi',
+          isEn
+            ? 'Save today’s food log summary and generate tomorrow’s nutrition review? (You can still edit today’s meals later if needed.)'
+            : 'Apakah seluruh makanan hari ini sudah tercatat dengan benar? Sistem akan menyimpan rekap harian dan menyusun evaluasi nutrisi untuk esok hari.',
+          [
+            {
+              label: isEn ? 'Yes, Save Summary' : 'Ya, Simpan Rekap',
+              cls: 'btn-primary',
+              onClick: () => this.completeDailyLog()
+            },
+            {
+              label: isEn ? 'Cancel' : 'Batal',
+              cls: 'btn-secondary'
+            }
+          ]
+        );
+      },
+
+      completeDailyLog() {
+        const targets = BiometricEngine.getTargets();
+        const gp = BiometricEngine.getGoalProfile();
+        const tot = this.getTotals();
+        const todayStr = TimeEngine.getTodayStr();
+
+        const diffProt = targets.protein - tot.protein;
+        const evalText = !targets.validProfile ? 'Catatan makanan tanpa target.' : diffProt > 15
+          ? `Protein hari ini ${tot.protein}g / ${targets.protein}g (kurang ~${diffProt}g dari target ${gp.label}). Tambahkan sumber protein tinggi di sarapan/makan siang besok.`
+          : `Asupan ${tot.kcal} kkal & ${tot.protein}g protein selaras dengan target ${gp.label}. Pertahankan ritme ini esok hari.`;
+
+        const entry = {
+          date: todayStr,
+          dayType: State.nutrition.dayType,
+          kcal: tot.kcal,
+          targetKcal: targets.kcal,
+          protein: tot.protein,
+          targetProtein: targets.protein,
+          carbs: tot.carbs,
+          fat: tot.fat,
+          meals: this.getDailyFoodSnapshot(),
+          evaluation: evalText
+        };
+
+        const idx = State.nutrition.dailyHistory.findIndex(h => h.date === todayStr);
+        if (idx >= 0) State.nutrition.dailyHistory[idx] = entry;
+        else State.nutrition.dailyHistory.push(entry);
+
+        State.nutrition.dayCompleted = true;
+        SyncEngine.markDirty();
+        this.render();
+      },
+
+      escapeHTML(value) {
+        return String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+      },
+
+      openDailyLogDetails(date) {
+        const item = State.nutrition.dailyHistory.find(entry => entry.date === date);
+        if (!item) return;
+        const foods = item.meals || [];
+        const foodHtml = foods.length ? foods.map(food => `
+          <div class="nutrition-detail-food">
+@@kx android
+            <div><strong>${this.escapeHTML(food.name)}</strong><span>${food.kcal || 0} kkal • P ${food.protein || 0}g • K ${food.carbs || 0}g • L ${food.fat || 0}g</span></div>
+            ${food.ingredients?.length ? `<ul>${food.ingredients.map(ing => `<li>${this.escapeHTML(ing.name)}${ing.qty != null ? ` — ${ing.qty} ${this.escapeHTML(ing.unit || '')}` : ''}</li>`).join('')}</ul>` : ''}
+@@kx end
+@@kx ios
+            <div><strong data-no-i18n="1">${this.escapeHTML(this.foodDisplayName(food))}</strong><span>${food.kcal || 0} kkal • P ${food.protein || 0}g • K ${food.carbs || 0}g • L ${food.fat || 0}g</span></div>
+            ${food.ingredients?.length ? `<ul>${food.ingredients.map(ing => `<li data-no-i18n="1">${this.escapeHTML(this.ingredientDisplay(ing, food.source === 'menu'))}</li>`).join('')}</ul>` : ''}
+@@kx end
+          </div>`).join('') : '<p class="card-sub">Rincian makanan tidak tersedia pada log lama ini. Tambahkan item makanan saat mengedit agar rinciannya tersimpan.</p>';
+        DecisionModal.open(`Detail log makan — ${item.date}`, `
+          <div class="detail-metric-grid">
+@@kx android
+            <div class="metric-detail"><span>Kalori</span><strong>${item.kcal} / ${item.targetKcal} kkal</strong></div>
+@@kx end
+@@kx ios
+            <div class="metric-detail"><span>${this.text('Kalori','Calories')}</span><strong>${item.kcal} / ${item.targetKcal} kkal</strong></div>
+@@kx end
+            <div class="metric-detail"><span>Protein</span><strong>${item.protein} / ${item.targetProtein} g</strong></div>
+            <div class="metric-detail"><span>Karbohidrat</span><strong>${item.carbs} g</strong></div>
+            <div class="metric-detail"><span>Lemak</span><strong>${item.fat} g</strong></div>
+          </div>
+          <div class="detail-section-title">Makanan yang tercatat</div>
+          <div class="nutrition-detail-food-list">${foodHtml}</div>`, [
+          { label: 'Edit / Tambah Makanan', cls: 'btn-primary', onClick: () => this.openDailyLogEditor(date) },
+          { label: 'Hapus Log', cls: 'btn-danger', onClick: () => this.removeDailyLog(date) },
+          { label: 'Tutup', cls: 'btn-secondary' }
+        ]);
+      },
+
+      openManualDailyLogForm() {
+        const yesterday = new Date(TimeEngine.now);
+        yesterday.setDate(yesterday.getDate() - 1);
+        const dateDefault = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
+        DecisionModal.open('Tambah log makan tanggal lain', `
+          <p class="card-sub" style="margin-bottom:8px;">Catat satu makanan yang terlupa. Masukkan makro dari label atau estimasi yang kamu miliki.</p>
+          <label class="input-label">Tanggal (hari ini atau sebelumnya)<input id="manual-nut-date" type="date" max="${TimeEngine.getTodayStr()}" value="${dateDefault}" class="input-field" /></label>
+          <label class="input-label" style="margin-top:8px;">Nama makanan<input id="manual-nut-name" type="text" class="input-field" placeholder="Contoh: Nasi, ayam, dan sayur" /></label>
+          <div class="grid-2" style="margin-top:8px;">
+            <label class="input-label">Kalori (kkal)<input id="manual-nut-kcal" type="number" min="0" class="input-field" value="0" /></label>
+            <label class="input-label">Protein (g)<input id="manual-nut-protein" type="number" min="0" step="0.1" class="input-field" value="0" /></label>
+@@kx android
+            <label class="input-label">Karbo (g)<input id="manual-nut-carbs" type="number" min="0" step="0.1" class="input-field" value="0" /></label>
+            <label class="input-label">Lemak (g)<input id="manual-nut-fat" type="number" min="0" step="0.1" class="input-field" value="0" /></label>
+@@kx end
+@@kx ios
+            <label class="input-label">${this.text('Karbo (g)','Carbs (g)')}<input id="manual-nut-carbs" type="number" min="0" step="0.1" class="input-field" value="0" /></label>
+            <label class="input-label">${this.text('Lemak (g)','Fat (g)')}<input id="manual-nut-fat" type="number" min="0" step="0.1" class="input-field" value="0" /></label>
+@@kx end
+          </div>`, [
+          { label: 'Simpan Log Manual', cls: 'btn-primary', onClick: () => this.saveManualDailyLog() },
+          { label: 'Batal', cls: 'btn-secondary' }
+        ]);
+      },
+
+      saveManualDailyLog() {
+        const date = document.getElementById('manual-nut-date')?.value;
+        const name = document.getElementById('manual-nut-name')?.value.trim();
+        const read = id => Math.max(0, parseFloat(document.getElementById(id)?.value) || 0);
+        const kcal = read('manual-nut-kcal'), protein = read('manual-nut-protein'), carbs = read('manual-nut-carbs'), fat = read('manual-nut-fat');
+        const duplicate = State.nutrition.dailyHistory.some(item => item.date === date);
+        if (!date || date > TimeEngine.getTodayStr() || duplicate || !name || kcal <= 0) {
+          DecisionModal.open('Periksa tanggal dan makanan', '<p>Gunakan tanggal yang belum memiliki log, tanggal hari ini atau sebelumnya, nama makanan, dan kalori lebih dari nol.</p>', [{ label: 'Kembali', cls: 'btn-secondary', onClick: () => this.openManualDailyLogForm() }]);
+          return;
+        }
+        const targets = BiometricEngine.getTargets();
+        const dayType = (State.schedule.isManualMode ? (State.schedule.manualDates?.[date] || State.schedule.completedDates?.[date]) : State.schedule.activeDays.includes(new Date(`${date}T12:00:00`).getDay())) ? 'training' : 'rest';
+        State.nutrition.dailyHistory.push({
+          date, dayType, kcal, targetKcal: targets.kcal, protein, targetProtein: targets.protein, carbs, fat,
+          meals: [{ id: `manual-${Date.now()}`, source: 'manual', name, kcal, protein, carbs, fat }],
+          evaluation: 'Log makanan ditambahkan secara manual.'
+        });
+        const createdEntry = State.nutrition.dailyHistory[State.nutrition.dailyHistory.length - 1];
+        if (date === TimeEngine.getTodayStr()) this.applyDailyLogToToday(createdEntry);
+        State.nutrition.dailyHistory.sort((a, b) => a.date.localeCompare(b.date));
+        if (date === TimeEngine.getTodayStr()) State.nutrition.dayCompleted = true;
+        SyncEngine.markDirty();
+        this.render();
+      },
+
+      appendDailyLogFoodRow(food = {}) {
+        const list = document.getElementById('daily-editor-food-list');
+        if (!list) return;
+        const row = document.createElement('div');
+        row.className = 'daily-food-edit-row';
+        row.dataset.source = food.source || 'manual';
+        row.dataset.slot = food.slot || '';
+        row.dataset.mealId = food.mealId || '';
+@@kx android
+        const ingredients = (food.ingredients || []).map(ing => `${ing.name}${ing.qty != null ? ` (${ing.qty} ${ing.unit || ''})` : ''}`).join(', ');
+@@kx end
+@@kx ios
+        const ingredients = (food.ingredients || []).map(ing => this.ingredientDisplay(ing, food.source === 'menu')).join('\n');
+        row._originalFood = food;
+        row._displayName = this.foodDisplayName(food) || '';
+        row._displayIngredients = ingredients;
+@@kx end
+        row.innerHTML = `
+@@kx android
+          <div class="daily-food-row-title"><strong>Item makanan</strong><button type="button" class="btn btn-danger btn-xs">Hapus item</button></div>
+          <label class="input-label">Nama<input type="text" class="input-field daily-food-name" /></label>
+@@kx end
+@@kx ios
+          <div class="daily-food-row-title"><strong>${this.text('Item makanan','Food Item')}</strong><button type="button" class="btn btn-danger btn-xs">${this.text('Hapus item','Delete Item')}</button></div>
+          <label class="input-label">${this.text('Nama','Food Name')}<input type="text" class="input-field daily-food-name" /></label>
+@@kx end
+          <div class="grid-2">
+@@kx android
+            <label class="input-label">Kalori<input type="number" min="0" step="1" class="input-field daily-food-kcal" /></label>
+@@kx end
+@@kx ios
+            <label class="input-label">${this.text('Kalori','Calories')}<input type="number" min="0" step="1" class="input-field daily-food-kcal" /></label>
+@@kx end
+            <label class="input-label">Protein (g)<input type="number" min="0" step="0.1" class="input-field daily-food-protein" /></label>
+@@kx android
+            <label class="input-label">Karbo (g)<input type="number" min="0" step="0.1" class="input-field daily-food-carbs" /></label>
+            <label class="input-label">Lemak (g)<input type="number" min="0" step="0.1" class="input-field daily-food-fat" /></label>
+@@kx end
+@@kx ios
+            <label class="input-label">${this.text('Karbo (g)','Carbs (g)')}<input type="number" min="0" step="0.1" class="input-field daily-food-carbs" /></label>
+            <label class="input-label">${this.text('Lemak (g)','Fat (g)')}<input type="number" min="0" step="0.1" class="input-field daily-food-fat" /></label>
+@@kx end
+          </div>
+@@kx android
+          <label class="input-label">Rincian bahan (opsional)<input type="text" class="input-field daily-food-ingredients" placeholder="Bahan atau porsi" /></label>`;
+@@kx end
+@@kx ios
+          <label class="input-label">${this.text('Rincian bahan (opsional)','Ingredient Details (Optional)')}<textarea rows="3" class="input-field daily-food-ingredients" placeholder="${this.text('Bahan atau porsi','Ingredients or portions')}"></textarea></label>`;
+@@kx end
+        const values = {
+@@kx android
+          '.daily-food-name': food.name || '', '.daily-food-kcal': food.kcal ?? 0,
+@@kx end
+@@kx ios
+          '.daily-food-name': row._displayName, '.daily-food-kcal': food.kcal ?? 0,
+@@kx end
+          '.daily-food-protein': food.protein ?? 0, '.daily-food-carbs': food.carbs ?? 0,
+          '.daily-food-fat': food.fat ?? 0, '.daily-food-ingredients': ingredients
+        };
+        Object.entries(values).forEach(([selector, value]) => { row.querySelector(selector).value = value; });
+        row.querySelector('button').onclick = () => row.remove();
+        list.appendChild(row);
+      },
+
+      openDailyLogEditor(date) {
+        const index = State.nutrition.dailyHistory.findIndex(item => item.date === date);
+        const item = State.nutrition.dailyHistory[index];
+        if (!item) return;
+@@kx android
+        DecisionModal.open('Edit rincian log makan', `
+@@kx end
+@@kx ios
+        DecisionModal.open(this.text('Edit rincian log makan','Edit Food Log'), `
+@@kx end
+          <p class="card-sub" style="margin-bottom:8px;">Total kalori dan makro dihitung ulang dari item di bawah. Log lama tanpa rincian akan ditampilkan sebagai satu item agregat yang dapat kamu ganti.</p>
+@@kx android
+          <label class="input-label">Tanggal<input id="daily-edit-date" type="date" max="${TimeEngine.getTodayStr()}" value="${item.date}" class="input-field" /></label>
+          <label class="input-label" style="margin-top:8px;">Jenis hari<select id="daily-edit-dayType" class="select-field"><option value="training" ${item.dayType === 'training' ? 'selected' : ''}>Hari latihan</option><option value="rest" ${item.dayType === 'rest' ? 'selected' : ''}>Hari istirahat</option></select></label>
+          <div class="detail-section-title">Makanan & makro</div><div id="daily-editor-food-list" class="daily-editor-food-list"></div>
+          <button type="button" id="daily-editor-add-food" class="btn btn-secondary btn-sm" style="margin-top:8px;">+ Tambah makanan</button>`, [
+          { label: 'Simpan Perubahan Log', cls: 'btn-primary', onClick: () => this.saveDailyLogEdit(index) },
+@@kx end
+@@kx ios
+          <label class="input-label daily-editor-field">${this.text('Tanggal','Date')}<input id="daily-edit-date" type="date" max="${TimeEngine.getTodayStr()}" value="${item.date}" class="input-field" /></label>
+          <label class="input-label daily-editor-field" style="margin-top:8px;">${this.text('Jenis hari','Day Type')}<select id="daily-edit-dayType" class="select-field"><option value="training" ${item.dayType === 'training' ? 'selected' : ''}>${this.text('Hari latihan','Training Day')}</option><option value="rest" ${item.dayType === 'rest' ? 'selected' : ''}>${this.text('Hari istirahat','Rest Day')}</option></select></label>
+          <div class="detail-section-title">${this.text('Makanan & makro','Food & Macros')}</div><div id="daily-editor-food-list" class="daily-editor-food-list"></div>
+          <button type="button" id="daily-editor-add-food" class="btn btn-secondary btn-sm" style="margin-top:8px;">${this.text('+ Tambah makanan','+ Add Food Item')}</button>`, [
+          { label: this.text('Simpan Perubahan Log','Save Changes'), cls: 'btn-primary', onClick: () => this.saveDailyLogEdit(index) },
+@@kx end
+          { label: 'Batal', cls: 'btn-secondary' }
+        ]);
+        document.getElementById('daily-editor-add-food').onclick = () => this.appendDailyLogFoodRow();
+        const foods = item.meals?.length ? item.meals : (item.kcal > 0 ? [{ source: 'manual', name: 'Rincian log lama — edit nama dan makro', kcal: item.kcal, protein: item.protein, carbs: item.carbs, fat: item.fat }] : []);
+        foods.forEach(food => this.appendDailyLogFoodRow(food));
+      },
+
+      saveDailyLogEdit(index) {
+        const item = State.nutrition.dailyHistory[index];
+        if (!item) return;
+        const oldDate = item.date;
+        const newDate = document.getElementById('daily-edit-date')?.value || oldDate;
+        const duplicate = State.nutrition.dailyHistory.some((entry, i) => i !== index && entry.date === newDate);
+        if (!newDate || newDate > TimeEngine.getTodayStr() || duplicate) {
+          DecisionModal.open('Tanggal perlu diperiksa', '<p>Pilih tanggal hari ini atau sebelumnya yang belum dipakai oleh log makanan lain.</p>', [{ label: 'Kembali', cls: 'btn-secondary', onClick: () => this.openDailyLogEditor(oldDate) }]);
+          return;
+        }
+        const rows = [...document.querySelectorAll('#daily-editor-food-list .daily-food-edit-row')];
+        const foods = rows.map(row => ({
+          id: row.dataset.mealId ? `meal-${row.dataset.slot}` : `manual-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,
+          source: row.dataset.source, slot: row.dataset.slot, mealId: row.dataset.mealId,
+@@kx android
+          name: row.querySelector('.daily-food-name').value.trim(),
+@@kx end
+@@kx ios
+          name: row.querySelector('.daily-food-name').value.trim() === row._displayName ? (row._originalFood?.name || row._displayName) : row.querySelector('.daily-food-name').value.trim(),
+@@kx end
+          kcal: Math.max(0, parseFloat(row.querySelector('.daily-food-kcal').value) || 0),
+          protein: Math.max(0, parseFloat(row.querySelector('.daily-food-protein').value) || 0),
+          carbs: Math.max(0, parseFloat(row.querySelector('.daily-food-carbs').value) || 0),
+          fat: Math.max(0, parseFloat(row.querySelector('.daily-food-fat').value) || 0),
+@@kx android
+          ingredients: row.querySelector('.daily-food-ingredients').value.trim()
+            ? [{ name: row.querySelector('.daily-food-ingredients').value.trim() }] : []
+@@kx end
+@@kx ios
+          ingredients: row.querySelector('.daily-food-ingredients').value.trim() === row._displayIngredients.trim()
+            ? (row._originalFood?.ingredients || [])
+            : (row.querySelector('.daily-food-ingredients').value.trim() ? [{ name: row.querySelector('.daily-food-ingredients').value.trim() }] : [])
+@@kx end
+        })).filter(food => food.name);
+        Object.assign(item, {
+          date: newDate,
+          dayType: document.getElementById('daily-edit-dayType')?.value === 'training' ? 'training' : 'rest',
+          meals: foods,
+          kcal: foods.reduce((sum, food) => sum + food.kcal, 0),
+          protein: foods.reduce((sum, food) => sum + food.protein, 0),
+          carbs: foods.reduce((sum, food) => sum + food.carbs, 0),
+          fat: foods.reduce((sum, food) => sum + food.fat, 0),
+          evaluation: 'Log makanan diperbarui dari rincian item.'
+        });
+        if (newDate === TimeEngine.getTodayStr()) this.applyDailyLogToToday(item);
+        State.nutrition.dailyHistory.sort((a, b) => a.date.localeCompare(b.date));
+        State.nutrition.dayCompleted = State.nutrition.dailyHistory.some(entry => entry.date === TimeEngine.getTodayStr());
+        SyncEngine.markDirty();
+        this.render();
+      },
+
+      applyDailyLogToToday(item) {
+        State.nutrition.dayType = item.dayType;
+        State.nutrition.manualOverride = true;
+        State.nutrition.eaten = { breakfast: false, lunch: false, dinner: false, snack: false };
+        State.nutrition.consumedMeals = {};
+        State.nutrition.customFoods = [];
+        item.meals.forEach(food => {
+          const validMenu = food.source === 'menu' && ['breakfast','lunch','dinner','snack'].includes(food.slot) && MEAL_CATALOG[food.slot].some(meal => meal.id === food.mealId);
+          const macros = { kcal: food.kcal, p: food.protein, c: food.carbs, f: food.fat };
+          if (validMenu) {
+            State.nutrition.eaten[food.slot] = true;
+            State.nutrition.selected[food.slot] = food.mealId;
+            State.nutrition.consumedMeals[food.slot] = { mealId: food.mealId, macros, ingredients: food.ingredients || [] };
+          } else {
+            State.nutrition.customFoods.push({ id: food.id || `manual-${Date.now()}`, name: food.name, kcal: food.kcal, p: food.protein, c: food.carbs, f: food.fat });
+          }
+        });
+      },
+
+      removeDailyLog(date) {
+        DecisionModal.open('Hapus rekap makan?', '<p>Rekap harian ini akan dihapus dari riwayat.</p>', [
+          { label: 'Hapus Rekap', cls: 'btn-danger', onClick: () => this.confirmRemoveDailyLog(date) },
+          { label: 'Batal', cls: 'btn-secondary' }
+        ]);
+      },
+
+      confirmRemoveDailyLog(date) {
+        State.nutrition.dailyHistory = State.nutrition.dailyHistory.filter(item => item.date !== date);
+        if (date === TimeEngine.getTodayStr()) State.nutrition.dayCompleted = false;
+        SyncEngine.markDirty();
+        this.render();
+      },
+
+      renderDailyHistory(startIndex = 0) {
+        const rawHist = State.nutrition.dailyHistory || [];
+@@kx android
+        const histKey = rawHist.length + '|' + (rawHist[0]?.date || '') + '|' + (rawHist[rawHist.length - 1]?.date || '');
+@@kx end
+@@kx ios
+        const histKey = JSON.stringify(rawHist.map(item => [item.date,item.kcal,item.protein,item.carbs,item.fat,item.dayType,item.evaluation]));
+@@kx end
+        if (this._sortedDailyHistKey !== histKey) {
+          this._sortedDailyHistKey = histKey;
+          this._sortedDailyHistCache = [...rawHist].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        }
+        const history = this._sortedDailyHistCache;
+        const endIndex = Math.min(this.historyLimit, history.length);
+        const list = document.getElementById('nutrition-history-list');
+        const pagination = document.getElementById('nutrition-history-pagination');
+        const rows = history.slice(startIndex, endIndex).map((item, index) => `
+          <div class="nutrition-history-card">
+            <button type="button" class="nutrition-history-open" onclick="NutritionEngine.openDailyLogDetails('${item.date}')">
+@@kx android
+              <span class="nutrition-history-title"><strong>🥗 Log #${history.length - startIndex - index} — ${item.date}</strong><span class="badge badge-info">${item.kcal} kkal • P: ${item.protein}g</span></span>
+              <span class="nutrition-history-sub">Karbo: ${item.carbs}g • Lemak: ${item.fat}g • ${item.dayType === 'training' ? 'Hari Latihan' : 'Hari Istirahat'}</span>
+              <span class="nutrition-history-sub">${this.escapeHTML(item.evaluation || 'Ketuk untuk melihat rincian makanan.')}</span>
+@@kx end
+@@kx ios
+              <span class="nutrition-history-title"><strong>🥗 Log #${history.length - startIndex - index} — ${item.date}</strong><span class="badge badge-info">${item.kcal} ${this.text('kkal','kcal')} • P: ${item.protein}g</span></span>
+              <span class="nutrition-history-sub">${this.text('Karbo','Carbs')}: ${item.carbs}g • ${this.text('Lemak','Fat')}: ${item.fat}g • ${item.dayType === 'training' ? this.text('Hari Latihan','Training Day') : this.text('Hari Istirahat','Rest Day')}</span>
+              <span class="nutrition-history-sub" data-no-i18n="1">${this.escapeHTML(this.localizedEvaluation(item.evaluation))}</span>
+@@kx end
+            </button>
+            <div class="history-detail-actions">
+              <button type="button" class="btn btn-secondary btn-xs" onclick="NutritionEngine.openDailyLogEditor('${item.date}')">Edit</button>
+              <button type="button" class="btn btn-danger btn-xs" onclick="NutritionEngine.removeDailyLog('${item.date}')">Hapus</button>
+            </div>
+          </div>`).join('');
+        if (startIndex === 0) list.innerHTML = rows;
+        else if (rows) list.insertAdjacentHTML('beforeend', rows);
+
+        pagination.innerHTML = history.length
+          ? `<small>Menampilkan ${endIndex} dari ${history.length} log</small>${endIndex < history.length
+            ? `<button type="button" class="btn btn-secondary btn-xs" onclick="NutritionEngine.loadMoreHistory()">Muat ${Math.min(this.historyPageSize, history.length - endIndex)} log lainnya</button>`
+            : ''}`
+          : '';
+        if (State.settings?.lang === 'en') {
+          LocalizationEngine.apply(list);
+          LocalizationEngine.apply(pagination);
+        }
+      },
+
+      loadMoreHistory() {
+        const startIndex = this.historyLimit;
+        this.historyLimit += this.historyPageSize;
+        this.renderDailyHistory(startIndex);
+      },
+
+      render() {
+        this.syncWithSchedule(false);
+        const targets = BiometricEngine.getTargets();
+        const gp = BiometricEngine.getGoalProfile();
+        const todayDow = TimeEngine.now.getDay();
+        const isTodayTrain = State.schedule.isManualMode
+          ? Boolean(State.schedule.manualDates?.[TimeEngine.getTodayStr()] || State.schedule.completedDates?.[TimeEngine.getTodayStr()])
+          : State.schedule.activeDays.includes(todayDow);
+
+@@kx android
+        document.getElementById('nut-goal-subtitle').textContent = `Dipersonalisasi untuk ${gp.label} (${gp.protPerKg} g protein/kg)`;
+@@kx end
+@@kx ios
+        document.getElementById('nut-goal-subtitle').textContent = `${this.text('Dipersonalisasi untuk','Personalized for')} ${LocalizationEngine.translate(gp.label)} (${gp.protPerKg} g protein/kg)`;
+@@kx end
+        document.getElementById('nut-schedule-sync-badge').textContent = State.nutrition.manualOverride
+@@kx android
+          ? `Mode manual aktif (Jadwal Beranda hari ini: ${isTodayTrain ? 'Hari Latihan' : 'Hari Istirahat'})`
+          : `Otomatis sinkron dengan jadwal Beranda (${DAY_FULL[todayDow]} = ${isTodayTrain ? 'Hari Latihan' : 'Hari Istirahat'})`;
+@@kx end
+@@kx ios
+          ? `${this.text('Mode manual aktif (Jadwal Beranda hari ini:', 'Manual mode active (Today’s Home schedule:')} ${isTodayTrain ? this.text('Hari Latihan','Training Day') : this.text('Hari Istirahat','Rest Day')})`
+          : `${this.text('Otomatis sinkron dengan jadwal Beranda','Automatically synced with Home schedule')} (${DAY_FULL[todayDow]} = ${isTodayTrain ? this.text('Hari Latihan','Training Day') : this.text('Hari Istirahat','Rest Day')})`;
+@@kx end
+        document.getElementById('btn-nutrition-follow-schedule')?.classList.toggle('hidden', !State.nutrition.manualOverride);
+        document.getElementById('day-type-select').value = State.nutrition.dayType;
+        const notice = document.getElementById('nutrition-model-note');
+        const model = BiometricEngine.getTargets();
+        if (!model.validProfile) document.getElementById('nut-goal-subtitle').textContent = State.settings.lang === 'en' ? 'Food log only. Personal targets unavailable.' : 'Log makanan saja. Target pribadi belum tersedia.';
+        if (notice) notice.textContent = model.validProfile
+          ? (State.settings.lang === 'en' ? 'Estimates for healthy adults. Not for pregnancy or breastfeeding.' : 'Estimasi untuk dewasa sehat. Tidak untuk kehamilan atau menyusui.')
+          : (State.settings.lang === 'en' ? 'Outside model scope or missing profile. Do not use these estimates as intake targets.' : 'Profil belum lengkap atau di luar cakupan model. Jangan gunakan estimasi ini sebagai target asupan.');
+
+        document.querySelectorAll('.filter-chip').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.filter === State.nutrition.filter);
+        });
+
+        const slots = [
+@@kx android
+          { key: 'breakfast', title: 'Sarapan (Breakfast)' },
+          { key: 'lunch', title: 'Makan Siang (Lunch)' },
+          { key: 'dinner', title: 'Makan Malam (Dinner)' },
+          { key: 'snack', title: 'Camilan & Pemulihan (Snack)' }
+@@kx end
+@@kx ios
+          { key: 'breakfast', title: this.text('Sarapan','Breakfast'), icon:'🍳' },
+          { key: 'lunch', title: this.text('Makan Siang','Lunch'), icon:'🍱' },
+          { key: 'dinner', title: this.text('Makan Malam','Dinner'), icon:'🍽️' },
+          { key: 'snack', title: this.text('Camilan & Pemulihan','Snack & Recovery'), icon:'🥜' }
+@@kx end
+        ];
+
+        const container = document.getElementById('meal-slots-container');
+        container.innerHTML = '';
+@@kx android
+
+@@kx end
+        slots.forEach(s => {
+          const list = MEAL_CATALOG[s.key];
+          const filtered = State.nutrition.filter === 'all'
+            ? list
+            : list.filter(m => m.tags.includes(State.nutrition.filter));
+@@kx android
+          const pool = filtered.length ? filtered : list;
+@@kx end
+@@kx ios
+          const { isEaten, chosen, pool } = this.mealOptions(s.key, list, filtered);
+          const snapshot = isEaten ? State.nutrition.consumedMeals?.[s.key] : null;
+          const saved = snapshot?.macros;
+          const chosenMacros = saved ? {kcal:Number(saved.kcal) || 0, p:Number(saved.p ?? saved.protein) || 0,
+            c:Number(saved.c ?? saved.carbs) || 0, f:Number(saved.f ?? saved.fat) || 0} : this._calcMealMacros(chosen, !isEaten);
+@@kx end
+
+@@kx android
+          const chosen = pool.find(m => m.id === State.nutrition.selected[s.key]) || pool[0];
+          if (State.nutrition.selected[s.key] !== chosen.id) {
+            State.nutrition.selected[s.key] = chosen.id;
+@@kx end
+@@kx ios
+          {
+            const macros = chosenMacros;
+            const link = document.createElement('button');
+            link.type = 'button';
+            link.id = 'nutrition-meal-link-' + s.key;
+            link.className = 'card nutrition-meal-link';
+            link.dataset.noI18n = '1';
+            link.onclick = () => this.openMeal(s.key);
+            link.innerHTML = `<span class="meal-link-icon" aria-hidden="true"><span class="md-meal-legacy-icon">${s.icon}</span><span class="md-meal-svg">${typeof ModernDaylight !== "undefined" ? ModernDaylight.mealIcon(s.key) : ""}</span></span><span class="meal-link-copy"><span class="meal-link-title">${s.title}</span><span class="meal-link-name">${this.escapeHTML(this.catalogText(chosen.name))}</span><span class="meal-link-meta"><span>${macros.kcal} ${this.text('kkal','kcal')} · P ${macros.p ?? macros.protein ?? 0}g</span><span class="badge ${isEaten ? 'badge-accent' : 'badge-info'}">${isEaten ? this.text('✓ Sudah dimakan','✓ Logged') : this.text('Belum dicatat','Not logged')}</span></span></span><span class="meal-link-arrow" aria-hidden="true">›</span>`;
+            link.setAttribute('aria-expanded', String(this.activeMealDetail === s.key));
+            if (this.activeMealDetail === s.key) link.setAttribute('aria-controls','nutrition-meal-panel-' + s.key);
+            container.appendChild(link);
+@@kx end
+          }
+@@kx android
+
+          const chosenMacros = this._calcMealMacros(chosen);
+          const isEaten = State.nutrition.eaten[s.key];
+          const portionNote = `Takaran disesuaikan untuk ${State.nutrition.dayType === 'training' ? 'hari latihan' : 'hari istirahat'}${State.isPro && State.nutrition.adaptiveTdeeOffset ? ` dan kalibrasi ${State.nutrition.adaptiveTdeeOffset > 0 ? '+' : ''}${State.nutrition.adaptiveTdeeOffset} kkal` : ''}`;
+@@kx end
+@@kx ios
+          if (this.activeMealDetail !== s.key) return;
+          const portionNote = isEaten ? this.text('Porsi yang dicatat','Logged portion') : `Takaran disesuaikan untuk ${State.nutrition.dayType === 'training' ? 'hari latihan' : 'hari istirahat'}${State.isPro && State.nutrition.adaptiveTdeeOffset ? ` dan kalibrasi ${State.nutrition.adaptiveTdeeOffset > 0 ? '+' : ''}${State.nutrition.adaptiveTdeeOffset} kkal` : ''}`;
+@@kx end
+
+          // Dropdown pilihan menu jika lebih dari 1 menu tersedia
+          const menuSelectorHtml = pool.length > 1
+            ? `<div class="input-group" style="margin-bottom:8px;">
+                <label class="input-label">Pilih Variasi Menu (${pool.length} pilihan)</label>
+                <select class="select-field" onchange="NutritionEngine.selectMeal('${s.key}', this.value)">
+                  ${pool.map(item => {
+                    const mac = this._calcMealMacros(item);
+@@kx android
+                    return `<option value="${item.id}" ${item.id === chosen.id ? 'selected' : ''}>${item.name} — ${mac.kcal} kkal (P: ${mac.p}g)</option>`;
+@@kx end
+@@kx ios
+                    return `<option value="${item.id}" ${item.id === chosen.id ? 'selected' : ''}>${this.escapeHTML(this.catalogText(item.name))} — ${mac.kcal} ${this.text('kkal','kcal')} (P: ${mac.p}g)</option>`;
+@@kx end
+                  }).join('')}
+                </select>
+              </div>`
+@@kx android
+            : `<div style="font-weight:700; font-size:13px; margin-bottom:6px;">${chosen.name}</div>`;
+@@kx end
+@@kx ios
+            : `<div style="font-weight:700; font-size:13px; margin-bottom:6px;">${this.escapeHTML(this.catalogText(chosen.name))}</div>`;
+@@kx end
+
+@@kx android
+          const effectiveIngs = this._getEffectiveIngredients(chosen);
+@@kx end
+@@kx ios
+          const effectiveIngs = this._getEffectiveIngredients(chosen, !isEaten).map((item, i) => {
+            const savedItem = snapshot?.ingredients?.[i];
+            return Number.isFinite(savedItem?.qty) ? {...item, qty:savedItem.qty} : item;
+          });
+@@kx end
+          const ingHtml = effectiveIngs.map((ing, idx) => {
+            const subKcal = Math.round(ing.kcal * ing.qty);
+            const subP = Math.round(ing.p * ing.qty);
+            const subC = Math.round(ing.c * ing.qty);
+            const subF = Math.round(ing.f * ing.qty);
+            return `
+              <div class="ing-row">
+                <div>
+@@kx android
+                  <div><strong>${ing.name}</strong>: <span class="badge badge-info">${ing.qty} ${ing.unit}</span></div>
+@@kx end
+@@kx ios
+                  <div><strong data-no-i18n="1">${this.escapeHTML(this.catalogText(ing.name))}</strong>: <span class="badge badge-info">${ing.qty} ${ing.unit}</span></div>
+@@kx end
+                  <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Acuan (${ing.perInfo})</div>
+                  <div style="font-size:11px; color:var(--text-secondary); margin-top:1px;">Porsi ini: <strong>${subKcal} kkal</strong> • P: ${subP}g • K: ${subC}g • L: ${subF}g</div>
+                </div>
+                <div style="display:flex; gap:4px; flex-shrink:0;">
+                  <button type="button" class="btn btn-secondary btn-xs" onclick="NutritionEngine.adjustIngredientQty('${chosen.id}', ${idx}, -0.5)">-</button>
+                  <button type="button" class="btn btn-secondary btn-xs" onclick="NutritionEngine.adjustIngredientQty('${chosen.id}', ${idx}, 0.5)">+</button>
+                </div>
+              </div>`;
+          }).join('');
+
+          const card = document.createElement('div');
+          card.className = 'card';
+@@kx ios
+          card.id = 'nutrition-meal-panel-' + s.key;
+          card.setAttribute('role','region');
+          card.setAttribute('aria-labelledby','nutrition-meal-link-' + s.key);
+@@kx end
+          card.innerHTML = `
+            <div class="card-header">
+              <div>
+@@kx android
+                <div class="card-title">${s.title}</div>
+@@kx end
+                <div class="card-sub"><span class="nw">Total: <strong>${chosenMacros.kcal} kkal</strong></span> • <span class="nw">P: <strong>${chosenMacros.p}g</strong></span> • <span class="nw">K: ${chosenMacros.c}g</span> • <span class="nw">L: ${chosenMacros.f}g</span></div>
+                <div style="font-size:11px; color:var(--info); margin-top:3px;">${portionNote}</div>
+              </div>
+              <button type="button" class="btn ${isEaten ? 'btn-primary' : 'btn-secondary'} btn-sm" onclick="NutritionEngine.toggleEaten('${s.key}')">
+                ${isEaten ? '✓ Sudah Dimakan' : 'Tandai Dimakan'}
+              </button>
+            </div>
+            ${menuSelectorHtml}
+            <div class="recipe-box">
+              <div style="font-weight:700; margin-bottom:4px;">🍳 Detail Makro Bahan & Takaran:</div>
+              ${ingHtml}
+@@kx android
+              <div style="margin-top:8px; color:var(--text-secondary);"><strong>Cara Memasak:</strong> ${chosen.steps}</div>
+@@kx end
+@@kx ios
+              <div style="margin-top:8px; color:var(--text-secondary);"><strong>${this.text('Cara Memasak:','Cooking Instructions:')}</strong> <span data-no-i18n="1">${this.escapeHTML(this.catalogText(chosen.steps))}</span></div>
+@@kx end
+            </div>`;
+          container.appendChild(card);
+        });
+
+        const customListEl = document.getElementById('custom-foods-list');
+        customListEl.innerHTML = '';
+        State.nutrition.customFoods.forEach(cf => {
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:var(--bg-surface-2); padding:8px 10px; border-radius:10px; font-size:12px;';
+          const label = document.createElement('div');
+@@kx android
+          label.textContent = `${cf.name} (${cf.kcal} kkal • P: ${cf.p}g)`;
+@@kx end
+@@kx ios
+          label.dataset.noI18n = '1';
+          label.textContent = `${cf.name} (${cf.kcal} ${this.text('kkal','kcal')} • P: ${cf.p}g)`;
+@@kx end
+          const actions = document.createElement('div');
+          actions.style.cssText = 'display:flex; gap:5px; flex-shrink:0;';
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button'; editBtn.className = 'btn btn-secondary btn-xs'; editBtn.textContent = 'Edit'; editBtn.onclick = () => this.editCustomFood(cf.id);
+          const deleteBtn = document.createElement('button');
+          deleteBtn.type = 'button'; deleteBtn.className = 'btn btn-danger btn-xs'; deleteBtn.textContent = 'Hapus'; deleteBtn.onclick = () => this.removeCustomFood(cf.id);
+          actions.append(editBtn, deleteBtn);
+          row.append(label, actions);
+          customListEl.appendChild(row);
+        });
+
+        const totals = this.getTotals();
+@@kx ios
+        if (typeof ModernDaylight !== "undefined") ModernDaylight.nutritionMetrics(totals,targets);
+@@kx end
+        document.getElementById('nut-eaten-kcal').textContent = `${totals.kcal} / ${targets.kcal}`;
+        document.getElementById('nut-eaten-prot').textContent = `${totals.protein} / ${targets.protein}g`;
+        document.getElementById('nut-eaten-cl').textContent = `${totals.carbs}/${targets.carbs}g · ${totals.fat}/${targets.fat}g`;
+
+        if (!targets.validProfile) {
+          document.getElementById('nut-eaten-kcal').textContent = String(totals.kcal);
+          document.getElementById('nut-eaten-prot').textContent = totals.protein+'g';
+          document.getElementById('nut-eaten-cl').textContent = totals.carbs+'g · '+totals.fat+'g';
+        }
+        const adviceBox = document.getElementById('nutrition-tomorrow-advice');
+        if (State.nutrition.dayCompleted && targets.validProfile) {
+          adviceBox.classList.remove('hidden');
+          const diffProt = targets.protein - totals.protein;
+          const msg = diffProt > 15
+@@kx android
+            ? `Asupan protein hari ini kurang sekitar ${diffProt}g dari target ${gp.label}. Untuk esok hari, tambahkan 1 porsi dada ayam atau 1 scoop whey pada menu sarapan.`
+            : `Rekap nutrisi hari ini tercatat (${totals.kcal} kkal, ${totals.protein}g protein). Target protein untuk ${gp.label} terpenuhi optimal—pertahankan hidrasi 2,5 liter esok hari.`;
+          adviceBox.innerHTML = `<strong>📋 Rekap Hari Ini Selesai — Saran Nutrisi Esok Hari:</strong><p style="margin-top:4px;">${msg}</p>`;
+@@kx end
+@@kx ios
+            ? this.text(`Asupan protein hari ini kurang sekitar ${diffProt}g dari target ${gp.label}. Untuk esok hari, tambahkan 1 porsi dada ayam atau 1 scoop whey pada menu sarapan.`, `Today's protein intake is about ${diffProt}g below the ${LocalizationEngine.translate(gp.label)} target. Consider adding a serving of chicken breast or a scoop of whey at breakfast tomorrow.`)
+            : this.text(`Rekap nutrisi hari ini tercatat (${totals.kcal} kkal, ${totals.protein}g protein). Selisih terhadap target protein tidak lebih dari 15g.`, `Today's nutrition summary is logged (${totals.kcal} kcal, ${totals.protein}g protein). Protein shortfall is no more than 15g.`);
+          adviceBox.dataset.noI18n = '1';
+          adviceBox.innerHTML = `<strong>📋 ${this.text('Rekap Hari Ini Selesai — Saran Nutrisi Esok Hari:', 'Daily Summary Complete — Tomorrow’s Nutrition Advice:')}</strong><p style="margin-top:4px;">${this.escapeHTML(msg)}</p>`;
+@@kx end
+        } else {
+          adviceBox.classList.add('hidden');
+        }
+
+        // Screening & Rekap Harian Makanan
+        const hist = State.nutrition.dailyHistory || [];
+        document.getElementById('nut-history-badge').textContent = `${hist.length} Log`;
+        const screenBox = document.getElementById('nutrition-yesterday-screening');
+        const lastLog = hist.length > 0 ? hist[hist.length - 1] : null;
+        if (lastLog && lastLog.targetProtein > 0) {
+          const pGap = lastLog.targetProtein - lastLog.protein;
+          const forwardAdvice = pGap > 10
+@@kx android
+            ? `Screening terakhir (${lastLog.date}): protein kurang ${pGap}g (${lastLog.protein}g/${lastLog.targetProtein}g). Hari ini utamakan sumber protein tinggi sejak sarapan.`
+            : `Screening terakhir (${lastLog.date}): keseimbangan kalori (${lastLog.kcal} kkal) dan protein (${lastLog.protein}g) terjaga baik. Pertahankan pola makan ini kedepan.`;
+          screenBox.innerHTML = `<strong>🔎 Screening Nutrisi Hari Sebelumnya & Saran Kedepan:</strong><p style="margin-top:3px; color:var(--text-secondary);">${forwardAdvice}</p>`;
+@@kx end
+@@kx ios
+            ? this.text(`Screening terakhir (${lastLog.date}): protein kurang ${pGap}g (${lastLog.protein}g/${lastLog.targetProtein}g). Hari ini utamakan sumber protein tinggi sejak sarapan.`, `Latest review (${lastLog.date}): protein shortfall ${pGap}g (${lastLog.protein}g/${lastLog.targetProtein}g). Prioritize high-protein foods starting at breakfast.`)
+            : this.text(`Screening terakhir (${lastLog.date}): tercatat ${lastLog.kcal} kkal dan ${lastLog.protein}g protein. Selisih terhadap target protein tidak lebih dari 10g.`, `Latest review (${lastLog.date}): ${lastLog.kcal} kcal and ${lastLog.protein}g protein recorded. Protein shortfall is no more than 10g.`);
+          screenBox.dataset.noI18n = '1';
+          screenBox.innerHTML = `<strong>🔎 ${this.text('Screening Nutrisi Hari Sebelumnya & Saran Kedepan:', 'Previous Nutrition Review & Next Steps:')}</strong><p style="margin-top:3px; color:var(--text-secondary);">${this.escapeHTML(forwardAdvice)}</p>`;
+@@kx end
+        } else {
+@@kx android
+          screenBox.innerHTML = '<strong>🔎 Screening Nutrisi:</strong> Belum ada rekap harian tersimpan.';
+@@kx end
+@@kx ios
+          screenBox.dataset.noI18n = '1';
+          screenBox.innerHTML = this.text('<strong>🔎 Screening Nutrisi:</strong> Belum ada rekap harian tersimpan.', '<strong>🔎 Nutrition Review:</strong> No daily summary saved yet.');
+@@kx end
+        }
+
+        this.renderDailyHistory();
+      }
+    };
+

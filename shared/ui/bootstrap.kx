@@ -1,0 +1,138 @@
+  <script src="data/i18n.data.js"></script>
+  <script src="data/exercises.data.js"></script>
+  <script src="core/kinetix-core.js"></script>
+  <script src="ui/kinetix-ui.js"></script>
+  <script>
+    (function () {
+      try {
+        var choice = localStorage.getItem('kinetix_theme_fast');
+        if (!choice) {
+          var raw = localStorage.getItem('kinetix_prod_state_v1');
+          if (raw) choice = JSON.parse(raw)?.settings?.theme;
+        }
+@@kx android
+        if (!choice) return;
+@@kx end
+@@kx ios
+        if (!choice) choice = 'kinetix-daylight';
+@@kx end
+        var root = document.documentElement;
+@@kx android
+        var stock = choice.indexOf('default-') === 0;
+        var mode = stock ? choice.slice(8) : choice;
+@@kx end
+@@kx ios
+        var stock = choice === 'kinetix-daylight' || choice.indexOf('default-') === 0;
+        var mode = choice === 'kinetix-daylight' ? 'light' : stock ? choice.slice(8) : choice;
+        root.dataset.themeChoice = choice;
+@@kx end
+        if (mode === 'system') {
+          mode = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        root.dataset.theme = mode;
+        root.dataset.skin = stock ? 'default' : 'winamp';
+        var ampSheet = document.getElementById('classic-amp-theme');
+        if (ampSheet) ampSheet.media = stock ? 'not all' : 'all';
+      } catch (_) {}
+    })();
+  </script>
+  <!-- Native iOS WebView layout. Keep Android and standalone web styling independent. -->
+  <script>
+    if (window.Capacitor?.getPlatform?.() === 'ios' || location.protocol === 'capacitor:') {
+      document.documentElement.classList.add('kx-ios');
+    }
+  </script>
+  <style id="kx-ios-fit">
+    html.kx-ios {
+      --kx-safe-top: env(safe-area-inset-top, 0px);
+      --kx-safe-bottom: env(safe-area-inset-bottom, 0px);
+      --kx-safe-left: env(safe-area-inset-left, 0px);
+      --kx-safe-right: env(safe-area-inset-right, 0px);
+      scroll-padding-block: calc(var(--topbar-height, 60px) + 8px) calc(84px + var(--kx-safe-bottom));
+    }
+    .kx-ios .app-shell {
+      min-width: 0;
+      min-height: 100dvh;
+      padding-bottom: calc(88px + var(--kx-safe-bottom));
+    }
+    .kx-ios #auth-screen {
+      padding: max(20px, var(--kx-safe-top)) max(16px, var(--kx-safe-right))
+               max(20px, var(--kx-safe-bottom)) max(16px, var(--kx-safe-left)) !important;
+    }
+    html.kx-ios .topbar {
+      padding: calc(8px + var(--kx-safe-top)) max(12px, var(--kx-safe-right))
+               8px max(12px, var(--kx-safe-left)) !important;
+      flex-wrap: wrap;
+    }
+    html.kx-ios .main-content {
+      min-width: 0;
+      padding-inline: max(12px, var(--kx-safe-left)) max(12px, var(--kx-safe-right)) !important;
+    }
+    .kx-ios .bottom-nav {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      padding: 4px max(4px, var(--kx-safe-right)) calc(4px + var(--kx-safe-bottom)) max(4px, var(--kx-safe-left));
+    }
+    .kx-ios .nav-btn {
+      min-width: 0;
+      min-height: 44px;
+      justify-content: center;
+      overflow-wrap: anywhere;
+    }
+    .kx-ios :is(.tab-view, .card, .stack, .stat-box, .input-group, .card-header > *, .modal-sheet) {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .kx-ios :is(.card-header, #wo-stopwatch-bar, .timer-banner, .profile-inline) {
+      flex-wrap: wrap;
+    }
+    .kx-ios .card-header > div:first-child {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+    .kx-ios :is(.card-title, .card-sub, .stat-val, .btn, .input-label, .inline-advice) {
+      overflow-wrap: anywhere;
+    }
+    .kx-ios :is(.btn, .card-header .badge) {
+      max-width: 100%;
+      white-space: normal;
+    }
+    .kx-ios :is(.input-field, .select-field, .set-input) {
+      min-width: 0;
+      max-width: 100%;
+      min-height: 44px;
+      font-size: max(16px, 1rem);
+    }
+    .kx-ios :is(.btn, .check-btn, .phone-picker header button) {
+      min-height: 44px;
+    }
+    .kx-ios :is(.set-header-row, .set-row) {
+      grid-template-columns: 2rem repeat(3, minmax(0, 1fr)) 44px;
+    }
+    .kx-ios .check-btn { width: 44px; }
+    .kx-ios :is(.week-strip, .cal-grid) { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .kx-ios :is(.day-chip, .cal-cell) { min-width: 0; }
+    .kx-ios .modal-backdrop {
+      padding: max(12px, var(--kx-safe-top)) max(12px, var(--kx-safe-right))
+               max(12px, var(--kx-safe-bottom)) max(12px, var(--kx-safe-left));
+    }
+    .kx-ios .modal-sheet {
+      max-height: min(88dvh, calc(100dvh - max(12px, var(--kx-safe-top)) - max(12px, var(--kx-safe-bottom))));
+    }
+    .kx-ios :is(.card, .modal-sheet) :is(canvas, img, video) { max-width: 100%; }
+    @media (max-width: 440px) {
+      .kx-ios .grid-3 {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+      }
+      .kx-ios :is(#auth-screen .grid-2, .grid-3:has(> .input-group), .profile-form-grid) {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+      }
+      .kx-ios #auth-screen .grid-3 > .input-group:last-child,
+      .kx-ios .manual-picker-controls { grid-column: 1 / -1; }
+      .kx-ios .manual-picker-controls { grid-template-columns: minmax(0, 1fr); }
+    }
+    /* A short landscape viewport or focused set field needs room to scroll. */
+    @media (max-height: 500px) {
+      .kx-ios .wo-sticky-timers { position: static; }
+    }
+    .kx-ios #view-workout:has(.set-input:focus, .input-field:focus) .wo-sticky-timers { position: static; }
+  

@@ -1,0 +1,618 @@
+         #MODULE: UI_INTERACTION_GUARD
+         Menangani:
+         - Offset sticky timer & empty-state mode Manual di tab Latihan
+         - Penguncian scroll layar utama saat modal/dialog aktif (event-driven)
+         ========================================================================= -->
+        <script id="kinetix-ui-runtime-guard-js">
+      const UIInteractionGuard = (() => {
+        let touchStartY = 0;
+        let isOpeningWorkoutTab = false;
+
+        /** Menghitung tinggi header sticky agar #wo-sticky-timers menempel tanpa celah */
+        function syncStickyTimerOffset() {
+          const stickyEl = document.getElementById('wo-sticky-timers');
+@@kx android
+          if (!stickyEl) return;
+@@kx end
+@@kx ios
+          if (!stickyEl || stickyEl.parentElement?.id === 'md-timer-dock' || !stickyEl.getClientRects().length) return;
+@@kx end
+          const headerEl = document.querySelector('.app-header, .top-bar, header');
+          const headerStyle = headerEl ? getComputedStyle(headerEl) : null;
+          const isSticky = headerStyle && (headerStyle.position === 'sticky' || headerStyle.position === 'fixed');
+          const baseOffset = isSticky ? Math.max(0, Math.round(headerEl.getBoundingClientRect().height)) : 0;
+          const topGap = baseOffset > 0 ? `${baseOffset + 10}px` : 'calc(env(safe-area-inset-top, 0px) + 10px)';
+@@kx android
+          stickyEl.style.setProperty('top', topGap, 'important');
+@@kx end
+@@kx ios
+          let offset = topGap;
+          if (document.documentElement.dataset.themeChoice === 'kinetix-daylight') {
+            let scroller = stickyEl.parentElement;
+            while (scroller && !/auto|scroll/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
+            const top = scroller && scroller !== document.scrollingElement ? scroller.getBoundingClientRect().top : 0;
+            const headerBottom = document.querySelector('.topbar')?.getBoundingClientRect().bottom || 0;
+            offset = Math.max(0, headerBottom - top) + 8 + 'px';
+          }
+          stickyEl.style.setProperty('top', offset, 'important');
+@@kx end
+        }
+
+        /** Mengembalikan posisi scroll ke atas saat tab Latihan dibuka */
+        function resetWorkoutViewport() {
+          window.scrollTo(0, 0);
+          document.documentElement.scrollTop = 0;
+          document.body.scrollTop = 0;
+          const mainEl = document.getElementById('main-app');
+          if (mainEl) mainEl.scrollTop = 0;
+          const workoutView = document.getElementById('view-workout');
+          if (workoutView) workoutView.scrollTop = 0;
+          syncStickyTimerOffset();
+        }
+
+        /** Hanya memperbarui visibilitas kotak Manual vs Auto Rest Day (aman dipanggil saat render) */
+        function syncLockBoxesOnly() {
+          const lockCard = document.getElementById('wo-not-scheduled-lock');
+          if (!lockCard) return;
+          const isManual = Boolean(State?.schedule?.isManualMode);
+          const manualBox = document.getElementById('wo-manual-empty-box');
+          const autoBox = document.getElementById('wo-auto-rest-box');
+          if (manualBox) manualBox.classList.toggle('hidden', !isManual);
+          if (autoBox) autoBox.classList.toggle('hidden', isManual);
+          syncStickyTimerOffset();
+        }
+
+        /** Memuat log selesai atau sesi manual hari ini saat tab Latihan dibuka (dengan anti-loop guard) */
+        function syncWorkoutEntryOnTabOpen() {
+          if (isOpeningWorkoutTab) return;
+          isOpeningWorkoutTab = true;
+          try {
+            const isManual = Boolean(State?.schedule?.isManualMode);
+            const todayStr = typeof TimeEngine !== 'undefined' ? TimeEngine.getTodayStr() : '';
+            const todayCompleted = Boolean(todayStr && State?.schedule?.completedDates?.[todayStr]);
+
+            if (isManual && todayCompleted) {
+              const cur = WorkoutEngine.activeSession;
+              if (!cur || cur.dateStr !== todayStr || !cur.readOnly) {
+                WorkoutEngine.openCompletedHistory(todayStr);
+              }
+            } else if (isManual && typeof ManualScheduleController !== 'undefined') {
+              const todayManualEntry = ManualScheduleController.getEntry(todayStr);
+              if (todayManualEntry && !WorkoutEngine.activeSession) {
+                const bodyPart = todayManualEntry.pkgKey === 'leg' ? 'legs' : todayManualEntry.pkgKey;
+                WorkoutEngine.openCustomSplit(
+                  todayManualEntry.code,
+                  todayManualEntry.title,
+                  todayManualEntry.exerciseIds,
+                  todayStr,
+                  false,
+                  bodyPart
+                );
+                WorkoutEngine.render();
+              }
+            }
+            syncLockBoxesOnly();
+          } finally {
+            isOpeningWorkoutTab = false;
+          }
+        }
+
+        /** Mengembalikan elemen modal/dialog yang sedang aktif */
+        function getActiveModal() {
+@@kx android
+          return document.querySelector('.modal-backdrop.open, dialog[open], .phone-picker.open, .phone-picker');
+@@kx end
+@@kx ios
+          const nativeDialog = [...document.querySelectorAll('dialog[open]')].at(-1);
+          if (nativeDialog) return nativeDialog;
+          const managedDialog = typeof ModalInteraction !== 'undefined' ? ModalInteraction.top() : null;
+          if (managedDialog?.overlay?.classList.contains('open')) return managedDialog.overlay;
+          return [...document.querySelectorAll('.modal-backdrop.open, .phone-picker.open, .phone-picker')].at(-1) || null;
+@@kx end
+        }
+
+        /** Mengunci scroll layar belakang ketika modal/dialog terbuka */
+        function syncModalBackgroundLock() {
+          const isOpen = Boolean(getActiveModal());
+          document.documentElement.classList.toggle('kinetix-modal-open', isOpen);
+          document.body.classList.toggle('kinetix-modal-open', isOpen);
+        }
+
+        /** Mencegah scroll-chaining dari kontainer modal ke halaman utama */
+        function handleModalTouchMove(event) {
+          const activeModal = getActiveModal();
+          if (!activeModal) return;
+
+          let node = event.target;
+          let scrollableContainer = null;
+          while (node && node !== activeModal && node !== document.body) {
+            if (node.nodeType === 1) {
+              const style = window.getComputedStyle(node);
+              const isScrollableY = (style.overflowY === 'auto' || style.overflowY === 'scroll') &&
+                node.scrollHeight > node.clientHeight + 1;
+              if (isScrollableY) {
+                scrollableContainer = node;
+                break;
+              }
+            }
+            node = node.parentElement;
+          }
+
+          if (!scrollableContainer) {
+            if (event.cancelable) event.preventDefault();
+            return;
+          }
+
+          const currentY = event.touches?.length ? event.touches[0].clientY : touchStartY;
+          const deltaY = currentY - touchStartY;
+          const isAtTop = scrollableContainer.scrollTop <= 0 && deltaY > 0;
+          const isAtBottom = Math.ceil(scrollableContainer.scrollTop + scrollableContainer.clientHeight) >= scrollableContainer.scrollHeight && deltaY < 0;
+
+          if ((isAtTop || isAtBottom) && event.cancelable) {
+            event.preventDefault();
+          }
+        }
+
+        function init() {
+          const origSwitchTab = App.switchTab.bind(App);
+@@kx android
+          App.switchTab = function (tabName, options) {
+            const result = origSwitchTab(tabName, options);
+@@kx end
+@@kx ios
+          App.switchTab = function (tabName, ...args) {
+            origSwitchTab(tabName, ...args);
+@@kx end
+            if (tabName === 'workout') {
+@@kx android
+              if (!options?.showWorkoutHistory) syncWorkoutEntryOnTabOpen();
+@@kx end
+@@kx ios
+              syncWorkoutEntryOnTabOpen();
+@@kx end
+              resetWorkoutViewport();
+              requestAnimationFrame(resetWorkoutViewport);
+            }
+@@kx android
+            return result;
+@@kx end
+          };
+
+          if (typeof WorkoutEngine !== 'undefined' && typeof WorkoutEngine.render === 'function') {
+            const origRender = WorkoutEngine.render.bind(WorkoutEngine);
+            WorkoutEngine.render = function (...args) {
+              const result = origRender(...args);
+              syncLockBoxesOnly();
+              return result;
+            };
+          }
+
+          let modalLockScheduled = false;
+          const scheduleModalLock = () => {
+            if (modalLockScheduled) return;
+            modalLockScheduled = true;
+            requestAnimationFrame(() => {
+              modalLockScheduled = false;
+              syncModalBackgroundLock();
+            });
+          };
+@@kx android
+          const modalObserver = new MutationObserver(scheduleModalLock);
+@@kx end
+@@kx ios
+          const modalSelector = '.modal-backdrop, dialog, .phone-picker';
+          const containsModal = node => node.nodeType === 1 && (node.matches(modalSelector) || node.querySelector(modalSelector));
+          const modalObserver = new MutationObserver(records => {
+            if (records.some(record => record.type === 'attributes'
+              ? record.target.matches(modalSelector)
+              : [...record.addedNodes, ...record.removedNodes].some(containsModal))) scheduleModalLock();
+          });
+@@kx end
+          modalObserver.observe(document.body, {
+            subtree: true,
+            childList: true,
+            attributes: true,
+            attributeFilter: ['class', 'open']
+          });
+
+          document.addEventListener('touchstart', (e) => {
+            if (e.touches?.length === 1) touchStartY = e.touches[0].clientY;
+          }, { passive: true });
+          document.addEventListener('touchmove', handleModalTouchMove, { passive: false });
+          window.addEventListener('resize', syncStickyTimerOffset, { passive: true });
+
+          syncModalBackgroundLock();
+        }
+
+@@kx android
+        return { init, syncWorkoutLockState: syncLockBoxesOnly, resetWorkoutViewport };
+@@kx end
+@@kx ios
+        return { init, syncStickyTimerOffset, syncWorkoutLockState: syncLockBoxesOnly, resetWorkoutViewport };
+@@kx end
+      })();
+
+      UIInteractionGuard.init();
+@@kx android
+    
+@@kx end
+@@kx ios
+    </script>
+@@kx end
+
+@@kx android
+/* === HOME_UI_POLISH_RUNTIME_GUARD === */
+(function initHomeUiPolishGuard() {
+  function checkIsPro() {
+    try {
+      if (typeof ProEngine !== 'undefined' && ProEngine && typeof ProEngine.isPro === 'function') {
+        return Boolean(ProEngine.isPro());
+      }
+      if (typeof State !== 'undefined' && State) {
+        if (State.pro && typeof State.pro === 'object') {
+          return Boolean(State.pro.active || State.pro.isPro || State.pro.unlocked);
+        }
+        return Boolean(State.isPro || State.pro === true || State.tier === 'pro' || State.plan === 'pro');
+      }
+    } catch (_) {}
+    var badge = document.getElementById('tier-badge');
+    if (badge && /PRO/i.test(badge.textContent || '')) return true;
+    return false;
+@@kx end
+@@kx ios
+  <script>window.addEventListener('load', () => { if (location.search.includes('autotest=1') && window.KinetiXStressTest) setTimeout(() => KinetiXStressTest.runAll(), 800); });</script>
+
+  <script id="kinetix-modern-controller">
+const ModernDaylight=(()=>{
+ const by=id=>document.getElementById(id);
+ const en=()=>State.settings.lang==='en';
+ const tr=(id,eng)=>en()?eng:id;
+ const active=()=>State.settings.theme==='kinetix-daylight';
+ const set=(id,value)=>{const node=by(id);if(node&&node.textContent!==String(value))node.textContent=value;};
+ const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+  let originalAction,originalSchedule,originalCalendar,initialized=false;
+ const anchors=new Map();
+ function move(node,parent){if(!node||!parent)return;if(!anchors.has(node)){const marker=document.createComment('modern-original');node.before(marker);anchors.set(node,marker);}if(node.parentElement!==parent)parent.append(node);}
+ function restore(){for(const [node,marker] of anchors){if(node.previousSibling!==marker)marker.after(node);}by('md-calendar-details').hidden=true;by('md-calendar-toggle').setAttribute('aria-expanded','false');}
+ function profile(page){App.switchTab('profile');requestAnimationFrame(()=>ProfileNavEngine.open(page));}
+  function syncWorkoutDisclosures(enable){document.querySelectorAll('#exercise-list-container details.md-exercise-card').forEach(card=>{card.open=!enable||card.dataset.exerciseStatus==='current';});}
+ function plan(d){const key=dateKey(d),completed=State.schedule.completedDates?.[key];if(completed)return {title:completed.splitTitle||completed.splitCode,done:true,planned:true};if(State.schedule.isManualMode){const entry=ManualScheduleController.getEntry(key);return {title:entry?.title||tr('Pilih latihan','Choose training'),planned:!!entry};}const slot=[...State.schedule.activeDays].sort((a,b)=>a-b).indexOf(d.getDay());return slot<0?{title:tr('Hari istirahat','Rest day'),planned:false}:{...ScheduleEngine.getSplitPlanForSlot(slot),planned:true};}
+ function openDate(d){by('md-calendar-details').hidden=false;by('md-calendar-toggle').setAttribute('aria-expanded','true');ScheduleEngine.calYear=d.getFullYear();ScheduleEngine.calMonth=d.getMonth();ScheduleEngine.renderCalendar(true);const cell=by('calendar-grid').querySelector('[data-date="'+dateKey(d)+'"]');if(cell)cell.click();}
+ function toggleCalendar(){const panel=by('md-calendar-details');panel.hidden=!panel.hidden;by('md-calendar-toggle').setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)ScheduleEngine.renderCalendar(true);}
+ function refresh(){if(!initialized||!active())return;
+ document.querySelectorAll('[data-md-id]').forEach(n=>{const val=en()?n.dataset.mdEn:n.dataset.mdId;if(n.textContent!==val)n.textContent=val;});
+ const now=new Date(),locale=en()?'en-US':'id-ID',fmt=n=>Number(n||0).toLocaleString(locale,{maximumFractionDigits:1});
+ set('md-date',now.toLocaleDateString(locale,{weekday:'long',month:'long',day:'numeric'}).toUpperCase());set('md-month',now.toLocaleDateString(locale,{month:'long',year:'numeric'}));
+ const xp=Math.max(0,Number(State.gamification?.xp)||0),level=GamificationEngine.getLevel(xp),progress=xp%GamificationEngine.LEVEL_XP;set('md-level','Level '+level);set('md-rank',level>=10?'Elite':level>=5?'Grinder':level>=3?'Rising Athlete':'Rookie');set('md-xp',fmt(xp)+' XP');by('md-xp-fill').style.width=progress+'%';by('md-xp-fill').parentElement.setAttribute('aria-valuenow',String(progress));
+ const today=plan(now);set('md-plan',today.title||tr('Latihan hari ini','Today’s training'));set('md-plan-note',today.done?tr('Sesi selesai','Session completed'):State.schedule.isManualMode?tr('Jadwal manual','Manual schedule'):tr('Program latihan personal','Personal training program'));
+ const monday=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7));const week=by('md-week');const dates=Array.from({length:7},(_,i)=>new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+i));const signature=dates.map(d=>{const p=plan(d);return dateKey(d)+p.title+p.done+p.planned;}).join('|')+locale+dateKey(now);
+ if(week.dataset.signature!==signature){week.dataset.signature=signature;week.replaceChildren();for(const d of dates){const p=plan(d),btn=document.createElement('button');btn.type='button';btn.dataset.planned=String(!!p.planned);btn.dataset.done=String(!!p.done);btn.setAttribute('aria-label',d.toLocaleDateString(locale,{dateStyle:'full'})+' — '+p.title);if(dateKey(d)===dateKey(now))btn.setAttribute('aria-current','date');for(const [tag,value] of [['small',d.toLocaleDateString(locale,{weekday:'short'})],['b',d.getDate()]]){const n=document.createElement(tag);n.textContent=value;btn.append(n);}btn.onclick=()=>openDate(d);week.append(btn);}}
+ const totals=NutritionEngine.getTotals(),targets=BiometricEngine.getTargets();for(const [id,value,target,unit] of [['kcal',totals.kcal,targets.kcal,'kcal'],['protein',totals.protein,targets.protein,'g']]){set('md-'+id,fmt(value)+(id==='protein'?' g':''));set('md-'+id+'-target',targets.validProfile===false?'—':'/ '+fmt(target)+' '+unit);by('md-'+id+'-fill').style.width=Math.max(0,Math.min(100,target>0?value/target*100:0))+'%';}
+ const gap=Math.max(0,Math.ceil(targets.protein-totals.protein));set('md-insight',targets.validProfile===false?tr('Target tidak tersedia','Target unavailable'):gap>0?tr('Protein tersisa '+gap+' g untuk mencapai target.','You need '+gap+' g more protein to reach your target.'):tr('Target protein hari ini tercapai.','Today’s protein target is reached.'));
+ const records=Object.entries(State.schedule.completedDates||{}).filter(([key])=>key>=dateKey(monday)&&key<=dateKey(dates[6]));set('md-sessions',records.length);set('md-minutes',Math.round(records.reduce((sum,[,r])=>sum+(Number(r.durationSec)||0),0)/60));set('md-pr-count',PRCelebration.getEntries().length+' PR');
+ }
+ function savePersonalTarget(input) {
+   if (!input.reportValidity()) return;
+   if (input.value === '') delete State.user.personalTargetKg;
+   else State.user.personalTargetKg = Math.max(20, Math.min(500, Math.round(UnitHelper.toKg(input.valueAsNumber) * 10) / 10));
+   SyncEngine.markDirty();
+   App.renderAll();
+ }
+ function showBioForm(){const card=by('biometric-profile-card');if(card&&card.dataset.mdFormOpen!=='true')toggleBioForm();else if(card)card.scrollIntoView({block:'start'});}
+ function titleMetrics(){if(!active())return;const count=GamificationEngine.getEquippedAchievementTitles().length;set("md-title-count",count+"/3");const node=by("md-title-collection-button");if(node)node.setAttribute("aria-expanded",String(GamificationEngine.titlePickerOpen));}
+ function profileMetrics(){if(!active())return;const locale=en()?'en-US':'id-ID',fmt=v=>Math.max(0,Number(v)||0).toLocaleString(locale,{maximumFractionDigits:0});set('md-profile-tier',State.isPro?'Pro':'Free');set('md-profile-sessions',fmt(Object.keys(State.schedule?.completedDates||{}).length));set('md-profile-xp',fmt(State.gamification?.xp));document.querySelectorAll('#view-profile [data-md-id]').forEach(n=>{const val=en()?n.dataset.mdEn:n.dataset.mdId;if(n.textContent!==val)n.textContent=val;});}
+ function profileIcon(page){const paths={progress:'<path d="M8 3h8v7a4 4 0 0 1-8 0zM8 5H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 14v5m-5 2h10"/>',preferences:'<path d="M6 7v10m12-10v10M3 9v6m18-6v6M6 12h12"/>',vouchers:'<path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM15 8v2m0 4v2"/>',friends:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m2-15a3 3 0 0 1 0 6m1 3a5 5 0 0 1 3 5"/>',party:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/>',faq:'<path d="M12 6C9 3 5 3 3 4v16c3-1 6-1 9 1 3-2 6-2 9-1V4c-2-1-6-1-9 2v15"/>',data:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>',settings:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3m0-14-3 3m-8 8-3 3"/>'};return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[page]||'')+'</svg>';}
+ function biometricMetrics(){if(!active())return;const u=State.user||{},locale=en()?'en-US':'id-ID',valid=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))&&Number(v)>0,fmt=v=>Number(v).toLocaleString(locale,{maximumFractionDigits:1}),weight=v=>valid(v)?fmt(UnitHelper.toDisplay(Number(v)))+' '+State.settings.unit:'—';
+ const history=(u.progressHistory||[]).filter(x=>x&&valid(x.weightKg)&&/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')).slice().sort((a,b)=>a.date.localeCompare(b.date));const first=history[0],last=history[history.length-1];set('md-bio-weight',weight(u.weightKg));const delta=history.length>1?Number(last.weightKg)-Number(first.weightKg):null;const displayDelta=delta===null?null:Math.abs(Number(UnitHelper.toDisplay(Math.abs(delta))));set('md-bio-delta',delta===null?tr('Belum cukup riwayat','Not enough history'):(delta>0?'+':delta<0?'−':'')+fmt(displayDelta)+' '+State.settings.unit);set('md-bio-period',delta===null?'':first.date+' — '+last.date);set('md-bio-bmi',valid(u.weightKg)&&valid(u.heightCm)?fmt(BiometricEngine.getBmiAnalysis().bmi):'—');const reference=BiometricEngine.referenceTargetKg();set('md-bio-target',valid(u.personalTargetKg)?weight(u.personalTargetKg):reference?weight(reference):tr('Atur target','Set target'));set('md-bio-target-source',valid(u.personalTargetKg)?tr('Pilihan Anda','Your target'):reference?(u.dob?tr('Estimasi BMI','BMI estimate'):tr('Referensi BMI dewasa (20+)','Adult BMI reference (20+)')):(!valid(u.heightCm)?tr('Isi tinggi badan untuk estimasi','Enter height for an estimate'):tr('Gunakan target pribadi','Use a personal target')));set('md-bio-goal',State.isPro?'':tr('Analisis komposisi tubuh tersedia di Pro.','Body composition analysis is available in Pro.'));
+ document.querySelectorAll('#view-biometric [data-md-id]').forEach(n=>{const val=en()?n.dataset.mdEn:n.dataset.mdId;if(n.textContent!==val)n.textContent=val;});
+ }
+ function toggleBioForm(){const card=by('biometric-profile-card'),button=by('md-bio-edit');if(!card||!button)return;const open=card.dataset.mdFormOpen!=='true';card.dataset.mdFormOpen=String(open);button.setAttribute('aria-expanded',String(open));if(open)card.scrollIntoView({block:'start'});}
+ function bioJump(free,pro){const node=by(State.isPro?pro:free);if(node&&!node.classList.contains('hidden'))node.scrollIntoView({block:'start'});}
+ function mealIcon(key){const paths={breakfast:'<path d="M3 17h18M5 13h14M12 3v3M4 7l2 2m14-2-2 2M7 13a5 5 0 0 1 10 0"/>',lunch:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/>',snack:'<path d="M4 8h13v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM17 9h2a3 3 0 0 1 0 6h-2M8 2v3m5-3v3M2 22h18"/>',dinner:'<path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z"/>'};return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[key]||'')+'</svg>';}
+ function nutritionMetrics(totals,targets){if(!active()||!totals||!targets)return;const locale=en()?'en-US':'id-ID',num=v=>Math.max(0,Number(v)||0),fmt=v=>num(v).toLocaleString(locale,{maximumFractionDigits:1}),pct=(a,b)=>b>0?Math.round(a/b*100):0,cap=v=>Math.max(0,Math.min(100,v));const kcal=num(totals.kcal),target=num(targets.kcal),percent=pct(kcal,target),remaining=target-kcal;
+ set('md-nut-kcal',fmt(kcal)+' kcal');set('md-nut-kcal-target',targets.validProfile===false?'—':'/ '+fmt(target)+' kcal');set('md-nut-remaining',target===0?tr('Target belum tersedia','Target unavailable'):remaining>=0?tr(fmt(remaining)+' kcal tersisa',fmt(remaining)+' kcal remaining'):tr(fmt(-remaining)+' kcal di atas target',fmt(-remaining)+' kcal above target'));set('md-nut-percent',targets.validProfile===false?'—':percent+'%');const ring=by('md-nut-ring-fill');if(ring)ring.setAttribute('stroke-dashoffset',String(257.61*(1-cap(percent)/100)));by('md-nut-ring')?.setAttribute('aria-valuenow',String(cap(percent)));
+ for(const k of ['protein','carbs','fat']){const v=num(totals[k]),t=num(targets[k]),p=cap(pct(v,t));set('md-nut-'+k,fmt(v)+(targets.validProfile===false?'':' / '+fmt(t))+' g');const fill=by('md-nut-'+k+'-fill');if(fill){fill.style.width=p+'%';fill.parentElement.setAttribute('aria-valuenow',String(p));}}
+ document.querySelectorAll('#view-nutrition [data-md-id]').forEach(n=>{const val=en()?n.dataset.mdEn:n.dataset.mdId;if(n.textContent!==val)n.textContent=val;});
+ }
+ function syncTimerDock(session) {
+   if (!initialized) return;
+   const dock = by('md-timer-dock'), timer = by('wo-sticky-timers');
+   if (!dock || !timer) return;
+   const pin = active() && State.activeTab === 'workout' && session && !session.manualSession && !session.readOnly &&
+     (session.started || WorkoutEngine.stopwatchRunning || session.durationSec > 0);
+   if (pin) {
+    if (timer.parentElement !== dock) dock.append(timer);
+    if (timer.classList.contains('hidden')) timer.classList.remove('hidden');
+@@kx end
+  }
+@@kx android
+
+  function applyUiGuard() {
+    var isPro = checkIsPro();
+    if (document.body) {
+      document.body.classList.toggle('kx-free-tier', !isPro);
+    }
+    var aiFab = document.getElementById('ai-fab-btn');
+    if (aiFab) {
+      aiFab.style.setProperty('display', isPro ? '' : 'none', 'important');
+    }
+
+    // Sembunyikan kotak PR jika hanya berisi placeholder kosong
+    var prBox = document.getElementById('pr-achievements-box');
+    if (prBox) {
+      var prTxt = (prBox.textContent || '').trim();
+      var isEmptyPr = !prTxt || /Belum ada PR|No PRs yet/i.test(prTxt);
+      prBox.style.display = isEmptyPr ? 'none' : '';
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyUiGuard);
+  } else {
+    applyUiGuard();
+  }
+
+  // Hook ke App.renderAll dan App.togglePro agar langsung update tanpa delay
+  window.addEventListener('load', function () {
+    applyUiGuard();
+    if (typeof App !== 'undefined' && App) {
+      if (typeof App.renderAll === 'function' && !App.renderAll.__kxUiPolished) {
+        var origRender = App.renderAll.bind(App);
+        App.renderAll = function () {
+          var res = origRender.apply(this, arguments);
+          applyUiGuard();
+          return res;
+        };
+        App.renderAll.__kxUiPolished = true;
+      }
+      if (typeof App.togglePro === 'function' && !App.togglePro.__kxUiPolished) {
+        var origToggle = App.togglePro.bind(App);
+        App.togglePro = function () {
+          var res = origToggle.apply(this, arguments);
+          applyUiGuard();
+          return res;
+        };
+        App.togglePro.__kxUiPolished = true;
+      }
+    }
+  });
+@@kx end
+@@kx ios
+   if (!pin && timer.parentElement === dock) by('md-workout-metrics').after(timer);
+ }
+ function workoutClock(session,sec){syncTimerDock(session);if(!active())return;const n=Math.max(0,Math.floor(Number(sec)||0));set("md-wo-duration",session?.manualSession&&!n?"—":WorkoutEngine.formatDuration(n));}
+ function workoutMetrics(session,summary){if(!active()||!session||!summary)return;const planned=(session.exercises||[]).reduce((n,e)=>n+(e.sets||[]).length,0),done=summary.totalSetsDone||0;set("md-wo-volume",Number(UnitHelper.toDisplay(summary.totalVolumeKg||0)).toLocaleString(en()?"en-US":"id-ID",{maximumFractionDigits:1}));set("md-wo-unit",State.settings.unit);set("md-wo-sets",done+"/"+planned);const fill=by("md-wo-progress"),percent=planned?Math.min(100,Math.round(done/planned*100)):0;if(fill){fill.style.width=percent+"%";fill.parentElement.setAttribute("aria-valuenow",String(percent));}workoutClock(session,summary.durationSec);}
+ function sync(){if(!initialized)return;syncTimerDock(WorkoutEngine.displayedSession);const modern=active();syncWorkoutDisclosures(modern);if(!modern){restore();return;}move(originalAction,by('md-training-action'));move(originalSchedule,by('md-calendar-details'));move(originalCalendar,by('md-calendar-details'));refresh();const session=WorkoutEngine.displayedSession;if(session)workoutMetrics(session,WorkoutEngine.calculateSessionSummary(session));nutritionMetrics(NutritionEngine.getTotals(),BiometricEngine.getTargets());biometricMetrics();profileMetrics();titleMetrics();}
+ function init(){if(initialized)return;originalAction=by('btn-start-today').parentElement;originalSchedule=by('freq-select').closest('.card');originalCalendar=by('calendar-grid').closest('.card');initialized=true;for(const btn of document.querySelectorAll('.nav-btn')){const icon=btn.querySelector('.nav-icon');const ns='http://www.w3.org/2000/svg';const wrap=document.createElement('span');wrap.className='modern-nav-svg';wrap.innerHTML=ICONS[btn.dataset.tab]||'';icon.append(wrap);}for(const btn of document.querySelectorAll('.profile-menu-row')){const icon=btn.querySelector('.profile-menu-icon');const page=btn.getAttribute('onclick')?.match(/open\('(\w+)'\)/)?.[1];if(!icon||!page)continue;const wrap=document.createElement('span');wrap.className='modern-nav-svg';wrap.innerHTML=profileIcon(page);icon.append(wrap);}document.addEventListener('kinetix-theme-change',sync);sync();}
+ const ICONS={"home":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m3 10 9-7 9 7v10h-6v-6H9v6H3z\"/></svg>","workout":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 7v10m12-10v10M3 9v6m18-6v6M6 12h12\"/></svg>","nutrition":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 3v7a3 3 0 0 0 6 0V3M7 3v18M18 3c-3 3-4 6-4 10h4m0-10v18\"/></svg>","biometric":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 3v18h18M6 15l5-5 4 3 6-7\"/></svg>","profile":"<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21v-2a8 8 0 0 1 16 0v2\"/></svg>"};
+ return {init,refresh,sync,syncTimerDock,toggleCalendar,profile,workoutClock,workoutMetrics,nutritionMetrics,mealIcon,biometricMetrics,toggleBioForm,bioJump,profileMetrics,profileIcon,showBioForm,savePersonalTarget,titleMetrics};
+@@kx end
+})();
+@@kx android
+
+
+
+/* === UNIFIED_BOTTOM_GAP_MEASURER === */
+(function initBottomGapMeasurer() {
+  function syncBottomOffsets() {
+    var rootStyle = document.documentElement.style;
+    var nav = document.querySelector('.bottom-nav');
+    var mainEl = document.querySelector('.main-content');
+    if (!nav || !mainEl) return;
+
+    var navRect = nav.getBoundingClientRect();
+    var navH = Math.ceil(navRect.height);
+    if (navH > 0) {
+      rootStyle.setProperty('--kx-bottom-nav-h', navH + 'px');
+    }
+
+    // Hitung selisih posisi bawah .main-content terhadap tepi atas .bottom-nav saat di posisi scroll saat ini,
+    // lalu kompensasikan scroll sisa ke bawah agar jarak kartu terakhir ke .bottom-nav tepat 10px
+    var maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    var remainingScroll = Math.max(0, maxScroll - window.scrollY);
+    var mainBottomAtMaxScroll = mainEl.getBoundingClientRect().bottom - remainingScroll;
+    var overlapWithNav = Math.round(mainBottomAtMaxScroll - navRect.top);
+    var exactPad = Math.max(10, overlapWithNav + 10);
+    rootStyle.setProperty('--kx-exact-bottom-pad', exactPad + 'px');
+  }
+
+  function bindObservers() {
+    syncBottomOffsets();
+    if (typeof ResizeObserver !== 'undefined') {
+      var ro = new ResizeObserver(syncBottomOffsets);
+      var nav = document.querySelector('.bottom-nav');
+      var mainEl = document.querySelector('.main-content');
+      if (nav) ro.observe(nav);
+      if (mainEl) ro.observe(mainEl);
+    }
+    if (typeof MutationObserver !== 'undefined' && document.body) {
+      var mo = new MutationObserver(syncBottomOffsets);
+      mo.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class', 'style'] });
+    }
+  }
+
+  window.addEventListener('resize', syncBottomOffsets);
+  window.addEventListener('load', syncBottomOffsets);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bindObservers);
+  } else {
+    bindObservers();
+  }
+  requestAnimationFrame(syncBottomOffsets);
+  setTimeout(syncBottomOffsets, 120);
+  setTimeout(syncBottomOffsets, 400);
+})();
+
+
+    /* === PRIVACY_POLICY_MODAL_V1 === */
+    const PrivacyPolicyModal = {
+      open() {
+        const isEn = State?.settings?.lang === 'en';
+        const title = isEn ? '🛡️ Privacy Policy & Medical Disclaimer' : '🛡️ Kebijakan Privasi & Penafian Medis';
+        const body = isEn
+          ? `<div style="display:flex; flex-direction:column; gap:10px; max-height:60vh; overflow-y:auto; font-size:12.5px; line-height:1.55; padding-right:4px;">
+              <div style="padding:10px 12px; border-radius:10px; background:var(--warning-soft); border:1px solid var(--warning);">
+                <strong>Medical Disclaimer:</strong> KinetiX is a fitness, nutrition, and body-composition tracking app. It is <strong>not a medical device</strong> and does not diagnose, treat, cure, or prevent any medical condition. Consult a qualified healthcare professional before starting any new workout or nutrition plan.
+              </div>
+              <div><strong>1. Local-First Storage:</strong> All profile metrics, workout logs, nutrition records, and settings are stored locally on your device. KinetiX does not require an account and never uploads your personal health records to external servers.</div>
+              <div><strong>2. Camera &amp; File Access (Optional):</strong> Used strictly when you scan or import smart-scale reports (photos or PDFs) via on-device OCR. All processing runs locally on your phone.</div>
+              <div><strong>3. Notifications &amp; Rest Timer:</strong> Used to keep your active rest timer and workout reminders running reliably during training sessions.</div>
+              <div><strong>4. Full Data Control:</strong> We never sell or share your data. You can export a JSON backup or erase all local records anytime from <em>Profile &rarr; Export &amp; Reports</em>.</div>
+            </div>`
+          : `<div style="display:flex; flex-direction:column; gap:10px; max-height:60vh; overflow-y:auto; font-size:12.5px; line-height:1.55; padding-right:4px;">
+              <div style="padding:10px 12px; border-radius:10px; background:var(--warning-soft); border:1px solid var(--warning);">
+                <strong>Penafian Medis:</strong> KinetiX adalah aplikasi pencatat latihan kebugaran, nutrisi, dan komposisi tubuh. Aplikasi ini <strong>bukan perangkat medis</strong> dan tidak mendiagnosis, merawat, menyembuhkan, atau mencegah kondisi medis apa pun. Konsultasikan target latihan dan nutrisi dengan tenaga kesehatan bila diperlukan.
+              </div>
+              <div><strong>1. Penyimpanan Lokal (Local-First):</strong> Seluruh data profil, riwayat latihan, catatan nutrisi, dan pengaturan disimpan secara lokal di perangkat Anda. KinetiX tidak mewajibkan akun dan tidak mengunggah data pribadi ke server luar.</div>
+              <div><strong>2. Izin Kamera &amp; Berkas (Opsional):</strong> Hanya digunakan saat Anda memindai atau mengimpor hasil timbangan pintar (foto atau PDF) menggunakan OCR langsung di perangkat.</div>
+              <div><strong>3. Notifikasi &amp; Timer Istirahat:</strong> Digunakan untuk menjaga timer istirahat aktif dan pengingat latihan berjalan akurat selama sesi latihan.</div>
+              <div><strong>4. Kendali Penuh atas Data:</strong> Kami tidak pernah menjual atau membagikan data Anda. Anda dapat mengekspor cadangan JSON atau menghapus seluruh data lokal kapan saja melalui menu <em>Profile &rarr; Laporan Evaluasi &amp; Ekspor Data</em>.</div>
+            </div>`;
+        DecisionModal.open(title, body, [
+          { label: isEn ? 'Close' : 'Tutup', cls: 'btn-primary', onClick: () => {} }
+        ]);
+      }
+    };
+
+  
+    /* === FASE2_HOOKS_V1 === */
+    window.addEventListener('load', function () {
+      if (typeof DataPortability !== 'undefined' && typeof DataPortability.updateBackupStatusNote === 'function') {
+        DataPortability.updateBackupStatusNote();
+      }
+      if (typeof App !== 'undefined' && typeof App.renderAll === 'function' && !App.renderAll.__kxFase2Hooked) {
+        const origRender = App.renderAll.bind(App);
+        App.renderAll = function () {
+          const r = origRender.apply(this, arguments);
+          if (typeof DataPortability !== 'undefined' && typeof DataPortability.updateBackupStatusNote === 'function') {
+            DataPortability.updateBackupStatusNote();
+          }
+          return r;
+        };
+        App.renderAll.__kxFase2Hooked = true;
+      }
+      if (typeof TutorialVideoEngine !== 'undefined' && typeof TutorialVideoEngine.open === 'function' && !TutorialVideoEngine.open.__kxOfflineHooked) {
+        const origOpenGuide = TutorialVideoEngine.open.bind(TutorialVideoEngine);
+        TutorialVideoEngine.open = function (exMeta) {
+          const res = origOpenGuide.apply(this, arguments);
+          if (typeof navigator !== 'undefined' && navigator.onLine === false && typeof this.renderOfflineGuide === 'function') {
+            const fb = document.getElementById('guide-youtube-fallback');
+            if (fb) fb.classList.add('hidden');
+            this.renderOfflineGuide(exMeta);
+          }
+          return res;
+        };
+        TutorialVideoEngine.open.__kxOfflineHooked = true;
+      }
+    });
+
+  
+    /* === ERROR_TELEMETRY_ENGINE_V1 === */
+    const ErrorTelemetryEngine = (() => {
+      const KEY = 'kinetix_error_telemetry_v1';
+      const MAX_ITEMS = 30;
+
+      function readLogs() {
+        try {
+          const raw = localStorage.getItem(KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) { return []; }
+      }
+
+      function writeLogs(items) {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(items.slice(-MAX_ITEMS)));
+        } catch (_) {}
+      }
+
+      function record(type, message, detail) {
+        const items = readLogs();
+        items.push({
+          ts: new Date().toISOString(),
+          type: String(type || 'error'),
+          msg: String(message || 'Unknown error').slice(0, 300),
+          detail: String(detail || '').slice(0, 400)
+        });
+        writeLogs(items);
+      }
+
+      window.addEventListener('error', (ev) => {
+        const loc = ev?.filename ? `${ev.filename.split('/').pop()}:${ev.lineno || 0}:${ev.colno || 0}` : '';
+        record('runtime', ev?.message || 'Script error', loc);
+      });
+
+      window.addEventListener('unhandledrejection', (ev) => {
+        const reason = ev?.reason;
+        const msg = reason?.message || String(reason || 'Unhandled promise rejection');
+        record('promise', msg, reason?.stack ? String(reason.stack).split('\n')[0] : '');
+      });
+
+      function buildSummaryText() {
+        const items = readLogs();
+        const ua = typeof navigator !== 'undefined' ? navigator.userAgent : 'unknown';
+        const header = [
+          'KinetiX v1.0.0 Diagnostics',
+          'Time: ' + new Date().toISOString(),
+          'Platform: ' + (window.Capacitor?.getPlatform?.() || 'web'),
+          'Online: ' + (typeof navigator !== 'undefined' ? String(navigator.onLine) : 'unknown'),
+          'UA: ' + ua,
+          'Recorded Errors: ' + items.length,
+          '---'
+        ];
+        if (!items.length) {
+          header.push('No runtime errors recorded.');
+        } else {
+          items.slice().reverse().forEach((it, i) => {
+            header.push(`[${i + 1}] ${it.ts} [${it.type}] ${it.msg}${it.detail ? ' (' + it.detail + ')' : ''}`);
+          });
+        }
+        return header.join('\n');
+      }
+
+      function openDiagnosticsModal() {
+        const isEn = State?.settings?.lang === 'en';
+        const items = readLogs();
+        const text = buildSummaryText();
+        const title = isEn ? '🩺 App Diagnostics & Error Log' : '🩺 Diagnostik & Log Error Aplikasi';
+        const body = `<div style="display:flex; flex-direction:column; gap:8px; font-size:12px;">
+          <div class="card-sub">${isEn
+            ? `Status: <strong>${items.length === 0 ? 'Healthy (0 errors)' : items.length + ' error(s) logged'}</strong>. Copy this report if you encounter an issue during testing.`
+            : `Status: <strong>${items.length === 0 ? 'Normal (0 error)' : items.length + ' error tercatat'}</strong>. Salin laporan ini bila menemukan kendala saat pengujian.`}</div>
+          <pre id="kx-diag-pre" style="max-height:200px; overflow:auto; padding:10px; border-radius:10px; background:var(--bg-surface-2); border:1px solid var(--border-subtle); font-size:11px; white-space:pre-wrap; word-break:break-word; margin:0;">${escapeHTMLText(text)}</pre>
+        </div>`;
+        DecisionModal.open(title, body, [
+          {
+            label: isEn ? 'Copy Report' : 'Salin Laporan',
+            cls: 'btn-primary',
+            onClick: () => {
+              if (navigator.clipboard?.writeText) {
+                navigator.clipboard.writeText(text).catch(() => {});
+              }
+            }
+          },
+          {
+            label: isEn ? 'Clear Log' : 'Bersihkan Log',
+            cls: 'btn-secondary',
+            onClick: () => { writeLogs([]); }
+          },
+          { label: isEn ? 'Close' : 'Tutup', cls: 'btn-secondary', onClick: () => {} }
+        ]);
+      }
+
+      return { record, openDiagnosticsModal };
+    })();
+
+  </script>
+
+  </body>
+@@kx end
+@@kx ios
+window.addEventListener('load',()=>ModernDaylight.init());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)ModernDaylight.refresh();});
+window.addEventListener('pageshow',()=>ModernDaylight.syncTimerDock(WorkoutEngine.displayedSession));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)ModernDaylight.syncTimerDock(WorkoutEngine.displayedSession);});
+</script>
+</body>
+@@kx end
+</html>

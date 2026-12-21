@@ -1,0 +1,249 @@
+    const SocialEngine = {
+@@kx android
+      demoFriends() { return State.social.friends.filter(friend => friend.status === 'friend'); },
+      setPrivacy(key, enabled) {
+        if (!['nearbyEnabled', 'workoutStatusVisible'].includes(key)) return false;
+        State.social[key] = Boolean(enabled);
+        SyncEngine.markDirty();
+        this.render();
+        return true;
+      },
+@@kx end
+@@kx ios
+      localFriends() { return State.social.friends.filter(friend => friend.status === 'friend'); },
+@@kx end
+      addFriend(value) {
+        const input = document.getElementById('social-add-name');
+        const name = String(value || (input && input.value) || '').trim().replace(/\s+/g, ' ').slice(0, 30);
+        if (!name) return false;
+        if (State.social.friends.some(friend => friend.name.toLocaleLowerCase() === name.toLocaleLowerCase())) return false;
+        State.social.friends.push({ id: `friend-local-${Date.now()}-${State.social.friends.length}`, name, status: 'friend' });
+        if (input) input.value = '';
+        SyncEngine.markDirty();
+        this.render();
+        return true;
+      },
+      removeFriend(friendId) {
+        State.social.friends = State.social.friends.filter(friend => friend.id !== friendId);
+        State.social.chats = State.social.chats.filter(message => message.friendId !== friendId);
+        SyncEngine.markDirty();
+        this.render();
+      },
+      chatFriendId: '', profileFriendId: '',
+      friendById(id) { return State.social.friends.find(f => f.id === id); },
+      avatar(name, cls = '') {
+        let h = 0; for (const c of String(name)) h = (h * 31 + c.charCodeAt(0)) % 360;
+        return `<span class="friend-avatar ${cls}" style="--h:${h}" aria-hidden="true">${escapeHTMLText((String(name).trim()[0] || '?').toUpperCase())}</span>`;
+      },
+      shortTime(t) { return String(t || '').split('·').pop().trim(); },
+      lastMessage(id) { return State.social.chats.filter(m => m.friendId === id).slice(-1)[0] || null; },
+      friendRow(friend) {
+        const id = escapeHTMLText(friend.id), name = escapeHTMLText(friend.name), last = this.lastMessage(friend.id);
+        const sub = last ? escapeHTMLText(last.text) : 'Ketuk untuk melihat profil';
+@@kx android
+        return `<div class="friend-row"><button type="button" class="friend-main" onclick="SocialEngine.openFriend('${id}')">${this.avatar(friend.name)}<span class="friend-text"><strong>${name}</strong><small>${sub}</small></span></button><button type="button" class="friend-chat" aria-label="Chat dengan ${name}" onclick="SocialEngine.openChat('${id}','friends')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.6-.8L3 21l1.9-5.1A8.4 8.4 0 1 1 21 11.5z"/></svg></button></div>`;
+@@kx end
+@@kx ios
+        return `<div class="friend-row"><button type="button" class="friend-main" onclick="SocialEngine.openFriend('${id}')">${this.avatar(friend.name)}<span class="friend-text"><strong>${name}</strong><small>${sub}</small></span></button><button type="button" class="friend-chat" aria-label="Catatan untuk ${name}" onclick="SocialEngine.openChat('${id}','friends')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.6-.8L3 21l1.9-5.1A8.4 8.4 0 1 1 21 11.5z"/></svg></button></div>`;
+@@kx end
+      },
+      openFriend(id) { if (!this.friendById(id)) return; this.profileFriendId = id; ProfileNavEngine.open('friend'); },
+      openChat(id, from) { if (!this.friendById(id)) return; this.chatFriendId = id; ProfileNavEngine.chatFrom = from || 'friends'; ProfileNavEngine.open('chat'); },
+      confirmRemove(id) {
+        const friend = this.friendById(id); if (!friend) return;
+@@kx android
+        DecisionModal.open('Hapus ' + friend.name + '?', '<p>Pesan dengan teman ini ikut terhapus.</p>', [
+@@kx end
+@@kx ios
+        DecisionModal.open('Hapus ' + friend.name + '?', '<p>Catatan untuk teman ini ikut terhapus.</p>', [
+@@kx end
+          { label: 'Hapus', cls: 'btn-danger', onClick: () => { this.removeFriend(id); ProfileNavEngine.open('friends'); } },
+          { label: 'Batal', cls: 'btn-secondary' }]);
+      },
+      renderFriendProfile() {
+        const box = document.getElementById('friend-profile-body'), f = this.friendById(this.profileFriendId);
+        if (!box) return;
+        if (!f) { box.innerHTML = '<div class="profile-empty">Teman tidak ditemukan.</div>'; return; }
+        const id = escapeHTMLText(f.id), msgs = State.social.chats.filter(m => m.friendId === f.id).length;
+        const quests = State.social.partyQuests.filter(q => q.members.some(m => m.id === f.id)).slice(-5).reverse();
+        const events = State.social.calendarEvents.filter(e => e.friendId === f.id && e.date >= TimeEngine.getTodayStr()).slice(0, 5);
+@@kx android
+        box.innerHTML = `<div class="fp-head">${this.avatar(f.name, 'fp-avatar')}<div class="fp-name"><strong>${escapeHTMLText(f.name)}</strong><span class="badge badge-info">Partner latihan</span></div></div>
+          <div class="fp-actions"><button type="button" class="btn btn-primary" onclick="SocialEngine.openChat('${id}','friend')">Kirim pesan</button><button type="button" class="btn btn-danger" onclick="SocialEngine.confirmRemove('${id}')">Hapus teman</button></div>
+          <div class="fp-stats"><div class="stat-box"><div class="stat-label">Pesan</div><div class="stat-val">${msgs}</div></div><div class="stat-box"><div class="stat-label">Quest bersama</div><div class="stat-val">${quests.length}</div></div></div>
+@@kx end
+@@kx ios
+        box.innerHTML = `<div class="fp-head">${this.avatar(f.name, 'fp-avatar')}<div class="fp-name"><strong>${escapeHTMLText(f.name)}</strong><span class="badge badge-info">Teman lokal</span></div></div>
+          <div class="fp-actions"><button type="button" class="btn btn-primary" onclick="SocialEngine.openChat('${id}','friend')">Simpan catatan</button><button type="button" class="btn btn-danger" onclick="SocialEngine.confirmRemove('${id}')">Hapus teman</button></div>
+          <div class="fp-stats"><div class="stat-box"><div class="stat-label">Catatan</div><div class="stat-val">${msgs}</div></div><div class="stat-box"><div class="stat-label">Quest bersama</div><div class="stat-val">${quests.length}</div></div></div>
+@@kx end
+          <div class="friend-section-title"><span>Quest bersama</span></div>
+          ${quests.length ? quests.map(q => `<div class="profile-event-row"><span><strong>${escapeHTMLText(q.title)}</strong><br><small class="profile-note">${escapeHTMLText(q.startDate)} – ${escapeHTMLText(q.endDate)}</small></span><span>${q.completed ? '✅' : '⏳'}</span></div>`).join('') : '<div class="profile-empty">Belum ada quest bersama.</div>'}
+          <div class="friend-section-title"><span>Agenda bersama</span></div>
+          ${events.length ? events.map(e => `<div class="profile-event-row"><span><strong>${escapeHTMLText(e.title)}</strong><br><small class="profile-note">${escapeHTMLText(e.date)} • ${escapeHTMLText(e.time)}</small></span></div>`).join('') : '<div class="profile-empty">Belum ada agenda bersama.</div>'}`;
+      },
+      selectedChatFriend() { return this.chatFriendId || ''; },
+      renderChat(scroll) {
+        const box = document.getElementById('profile-chat-log'); if (!box) return;
+        const friend = this.friendById(this.selectedChatFriend());
+        const head = document.getElementById('chat-head');
+@@kx android
+        if (head) head.innerHTML = friend ? `${this.avatar(friend.name)}<span class="friend-text"><strong>${escapeHTMLText(friend.name)}</strong><small>Partner latihan</small></span>` : '';
+@@kx end
+@@kx ios
+        if (head) head.innerHTML = friend ? `${this.avatar(friend.name)}<span class="friend-text"><strong>${escapeHTMLText(friend.name)}</strong><small>Teman lokal</small></span>` : '';
+@@kx end
+        const messages = friend ? State.social.chats.filter(item => item.friendId === friend.id).slice(-60) : [];
+@@kx android
+        box.innerHTML = messages.length ? messages.map(item => `<div class="chat-row me"><div class="chat-bubble">${escapeHTMLText(item.text)}</div><small>${escapeHTMLText(this.shortTime(item.time))}</small></div>`).join('') : '<div class="chat-empty">Belum ada pesan. Mulai percakapan.</div>';
+@@kx end
+@@kx ios
+        box.innerHTML = messages.length ? messages.map(item => `<div class="chat-row me"><div class="chat-bubble">${escapeHTMLText(item.text)}</div><small>${escapeHTMLText(this.shortTime(item.time))}</small></div>`).join('') : '<div class="chat-empty">Belum ada catatan.</div>';
+@@kx end
+        if (scroll !== false) box.scrollTop = box.scrollHeight;
+      },
+      sendMessage() {
+        const friendId = this.selectedChatFriend();
+        const input = document.getElementById('social-chat-input');
+        const text = String(input && input.value || '').trim().slice(0, 240);
+        if (!friendId || !text) return false;
+        State.social.chats.push({ friendId, text, sender: State.settings.lang === 'en' ? 'You' : 'Kamu', time: new Date().toLocaleTimeString(State.settings.lang === 'en' ? 'en-US' : 'id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':') });
+        State.social.chats = State.social.chats.slice(-500);
+        if (input) { input.value = ''; input.focus({ preventScroll: true }); }
+        SyncEngine.markDirty();
+        this.renderChat(true);
+        return true;
+      },
+      createPartyQuest() {
+        const memberIds = Array.from(document.querySelectorAll('[data-party-member]:checked')).map(input => input.value).filter(Boolean);
+        if (!memberIds.length) return false;
+        const today = TimeEngine.getTodayStr();
+        const openQuest = State.social.partyQuests.find(quest => !quest.completed && quest.endDate >= today);
+        if (openQuest) return false;
+        const end = new Date(`${today}T00:00:00Z`); end.setUTCDate(end.getUTCDate() + 6);
+@@kx android
+        const selected = this.demoFriends().filter(friend => memberIds.includes(friend.id));
+@@kx end
+@@kx ios
+        const selected = this.localFriends().filter(friend => memberIds.includes(friend.id));
+@@kx end
+        if (!selected.length) return false;
+        State.social.partyQuests.push({
+          id: `party-${Date.now()}`, title: 'Quest: Satu sesi minggu ini', startDate: today, endDate: end.toISOString().slice(0, 10), completed: false,
+          members: [{ id: 'self', name: String(State.user.name || 'Kamu'), done: false }, ...selected.map(friend => ({ id: friend.id, name: friend.name, done: false }))]
+        });
+        State.social.partyQuests = State.social.partyQuests.slice(-100);
+        SyncEngine.markDirty();
+        this.render();
+        return true;
+      },
+      recordPartnerSession(questId, friendId) {
+        const quest = State.social.partyQuests.find(item => item.id === questId);
+        const member = quest && quest.members.find(item => item.id === friendId && item.id !== 'self');
+        if (!quest || !member || quest.completed || TimeEngine.getTodayStr() > quest.endDate) return false;
+        member.done = true;
+        quest.completed = quest.members.every(item => item.done);
+        SyncEngine.markDirty();
+        this.render();
+        return true;
+      },
+      recordWorkout(dateStr) {
+        State.social.partyQuests.forEach(quest => {
+          if (dateStr < quest.startDate || dateStr > quest.endDate) return;
+          const member = quest.members.find(item => item.id === 'self');
+          if (member) member.done = true;
+          quest.completed = quest.members.every(item => item.done);
+        });
+        this.render();
+      },
+      createCalendarEvent() {
+        const title = String(document.getElementById('group-event-title')?.value || '').trim().slice(0, 60) || 'Latihan bareng';
+        const date = String(document.getElementById('group-event-date')?.value || '');
+        const time = String(document.getElementById('group-event-time')?.value || '');
+        const friendId = String(document.getElementById('group-event-friend')?.value || '');
+@@kx android
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < TimeEngine.getTodayStr() || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time) || !this.demoFriends().some(friend => friend.id === friendId)) return false;
+@@kx end
+@@kx ios
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < TimeEngine.getTodayStr() || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time) || !this.localFriends().some(friend => friend.id === friendId)) return false;
+@@kx end
+        const reminderInput = document.getElementById('group-event-reminder');
+@@kx android
+        const friend = this.demoFriends().find(item => item.id === friendId);
+@@kx end
+@@kx ios
+        const friend = this.localFriends().find(item => item.id === friendId);
+@@kx end
+        State.social.calendarEvents.push({ id: `event-${Date.now()}`, title, date, time, friendId, friendName: friend.name, reminder: Boolean(reminderInput && reminderInput.checked) });
+        State.social.calendarEvents.sort((a, b) => `${a.date}T${a.time}`.localeCompare(`${b.date}T${b.time}`));
+        State.social.calendarEvents = State.social.calendarEvents.slice(-200);
+        SyncEngine.markDirty();
+        this.render();
+        return true;
+      },
+      removeCalendarEvent(eventId) {
+        State.social.calendarEvents = State.social.calendarEvents.filter(item => item.id !== eventId);
+        SyncEngine.markDirty();
+        this.render();
+      },
+      render() {
+@@kx android
+        const nearby = document.getElementById('profile-nearby-toggle'); if (nearby) nearby.checked = Boolean(State.social.nearbyEnabled);
+        const status = document.getElementById('profile-workout-status-toggle'); if (status) status.checked = Boolean(State.social.workoutStatusVisible);
+        const nearbyNote = document.getElementById('profile-nearby-note');
+        if (nearbyNote) {
+          if (State.social.nearbyEnabled) nearbyNote.innerHTML = 'Nearby lokal aktif. Tidak memakai GPS atau pencarian akun.';
+          else nearbyNote.textContent = 'Nearby mati. Lokasi perangkat tidak pernah diminta oleh aplikasi ini.';
+        }
+@@kx end
+        const friendList = document.getElementById('profile-friends-list');
+@@kx android
+        const friends = this.demoFriends();
+@@kx end
+@@kx ios
+        const friends = this.localFriends();
+@@kx end
+        if (friendList) friendList.innerHTML = friends.length ? friends.map(friend => this.friendRow(friend)).join('') : '<div class="profile-empty">Belum ada teman. Tambahkan nama di atas.</div>';
+        const countEl = document.getElementById('friends-count'); if (countEl) countEl.textContent = String(friends.length);
+        const chatSelect = document.getElementById('social-chat-friend');
+        const partySelect = document.getElementById('party-member-options');
+        const eventSelect = document.getElementById('group-event-friend');
+        const selectedChat = chatSelect && chatSelect.value;
+        const selectedParty = partySelect ? Array.from(partySelect.querySelectorAll('[data-party-member]:checked')).map(option => option.value) : [];
+        const selectedEvent = eventSelect && eventSelect.value;
+        if (chatSelect) chatSelect.innerHTML = friends.length ? friends.map(friend => `<option value="${escapeHTMLText(friend.id)}" ${friend.id === selectedChat ? 'selected' : ''}>${escapeHTMLText(friend.name)}</option>`).join('') : '';
+@@kx android
+        if (partySelect) partySelect.innerHTML = friends.length ? friends.map(friend => `<label class="profile-check"><input type="checkbox" data-party-member value="${escapeHTMLText(friend.id)}" ${selectedParty.includes(friend.id) ? 'checked' : ''} />${escapeHTMLText(friend.name)}</label>`).join('') : '<div class="profile-empty">Belum ada partner latihan.</div>';
+@@kx end
+@@kx ios
+        if (partySelect) partySelect.innerHTML = friends.length ? friends.map(friend => `<label class="profile-check"><input type="checkbox" data-party-member value="${escapeHTMLText(friend.id)}" ${selectedParty.includes(friend.id) ? 'checked' : ''} />${escapeHTMLText(friend.name)}</label>`).join('') : '<div class="profile-empty">Belum ada teman.</div>';
+@@kx end
+        if (eventSelect) eventSelect.innerHTML = friends.length ? friends.map(friend => `<option value="${escapeHTMLText(friend.id)}" ${friend.id === selectedEvent ? 'selected' : ''}>${escapeHTMLText(friend.name)}</option>`).join('') : '';
+        this.renderChat();
+        const questBox = document.getElementById('profile-party-list');
+        if (questBox) {
+          const quests = [...State.social.partyQuests].reverse().slice(0, 5);
+          questBox.innerHTML = quests.length ? quests.map(quest => {
+            const expired = !quest.completed && TimeEngine.getTodayStr() > quest.endDate;
+@@kx android
+            const members = quest.members.map(member => `<div class="profile-quest-member"><span>${member.done ? '✅' : '⬜'} ${escapeHTMLText(member.name)}</span>${member.id !== 'self' && !member.done && !quest.completed && !expired ? `<button type="button" class="btn btn-secondary btn-xs" onclick="SocialEngine.recordPartnerSession('${escapeHTMLText(quest.id)}','${escapeHTMLText(member.id)}')">Catat sesi mitra</button>` : ''}</div>`).join('');
+@@kx end
+@@kx ios
+            const members = quest.members.map(member => `<div class="profile-quest-member"><span>${member.done ? '✅' : '⬜'} ${escapeHTMLText(member.name)}</span>${member.id !== 'self' && !member.done && !quest.completed && !expired ? `<button type="button" class="btn btn-secondary btn-xs" onclick="SocialEngine.recordPartnerSession('${escapeHTMLText(quest.id)}','${escapeHTMLText(member.id)}')">Catat sesi teman</button>` : ''}</div>`).join('');
+@@kx end
+            return `<div style="margin-bottom:10px;"><strong>${escapeHTMLText(quest.title)}</strong><div class="profile-note">${quest.startDate} – ${quest.endDate} • ${quest.completed ? 'Quest selesai 🎉' : expired ? 'Waktu habis • tanpa penalti' : 'Menunggu semua anggota'}</div>${members}</div>`;
+@@kx android
+          }).join('') : '<div class="profile-empty">Belum ada quest party. Pilih partner latihan untuk membuat quest mingguan.</div>';
+@@kx end
+@@kx ios
+          }).join('') : '<div class="profile-empty">Belum ada quest party. Pilih teman untuk membuat quest mingguan.</div>';
+@@kx end
+        }
+        const eventBox = document.getElementById('profile-event-list');
+        if (eventBox) {
+          const events = State.social.calendarEvents.filter(event => event.date >= TimeEngine.getTodayStr()).slice(0, 10);
+          eventBox.innerHTML = events.length ? events.map(event => `<div class="profile-event-row"><span><strong>${escapeHTMLText(event.title)}</strong><br><small class="profile-note">${escapeHTMLText(event.date)} • ${escapeHTMLText(event.time)} • ${escapeHTMLText(event.friendName)}${event.reminder ? ' • reminder lokal' : ''}</small></span><button type="button" class="btn btn-danger btn-xs" onclick="SocialEngine.removeCalendarEvent('${escapeHTMLText(event.id)}')">Hapus</button></div>`).join('') : '<div class="profile-empty">Belum ada agenda latihan bersama.</div>';
+        }
+      }
+    };
+

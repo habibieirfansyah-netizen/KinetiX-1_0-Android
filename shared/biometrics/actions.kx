@@ -1,0 +1,573 @@
+      requestGoalChange(newGoal) {
+        const prevGoal = State.user.goal;
+        if (newGoal === prevGoal) return;
+        const gp = GOAL_PROFILES[newGoal] || GOAL_PROFILES.hypertrophy;
+
+        DecisionModal.open(
+@@kx android
+          `🎯 ${State?.settings?.lang === 'en' ? `Change Goal to ${gp.label}?` : `Ubah Tujuan ke ${gp.label}?`}`,
+          `<p>${State?.settings?.lang === 'en' ? 'Changing your primary training goal will immediately personalize the following parameters:' : 'Mengubah tujuan utama latihan akan langsung mempersonalisasi parameter berikut:'}</p>
+@@kx end
+@@kx ios
+          `🎯 Ubah Tujuan ke ${gp.label}?`,
+          `<p>Mengubah tujuan utama latihan akan langsung mempersonalisasi parameter berikut:</p>
+@@kx end
+           <ul style="padding-left:18px; margin-top:6px; display:flex; flex-direction:column; gap:4px;">
+@@kx android
+             <li>${State?.settings?.lang === 'en' ? `<strong>Training Program:</strong> Range <strong>${gp.repRange[0]}–${gp.repRange[1]} Reps @ RIR ${gp.targetRir}</strong> with rest periods of <strong>${gp.compoundRest} seconds</strong>.` : `<strong>Program Latihan:</strong> Rentang <strong>${gp.repRange[0]}–${gp.repRange[1]} Rep @ RIR ${gp.targetRir}</strong> dengan waktu istirahat <strong>${gp.compoundRest} detik</strong>.`}</li>
+@@kx end
+@@kx ios
+             <li><strong>Program Latihan:</strong> Rentang <strong>${gp.repRange[0]}–${gp.repRange[1]} Rep @ RIR ${gp.targetRir}</strong> dengan waktu istirahat <strong>${gp.compoundRest} detik</strong>.</li>
+@@kx end
+             <li><strong>Nutrisi & Menu:</strong> Kalori disesuaikan (<strong>${gp.kcalDelta >= 0 ? '+' : ''}${gp.kcalDelta} kkal</strong>), protein <strong>${gp.protPerKg} g/kg BB</strong>, dan filter menu prioritas otomatis aktif.</li>
+             <li><strong>Keamanan Histori:</strong> Seluruh riwayat angkatan beban dan rekor PR Anda <strong>tetap tersimpan aman</strong> dan tidak berubah.</li>
+           </ul>`,
+          [
+            {
+@@kx android
+              label: `${State?.settings?.lang === 'en' ? `✓ Apply ${gp.label} Goal` : `✓ Terapkan Tujuan ${gp.label}`}`,
+@@kx end
+@@kx ios
+              label: `✓ Terapkan Tujuan ${gp.label}`,
+@@kx end
+              cls: 'btn-primary',
+              onClick: () => {
+                State.user.goal = newGoal; if (typeof ScheduleEngine !== 'undefined' && ScheduleEngine._renderSixSevenInlineWarning) ScheduleEngine._renderSixSevenInlineWarning();
+                State.nutrition.filter = gp.preferredMealTag;
+                ['breakfast', 'lunch', 'dinner', 'snack'].forEach(slot => {
+                  const match = MEAL_CATALOG[slot].find(m => m.tags.includes(gp.preferredMealTag));
+                  if (match && !State.nutrition.eaten[slot]) State.nutrition.selected[slot] = match.id;
+                });
+                if (!WorkoutEngine.isSessionStarted()) WorkoutEngine.activeSession = null;
+                SyncEngine.markDirty();
+                App.renderAll();
+              }
+            },
+            {
+              label: 'Batal, Pertahankan Tujuan Sebelumnya',
+              cls: 'btn-secondary',
+              onClick: () => {
+                document.getElementById('bio-goal').value = prevGoal;
+              }
+            }
+          ]
+        );
+      },
+
+      toggleInjury(id) {
+        const list = State.user.injuries || [];
+        const idx = list.indexOf(id);
+        if (idx >= 0) list.splice(idx, 1);
+        else list.push(id);
+        State.user.injuries = list;
+        if (!WorkoutEngine.isSessionStarted()) WorkoutEngine.activeSession = null;
+        SyncEngine.markDirty();
+        App.renderAll();
+      },
+
+      saveFromForm() {
+        const u = State.user;
+        const previousEquipment = u.equipment || 'gym';
+        u.equipment = document.getElementById('bio-equip').value;
+        if (u.equipment !== previousEquipment && !WorkoutEngine.isSessionStarted()) WorkoutEngine.activeSession = null;
+        const hVal = parseFloat(document.getElementById('bio-height').value); u.heightCm = (!isNaN(hVal) && hVal > 0) ? hVal : null;
+        const w = parseFloat(document.getElementById('bio-weight').value);
+        if (!isNaN(w) && w > 0) u.weightKg = UnitHelper.toKg(w);
+
+        if (State.isPro) {
+          const readNum = (id) => {
+            const el = document.getElementById(id);
+            if (!el) return null;
+            const v = parseFloat(el.value);
+            return isNaN(v) ? null : v;
+          };
+          const bf = readNum('bio-bf');
+          if (bf !== null) u.bia.bodyFatPct = bf;
+          const skm = readNum('bio-skmuscle');
+          if (skm !== null) u.bia.skeletalMuscleKg = UnitHelper.toKg(skm);
+          const mm = readNum('bio-muscle');
+          if (mm !== null) u.bia.muscleMassKg = UnitHelper.toKg(mm);
+          const fm = readNum('bio-fatmass');
+          if (fm !== null) u.bia.fatMassKg = UnitHelper.toKg(fm);
+          const vf = readNum('bio-visceral');
+          if (vf !== null) u.bia.visceralFat = vf;
+          const bm = readNum('bio-bone');
+          if (bm !== null) u.bia.boneMassKg = UnitHelper.toKg(bm);
+          const bw = readNum('bio-water');
+          if (bw !== null) u.bia.bodyWaterPct = bw;
+          const pp = readNum('bio-protpct');
+          if (pp !== null) u.bia.proteinPct = pp;
+          const sf = readNum('bio-subfat');
+          if (sf !== null) u.bia.subFatPct = sf;
+          const bmr = readNum('bio-bmr');
+          if (bmr !== null) u.bia.bmrKcal = bmr;
+          const ma = readNum('bio-metage');
+          if (ma !== null) u.bia.metabolicAge = ma;
+          const lbm = readNum('bio-lbm');
+          if (lbm !== null) u.bia.leanBodyMassKg = UnitHelper.toKg(lbm);
+
+          ['neck', 'shoulder', 'chest', 'waist', 'hip', 'bicep', 'thigh', 'calf'].forEach(k => {
+            const val = readNum('meas-' + k);
+            if (val !== null) u.measurements[k] = val;
+          });
+        }
+
+        SyncEngine.markDirty();
+        App.renderAll();
+      },
+
+@@kx ios
+      /**
+       * Menampilkan dialog konfirmasi sebelum menyimpan data BIA & lingkar tubuh
+       * agar pengguna tidak tidak sengaja mencatat evaluasi & menggeser siklus pengingat 30 hari.
+       */
+@@kx end
+      confirmRecordCheckpoint() {
+        const isEn = State.settings?.lang === 'en';
+        DecisionModal.open(
+          isEn ? 'Confirm BIA & Body Assessment' : 'Konfirmasi Simpan Evaluasi BIA',
+          isEn
+            ? 'Are you sure you want to save today’s BIA & body measurements? This will record a new checkpoint in your history and reset the 30-day reminder cycle.'
+            : 'Pastikan seluruh angka BIA dan lingkar tubuh sudah sesuai. Menyimpan evaluasi akan mencatat checkpoint baru ke riwayat dan memperbarui siklus pengingat 30 hari berikutnya.',
+          [
+            {
+              label: isEn ? 'Yes, Save & Assess' : 'Ya, Simpan & Evaluasi',
+              cls: 'btn-primary',
+              onClick: () => this.recordCheckpoint()
+            },
+            {
+              label: isEn ? 'Cancel' : 'Batal',
+              cls: 'btn-secondary'
+            }
+          ]
+        );
+      },
+
+      recordCheckpoint() {
+        this.saveFromForm();
+        const history = State.user.progressHistory ||= [];
+        const today = TimeEngine.getTodayStr();
+        const sameDayIndex = history.findIndex(item => item.date === today);
+        if (ReceiptImport.available && sameDayIndex >= 0 && history[sameDayIndex].scaleReport) { ReceiptImport.edit(sameDayIndex); return; }
+        const prev = sameDayIndex >= 0 ? history[sameDayIndex - 1] : history[history.length - 1];
+        const curr = {
+          date: today,
+          weightKg: State.user.weightKg,
+          bia: kxClone(State.user.bia),
+          measurements: kxClone(State.user.measurements)
+        };
+        if (sameDayIndex >= 0 && history[sameDayIndex].scaleReport) {
+          const saved = history[sameDayIndex];
+          if (saved.weightKg !== curr.weightKg) {
+            saved.weightKg = curr.weightKg;
+            saved.scaleReport.units.weightKg = State.settings.unit === 'lbs' ? 'lb' : 'kg';
+          }
+        } else if (sameDayIndex >= 0) history[sameDayIndex] = curr;
+        else history.push(curr);
+
+        const bmiInfo = this.getBmiAnalysis();
+        const advice = this.getGoalSpecificAdvice(State.user.goal, bmiInfo, curr.bia, curr.measurements);
+        const improved = prev ? (curr.bia.bodyFatPct <= prev.bia.bodyFatPct || curr.bia.muscleMassKg >= prev.bia.muscleMassKg) : true;
+
+
+        SyncEngine.markDirty();
+        App.renderAll();
+      },
+
+      renderEvaluations() {
+        const u = State.user;
+        this.renderEvaluationHistory();
+        ReceiptImport.renderAccess();
+        const age = this.getAgeFromDob(u.dob);
+        const bmiInfo = this.getBmiAnalysis();
+        const gp = this.getGoalProfile();
+        const daysSince = this.getDaysSinceLastEval();
+
+        // Notifikasi Biometrik di Beranda & Biometrik (Belum Diatur vs Pengingat 30 Hari)
+        const hasBodyMetrics = Number(u.heightCm) > 0 && Number(u.weightKg) > 0;
+        const showMissingBio = !hasBodyMetrics;
+        const show30d = hasBodyMetrics && daysSince >= 30;
+        const missingBioHtml = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div><strong>⚠️ Data Biometrik Belum Lengkap:</strong> Tinggi badan atau berat badan belum diatur sehingga aplikasi belum dapat mempersonalisasi tujuan latihan, target kalori, dan beban yang disarankan.</div>
+            <button type="button" class="btn btn-primary btn-xs" onclick="App.switchTab('biometric')">Isi Sekarang</button>
+          </div>`;
+        const alert30dHtml = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div><strong>⏰ Pengingat Pembaruan Biometrik (${daysSince} Hari):</strong> Sudah lebih dari 1 bulan sejak evaluasi terakhir. Perbarui parameter agar target kalori & beban tetap akurat.</div>
+            <button type="button" class="btn btn-primary btn-xs" onclick="App.switchTab('biometric')">Perbarui Sekarang</button>
+          </div>`;
+        const homeAlert = document.getElementById('home-bio-30d-alert');
+        const bioAlert = document.getElementById('bio-30d-alert');
+        const showAnyBioAlert = showMissingBio || show30d;
+        const finalBioAlertHtml = showMissingBio ? missingBioHtml : alert30dHtml;
+        if (homeAlert) {
+          homeAlert.classList.toggle('hidden', !showAnyBioAlert);
+          if (showAnyBioAlert) homeAlert.innerHTML = finalBioAlertHtml;
+        }
+        if (bioAlert) {
+          bioAlert.classList.toggle('hidden', !showAnyBioAlert);
+          if (showAnyBioAlert) bioAlert.innerHTML = finalBioAlertHtml;
+        }
+
+        // Tanggal lahir & usia otomatis terkunci di Biometrik
+        document.getElementById('bio-dob').value = u.dob;
+        document.getElementById('bio-sex').value = u.sex || 'unknown';
+@@kx android
+        document.getElementById('bio-age-readonly').value = `${age} ${State.settings?.lang === 'en' ? 'Years' : 'Tahun'}`;
+@@kx end
+@@kx ios
+        document.getElementById('bio-age-readonly').value = `${age} Tahun (Otomatis)`;
+@@kx end
+
+        // Evaluasi BMI Sederhana & Target Goal (Gratis)
+        document.getElementById('bio-bmi-val').textContent = `${bmiInfo.bmi} kg/m²`;
+        const bmiBadge = document.getElementById('bio-bmi-badge');
+        bmiBadge.textContent = bmiInfo.category;
+        bmiBadge.className = `badge ${bmiInfo.badgeCls}`;
+        document.getElementById('bio-bmi-desc').textContent = `${bmiInfo.desc} (Usia ${age} thn • TB ${u.heightCm} cm • BB ${UnitHelper.toDisplay(u.weightKg)} ${State.settings.unit}).`;
+
+        const goalAdvice = this.getGoalSpecificAdvice(u.goal, bmiInfo, u.bia, u.measurements);
+        const underweightCta = bmiInfo.bmi < 18.5
+          ? (State.settings.lang === 'en' ? 'Discuss low weight with a healthcare professional before changing intake.' : 'Konsultasikan berat badan rendah sebelum mengubah asupan.')
+          : '';
+        document.getElementById('free-bmi-goal-advice').innerHTML = `
+          <div style="font-weight:700; margin-bottom:3px;">🎯 Target & Evaluasi Dasar (${goalAdvice.label})</div>
+          <div style="color:var(--text-secondary);">${goalAdvice.targetDesc}</div>
+          ${underweightCta}`;
+
+        // Sembunyikan tombol simpan BMI terpisah saat Pro aktif agar hanya ada 1 tombol simpan
+        const freeSaveBtn = document.getElementById('btn-save-free-bmi');
+        if (freeSaveBtn) freeSaveBtn.classList.toggle('hidden', State.isPro);
+
+
+@@kx android
+
+@@kx end
+        // Bagian Pro: Timbangan Pintar 12 Parameter BIA + 8 Lingkar Tubuh
+        const proSec = document.getElementById('pro-bia-section-body');
+        if (!State.isPro) {
+          proSec.innerHTML = `
+            <div class="pro-blur-wrap">
+              <div class="pro-blur-content">
+                <div class="grid-3">
+                  <div class="stat-box"><div class="stat-label">Body Fat %</div><div class="stat-val">—</div></div>
+                  <div class="stat-box"><div class="stat-label">Skeletal Muscle</div><div class="stat-val">—</div></div>
+                  <div class="stat-box"><div class="stat-label">Visceral Fat</div><div class="stat-val">—</div></div>
+                </div>
+              </div>
+              <div class="pro-overlay-cta">
+                <div style="font-size:12px; font-weight:700; margin-bottom:6px;">Impor hasil timbangan dari foto atau PDF, 12 metrik BIA, 8 lingkar tubuh, dan grafik perbandingan tersedia di Kinetix Pro.</div>
+@@kx android
+                <button type="button" class="btn btn-primary btn-xs" onclick="App.switchTab('profile')">Lihat Fitur KinetiX Pro ★</button>
+@@kx end
+@@kx ios
+                <button type="button" class="btn btn-primary btn-xs" onclick="ModernDaylight.profile('vouchers')">Lihat voucher Pro</button>
+@@kx end
+              </div>
+            </div>`;
+          return;
+        }
+
+        const bia = u.bia || {};
+        const meas = u.measurements || {};
+        const vf = bia.visceralFat ?? '—';
+        const bf = bia.bodyFatPct ?? '—';
+        const bodyFatReference = this.getBodyFatReference();
+        const waist = meas.waist, hip = meas.hip;
+        const whr = bia.whrReported ?? (waist > 0 && hip > 0 ? (waist/hip).toFixed(2) : '—');
+
+        const bfValue = Number(bia.bodyFatPct);
+        const aboveBodyFatReference = bodyFatReference && Number.isFinite(bfValue) && bfValue > bodyFatReference.max;
+        const obesityStatus = age < 20
+          ? 'BMI usia di bawah 20 tahun memerlukan acuan usia/jenis kelamin; gunakan hasil ini sebagai informasi dan konsultasikan bila diperlukan.'
+          : bmiInfo.bmi >= 30 || aboveBodyFatReference
+          ? 'BMI atau lemak tubuh berada di atas rentang referensi umum; ini bukan diagnosis. Tinjau tren dan konsultasikan dengan tenaga kesehatan bila diperlukan.'
+          : bmiInfo.bmi >= 25
+            ? 'BMI berada di atas rentang referensi dewasa; interpretasikan bersama komposisi tubuh dan kondisi kesehatan.'
+            : bodyFatReference && Number.isFinite(bfValue) && bfValue < bodyFatReference.min
+              ? 'Lemak tubuh berada di bawah rentang referensi umum; pertimbangkan konteks kesehatan dan konsultasi profesional.'
+              : 'Bandingkan metrik yang memiliki referensi di bawah ini; indeks lemak visceral dan hasil BIA mengikuti skala perangkat.';
+
+        const bodyFatLabelTag = bodyFatReference
+          ? `(${bodyFatReference.min}-${bodyFatReference.max}%)`
+          : '(%)';
+        const bodyFatStatus = !Number.isFinite(bfValue) ? 'Belum diukur'
+          : !bodyFatReference ? ''
+            : bfValue < bodyFatReference.min ? 'Di bawah normal'
+              : bfValue > bodyFatReference.max ? 'Di atas normal' : 'Normal';
+        const bmiReferenceStatus = age < 20 ? '' :
+          bmiInfo.bmi < 18.5 ? 'Di bawah normal' : bmiInfo.bmi > 24.9 ? 'Di atas normal' : 'Normal';
+        const validReferenceCards = [];
+        if (age >= 20) {
+          validReferenceCards.push(
+            `<div class="metric-detail"><span>BMI (${escapeHTMLText(String(bmiInfo.bmi))} kg/m&sup2;)</span><strong>Normal dewasa: 18.5-24.9 kg/m&sup2; &bull; ${escapeHTMLText(bmiReferenceStatus)}</strong></div>`
+          );
+        }
+        if (bodyFatReference) {
+          const bfValLabel = bia.bodyFatPct == null ? '&mdash;' : `${escapeHTMLText(String(bia.bodyFatPct))}%`;
+          const sexLabel = bodyFatReference.sex === 'male' ? 'pria' : 'wanita';
+          validReferenceCards.push(
+            `<div class="metric-detail"><span>Body Fat (${bfValLabel})</span><strong>Normal ${sexLabel} (${bodyFatReference.minAge}-${bodyFatReference.maxAge} thn): ${bodyFatReference.min}-${bodyFatReference.max}% &bull; ${escapeHTMLText(bodyFatStatus)}</strong></div>`
+          );
+        }
+
+        proSec.innerHTML = `
+          <div class="card-sub" style="font-weight:700; color:var(--text-primary); margin-bottom:6px;">12 Parameter Timbangan Pintar (Smart Scale BIA)</div>
+          <div class="grid-3">
+            <div class="input-group"><label class="input-label">Body Fat ${bodyFatLabelTag}</label><input type="number" step="0.1" id="bio-bf" class="input-field" value="${bia.bodyFatPct ?? ''}" onchange="BiometricEngine.saveFromForm()" /></div>
+            <div class="input-group"><label class="input-label">Skeletal Muscle</label><input type="number" step="0.1" id="bio-skmuscle" class="input-field" value="${bia.skeletalMuscleKg ? UnitHelper.toDisplay(bia.skeletalMuscleKg) : ''}" onchange="BiometricEngine.saveFromForm()" /></div>
+            <div class="input-group"><label class="input-label">Muscle Mass</label><input type="number" step="0.1" id="bio-muscle" class="input-field" value="${bia.muscleMassKg ? UnitHelper.toDisplay(bia.muscleMassKg) : ''}" onchange="BiometricEngine.saveFromForm()" /></div>
+            <div class="input-group"><label class="input-label">Fat Mass</label><input type="number" step="0.1" id="bio-fatmass" class="input-field" value="${bia.fatMassKg ? UnitHelper.toDisplay(bia.fatMassKg) : ''}" onchange="BiometricEngine.saveFromForm()" /></div>
+            <div class="input-group"><label class="input-label">Visceral Fat</label><input type="number" step="0.5" id="bio-visceral" class="input-field" value="${bia.visceralFat ?? ''}" onchange="BiometricEngine.saveFromForm()" /></div>
+            <div class="input-group"><label class="input-label">Bone Mass</label><input type="number" step="0.1" id="bio-bone" class="input-field" value="${bia.boneMassKg ? UnitHelper.toDisplay(bia.boneMassKg) : ''}" onchange="BiometricEngine.saveFromForm()" /></div>
+            <div class="input-group"><label class="input-label">Body Water (%)</label><input type="number" step="0.1" id="bio-water" class="input-field" value="${bia.bodyWaterPct ?? ''}" onchange="BiometricEngine.saveFromForm()" /></div>
+            <div class="input-group"><label class="input-label">Protein (%)</label><input type="number" step="0.1" id="bio-protpct" class="input-field" value="${bia.proteinPct ?? ''}" onchange="BiometricEngine.saveFromForm()" /></div>
+            <div class="input-group"><label class="input-label">Subcutaneous (%)</label><input type="number" step="0.1" id="bio-subfat" class="input-field" value="${bia.subFatPct ?? ''}" onchange="BiometricEngine.saveFromForm()" /></div>
+            <div class="input-group"><label class="input-label">BMR Alat (kkal)</label><input type="number" id="bio-bmr" class="input-field" value="${bia.bmrKcal ?? ''}" onchange="BiometricEngine.saveFromForm()" /></div>
+            <div class="input-group"><label class="input-label">Metabolic Age</label><input type="number" id="bio-metage" class="input-field" value="${bia.metabolicAge ?? ''}" onchange="BiometricEngine.saveFromForm()" /></div>
+            <div class="input-group"><label class="input-label">Lean Body Mass</label><input type="number" step="0.1" id="bio-lbm" class="input-field" value="${bia.leanBodyMassKg ? UnitHelper.toDisplay(bia.leanBodyMassKg) : ''}" onchange="BiometricEngine.saveFromForm()" /></div>
+          </div>
+
+          <div class="card-sub" style="font-weight:700; color:var(--text-primary); margin-top:6px; margin-bottom:6px;">8 Pengukuran Lingkar Tubuh (cm)</div>
+          <div class="grid-2">
+            <div class="input-group"><label class="input-label">Leher (cm)</label><input type="number" step="0.1" id="meas-neck" class="input-field" value="${meas.neck ?? ''}" onchange="BiometricEngine.saveFromForm()" /></div>
+            <div class="input-group"><label class="input-label">Bahu (cm)</label><input type="number" step="0.1" id="meas-shoulder" class="input-field" value="${meas.shoulder ?? ''}" onchange="BiometricEngine.saveFromForm()" /></div>
+            <div class="input-group"><label class="input-label">Dada (cm)</label><input type="number" step="0.1" id="meas-chest" class="input-field" value="${meas.chest ?? ''}" onchange="BiometricEngine.saveFromForm()" /></div>
+            <div class="input-group"><label class="input-label">Pinggang (cm)</label><input type="number" step="0.1" id="meas-waist" class="input-field" value="${meas.waist ?? ''}" onchange="BiometricEngine.saveFromForm()" /></div>
+            <div class="input-group"><label class="input-label">Pinggul (cm)</label><input type="number" step="0.1" id="meas-hip" class="input-field" value="${meas.hip ?? ''}" onchange="BiometricEngine.saveFromForm()" /></div>
+            <div class="input-group"><label class="input-label">Bicep (cm)</label><input type="number" step="0.1" id="meas-bicep" class="input-field" value="${meas.bicep ?? ''}" onchange="BiometricEngine.saveFromForm()" /></div>
+            <div class="input-group"><label class="input-label">Paha (cm)</label><input type="number" step="0.1" id="meas-thigh" class="input-field" value="${meas.thigh ?? ''}" onchange="BiometricEngine.saveFromForm()" /></div>
+            <div class="input-group"><label class="input-label">Betis (cm)</label><input type="number" step="0.1" id="meas-calf" class="input-field" value="${meas.calf ?? ''}" onchange="BiometricEngine.saveFromForm()" /></div>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-full" style="margin-top:4px; margin-bottom:12px;" onclick="BiometricEngine.confirmRecordCheckpoint()">
+            💾 Simpan & Evaluasi BIA + Lingkar
+          </button>
+
+          <div style="background:var(--warning-soft); border:1px solid var(--warning); border-radius:14px; padding:12px; font-size:12px;">
+            <div style="font-weight:800; margin-bottom:4px;">🔬 Hasil Evaluasi Komposisi Tubuh (${gp.label})</div>
+            <div><strong>Status Obesitas & Metabolik:</strong> ${obesityStatus}</div>
+            <div style="margin-top:4px; color:var(--text-secondary);">
+              <strong>Rangkuman Metrik:</strong> Body Fat <strong>${bf}%</strong> • Visceral Fat <strong>${vf}</strong> • Skeletal Muscle <strong>${bia.skeletalMuscleKg ? UnitHelper.toDisplay(bia.skeletalMuscleKg) : '-'} ${State.settings.unit}</strong> • Lean Body Mass <strong>${bia.leanBodyMassKg ? UnitHelper.toDisplay(bia.leanBodyMassKg) : '-'} ${State.settings.unit}</strong> • BMR <strong>${bia.bmrKcal ?? '-'} kkal</strong> • Metabolic Age <strong>${bia.metabolicAge ?? '-'} thn</strong> • WHR <strong>${whr}</strong>.
+            </div>
+            ${validReferenceCards.length ? `
+            <div style="font-weight:700; margin-top:9px; margin-bottom:4px;">Referensi & evaluasi metrik</div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:5px;">
+              ${validReferenceCards.join('')}
+            </div>` : ''}
+            <div style="font-weight:700; margin-top:8px; margin-bottom:3px;">Saran Progres untuk Mencapai Goal (${gp.label}):</div>
+            <ul style="padding-left:16px; color:var(--text-secondary); display:flex; flex-direction:column; gap:3px;">
+              ${goalAdvice.steps.map(st => `<li>${st}</li>`).join('')}
+            </ul>
+          </div>`;
+      },
+
+      _evalLimit: 15,
+      loadMoreEvaluations() {
+        this._evalLimit = (this._evalLimit || 15) + 25;
+        this.renderEvaluationHistory();
+      },
+      renderEvaluationHistory() {
+        const container = document.getElementById('biometric-evaluation-list');
+        if (!container) return;
+        const history = State.user.progressHistory || [];
+        this.renderEvaluationRows(container, history);
+      },
+
+      renderEvaluationRows(container, history) {
+        if (!history.length) {
+          container.innerHTML = '<div class="card-sub">Belum ada evaluasi tersimpan.</div>';
+          return;
+        }
+        const limit = this._evalLimit || 15;
+        const totalCount = history.length;
+        const visibleSlice = history.slice(Math.max(0, totalCount - limit));
+        const biaFields = [
+          ['bodyFatPct', 'Lemak tubuh', '%'], ['skeletalMuscleKg', 'Otot rangka', State.settings.unit],
+          ['muscleMassKg', 'Massa otot', State.settings.unit], ['fatMassKg', 'Massa lemak', State.settings.unit],
+          ['visceralFat', 'Lemak visceral', ''], ['boneMassKg', 'Massa tulang', State.settings.unit],
+          ['bodyWaterPct', 'Air tubuh', '%'], ['proteinPct', 'Protein', '%'], ['subFatPct', 'Lemak subkutan', '%'],
+          ['bmrKcal', 'BMR alat', 'kkal'], ['metabolicAge', 'Usia metabolik', 'thn'], ['leanBodyMassKg', 'Massa bebas lemak', State.settings.unit]
+        ];
+        const measureFields = [
+          ['neck','Leher'], ['shoulder','Bahu'], ['chest','Dada'], ['waist','Pinggang'],
+          ['hip','Pinggul'], ['bicep','Bicep'], ['thigh','Paha'], ['calf','Betis']
+        ];
+        const kgKeys = new Set(['skeletalMuscleKg','muscleMassKg','fatMassKg','boneMassKg','leanBodyMassKg']);
+        const rowsHtml = [...visibleSlice].reverse().map((item, reverseIdx) => {
+          const index = history.length - reverseIdx - 1;
+          const bia = item.bia || {};
+          const measurements = item.measurements || {};
+          const metric = (label, value, unit = '', isKg = false) => `<div class="metric-detail"><span>${label}</span><strong>${value == null || value === '' ? '—' : `${isKg ? UnitHelper.toDisplay(value) : value}${unit ? ` ${unit}` : ''}`}</strong></div>`;
+          const proDetails = State.isPro ? `
+            <div class="detail-section-title">Komposisi tubuh (BIA)</div>
+            <div class="detail-metric-grid">${biaFields.map(([key,label,unit]) => metric(label, bia[key], unit, kgKeys.has(key))).join('')}</div>
+            <div class="detail-section-title">Lingkar tubuh</div>
+            <div class="detail-metric-grid">${measureFields.map(([key,label]) => metric(label, measurements[key], 'cm')).join('')}</div>` : '';
+          return `<details class="history-detail-card">
+            <summary>
+              <span><strong>Evaluasi ${item.date}</strong><small>Ketuk untuk melihat data evaluasi</small></span>
+              <span class="badge badge-info">${Number.isFinite(item.weightKg) ? 'BB '+UnitHelper.toDisplay(item.weightKg)+' '+State.settings.unit : 'Pengukuran'}</span>
+            </summary>
+            <div class="history-detail-content">
+              <div class="detail-section-title">Parameter dasar</div>
+              <div class="detail-metric-grid">${metric('Tanggal', item.date)}${metric('Berat badan', Number.isFinite(item.weightKg) ? UnitHelper.toDisplay(item.weightKg) : null, State.settings.unit)}</div>
+              ${item.scaleReport ? ReceiptImport.history(item,history) : proDetails}
+              <div class="history-detail-actions">
+                <button type="button" class="btn btn-secondary btn-xs" onclick="BiometricEngine.editEvaluation(${index})">Edit Evaluasi</button>
+                <button type="button" class="btn btn-danger btn-xs" onclick="BiometricEngine.removeEvaluation(${index})">Hapus Evaluasi</button>
+              </div>
+            </div>
+          </details>`;
+        }).join('');
+        const remaining = totalCount - visibleSlice.length;
+        const moreBtn = remaining > 0
+          ? `<button type="button" class="btn btn-secondary btn-xs" style="width:100%; margin-top:6px;" onclick="BiometricEngine.loadMoreEvaluations()">Muat Lebih Banyak Evaluasi (${remaining} tersisa dari ${totalCount})</button>`
+          : '';
+        container.innerHTML = rowsHtml + moreBtn;
+      },
+
+      editEvaluation(index) {
+        const item = State.user.progressHistory?.[index];
+        if (!item) return;
+        if (item.scaleReport && ReceiptImport.available) return ReceiptImport.edit(index);
+        const bia = item.bia || {};
+        const measures = item.measurements || {};
+        const kgKeys = new Set(['skeletalMuscleKg', 'muscleMassKg', 'fatMassKg', 'boneMassKg', 'leanBodyMassKg']);
+        const fullBiaFields = [
+          ['bodyFatPct', 'Lemak tubuh (%)', 0.1, bia.bodyFatPct], ['skeletalMuscleKg', 'Otot rangka', 0.1, bia.skeletalMuscleKg],
+          ['muscleMassKg', 'Massa otot', 0.1, bia.muscleMassKg], ['fatMassKg', 'Massa lemak', 0.1, bia.fatMassKg],
+          ['visceralFat', 'Lemak visceral', 0.1, bia.visceralFat], ['boneMassKg', 'Massa tulang', 0.1, bia.boneMassKg],
+          ['bodyWaterPct', 'Air tubuh (%)', 0.1, bia.bodyWaterPct], ['proteinPct', 'Protein (%)', 0.1, bia.proteinPct],
+          ['subFatPct', 'Lemak subkutan (%)', 0.1, bia.subFatPct], ['bmrKcal', 'BMR alat (kkal)', 1, bia.bmrKcal],
+          ['metabolicAge', 'Usia metabolik', 1, bia.metabolicAge], ['leanBodyMassKg', 'Massa bebas lemak', 0.1, bia.leanBodyMassKg]
+        ];
+        const fields = State.isPro ? fullBiaFields : [];
+        const measureFields = State.isPro ? [['neck','Leher'],['shoulder','Bahu'],['chest','Dada'],['waist','Pinggang'],['hip','Pinggul'],['bicep','Bicep'],['thigh','Paha'],['calf','Betis']] : [];
+        const fieldHtml = (key, label, step, value, unit = '') => {
+          const shown = value == null ? '' : (key === 'weightKg' || kgKeys.has(key) ? UnitHelper.toDisplay(value) : value);
+          return `<label style="display:flex; flex-direction:column; gap:3px; font-size:11px; color:var(--text-secondary);">${label}${unit ? ` (${unit})` : ''}<input id="eval-edit-${key}" type="number" step="${step}" value="${shown}" class="input-field" style="padding:6px 7px;" /></label>`;
+        };
+        DecisionModal.open('Edit evaluasi biometrik', `
+          <p style="font-size:11px; color:var(--text-secondary);">Angka massa tubuh mengikuti satuan profil saat ini (${State.settings.unit}). ${State.isPro ? 'Kosongkan metrik BIA yang tidak tersedia.' : 'Pada mode Free, tanggal dan berat evaluasi dapat diedit.'}</p>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <label style="display:flex; flex-direction:column; gap:3px; font-size:11px;">Tanggal<input id="eval-edit-date" type="date" value="${item.date}" class="input-field" style="padding:6px 7px;" /></label>
+            ${fieldHtml('weightKg', `Berat (${State.settings.unit})`, 0.1, item.weightKg, State.settings.unit)}
+          </div>
+          ${State.isPro ? `<div style="font-weight:700; margin:6px 0;">Data timbangan BIA</div><div class="grid-2">${fields.map(([key,label,step,value])=>fieldHtml(key,label,step,value)).join('')}</div>
+          <div style="font-weight:700; margin:10px 0 6px;">Lingkar tubuh (cm)</div><div class="grid-2">${measureFields.map(([key,label])=>fieldHtml(`measure-${key}`,label,0.1,measures[key],'cm')).join('')}</div>` : ''}`, [
+          { label: 'Simpan Perubahan', cls: 'btn-primary', onClick: () => this.saveEvaluationEdit(index, kgKeys) },
+          { label: 'Batal', cls: 'btn-secondary' }
+        ]);
+      },
+
+      saveEvaluationEdit(index, kgKeys) {
+        const history = State.user.progressHistory || [];
+        const item = history[index];
+        if (!item) return;
+        const date = document.getElementById('eval-edit-date')?.value;
+        const weightDisplay = parseFloat(document.getElementById('eval-edit-weightKg')?.value);
+        if (!date || !Number.isFinite(weightDisplay) || weightDisplay <= 0 || history.some((entry, i) => i !== index && entry.date === date)) {
+          DecisionModal.open('Periksa tanggal dan berat', '<p>Tanggal wajib unik dan berat harus lebih besar dari nol.</p>', [{ label: 'Kembali', cls: 'btn-secondary' }]);
+          return;
+        }
+        const read = key => {
+          const raw = document.getElementById(`eval-edit-${key}`)?.value ?? '';
+          if (raw.trim() === '') return null;
+          const parsed = parseFloat(raw);
+          return Number.isFinite(parsed) ? (kgKeys.has(key) ? UnitHelper.toKg(parsed) : parsed) : null;
+        };
+        const bia = { ...(item.bia || {}) };
+        const measurements = { ...(item.measurements || {}) };
+        if (State.isPro) {
+          ['bodyFatPct','skeletalMuscleKg','muscleMassKg','fatMassKg','visceralFat','boneMassKg','bodyWaterPct','proteinPct','subFatPct','bmrKcal','metabolicAge','leanBodyMassKg'].forEach(key => { bia[key] = read(key); });
+          ['neck','shoulder','chest','waist','hip','bicep','thigh','calf'].forEach(key => { measurements[key] = read(`measure-${key}`); });
+        }
+        const weightKg = UnitHelper.toKg(weightDisplay);
+        if (item.scaleReport && item.weightKg !== weightKg) item.scaleReport.units.weightKg = State.settings.unit === 'lbs' ? 'lb' : 'kg';
+        Object.assign(item, { date, weightKg, bia, measurements });
+        State.user.progressHistory.sort((a, b) => a.date.localeCompare(b.date));
+        const latest = State.user.progressHistory[State.user.progressHistory.length - 1];
+        if (latest) {
+          ReceiptImport.syncLatest();
+        }
+        SyncEngine.markDirty();
+        App.renderAll();
+      },
+
+      removeEvaluation(index) {
+        if (!State.user.progressHistory?.[index]) return;
+        DecisionModal.open('Hapus evaluasi biometrik?', '<p>Evaluasi ini akan dihapus dari daftar tren. Jika ini evaluasi terbaru, profil akan kembali memakai data dari evaluasi sebelumnya.</p>', [
+          { label: 'Hapus Evaluasi', cls: 'btn-danger', onClick: () => this.confirmRemoveEvaluation(index) },
+          { label: 'Batal', cls: 'btn-secondary' }
+        ]);
+      },
+
+      confirmRemoveEvaluation(index) {
+        const history = State.user.progressHistory || [];
+        history.splice(index, 1);
+        if (history.length) {
+          ReceiptImport.syncLatest();
+        }
+        SyncEngine.markDirty();
+        App.renderAll();
+      },
+
+      renderHistoryAndChart(force = false) {
+        const bioView = document.getElementById('view-biometric');
+        if (!force && bioView && bioView.classList.contains('hidden')) {
+          this._bioDirty = true;
+          return;
+        }
+        const histEl = document.getElementById('biometric-history-list');
+        const canvas = document.getElementById('biometric-trend-canvas');
+        if (!State.isPro) {
+          if (histEl) histEl.innerHTML = '';
+          if (canvas) {
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+          }
+          this._bioDirty = false;
+          return;
+        }
+        const hist = State.user.progressHistory || [];
+        const metric = document.getElementById('chart-metric-select')?.value || 'all';
+        const limit = this._historyLimit || 15;
+        const lastItem = hist[hist.length - 1];
+        const sig = `${hist.length}|${lastItem?.date || ''}|${lastItem?.weightKg || ''}|${metric}|${limit}|${State.settings.unit}|${document.documentElement.dataset.skin || ''}`;
+        if (!force && !this._bioDirty && this._bioSig === sig && histEl && histEl.children.length > 0) {
+          return;
+        }
+        this._bioSig = sig;
+        this._bioDirty = false;
+
+        if (histEl) {
+          if (hist.length <= limit) {
+            this.renderEvaluationRows(histEl, hist);
+          } else {
+            const sliced = hist.slice(-limit);
+            this.renderEvaluationRows(histEl, sliced);
+            const moreWrap = document.createElement('div');
+            moreWrap.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:8px 4px 2px;font-size:11px;color:var(--text-secondary);';
+            moreWrap.innerHTML = `<span>Menampilkan ${sliced.length} dari ${hist.length} log biometrik</span>` +
+              `<button type="button" class="btn btn-secondary btn-xs" onclick="BiometricEngine.loadMoreHistory()">Muat ${Math.min(20, hist.length - sliced.length)} lagi</button>`;
+            histEl.appendChild(moreWrap);
+          }
+        }
+
+        if (!canvas) return;
+        if (!hist.length) {
+          canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+          const notes = document.getElementById('scale-chart-notes');
+          if (notes) notes.hidden = true;
+          return;
+        }
+        kxDrawTrend(canvas, hist, metric);
+      },
+      loadMoreHistory() {
+        this._historyLimit = (this._historyLimit || 15) + 20;
+        this.renderHistoryAndChart(true);
+      }
+    };
+

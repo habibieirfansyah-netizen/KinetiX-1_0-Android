@@ -1,0 +1,24 @@
+          <div class="card hidden" id="wo-summary-card" style="margin:0;">
+              <h3 style="font-size:15px; margin-bottom:8px;">📊 Evaluasi Sesi & Saran Progres</h3>
+              <div id="wo-summary-content" style="font-size:12px; color:var(--text-secondary); display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+
+@@kx android
+        <div id="exercise-list-container" style="display:flex; flex-direction:column; gap:14px;"></div>
+@@kx end
+@@kx ios
+          <div id="exercise-list-container" style="display:flex; flex-direction:column; gap:14px;"></div>
+@@kx end
+
+@@kx ios
+          <button type="button" class="modern-only btn btn-secondary md-workout-coach" data-pro-coach onclick="AiCoach.open()">AI Coach</button>
+@@kx end
+          <div class="card" id="wo-finish-card">
+            <button type="button" class="btn btn-primary btn-full" id="btn-finish-workout" onclick="WorkoutEngine.finishSession()">
+              ✓ Selesaikan Sesi & Kunci Log Tanggal Ini
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: NUTRISI FLEKSIBEL, DROPDOWN MENU & REKAP HARIAN -->

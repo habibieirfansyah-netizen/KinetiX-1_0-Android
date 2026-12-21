@@ -1,0 +1,176 @@
+    const WorkoutEngine = {
+      activeSession: null,
+      historySession: null,
+      get displayedSession() { return this.historySession || this.activeSession; },
+      stopwatchInterval: null,
+      stopwatchRunning: false,
+
+      _normalizeEquipment(rawEquip) {
+        const eq = rawEquip || State.user?.equipment || 'gym';
+        if (eq === 'dumbbell') return 'home';
+        return ['gym', 'home', 'bodyweight'].includes(eq) ? eq : 'gym';
+      },
+
+      _equipmentPriorityScore(ex, equip) {
+        const eq = ex?.equipment || ['gym'];
+        if (equip === 'gym') {
+          if (eq.includes('gym') && !eq.includes('home') && !eq.includes('bodyweight')) return 0;
+          if (eq.includes('gym')) return 1;
+          return 3;
+        }
+        if (equip === 'home') {
+          if (eq.includes('home') || eq.includes('dumbbell')) return 0;
+          if (eq.includes('bodyweight')) return 2;
+          return 4;
+        }
+        return eq.includes('bodyweight') ? 0 : 5;
+      },
+
+      getExercisesForBodyPart(bodyPart, code = '') {
+        const slots = TRAINING_SLOTS[this._normalizeEquipment()][bodyPart];
+        if (!slots) return [];
+        const variant = code.endsWith('-B') ? 1 : code.endsWith('-C') ? 2 : 0;
+        const priority = new Set(GOAL_PRIORITIES[State.user.goal]);
+        const selected = new Set();
+        for (const slot of slots) {
+          const ranked = [...slot].sort((a, b) => Number(priority.has(b)) - Number(priority.has(a)));
+          const offset = variant % ranked.length;
+          const ordered = ranked.slice(offset).concat(ranked.slice(0, offset));
+          const id = ordered.find(id => !selected.has(id) && this.available(EXERCISE_MAP.get(id)))
+            || ordered.find(id => !selected.has(id));
+          if (id) selected.add(id);
+        }
+        return [...selected];
+      },
+
+      available(exercise) {
+        return Boolean(exercise?.equipment.includes(this._normalizeEquipment())) &&
+          !exercise.contraindications?.some(key => State.user.injuries?.includes(key));
+      },
+
+      resolvePlan(ids, part) {
+        const used = new Set();
+        const plan = [];
+        for (const id of ids) {
+          if (!EXERCISE_MAP.has(id) || used.has(id)) continue;
+          const result = this._resolveExercise(id, part, used);
+          if (result.unresolved) continue;
+          used.add(result.meta.id);
+          plan.push(result);
+        }
+        return plan;
+      },
+
+      omittedNotice(count) {
+        if (!count) return '';
+        return State.settings.lang === 'en'
+          ? `Exercises excluded by your filters or duplicates · ${count}`
+          : `Gerakan dilewati karena filter atau duplikasi · ${count}`;
+      },
+
+      showUnavailable() {
+        const en = State.settings.lang === 'en';
+        DecisionModal.open(en ? 'Check workout' : 'Periksa latihan',
+          en ? 'Choose a different exercise or package that matches your equipment and injury filters.'
+            : 'Pilih gerakan atau paket lain yang sesuai dengan alat dan filter cedera.',
+          [{label: en ? 'Close' : 'Tutup', cls: 'btn-secondary'}]);
+        return false;
+      },
+
+      getExerciseAlternatives(exId) {
+        const current = EXERCISE_MAP.get(exId) || EXERCISE_DB[0];
+        const equip = this._normalizeEquipment();
+        const candidates = EXERCISE_DB.filter(ex => {
+          if (ex.id === current.id || ex.bodyPart !== current.bodyPart) return false;
+          return this.available(ex);
+        });
+        const muscleGroup = ex => (ex.muscle || '').split('•')[0].trim().toLocaleLowerCase('id');
+        const currentGroup = muscleGroup(current);
+        return candidates.sort((a, b) => {
+          const aGroup = muscleGroup(a), bGroup = muscleGroup(b);
+          const aPriority = aGroup === currentGroup ? 0 : 1;
+          const bPriority = bGroup === currentGroup ? 0 : 1;
+          const aEqScore = this._equipmentPriorityScore(a, equip);
+          const bEqScore = this._equipmentPriorityScore(b, equip);
+          return aPriority - bPriority || aEqScore - bEqScore || aGroup.localeCompare(bGroup, 'id') || a.name.localeCompare(b.name, 'id');
+        });
+      },
+
+      getExerciseChoices(exId) {
+        const current = EXERCISE_MAP.get(exId) || EXERCISE_DB[0];
+        const equip = this._normalizeEquipment();
+        const group = ex => (ex.muscle || '').split('•')[0].trim().toLocaleLowerCase('id');
+        const currentGroup = group(current);
+        const baseList = this.getExerciseAlternatives(exId);
+        if (this.available(current)) baseList.unshift(current);
+        return baseList.sort((a, b) => {
+          const aGroup = group(a), bGroup = group(b);
+          const aEqScore = this._equipmentPriorityScore(a, equip);
+          const bEqScore = this._equipmentPriorityScore(b, equip);
+          return Number(aGroup !== currentGroup) - Number(bGroup !== currentGroup) || aEqScore - bEqScore || aGroup.localeCompare(bGroup, 'id') || a.name.localeCompare(b.name, 'id');
+        });
+      },
+
+      getExerciseCatalogSorted() {
+        const equip = this._normalizeEquipment();
+        const group = ex => (ex.muscle || '').split('•')[0].trim().toLocaleLowerCase('id');
+        const list = EXERCISE_DB.filter(ex => this.available(ex));
+        return list.sort((a, b) =>
+          this._equipmentPriorityScore(a, equip) - this._equipmentPriorityScore(b, equip) || group(a).localeCompare(group(b), 'id') || a.name.localeCompare(b.name, 'id')
+        );
+      },
+
+      _resolveExercise(exId, targetBodyPart, usedIds = null) {
+        const base = EXERCISE_MAP.get(exId);
+        if (!base) return {meta: null, unresolved: true, conflictReasons: ['unavailable'], matchedInjuries: []};
+        const equipment = this._normalizeEquipment();
+        const userInj = State.user.injuries || [];
+        const supportsEquipment = exercise => {
+          const eq = exercise.equipment || ['gym'];
+          if (equipment === 'gym') return eq.includes('gym');
+          if (equipment === 'home') return eq.includes('home') || eq.includes('dumbbell');
+          return eq.includes('bodyweight');
+        };
+        const matchesBodyPart = exercise => {
+          if (!targetBodyPart || targetBodyPart === 'full') return true;
+          if (targetBodyPart === 'upper') return ['push', 'pull'].includes(exercise.bodyPart);
+          if (targetBodyPart === 'lower') return ['legs', 'core'].includes(exercise.bodyPart);
+          return exercise.bodyPart === targetBodyPart;
+        };
+        const injuryConflict = exercise => Boolean(exercise?.contraindications?.some(c => userInj.includes(c)));
+        const isNotDuplicate = exercise => !usedIds || !usedIds.has(exercise.id);
+        const isSafe = exercise => exercise && supportsEquipment(exercise) && matchesBodyPart(exercise) &&
+          !injuryConflict(exercise) && isNotDuplicate(exercise);
+        if (isSafe(base)) {
+          return {meta: base, unresolved: false, conflictReasons: [], matchedInjuries: []};
+        }
+        const compatible = candidate => isSafe(candidate) && candidate.bodyPart === base.bodyPart &&
+          MUSCLE_MAP[base.id].primary.some(key => MUSCLE_MAP[candidate.id].primary.includes(key));
+        const mapped = EXERCISE_MAP.get(base.equipmentVariants?.[equipment]);
+        const alternate = EXERCISE_MAP.get(base.alternativeId);
+        const replacement = [mapped, alternate].find(compatible) ||
+          EXERCISE_DB.find(candidate => compatible(candidate) && candidate.pattern === base.pattern) ||
+          EXERCISE_DB.find(compatible);
+        if (replacement) {
+          return {meta: replacement, unresolved: false, substitutedFrom: base.name,
+            substitutionReason: injuryConflict(base) ? 'injury' : 'equipment',
+            conflictReasons: [], matchedInjuries: []};
+        }
+        const getConflictReasons = exercise => [
+          ...(!supportsEquipment(exercise) ? ['equipment'] : []),
+          ...(injuryConflict(exercise) ? ['injury'] : []),
+          ...(!matchesBodyPart(exercise) ? ['bodyPart'] : []),
+          ...(!isNotDuplicate(exercise) ? ['duplicate'] : [])
+        ];
+        const conflictReasons = getConflictReasons(base);
+        const matchedInjuries = (base.contraindications || []).filter(c => userInj.includes(c));
+        return {
+          meta: base,
+          substitutedFrom: base.name,
+          substitutionReason: 'unresolved',
+          unresolved: true,
+          conflictReasons,
+          matchedInjuries
+        };
+      },
+

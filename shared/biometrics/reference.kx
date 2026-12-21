@@ -1,0 +1,100 @@
+      referenceTargetKg() {
+        const user = State.user;
+        const age = this.getAgeFromDob(user.dob);
+        if (!(user.heightCm >= 90 && user.heightCm <= 250) || (age == null || age < 20)) return null;
+        // Midpoint of adult BMI screening range; never override a personal target.
+        return Math.round(21.7 * (user.heightCm / 100) ** 2 * 10) / 10;
+      },
+      getAgeFromDob(dobStr) {
+        if (!dobStr) return null;
+        const b = new Date(dobStr + 'T00:00:00');
+        if (isNaN(b.getTime())) return null;
+        const now = TimeEngine.now;
+        let age = now.getFullYear() - b.getFullYear();
+        const m = now.getMonth() - b.getMonth();
+        if (m < 0 || (m === 0 && now.getDate() < b.getDate())) age--;
+        return Math.max(12, Math.min(100, age));
+      },
+
+      getBodyFatReference() {
+        const age = this.getAgeFromDob(State.user.dob);
+        const sex = State.user.sex;
+        const ranges = {
+          male: [{ minAge: 20, maxAge: 39, min: 8, max: 19 }, { minAge: 40, maxAge: 59, min: 11, max: 21 }, { minAge: 60, maxAge: 79, min: 13, max: 24 }],
+          female: [{ minAge: 20, maxAge: 39, min: 21, max: 32 }, { minAge: 40, maxAge: 59, min: 23, max: 33 }, { minAge: 60, maxAge: 79, min: 24, max: 35 }]
+        };
+        const band = ranges[sex]?.find(item => age >= item.minAge && age <= item.maxAge);
+        return band ? { ...band, sex, age } : null;
+      },
+
+      onDobChange(newDob) {
+        if (!newDob) return;
+        State.user.dob = newDob;
+        SyncEngine.markDirty();
+        App.renderAll();
+      },
+
+      onSexChange(sex) {
+        if (!['male', 'female', 'unknown'].includes(sex)) return;
+        State.user.sex = sex;
+        SyncEngine.markDirty();
+        requestAnimationFrame(() => App.renderAll());
+      },
+
+      getGoalProfile() {
+        const base = GOAL_PROFILES[State.user.goal] || GOAL_PROFILES.hypertrophy;
+        const injuries = State.user?.injuries || [];
+        if (injuries.length && (State.user.goal === 'strength' || State.user.goal === 'athletic')) {
+          return {
+            ...base,
+            repRange: [8, 12],
+            targetRir: 3,
+            compoundRest: Math.max(base.compoundRest, 120),
+            scienceNote: (State.settings?.lang === 'en')
+              ? 'Active injury protection: rep range adjusted to 8–12 reps @ RIR 3 for controlled joint loading.'
+              : 'Proteksi cedera aktif: rentang repetisi disesuaikan ke 8–12 rep @ RIR 3 agar beban sendi tetap terkendali.'
+          };
+        }
+        return base;
+      },
+
+      getBmiAnalysis() {
+        const u = State.user;
+        const hM = Math.max(1.0, (u.heightCm || 172) / 100);
+        const bmi = Math.round((u.weightKg / (hM * hM)) * 10) / 10;
+        if (this.getAgeFromDob(State.user.dob) < 20 || !(u.heightCm >= 90 && u.weightKg > 0)) {
+          const note = State.settings.lang === 'en' ? 'Adult BMI category unavailable' : 'Kategori BMI dewasa tidak tersedia';
+          return {bmi: u.heightCm && u.weightKg ? bmi : null, category:note, badgeCls:'badge-info', desc:note};
+        }
+        let category = 'Normal';
+        let badgeCls = 'badge-success';
+        let desc = 'Indeks Massa Tubuh berada pada rentang seimbang untuk fungsi metabolik harian.';
+
+        if (bmi < 18.5) {
+          category = 'Underweight (Kurus)';
+          badgeCls = 'badge-warn';
+          desc = 'IMT di bawah 18.5; diskusikan hasil ini dengan tenaga kesehatan.';
+        } else if (bmi < 25.0) {
+          category = 'Normal';
+          badgeCls = 'badge-success';
+          desc = 'IMT berada di zona sehat; fokuskan kualitas massa otot dan komposisi tubuh.';
+        } else if (bmi < 30.0) {
+          category = 'Overweight (Kelebihan Berat)';
+          badgeCls = 'badge-warn';
+          desc = 'IMT di atas 25.0; perhatikan rasio otot-lemak dan lingkar pinggang.';
+        } else {
+          category = 'Obesitas (BMI ≥ 30)';
+          badgeCls = 'badge-danger';
+          desc = 'Kategori obesitas menurut IMT; konsultasikan hasil ini dengan tenaga kesehatan.';
+        }
+        return { bmi, category, badgeCls, desc };
+      },
+
+      getDaysSinceLastEval() {
+        const hist = State.user.progressHistory || [];
+        if (!hist.length) return 99;
+        const last = new Date(hist[hist.length - 1].date + 'T00:00:00');
+        const today = new Date(TimeEngine.getTodayStr() + 'T00:00:00');
+        return Math.max(0, Math.floor((today - last) / (1000 * 60 * 60 * 24)));
+      },
+

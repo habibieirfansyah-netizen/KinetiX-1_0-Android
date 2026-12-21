@@ -7,8 +7,12 @@
     "test": "node --test tests/*.test.js",
     "prepare": "node siapkan-apk.js",
     "cap:add": "npx cap add android",
-    "cap:sync": "npx cap sync android",
-    "cap:open": "npx cap open android"
+    "cap:sync": "npm run build && npx cap sync android",
+    "cap:open": "npx cap open android",
+    "build": "node scripts/shared-build.cjs",
+    "build:all": "node scripts/shared-build.cjs --ios-dir",
+    "check:shared": "node scripts/shared-build.cjs --check",
+    "test:both": "npm run check:shared && npm test && npm run build && cd dist/ios && node --test --test-name-pattern=\"^(All exercise|Schedules|An injury|WO10)\" ../../tests/wo010.test.js ../../tests/workout-mapping.test.js"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.0",

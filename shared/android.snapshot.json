@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "platform": "android",
+  "files": {
+    "KinetiX.html": "582480c9be6f59d0d66f9e3a52dd2c24a23baf0b82b4f65d7b737d41b4bd9595",
+    "www/index.html": "582480c9be6f59d0d66f9e3a52dd2c24a23baf0b82b4f65d7b737d41b4bd9595",
+    "src/core/strength-engine.js": "87b6073e288c790c645293cfcc60fc283916bb58c71a40367eb9fe1a18b3b29d",
+    "src/core/biometric-engine.js": "85e4cc202994d2191ba6aff188d0871b62e43c084537e2511542ffcef3263746",
+    "src/core/nutrition-engine.js": "99e2e6967c03e596865b66d5e8091b77456533cde4d23ee8bfec2cc1051f1fc3",
+    "www/core/kinetix-core.js": "52ce143148b121288300f35102df6915afae844fb642c3468e466222d37ec503",
+    "core/kinetix-core.js": "52ce143148b121288300f35102df6915afae844fb642c3468e466222d37ec503",
+    "src/core/index.js": "9f247cf2eb4bbdf1a94f9b9ee2a1300fbc4a2bfc972bd57388f50323f95c365d",
+    "src/ui/dom-patcher.js": "e168974c396cfe039dd64e73a487df4cca633be095434e0c3d3e9af34e89b023",
+    "src/ui/event-delegator.js": "e45ab8e0d5ae6730f7d909d9af4f7cdf70f3db13f466811951ebbbe80bd01a65",
+    "src/ui/tab-controllers.js": "cb74c837fa22df4dd0278b2aca53dd6cdd7428a2da5d551c31b6c86e6a557946",
+    "www/ui/kinetix-ui.js": "2a7862ea72909fb8366d443ba8637d0d56c2cc01bdb3299b203b32ab091ec382",
+    "ui/kinetix-ui.js": "2a7862ea72909fb8366d443ba8637d0d56c2cc01bdb3299b203b32ab091ec382",
+    "src/ui/index.js": "9d2c2c343b902fdfb55f8f3d559f69d2df0a820c87dcd0c8d021852e305254c2",
+    "src/data/exercises.json": "0a09d4641c51165e1820cf8b4f67d48b8c37e6db25bd06a772c8ddf9f7cab82c",
+    "www/data/exercises.json": "0a09d4641c51165e1820cf8b4f67d48b8c37e6db25bd06a772c8ddf9f7cab82c",
+    "data/exercises.json": "0a09d4641c51165e1820cf8b4f67d48b8c37e6db25bd06a772c8ddf9f7cab82c",
+    "src/data/exercises.data.js": "d0b21ff09dbeef4ec75ae6d10d88ff15b9bd4c6804f7334e5658a3a024741f1c",
+    "www/data/exercises.data.js": "d0b21ff09dbeef4ec75ae6d10d88ff15b9bd4c6804f7334e5658a3a024741f1c",
+    "data/exercises.data.js": "d0b21ff09dbeef4ec75ae6d10d88ff15b9bd4c6804f7334e5658a3a024741f1c",
+    "src/data/i18n.json": "9d744716c80944f5f4d1808de522a0b3297b36b9cf8b36bfb302619d90b2f65e",
+    "www/data/i18n.json": "9d744716c80944f5f4d1808de522a0b3297b36b9cf8b36bfb302619d90b2f65e",
+    "data/i18n.json": "9d744716c80944f5f4d1808de522a0b3297b36b9cf8b36bfb302619d90b2f65e",
+    "src/data/i18n.data.js": "028347baba73fda8629258a0cd79973e213796193afec60d3fcc9f7e542949f9",
+    "www/data/i18n.data.js": "028347baba73fda8629258a0cd79973e213796193afec60d3fcc9f7e542949f9",
+    "data/i18n.data.js": "028347baba73fda8629258a0cd79973e213796193afec60d3fcc9f7e542949f9",
+    "tests/wo010.test.js": "d8304a6e718c82c1b8a6aed92501d0194cd8541293760e8392d9466f579792ea"
+  }
+}

@@ -1,0 +1,13 @@
+@@kx android
+      simulate30DaysAlert() {
+        const hist = State.user.progressHistory || [];
+        if (hist.length > 0) {
+          const past = new Date(TimeEngine.now);
+          past.setDate(past.getDate() - 34);
+          hist[hist.length - 1].date = past.toISOString().split('T')[0];
+        }
+        SyncEngine.markDirty();
+        App.renderAll();
+      },
+@@kx end
+

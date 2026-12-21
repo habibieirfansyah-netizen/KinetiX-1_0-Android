@@ -1,0 +1,229 @@
+@@kx android
+      <section id="view-biometric" class="tab-view hidden">
+@@kx end
+@@kx ios
+      <section id="view-biometric" class="tab-view hidden" role="tabpanel" aria-labelledby="nav-tab-biometric" tabindex="0">
+        <div class="modern-only md-bio-dashboard" data-no-i18n="1">
+          <div class="md-card md-bio-weight"><small data-md-id="Berat badan saat ini" data-md-en="Current body weight">Berat badan saat ini</small><strong id="md-bio-weight">—</strong><span id="md-bio-delta"></span><small id="md-bio-period"></small><span id="md-bio-goal"></span></div>
+          <div class="md-bio-grid">
+            <div class="md-card"><small>BMI</small><strong id="md-bio-bmi">—</strong></div>
+            <div class="md-card"><small data-md-id="Target berat pribadi" data-md-en="Personal weight target">Target berat pribadi</small><button type="button" id="md-bio-target" class="md-target-action" onclick="ModernDaylight.showBioForm();document.getElementById('bio-personal-target').focus()">Atur target</button><small id="md-bio-target-source"></small></div>
+          </div>
+          <button type="button" class="btn btn-primary btn-full" id="md-bio-edit" aria-expanded="false" aria-controls="biometric-profile-card" onclick="ModernDaylight.toggleBioForm()"><span data-md-id="Perbarui pengukuran & profil" data-md-en="Update measurements & profile">Perbarui pengukuran & profil</span></button>
+          <div class="md-card md-bio-shortcuts"><button type="button" onclick="ModernDaylight.bioJump('biometric-evaluation-card','pro-trend-history-card')"><span data-md-id="Riwayat evaluasi" data-md-en="Evaluation history">Riwayat evaluasi</span><span aria-hidden="true">›</span></button><button type="button" onclick="PRCelebration.openList()"><span data-md-id="Personal records" data-md-en="Personal records">Personal records</span><span aria-hidden="true">›</span></button></div>
+        </div>
+@@kx end
+        <!-- Notifikasi Pembaruan Biometrik >= 30 Hari -->
+        <div id="bio-30d-alert" class="hidden" style="background:var(--warning-soft); border:1px solid var(--warning); border-radius:14px; padding:11px 13px; font-size:12px;"></div>
+
+        
+        <!-- FORM DASAR (GRATIS): TANGGAL LAHIR -> USIA OTOMATIS, TINGGI, BERAT & BMI -->
+@@kx android
+        <div class="card" id="biometric-profile-card">
+@@kx end
+@@kx ios
+        <div class="card" id="biometric-profile-card" data-md-form-open="false">
+@@kx end
+          <div class="card-header">
+            <div>
+              <div class="card-title">Profil Fisiologis & Tujuan</div>
+@@kx ios
+              <div class="card-sub">Usia dihitung dari tanggal lahir (dikunci di Biometrik)</div>
+@@kx end
+            </div>
+          </div>
+
+          <div class="grid-2" style="grid-template-columns:minmax(0,1fr)">
+            <div class="input-group">
+              <label class="input-label">Tujuan Utama Latihan</label>
+              <select id="bio-goal" class="select-field" onchange="BiometricEngine.requestGoalChange(this.value)">
+                <option value="hypertrophy">Hypertrophy (Massa Otot)</option>
+                <option value="weightgain">Surplus Massa (Underweight / Bulking Sehat)</option>
+                <option value="fatloss">Fat Loss & Recomposition</option>
+                <option value="strength">Maximal Strength (Kekuatan)</option>
+                <option value="endurance">Muscular Endurance & Stamina</option>
+                <option value="athletic">Athletic Power & Agility</option>
+                <option value="general">General Fitness & Longevity</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label class="input-label">Akses Alat & Lokasi</label>
+              <select id="bio-equip" class="select-field" onchange="BiometricEngine.saveFromForm()">
+                <option value="gym">Commercial Gym Lengkap</option>
+                <option value="home">Home Gym (Dumbbell)</option>
+                <option value="bodyweight">Bodyweight (Tanpa Alat)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="input-group">
+              <label class="input-label">Satuan Berat & Beban</label>
+              <select id="set-unit" class="select-field" onchange="SettingsEngine.changeUnit(this.value)">
+                <option value="kg">Kilogram (kg)</option>
+                <option value="lbs">Pounds (lbs)</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label class="input-label">Kelipatan Beban Alat</label>
+              <select id="set-increment" aria-label="Kelipatan Beban Alat" class="select-field" onchange="SettingsEngine.update('increment', parseFloat(this.value))"><option value="1.25">1.25 kg</option><option value="2.5" selected>2.5 kg</option><option value="5">5 kg</option></select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="input-group">
+              <label class="input-label">Tanggal Lahir</label>
+              <input type="date" id="bio-dob" class="input-field" onchange="BiometricEngine.onDobChange(this.value)" />
+            </div>
+            <div class="input-group">
+              <label class="input-label" for="bio-sex">Jenis Kelamin</label>
+              <select id="bio-sex" class="select-field" onchange="BiometricEngine.onSexChange(this.value)">
+                <option value="unknown">Belum dipilih</option>
+                <option value="male">Pria</option>
+                <option value="female">Wanita</option>
+              </select>
+            </div>
+            <div class="input-group">
+@@kx android
+              <label class="input-label">Usia</label>
+@@kx end
+@@kx ios
+              <label class="input-label">Usia (Otomatis)</label>
+@@kx end
+              <input type="text" id="bio-age-readonly" class="input-field" disabled />
+@@kx android
+            </div>
+            <div class="input-group">
+              <label class="input-label">Kondisi Cedera</label>
+              <div class="injury-grid" id="injury-pills-container"></div>
+@@kx end
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="input-group">
+              <label class="input-label">Tinggi Badan (cm)</label>
+              <input type="number" id="bio-height" class="input-field" onchange="BiometricEngine.saveFromForm()" />
+            </div>
+            <div class="input-group">
+              <label class="input-label">Berat Badan (<span class="unit-label">kg</span>)</label>
+              <input type="number" step="0.1" id="bio-weight" class="input-field" onchange="BiometricEngine.saveFromForm()" />
+            </div>
+          </div>
+
+@@kx android
+          <label class="input-label" for="bio-personal-target">Target pribadi (<span class="unit-label">kg</span>)</label>
+          <input type="number" step="any" id="bio-personal-target" class="input-field" onchange="BiometricEngine.savePersonalTarget(this)" />
+          <p class="profile-note">Referensi BMI dewasa, bukan resep berat ideal. Dapat diubah.</p>
+@@kx end
+@@kx ios
+          <div class="modern-only input-group md-target-field">
+            <label class="input-label" for="bio-personal-target"><span data-md-id="Target berat pribadi" data-md-en="Personal weight target">Target berat pribadi</span> (<span class="unit-label">kg</span>)</label>
+            <input type="number" id="bio-personal-target" class="input-field" step="0.1" inputmode="decimal" onchange="ModernDaylight.savePersonalTarget(this)" />
+          </div>
+@@kx end
+          <!-- Perhitungan BMI Sederhana (Gratis) -->
+          <div class="stat-box" style="margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="stat-label">BMI (usia • tinggi • berat)</span>
+              <span class="badge badge-info" id="bio-bmi-badge">Belum Diatur</span>
+            </div>
+            <div class="stat-val tabular" id="bio-bmi-val">— kg/m²</div>
+            <div class="stat-note" id="bio-bmi-desc">Evaluasi dasar komposisi tubuh dari tinggi dan berat badan.</div>
+@@kx ios
+          </div>
+
+          <div class="input-group">
+            <label class="input-label">Filter Keamanan Cedera</label>
+            <div class="injury-grid" id="injury-pills-container"></div>
+@@kx end
+          </div>
+
+          <div id="free-bmi-goal-advice" style="background:var(--bg-surface-2); border:1px solid var(--border-subtle); border-radius:12px; padding:10px 12px; margin-bottom:10px; font-size:12px;"></div>
+
+          <button type="button" class="btn btn-primary btn-full" id="btn-save-free-bmi" onclick="BiometricEngine.confirmRecordCheckpoint()">
+            💾 Simpan & Evaluasi Parameter Dasar
+          </button>
+        </div>
+
+        <div class="card" id="biometric-evaluation-card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Riwayat Evaluasi Biometrik</div>
+              <div class="card-sub">Ketuk evaluasi untuk melihat detail, edit, atau hapus.</div>
+            </div>
+          </div>
+          <div id="biometric-evaluation-list" class="history-scroll-box"></div>
+        </div>
+
+        <!-- FITUR PRO: DATA TIMBANGAN PINTAR (12 PARAMETER BIA) & 8 LINGKAR TUBUH -->
+        <div class="card card-pro">
+          <div class="card-header">
+            <div>
+              <span class="badge badge-accent">★ KINETIX PRO • TIMBANGAN PINTAR</span>
+              <div class="card-title" style="margin-top:4px;">Analisis BIA 12 Metrik & 8 Lingkar</div>
+              <div class="card-sub">Evaluasi referensi komposisi tubuh, rasio pinggang-pinggul, saran sesuai tujuan</div>
+            </div>
+          </div>
+
+<div class="scale-card scale-import hidden" id="biometric-scale-import">
+  <div><div class="card-title">Impor dari foto atau PDF</div>
+  <p class="card-sub">Bandingkan dengan evaluasi sebelumnya. Foto diproses sementara di perangkat lalu dilepas sebelum hasil tampil.</p></div>
+  <input type="file" id="receipt-file" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" hidden onchange="ReceiptImport.select(this)">
+  <input type="file" id="receipt-camera" accept="image/*" capture="environment" hidden onchange="ReceiptImport.select(this)">
+  <div class="grid-2"><button type="button" class="btn btn-secondary" onclick="document.getElementById('receipt-camera').click()">Ambil foto</button>
+  <button type="button" class="btn btn-secondary" onclick="document.getElementById('receipt-file').click()">Pilih foto / PDF</button></div>
+  
+  <div id="receipt-status" class="card-sub" role="status" aria-live="polite"></div>
+  <canvas id="receipt-preview" aria-label="Pratinjau sementara laporan" width="0" height="0" hidden style="max-width:100%;max-height:170px;justify-self:center"></canvas>
+  <div id="receipt-review"></div>
+  <button type="button" class="btn btn-secondary btn-full" id="receipt-cancel" hidden onclick="ReceiptImport.cancel('Impor ditutup.')">Batalkan impor / edit</button>
+  <div id="receipt-goal" class="profile-note" hidden></div>
+</div>
+          <div id="pro-bia-section-body"></div>
+        </div>
+
+        <!-- KARTU ANALITIK PRO: PROYEKSI KOMPOSISI TUBUH & ESTIMASI TARGET -->
+        <div class="card card-pro" id="pro-projection-card">
+          <div class="card-header">
+            <div>
+              <span class="badge badge-accent">★ KINETIX PRO • GOAL TRAJECTORY</span>
+              <div class="card-title" style="margin-top:4px;">Proyeksi Target & Estimasi Waktu</div>
+            </div>
+          </div>
+          <div id="pro-biometric-projection-box"></div>
+        </div>
+
+        <!-- GRAFIK TREN & RIWAYAT EVALUASI (KHUSUS PRO • MAKSIMAL 2 TERLIHAT + SCROLL DOWN) -->
+        <div class="card card-pro" id="pro-trend-history-card">
+          <div class="card-header">
+            <div>
+              <span class="badge badge-accent">★ KINETIX PRO • GRAFIK & RIWAYAT</span>
+              <div class="card-title" style="margin-top:4px;">Grafik Tren & Riwayat Evaluasi</div>
+              <div class="card-sub">Buka evaluasi untuk melihat semua variabel dan mengelola log.</div>
+            </div>
+            <select id="chart-metric-select" class="select-field" style="width:auto; padding:5px 8px; font-size:11px; font-weight:700;" onchange="BiometricEngine.renderHistoryAndChart()">
+              <option value="all">Semua Tren Utama</option>
+              <option value="weightKg">Berat Badan</option>
+              <option value="bodyFatPct">Body Fat (%)</option>
+              <option value="muscleMassKg">Muscle Mass</option>
+              <option value="waist">Lingkar Pinggang (cm)</option>
+            </select>
+          </div>
+
+          <div style="background:var(--bg-canvas); border:1px solid var(--border-subtle); border-radius:12px; padding:8px; margin-bottom:10px;">
+            <canvas id="biometric-trend-canvas" width="440" height="190" style="width:100%; height:190px; display:block;"></canvas><p id="scale-chart-notes" class="profile-note" hidden></p>
+            <div id="biometric-trend-legend" class="trend-legend"></div>
+          </div>
+
+          <div id="biometric-history-list" class="history-scroll-box"></div>
+        </div>
+@@kx android
+              <div class="card-sub" role="note" style="padding:6px 4px 2px; font-size:11px; opacity:0.82;">ℹ️ Aplikasi ini bukan perangkat medis dan tidak mendiagnosis, merawat, menyembuhkan, atau mencegah kondisi medis.</div>
+@@kx end
+@@kx ios
+        <div class="card-sub kx-footnote" role="note" data-md-id="ℹ️ Aplikasi ini bukan perangkat medis dan tidak mendiagnosis, merawat, menyembuhkan, atau mencegah kondisi medis." data-md-en="ℹ️ This app is not a medical device and does not diagnose, treat, cure, or prevent any medical condition.">ℹ️ Aplikasi ini bukan perangkat medis dan tidak mendiagnosis, merawat, menyembuhkan, atau mencegah kondisi medis.</div>
+@@kx end
+      </section>
+
+      <!-- TAB 5: PROFIL, PENGATURAN APLIKASI & PERBANDINGAN FREE VS PRO -->

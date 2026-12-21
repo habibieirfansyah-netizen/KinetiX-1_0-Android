@@ -1,0 +1,270 @@
+    /* =========================================================================
+       #MODULE: I18N_TRANSLATOR (Event-Driven & Targeted Subtree ID <-> EN)
+       ========================================================================= */
+    (function initKinetixI18N() {
+      const normKey = (s) => String(s || '')
+        .replace(/[\u2013\u2014]/g, '-')
+        .replace(/\u00b0/g, 'deg')
+        .replace(/\u00b1/g, '+-')
+        .replace(/\u00d7/g, 'x')
+        .replace(/\u00b7/g, '.')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+
+      const stripPrefix = (s) => {
+        const m = String(s || '').match(/^([^\w\s()[\]]+\s*)+/);
+        return m ? [m[0], s.slice(m[0].length)] : ['', s];
+      };
+
+      const CUES_EN_MAP = (window.__KX_I18N_DICT__ && window.__KX_I18N_DICT__.cues) || {};
+      const EXACT_MAP = (window.__KX_I18N_DICT__ && window.__KX_I18N_DICT__.exact) || {};
+
+      const PHRASE_RULES = [
+        [/^(\d+)\s*Tahun\s*\(Otomatis\)$/i, "$1 Years (Automatic)"],
+        [/\b(\d+)\s*dtk\b/gi, "$1s"],
+        [/\b(\d+)\s*mnt\b/gi, "$1m"],
+        [/\b(\d+)\s*jam\b/gi, "$1h"],
+        [/^([\d.,]+)\s*BUTIR$/i, "$1 EGGS"],
+        [/^([\d.,]+)\s*LEMBAR$/i, "$1 SLICES"],
+        [/^([\d.,]+)\s*(?:BUAH|POTONG)$/i, "$1 PIECES"],
+        [/^([\d.,]+)\s*PORSI$/i, "$1 SERVINGS"],
+        [/^([\d.,]+)\s*SENDOK$/i, "$1 SPOONS"],
+        [/^Acuan\s*\(([^)]+)\)$/i, "Ref ($1)"],
+        [/\bbutir\b/gi, "egg"],
+        [/\blembar\b/gi, "slice"],
+        [/\b(?:buah|potong)\b/gi, "piece"],
+        [/\bporsi\b/gi, "serving"],
+        [/^Target:\s*(\d+)\s*Set\s*[\u00d7x]\s*(.+)$/i, "Target: $1 Sets \u00d7 $2"],
+        [/^Kembali ke Rekomendasi \((.+)\)$/i, "Back to Recommended ($1)"],
+        [/^Target Sains:\s*(.+)$/i, "Science Target: $1"],
+        [/^Terakhir \((\d{4}-\d{2}-\d{2})\):\s*(.+)$/i, "Last ($1): $2"],
+        [/^Gerakan mirip [\u2014-] (.+?) \((\d{4}-\d{2}-\d{2})\):\s*(.+)$/i, "Similar exercise \u2014 $1 ($2): $3"],
+        [/Dipersonalisasi untuk tujuan ([^\s(<)]+)/gi, "Personalized for $1 goal"],
+        [/Dipersonalisasi untuk ([^(]+)\(([^)]+)\)/gi, "Personalized for $1 ($2)"],
+        [/Voucher yang tersedia: (\d+) voucher akses Kinetix Pro\./gi, "Available vouchers: $1 Kinetix Pro access voucher(s)."],
+        [/(\d+) Personal Record tersimpan\. Pilih rekor untuk membuka sertifikat\./gi, "$1 Personal Records saved. Select a record to view its certificate."],
+        [/Personal Record tersimpan\. Pilih rekor untuk membuka sertifikat\./gi, "Personal Records saved. Select a record to view its certificate."],
+        [/Muat (\d+) sesi lainnya/gi, "Load $1 more sessions"],
+        [/(\d+) gerakan/gi, "$1 exercises"],
+        [/\bSenin\b/g, "Monday"], [/\bSelasa\b/g, "Tuesday"], [/\bRabu\b/g, "Wednesday"],
+        [/\bKamis\b/g, "Thursday"], [/\bJumat\b/g, "Friday"], [/\bSabtu\b/g, "Saturday"], [/\bMinggu\b/g, "Sunday"],
+        [/\bHari ini\b/gi, "Today"], [/\bBesok\b/gi, "Tomorrow"], [/\bKemarin\b/gi, "Yesterday"]
+      ];
+
+      const IGNORED_IDS = new Set(['session-stopwatch-display', 'timer-display']);
+      const IGNORED_TAGS = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE']);
+
+      function isIgnoredElement(el) {
+        let cur = el && el.nodeType === 1 ? el : el?.parentElement;
+        while (cur) {
+          if (IGNORED_TAGS.has(cur.tagName)) return true;
+          if (cur.id && IGNORED_IDS.has(cur.id)) return true;
+          if (cur.dataset && cur.dataset.noI18n === '1') return true;
+          if (cur.isContentEditable) return true;
+          cur = cur.parentElement;
+        }
+        return false;
+      }
+
+      function lookupNorm(text) {
+        const nk = normKey(text);
+        if (CUES_EN_MAP[nk]) return CUES_EN_MAP[nk];
+        if (EXACT_MAP[nk]) return EXACT_MAP[nk];
+        if (nk.endsWith(':')) {
+          const base = nk.slice(0, -1).trim();
+          if (EXACT_MAP[base]) return EXACT_MAP[base] + ':';
+        } else if (EXACT_MAP[nk + ':']) {
+          return EXACT_MAP[nk + ':'].replace(/:$/, '');
+        }
+        return null;
+      }
+
+      function translateText(str) {
+        if (!str || typeof str !== 'string') return str;
+        const m = str.match(/^(\s*)([\s\S]*?)(\s*)$/);
+        if (!m || !m[2]) return str;
+        const lead = m[1], core = m[2], tail = m[3];
+
+        const direct = lookupNorm(core);
+        if (direct) return lead + direct + tail;
+
+        const mealOpt = core.match(/^(.+?)\s*([\u2014\u2013-]\s*\d+\s*kcal\b[\s\S]*)$/i);
+        if (mealOpt) {
+          return lead + translateText(mealOpt[1]) + ' ' + mealOpt[2] + tail;
+        }
+
+        const [prefix, rest] = stripPrefix(core);
+        if (prefix && rest) {
+          const hit = lookupNorm(rest);
+          if (hit) return lead + prefix + hit + tail;
+        }
+
+        let out = core.replace(/\s+/g, ' ').trim();
+        for (const [re, rep] of PHRASE_RULES) {
+          if (re.test(out)) out = out.replace(re, rep);
+        }
+        return lead + out + tail;
+      }
+
+      function applyEnglishDOM(rootNode = document.body) {
+        if (!rootNode || typeof State === 'undefined') return;
+        if (rootNode.nodeType === 1 && isIgnoredElement(rootNode)) return;
+        const isEn = State.settings?.lang === 'en';
+
+        const walker = document.createTreeWalker(rootNode, NodeFilter.SHOW_TEXT, {
+          acceptNode(node) {
+            const p = node.parentElement;
+            if (!p || isIgnoredElement(p)) return NodeFilter.FILTER_REJECT;
+            return node.nodeValue && node.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+          }
+        });
+
+        const nodes = [];
+        let cur;
+        while ((cur = walker.nextNode())) nodes.push(cur);
+        nodes.forEach(n => {
+          if (n._kxOrig === undefined || (n.nodeValue !== n._kxLastEn && n.nodeValue !== n._kxOrig)) {
+            n._kxOrig = n.nodeValue;
+          }
+          if (isEn) {
+            const tr = translateText(n._kxOrig);
+            n._kxLastEn = tr;
+            if (tr !== n.nodeValue) n.nodeValue = tr;
+          } else if (n.nodeValue !== n._kxOrig) {
+            n.nodeValue = n._kxOrig;
+          }
+        });
+
+        const scopeEl = rootNode.querySelectorAll ? rootNode : document;
+        scopeEl.querySelectorAll('option').forEach(opt => {
+          if (isIgnoredElement(opt)) return;
+          if (opt._kxOrig === undefined || (opt.textContent !== opt._kxLastEn && opt.textContent !== opt._kxOrig)) {
+            opt._kxOrig = opt.textContent;
+          }
+          if (isEn) {
+            const tr = translateText(opt._kxOrig);
+            opt._kxLastEn = tr;
+            if (tr !== opt.textContent) opt.textContent = tr;
+          } else if (opt.textContent !== opt._kxOrig) {
+            opt.textContent = opt._kxOrig;
+          }
+        });
+
+        scopeEl.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el => {
+          if (isIgnoredElement(el)) return;
+          if (!el._kxOrigAttrs) el._kxOrigAttrs = {};
+          if (!el._kxLastEnAttrs) el._kxLastEnAttrs = {};
+          ['placeholder', 'title', 'aria-label'].forEach(attr => {
+            const val = el.getAttribute(attr);
+            if (!val) return;
+            if (el._kxOrigAttrs[attr] === undefined || (val !== el._kxLastEnAttrs[attr] && val !== el._kxOrigAttrs[attr])) {
+              el._kxOrigAttrs[attr] = val;
+            }
+            if (isEn) {
+              const tr = translateText(el._kxOrigAttrs[attr]);
+              el._kxLastEnAttrs[attr] = tr;
+              if (tr !== val) el.setAttribute(attr, tr);
+            } else if (val !== el._kxOrigAttrs[attr]) {
+              el.setAttribute(attr, el._kxOrigAttrs[attr]);
+            }
+          });
+        });
+      }
+
+      const dirtyRoots = new Set();
+      let rafPending = false;
+      let lastLang = null;
+
+      function scheduleFlush() {
+        if (rafPending) return;
+        rafPending = true;
+        requestAnimationFrame(() => {
+          rafPending = false;
+          if (typeof State === 'undefined') return;
+          const curLang = State.settings?.lang || 'id';
+          observer.disconnect();
+          try {
+            if (lastLang !== null && lastLang !== curLang) {
+              dirtyRoots.clear();
+              applyEnglishDOM(document.body);
+            } else if (curLang === 'en') {
+              const roots = [...dirtyRoots].filter(r => document.body && document.body.contains(r));
+              dirtyRoots.clear();
+              const topRoots = roots.filter(node => !roots.some(parent => parent !== node && parent.contains(node)));
+              topRoots.forEach(root => applyEnglishDOM(root));
+            } else {
+              dirtyRoots.clear();
+            }
+            lastLang = curLang;
+          } finally {
+            startObserving();
+          }
+        });
+      }
+
+      const observer = new MutationObserver((mutations) => {
+        if (typeof State === 'undefined') return;
+        const curLang = State.settings?.lang || 'id';
+        if (curLang !== 'en' && (lastLang === null || lastLang === curLang)) return;
+        let hasRelevant = false;
+        for (const m of mutations) {
+          const targetEl = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+          if (!targetEl || isIgnoredElement(targetEl)) continue;
+          if (m.type === 'childList') {
+            for (const added of m.addedNodes) {
+              const el = added.nodeType === 1 ? added : added.parentElement;
+              if (el && !isIgnoredElement(el)) {
+                dirtyRoots.add(el);
+                hasRelevant = true;
+              }
+            }
+          } else if (m.type === 'characterData') {
+            dirtyRoots.add(targetEl);
+            hasRelevant = true;
+          }
+        }
+        if (hasRelevant) scheduleFlush();
+      });
+
+      function startObserving() {
+        if (document.body) {
+          observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+        }
+      }
+
+@@kx android
+      window.KinetixI18N = { translateText, applyEnglishDOM };
+@@kx end
+@@kx ios
+      window.KinetixI18N = { translateText, applyEnglishDOM: (root = document.body) => LocalizationEngine.apply(root, true) };
+      LocalizationEngine.clearCache();
+      // A single DOM localization owner preserves original text when switching languages.
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => LocalizationEngine.apply(document.body, true), { once: true });
+      else LocalizationEngine.apply(document.body, true);
+      return;
+@@kx end
+
+      document.addEventListener('change', (e) => {
+        if (e.target && e.target.tagName === 'SELECT' && typeof State !== 'undefined') {
+          const curLang = State.settings?.lang || 'id';
+          if (curLang === 'en' || (lastLang !== null && lastLang !== curLang)) {
+            lastLang = curLang;
+            setTimeout(() => applyEnglishDOM(document.body), 16);
+          }
+        }
+      }, true);
+
+      document.addEventListener('DOMContentLoaded', () => {
+        lastLang = typeof State !== 'undefined' ? (State.settings?.lang || 'id') : null;
+        applyEnglishDOM(document.body);
+        startObserving();
+      });
+      setTimeout(() => {
+        lastLang = typeof State !== 'undefined' ? (State.settings?.lang || 'id') : null;
+        applyEnglishDOM(document.body);
+        startObserving();
+      }, 200);
+    })();
+    /* #END_MODULE: I18N_TRANSLATOR */
+

@@ -1,0 +1,642 @@
+    const ShareCardModal = {
+@@kx ios
+      showDialog() {
+        ModalInteraction.open('share-modal', {
+          onEscape: () => this.close(),
+          initialFocus: '.card-header .btn-secondary'
+        });
+      },
+      close() {
+        ModalInteraction.close('share-modal');
+        this.photoRequest = null;
+        this.bgPhotoImg = null;
+        this.targetDateStr = null;
+        if (this.bgMode === 'photo') this.bgMode = 'dark';
+        document.getElementById('share-bg-photo-input').value = '';
+      },
+@@kx end
+      mode: 'workout',     // 'workout' | 'profile'
+      bgMode: 'dark',      // 'photo' | 'transparent' | 'dark'
+      ratio: 'story',      // 'story' (1080x1920) | 'feed' (1080x1080)
+      accent: 'volt',      // 'volt' | 'orange' | 'white' | 'crimson'
+      targetDateStr: null,
+      bgPhotoImg: null,
+
+      // Geometri vektor resmi dari KinetiX_Brand_Logo_Vector_Pack_v3 (KinetiX_Wordmark, bounds x:100..587.2, y:382..446)
+      OFFICIAL_WORDMARK_PATHS: [
+        'M 100.00,382.00 L 115.00,382.00 L 115.00,446.00 L 100.00,446.00 Z',
+        'M 139.00,382.00 L 157.00,382.00 L 130.00,418.00 L 115.00,418.00 L 115.00,408.00 Z',
+        'M 127.00,412.00 L 141.00,412.00 L 157.00,446.00 L 139.00,446.00 Z',
+        'M 184.70,382.00 L 199.70,382.00 L 199.70,446.00 L 184.70,446.00 Z',
+        'M 227.40,382.00 L 242.40,382.00 L 275.40,422.00 L 275.40,382.00 L 290.40,382.00 L 290.40,446.00 L 275.40,446.00 L 242.40,406.00 L 242.40,446.00 L 227.40,446.00 Z',
+        'M 318.10,382.00 L 371.10,382.00 L 371.10,397.00 L 333.10,397.00 L 333.10,406.50 L 365.10,406.50 L 365.10,421.50 L 333.10,421.50 L 333.10,431.00 L 371.10,431.00 L 371.10,446.00 L 318.10,446.00 Z',
+        'M 398.80,382.00 L 453.80,382.00 L 453.80,397.00 L 433.80,397.00 L 433.80,446.00 L 418.80,446.00 L 418.80,397.00 L 398.80,397.00 Z',
+        'M 481.50,382.00 L 496.50,382.00 L 496.50,446.00 L 481.50,446.00 Z',
+        'M 524.20,382.00 L 541.90,382.00 L 587.20,446.00 L 569.50,446.00 Z',
+        'M 569.50,382.00 L 587.20,382.00 L 541.90,446.00 L 524.20,446.00 Z'
+      ],
+
+      // Geometri Manekin Anatomi Depan & Belakang (ViewBox 520 x 510, tools/build-anatomy.js)
+      ANATOMY_BODY: {"frontBody":["M 130 12 C 145 12 153 22 152 40 C 156 39 154 51 150 53 C 149 59 145 63 143 66 C 142 73 143 77 148 79 C 158 84 167 85 178 88 C 193 89 202 100 203 118 C 203 128 208 132 210 142 C 212 151 211 157 215 166 C 223 179 224 196 228 211 C 230 219 232 226 235 229 C 239 233 246 244 245 249 C 243 251 239 245 236 242 C 235 251 241 265 238 268 C 236 270 234 262 232 255 C 233 264 235 274 231 273 C 229 273 227 262 226 257 C 226 264 228 272 225 271 C 222 270 221 259 220 255 C 220 260 221 265 219 264 C 216 261 215 250 216 242 C 217 235 217 231 214 224 C 208 210 198 198 197 182 C 196 169 186 158 184 143 C 179 154 177 167 173 181 C 169 196 173 204 176 218 C 182 239 185 263 181 286 C 179 305 172 321 172 337 C 173 348 178 361 177 377 C 177 396 168 423 168 441 C 168 452 172 454 171 460 C 174 468 186 477 184 483 C 182 488 163 491 157 487 C 152 483 155 474 154 467 C 152 460 155 455 153 444 C 151 426 141 405 141 386 C 141 371 146 357 143 345 C 141 334 140 324 138 315 C 134 294 136 270 132 253 C 131 250 131 250 130 250 C 129 250 129 250 128 253 C 124 270 126 294 122 315 C 120 324 119 334 117 345 C 114 357 119 371 119 386 C 119 405 109 426 107 444 C 105 455 108 460 106 467 C 105 474 108 483 103 487 C 97 491 78 488 76 483 C 74 477 86 468 89 460 C 88 454 92 452 92 441 C 92 423 83 396 83 377 C 82 361 87 348 88 337 C 88 321 81 305 79 286 C 75 263 78 239 84 218 C 87 204 91 196 87 181 C 83 167 81 154 76 143 C 74 158 64 169 63 182 C 62 198 52 210 46 224 C 43 231 43 235 44 242 C 45 250 44 261 41 264 C 39 265 40 260 40 255 C 39 259 38 270 35 271 C 32 272 34 264 34 257 C 33 262 31 273 29 273 C 25 274 27 264 28 255 C 26 262 24 270 22 268 C 19 265 25 251 24 242 C 21 245 17 251 15 249 C 14 244 21 233 25 229 C 28 226 30 219 32 211 C 36 196 37 179 45 166 C 49 157 48 151 50 142 C 52 132 57 128 57 118 C 58 100 67 89 82 88 C 93 85 102 84 112 79 C 117 77 118 73 117 66 C 115 63 111 59 110 53 C 106 51 104 39 108 40 C 107 22 115 12 130 12 Z"],"backBody":["M 390 12 C 405 12 413 22 412 40 C 416 39 414 51 410 53 C 409 59 405 63 403 66 C 402 73 403 77 408 79 C 418 84 427 85 438 88 C 453 89 462 100 463 118 C 463 128 468 132 470 142 C 472 151 471 157 475 166 C 483 179 484 196 488 211 C 490 219 492 226 495 229 C 499 233 506 244 505 249 C 503 251 499 245 496 242 C 495 251 501 265 498 268 C 496 270 494 262 492 255 C 493 264 495 274 491 273 C 489 273 487 262 486 257 C 486 264 488 272 485 271 C 482 270 481 259 480 255 C 480 260 481 265 479 264 C 476 261 475 250 476 242 C 477 235 477 231 474 224 C 468 210 458 198 457 182 C 456 169 446 158 444 143 C 439 154 437 167 433 181 C 429 196 433 204 436 218 C 442 239 445 263 441 286 C 439 305 432 321 432 337 C 433 348 438 361 437 377 C 437 396 428 423 428 441 C 428 452 432 454 431 460 C 434 468 446 477 444 483 C 442 488 423 491 417 487 C 412 483 415 474 414 467 C 412 460 415 455 413 444 C 411 426 401 405 401 386 C 401 371 406 357 403 345 C 401 334 400 324 398 315 C 394 294 396 270 392 253 C 391 250 391 250 390 250 C 389 250 389 250 388 253 C 384 270 386 294 382 315 C 380 324 379 334 377 345 C 374 357 379 371 379 386 C 379 405 369 426 367 444 C 365 455 368 460 366 467 C 365 474 368 483 363 487 C 357 491 338 488 336 483 C 334 477 346 468 349 460 C 348 454 352 452 352 441 C 352 423 343 396 343 377 C 342 361 347 348 348 337 C 348 321 341 305 339 286 C 335 263 338 239 344 218 C 347 204 351 196 347 181 C 343 167 341 154 336 143 C 334 158 324 169 323 182 C 322 198 312 210 306 224 C 303 231 303 235 304 242 C 305 250 304 261 301 264 C 299 265 300 260 300 255 C 299 259 298 270 295 271 C 292 272 294 264 294 257 C 293 262 291 273 289 273 C 285 274 287 264 288 255 C 286 262 284 270 282 268 C 279 265 285 251 284 242 C 281 245 277 251 275 249 C 274 244 281 233 285 229 C 288 226 290 219 292 211 C 296 196 297 179 305 166 C 309 157 308 151 310 142 C 312 132 317 128 317 118 C 318 100 327 89 342 88 C 353 85 362 84 372 79 C 377 77 378 73 377 66 C 375 63 371 59 370 53 C 366 51 364 39 368 40 C 367 22 375 12 390 12 Z"],"internalLines":["M 117 66 Q 130 79 143 66","M 130 94 L 130 137","M 390 76 L 390 210","M 117 72 Q 115 83 126 94 Q 108 88 89 92","M 143 72 Q 145 83 134 94 Q 152 88 171 92","M 88 201 Q 113 217 125 240","M 172 201 Q 147 217 135 240","M 114 336 Q 104 348 92 337","M 146 336 Q 156 348 168 337","M 103 452 Q 100 462 92 465","M 157 452 Q 160 462 168 465","M 376 65 Q 380 71 390 71","M 404 65 Q 400 71 390 71","M 375 347 Q 364 339 350 346","M 405 347 Q 416 339 430 346","M 366 467 Q 359 460 348 465","M 414 467 Q 421 460 432 465"],"neutral":["M 115 334 Q 103 340 91 332 Q 96 357 106 353 Q 112 347 115 334 Z","M 145 334 Q 157 340 169 332 Q 164 357 154 353 Q 148 347 145 334 Z","M 124 225 Q 109 218 90 211 Q 108 234 125 262 Z","M 136 225 Q 151 218 170 211 Q 152 234 135 262 Z","M 371 402 Q 362 414 350 399 Q 358 430 357 450 Q 360 459 363 447 Z","M 409 402 Q 418 414 430 399 Q 422 430 423 450 Q 420 459 417 447 Z"]},
+      ANATOMY_MUSCLES: {"chest":["M 127 101 C 116 96 99 91 89 96 C 83 101 81 115 75 122 C 83 126 86 136 102 138 C 115 139 126 135 127 129 Q 129 116 127 101 Z","M 133 101 C 144 96 161 91 171 96 C 177 101 179 115 185 122 C 177 126 174 136 158 138 C 145 139 134 135 133 129 Q 131 116 133 101 Z"],"shoulders":["M 88 91 C 70 88 58 102 59 126 Q 72 125 78 114 Q 81 101 88 91 Z","M 172 91 C 190 88 202 102 201 126 Q 188 125 182 114 Q 179 101 172 91 Z","M 348 91 C 330 88 319 101 319 126 Q 330 123 339 112 Q 347 103 348 91 Z","M 432 91 C 450 88 461 101 461 126 Q 450 123 441 112 Q 433 103 432 91 Z"],"biceps":["M 74 121 Q 68 128 60 129 C 53 137 51 153 52 165 C 68 162 74 149 74 121 Z","M 186 121 Q 192 128 200 129 C 207 137 209 153 208 165 C 192 162 186 149 186 121 Z","M 75 143 Q 70 160 58 166 L 62 174 Q 70 164 75 143 Z","M 185 143 Q 190 160 202 166 L 198 174 Q 190 164 185 143 Z"],"triceps":["M 334 120 C 326 125 322 129 322 139 Q 324 153 317 168 Q 330 160 334 140 Z","M 446 120 C 454 125 458 129 458 139 Q 456 153 463 168 Q 450 160 446 140 Z","M 321 128 C 310 137 312 157 308 168 Q 315 172 319 157 Q 322 145 321 128 Z","M 459 128 C 470 137 468 157 472 168 Q 465 172 461 157 Q 458 145 459 128 Z"],"core":["M 127 140 Q 118 143 108 140 L 110 154 Q 121 158 127 154 Z","M 133 140 Q 142 143 152 140 L 150 154 Q 139 158 133 154 Z","M 127 158 Q 118 160 110 157 L 111 172 Q 121 176 127 171 Z","M 133 158 Q 142 160 150 157 L 149 172 Q 139 176 133 171 Z","M 127 175 Q 119 179 111 175 L 112 190 Q 122 194 127 189 Z","M 133 175 Q 141 179 149 175 L 148 190 Q 138 194 133 189 Z","M 127 193 Q 119 196 112 193 Q 113 214 125 224 Q 128 219 127 193 Z","M 133 193 Q 141 196 148 193 Q 147 214 135 224 Q 132 219 133 193 Z","M 105 142 Q 90 139 80 131 Q 84 152 107 167 Z","M 155 142 Q 170 139 180 131 Q 176 152 153 167 Z","M 107 172 Q 96 161 86 155 C 91 172 93 184 90 199 L 110 212 Z","M 153 172 Q 164 161 174 155 C 169 172 167 184 170 199 L 150 212 Z"],"back":["M 388 74 C 373 83 366 86 349 91 Q 370 106 377 133 L 388 151 Z","M 392 74 C 407 83 414 86 431 91 Q 410 106 403 133 L 392 151 Z","M 346 94 Q 361 104 370 128 Q 350 128 337 114 Z","M 434 94 Q 419 104 410 128 Q 430 128 443 114 Z","M 337 119 Q 356 133 371 133 C 379 149 382 168 384 183 Q 368 169 350 164 Z","M 443 119 Q 424 133 409 133 C 401 149 398 168 396 183 Q 412 169 430 164 Z","M 386 190 Q 367 172 351 169 Q 355 190 348 206 Q 369 202 386 219 Z","M 394 190 Q 413 172 429 169 Q 425 190 432 206 Q 411 202 394 219 Z"],"quads":["M 86 221 C 78 251 76 286 90 321 Q 96 303 93 271 Q 90 244 86 221 Z","M 174 221 C 182 251 184 286 170 321 Q 164 303 167 271 Q 170 244 174 221 Z","M 93 222 C 88 253 100 294 102 322 C 117 292 110 241 93 222 Z","M 167 222 C 172 253 160 294 158 322 C 143 292 150 241 167 222 Z","M 112 251 C 119 284 107 308 106 324 Q 116 341 118 320 Q 125 277 112 251 Z","M 148 251 C 141 284 153 308 154 324 Q 144 341 142 320 Q 135 277 148 251 Z","M 100 324 Q 98 306 95 300 Q 89 316 92 326 Q 95 332 100 324 Z","M 160 324 Q 162 306 165 300 Q 171 316 168 326 Q 165 332 160 324 Z"],"glutes":["M 386 226 C 375 213 354 204 347 216 Q 336 240 341 260 C 355 273 380 263 386 250 Z","M 394 226 C 405 213 426 204 433 216 Q 444 240 439 260 C 425 273 400 263 394 250 Z"],"hamstrings":["M 381 259 Q 371 267 362 268 C 366 292 364 314 375 334 Q 382 308 381 259 Z","M 399 259 Q 409 267 418 268 C 414 292 416 314 405 334 Q 398 308 399 259 Z","M 359 269 Q 349 269 340 262 Q 341 299 350 331 C 363 315 362 289 359 269 Z","M 421 269 Q 431 269 440 262 Q 439 299 430 331 C 417 315 418 289 421 269 Z"],"calves":["M 91 348 Q 79 373 95 420 L 99 445 Q 102 408 101 379 Q 100 358 91 348 Z","M 169 348 Q 181 373 165 420 L 161 445 Q 158 408 159 379 Q 160 358 169 348 Z","M 108 354 Q 102 368 108 407 Q 121 379 108 354 Z","M 152 354 Q 158 368 152 407 Q 139 379 152 354 Z","M 363 349 C 378 350 379 387 369 402 Q 357 401 363 349 Z","M 417 349 C 402 350 401 387 411 402 Q 423 401 417 349 Z","M 359 349 Q 342 355 347 387 Q 351 401 358 397 Q 362 366 359 349 Z","M 421 349 Q 438 355 433 387 Q 429 401 422 397 Q 418 366 421 349 Z"],"forearms":["M 62 175 Q 54 179 47 169 C 35 188 39 205 32 225 Q 47 209 54 195 Z","M 198 175 Q 206 179 213 169 C 225 188 221 205 228 225 Q 213 209 206 195 Z","M 321 177 Q 313 182 305 170 Q 296 193 292 223 Q 313 205 321 177 Z","M 459 177 Q 467 182 475 170 Q 484 193 488 223 Q 467 205 459 177 Z"],"adductors":["M 106 231 Q 114 236 125 265 L 120 302 Q 118 271 106 231 Z","M 154 231 Q 146 236 135 265 L 140 302 Q 142 271 154 231 Z"]},
+
+      getLatestCompletedSession() {
+        const displayed = typeof WorkoutEngine !== 'undefined' ? WorkoutEngine.displayedSession : null;
+        if (displayed && displayed.readOnly && Array.isArray(displayed.exercises)) return displayed;
+        if (this.targetDateStr && State.schedule?.completedDates?.[this.targetDateStr]) {
+          return State.schedule.completedDates[this.targetDateStr];
+        }
+        const dates = Object.keys(State.schedule?.completedDates || {}).sort();
+        if (!dates.length) return null;
+        return State.schedule.completedDates[dates[dates.length - 1]];
+      },
+
+      open(initialMode = 'profile') {
+        const latestSession = this.getLatestCompletedSession();
+@@kx android
+        if (initialMode === 'profile' && !State.isPro) {
+@@kx end
+@@kx ios
+        if (!State.isPro && (initialMode !== 'workout' || !latestSession)) {
+@@kx end
+          DecisionModal.open(
+            '★ Fitur Khusus KinetiX Pro',
+            '<p>Kartu Profil Atlet HD khusus <strong>KinetiX Pro</strong>. Kamu tetap bisa membagikan kartu ringkasan setelah menyelesaikan sesi latihan, atau aktifkan Pro untuk membuka Kartu Profil Lengkap.</p>',
+            [
+              ...(latestSession ? [{ label: 'Bagikan Sesi Terakhir', cls: 'btn-primary', onClick: () => { this.openWorkout(latestSession.dateStr); } }] : []),
+              { label: 'Lihat KinetiX Pro ★', cls: latestSession ? 'btn-secondary' : 'btn-primary', onClick: () => { App.switchTab('profile'); } },
+              { label: 'Tutup', cls: 'btn-secondary', onClick: () => {} }
+            ]
+          );
+          return;
+        }
+        this.mode = (initialMode === 'workout' && latestSession) ? 'workout' : 'profile';
+        if (latestSession) this.targetDateStr = latestSession.dateStr;
+        this.syncControls();
+@@kx android
+        document.getElementById('share-modal').classList.add('open');
+@@kx end
+@@kx ios
+        this.showDialog();
+@@kx end
+        this.renderCard();
+      },
+
+      openWorkout(dateStr = null) {
+        const displayed = typeof WorkoutEngine !== 'undefined' ? WorkoutEngine.displayedSession : null;
+        this.targetDateStr = dateStr || (displayed && displayed.readOnly ? displayed.dateStr : null);
+        const session = this.getLatestCompletedSession();
+        if (!session) {
+          DecisionModal.open('Belum ada sesi selesai', '<p>Selesaikan dan simpan sesi latihan terlebih dahulu untuk membuat kartu pencapaian ala Strava.</p>', [{ label: 'Tutup', cls: 'btn-secondary' }]);
+          return;
+        }
+        this.mode = 'workout';
+        this.syncControls();
+@@kx android
+        document.getElementById('share-modal').classList.add('open');
+@@kx end
+@@kx ios
+        this.showDialog();
+@@kx end
+        this.renderCard();
+@@kx android
+      },
+
+      close() {
+        document.getElementById('share-modal').classList.remove('open');
+@@kx end
+      },
+
+      setMode(nextMode) {
+        if (nextMode === 'profile' && !State.isPro) {
+          this.close();
+          this.open('profile');
+          return;
+        }
+        if (nextMode === 'workout' && !this.getLatestCompletedSession()) return;
+        this.mode = nextMode;
+        this.syncControls();
+        this.renderCard();
+      },
+
+      setBg(nextBg) {
+        if (nextBg === 'photo' && !this.bgPhotoImg) {
+          this.pickPhoto();
+          return;
+        }
+        this.bgMode = ['photo', 'transparent', 'dark'].includes(nextBg) ? nextBg : 'dark';
+        this.syncControls();
+        this.renderCard();
+      },
+
+      pickPhoto() {
+        const input = document.getElementById('share-bg-photo-input');
+        if (!input) return;
+        input.value = '';
+        input.click();
+      },
+
+      handlePhotoUpload(event) {
+        const file = event?.target?.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+@@kx ios
+        this.photoRequest = reader;
+@@kx end
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+@@kx ios
+            if (this.photoRequest !== reader) return;
+@@kx end
+            this.bgPhotoImg = img;
+            this.bgMode = 'photo';
+            this.syncControls();
+            this.renderCard();
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      },
+
+      setRatio(nextRatio) {
+        this.ratio = nextRatio === 'feed' ? 'feed' : 'story';
+        this.syncControls();
+        this.renderCard();
+      },
+
+      setAccent(nextAccent) {
+        this.accent = ['volt', 'orange', 'white', 'crimson'].includes(nextAccent) ? nextAccent : 'volt';
+        this.syncControls();
+        this.renderCard();
+      },
+
+      syncControls() {
+        const hasSession = Boolean(this.getLatestCompletedSession());
+        document.querySelectorAll('[data-share-mode]').forEach(btn => {
+          const m = btn.getAttribute('data-share-mode');
+          btn.classList.toggle('active', m === this.mode);
+          if (m === 'workout') btn.style.opacity = hasSession ? '1' : '0.45';
+        });
+        document.querySelectorAll('[data-share-bg]').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-share-bg') === this.bgMode);
+        });
+        document.querySelectorAll('[data-share-ratio]').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-share-ratio') === this.ratio);
+        });
+        document.querySelectorAll('[data-share-accent]').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-share-accent') === this.accent);
+        });
+        const photoLbl = document.getElementById('share-photo-btn-lbl');
+        if (photoLbl) {
+          photoLbl.textContent = this.bgPhotoImg ? 'Ganti Foto' : 'Foto Latar';
+        }
+        const titleEl = document.getElementById('share-modal-title');
+        if (titleEl) {
+@@kx android
+          titleEl.textContent = this.mode === 'workout' ? 'Kartu Sesi Ala Strava' : 'Kartu Pro Athlete';
+@@kx end
+@@kx ios
+          titleEl.textContent = this.mode === 'workout' ? 'Kartu Sesi Latihan' : 'Kartu Pro Athlete';
+@@kx end
+        }
+      },
+
+      getAccentHex() {
+        if (this.accent === 'orange') return '#FF5A1F';
+        if (this.accent === 'white') return '#FFFFFF';
+        if (this.accent === 'crimson') return '#FF2A6D';
+        return '#C8FF00';
+      },
+
+      formatCleanDuration(sec) {
+        const total = Math.max(0, Math.floor(Number(sec) || 0));
+        if (!total) return 'Manual';
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
+        if (h > 0) return `${h}h ${m}m`;
+        if (m > 0) return `${m}m ${s}s`;
+        return `${s}s`;
+      },
+
+@@kx android
+      // Pemetaan ID latihan & label otot -> bagian otot pada Manekin Anatomi
+@@kx end
+      detectExerciseMuscles(exId) {
+        const entry = MUSCLE_MAP[LEGACY_MOVES[exId] || exId];
+        return entry ? [...entry.primary, ...entry.supporting] : [];
+      },
+
+      getSessionMuscleGroups(sess, primary = new Set()) {
+        const active = new Set();
+        for (const item of sess?.exercises || []) {
+          if (!item.sets?.some(set => set.done)) continue;
+          for (const key of MUSCLE_MAP[LEGACY_MOVES[item.exId] || item.exId]?.primary || []) primary.add(key);
+          for (const key of this.detectExerciseMuscles(item.exId)) active.add(key);
+        }
+        return active;
+      },
+
+      getLifetimeMuscleGroups(primary = new Set()) {
+        const active = new Set();
+        for (const session of Object.values(State.schedule?.completedDates || {})) {
+          for (const key of this.getSessionMuscleGroups(session, primary)) active.add(key);
+        }
+        return active;
+      },
+
+
+      getTopPrList() {
+        const prs = State.schedule?.personalRecords || {};
+        return Object.entries(prs)
+          .map(([exId, rawKg]) => {
+            const kg = Number(rawKg);
+            if (!Number.isFinite(kg) || kg <= 0) return null;
+            const ex = typeof EXERCISE_DB !== 'undefined' ? EXERCISE_DB.find(item => item.id === exId) : null;
+            return { exId, name: ex ? ex.name : exId, kg };
+          })
+          .filter(Boolean)
+          .sort((a, b) => b.kg - a.kg);
+      },
+
+      getLifetimeStats() {
+        const completed = Object.values(State.schedule?.completedDates || {});
+        let totalVolumeKg = 0;
+        let totalSets = 0;
+        completed.forEach(sess => {
+          (sess.exercises || []).forEach(ex => {
+            (ex.sets || []).forEach(st => {
+              if (st.done && Number(st.w) > 0 && Number(st.r) > 0) {
+                totalVolumeKg += Number(st.w) * Number(st.r);
+                totalSets += 1;
+              }
+            });
+          });
+        });
+        return { sessionCount: completed.length, totalVolumeKg, totalSets };
+      },
+
+      drawPhotoCover(ctx, img, W, H) {
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        if (!iw || !ih) return;
+        const scale = Math.max(W / iw, H / ih);
+        const dw = iw * scale;
+        const dh = ih * scale;
+        ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+
+        const vig = ctx.createRadialGradient(W / 2, H * 0.48, W * 0.15, W / 2, H * 0.5, H * 0.72);
+        vig.addColorStop(0, 'rgba(0, 0, 0, 0.28)');
+        vig.addColorStop(1, 'rgba(0, 0, 0, 0.65)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, W, H);
+      },
+
+      // Render Manekin Anatomi Depan & Belakang Semi-Transparan
+      drawAnatomyMannequin(ctx, cx, topY, targetHeight, activeSet, accentColor, primary) {
+        const vbW = 520;
+        const vbH = 510;
+        const scale = targetHeight / vbH;
+        const ox = cx - (vbW * scale) / 2;
+        const oy = topY;
+
+        ctx.save();
+        ctx.translate(ox, oy);
+        ctx.scale(scale, scale);
+
+        // 1. Siluet tubuh proporsional semi-transparan dengan gradien 3D halus
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.52)';
+        ctx.shadowBlur = 14 / scale;
+        ctx.shadowOffsetY = 3 / scale;
+
+        const bodyGrad = ctx.createLinearGradient(0, 14, 0, 488);
+        bodyGrad.addColorStop(0, 'rgba(34, 42, 51, 0.80)');
+        bodyGrad.addColorStop(1, 'rgba(15, 20, 27, 0.75)');
+
+        const allBody = [...this.ANATOMY_BODY.frontBody, ...this.ANATOMY_BODY.backBody];
+        allBody.forEach(d => {
+          const p = new Path2D(d);
+          ctx.fillStyle = bodyGrad;
+          ctx.fill(p);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.44)';
+          ctx.lineWidth = 1.75;
+          ctx.lineJoin = 'round';
+          ctx.stroke(p);
+        });
+
+        // Garis anatomi internal halus (clavicle, linea alba, spine, lipatan lutut)
+        ctx.shadowColor = 'transparent';
+        (this.ANATOMY_BODY.internalLines || []).forEach(d => {
+          const p = new Path2D(d);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+          ctx.lineWidth = 1.1;
+          ctx.lineCap = 'round';
+          ctx.stroke(p);
+        });
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.09)';
+        this.ANATOMY_BODY.neutral.forEach(d => ctx.fill(new Path2D(d)));
+
+        // One glow per muscle group keeps adjacent fibres legible at card size.
+        Object.entries(this.ANATOMY_MUSCLES).forEach(([key, paths]) => {
+          const group = new Path2D(paths.join(' '));
+          ctx.save();
+          if (activeSet.has(key)) {
+            if (!primary.has(key)) ctx.globalAlpha = 0.54;
+            ctx.shadowColor = accentColor;
+            ctx.shadowBlur = Math.max(2, 7 * scale);
+            ctx.shadowOffsetY = 0;
+            ctx.fillStyle = accentColor;
+            ctx.fill(group);
+            ctx.shadowColor = 'transparent';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+            ctx.fill(group);
+          } else {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.135)';
+            ctx.fill(group);
+          }
+          ctx.restore();
+        });
+
+        ctx.restore();
+      },
+
+      // Render Wordmark Resmi KinetiX dari KinetiX_Brand_Logo_Vector_Pack_v3
+      drawOfficialKinetiXWordmark(ctx, cx, topY, targetWidth) {
+        // Bounds asli Wordmark_Shape_1..10: x = 100..587.2 (w = 487.2), y = 382..446 (h = 64)
+        const origW = 487.2;
+        const scale = targetWidth / origW;
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetY = 3;
+
+        ctx.translate(cx - targetWidth / 2, topY);
+        ctx.scale(scale, scale);
+        ctx.translate(-100, -382);
+
+        ctx.fillStyle = '#FFFFFF';
+        this.OFFICIAL_WORDMARK_PATHS.forEach(d => {
+          ctx.fill(new Path2D(d));
+        });
+
+        ctx.restore();
+      },
+
+      renderCard() {
+        const canvas = document.getElementById('share-card-canvas');
+        if (!canvas) return;
+        const isStory = this.ratio === 'story';
+        const W = 1080;
+        const H = isStory ? 1920 : 1080;
+        canvas.width = W;
+        canvas.height = H;
+
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, W, H);
+
+        // 1. Background Layer (Foto Latar | Stiker PNG Transparan | Studio Gelap)
+        if (this.bgMode === 'photo' && this.bgPhotoImg) {
+          this.drawPhotoCover(ctx, this.bgPhotoImg, W, H);
+        } else if (this.bgMode === 'dark') {
+          const bg = ctx.createLinearGradient(0, 0, 0, H);
+          bg.addColorStop(0, '#090B0E');
+          bg.addColorStop(0.5, '#0F131A');
+          bg.addColorStop(1, '#080A0D');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, W, H);
+
+          const aura = ctx.createRadialGradient(W / 2, H * 0.52, 30, W / 2, H * 0.52, W * 0.75);
+          const auraRgb = this.accent === 'crimson' ? '255,42,109' : (this.accent === 'orange' ? '255,90,31' : '200,255,0');
+          aura.addColorStop(0, `rgba(${auraRgb}, 0.11)`);
+          aura.addColorStop(1, 'transparent');
+          ctx.fillStyle = aura;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        const accentColor = this.getAccentHex();
+        const unit = State.settings?.unit || 'kg';
+        const cx = W / 2;
+
+        // 2. Siapkan 3 Metrik Utama & Kelompok Otot Aktif
+        let headerTag = '';
+        let metrics = [];
+        let activeMuscles = new Set();
+        const primary = new Set();
+
+        if (this.mode === 'workout') {
+          const sess = this.getLatestCompletedSession();
+          const summary = (sess && typeof WorkoutEngine !== 'undefined')
+            ? WorkoutEngine.calculateSessionSummary(sess)
+            : { totalVolumeKg: 0, totalSetsDone: 0, durationSec: 0 };
+
+          activeMuscles = this.getSessionMuscleGroups(sess, primary);
+
+          let topExName = '';
+          let topWeightKg = 0;
+          let topReps = 0;
+          (sess?.exercises || []).forEach(exItem => {
+            const dbEx = typeof EXERCISE_DB !== 'undefined' ? EXERCISE_DB.find(e => e.id === exItem.exId) : null;
+            const exName = dbEx ? dbEx.name : exItem.exId;
+            (exItem.sets || []).forEach(st => {
+@@kx android
+              if (!st.done) return;
+@@kx end
+@@kx ios
+              if (!st.done || dbEx?.assisted) return;
+@@kx end
+              const w = Number(st.w) || 0;
+              const r = Number(st.r) || 0;
+              if (w > topWeightKg || (w === topWeightKg && r > topReps)) {
+                topWeightKg = w;
+                topReps = r;
+                topExName = exName;
+              }
+            });
+          });
+
+          const cleanTitle = (sess?.splitTitle || 'Workout Session')
+@@kx android
+            .replace(/([^)]*)/g, '')
+@@kx end
+@@kx ios
+            .replace(/\\([^)]*\\)/g, '')
+@@kx end
+            .replace(/[()]/g, '')
+            .trim() || 'Workout Session';
+          headerTag = `${cleanTitle.toUpperCase()}  •  ${sess?.dateStr || TimeEngine.getTodayStr()}`;
+
+          const volDisp = Math.round(UnitHelper.toDisplay(summary.totalVolumeKg || 0));
+          const m1 = volDisp > 0
+            ? { label: 'Volume', value: `${volDisp.toLocaleString('id-ID')} ${unit}`, sub: `${summary.totalSetsDone || 0} Sets` }
+            : { label: 'Sets', value: `${summary.totalSetsDone || 0} Sets`, sub: 'Bodyweight Session' };
+
+          const m2 = topWeightKg > 0
+            ? { label: 'Top Lift', value: `${UnitHelper.toDisplay(topWeightKg)} ${unit} × ${topReps}`, sub: topExName }
+            : { label: 'Exercises', value: `${(sess?.exercises || []).length} Gerakan`, sub: '' };
+
+          const m3 = { label: 'Time', value: this.formatCleanDuration(sess?.durationSec || 0), sub: '' };
+
+          metrics = [m1, m2, m3];
+        } else {
+          const topPr = this.getTopPrList()[0] || null;
+          const lifetime = this.getLifetimeStats();
+          const level = typeof GamificationEngine !== 'undefined' ? GamificationEngine.getLevel() : 1;
+          const streak = State.gamification?.streak || 0;
+          activeMuscles = this.getLifetimeMuscleGroups(primary);
+
+          headerTag = `${(State.user?.name || 'KINETIX ATHLETE').toUpperCase()}  •  LV.${level}`;
+
+          const m1 = topPr
+            ? { label: 'Top PR', value: `${UnitHelper.toDisplay(topPr.kg)} ${unit}`, sub: topPr.name }
+            : { label: 'Body Weight', value: Number(State.user?.weightKg) > 0 ? `${UnitHelper.toDisplay(State.user.weightKg)} ${unit}` : '—', sub: '' };
+
+          const totalVolDisp = UnitHelper.toDisplay(lifetime.totalVolumeKg);
+          const tonVal = totalVolDisp >= 1000
+            ? `${(totalVolDisp / 1000).toFixed(1)} ton`
+            : `${Math.round(totalVolDisp).toLocaleString('id-ID')} ${unit}`;
+          const m2 = { label: 'Total Volume', value: tonVal, sub: '' };
+
+          const m3 = streak >= 2
+            ? { label: 'Workouts', value: `${lifetime.sessionCount} Sesi`, sub: `${streak} Day Streak` }
+            : { label: 'Workouts', value: `${lifetime.sessionCount} Sesi`, sub: '' };
+
+          metrics = [m1, m2, m3];
+        }
+
+        // 3. Gambar 3 Metrik Utama Melayang (Strava-Style Typography)
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 4;
+
+        let curY = isStory ? 355 : 155;
+        const blockGap = isStory ? 215 : 152;
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.font = `700 ${isStory ? 25 : 20}px sans-serif`;
+        if ('letterSpacing' in ctx) ctx.letterSpacing = '3px';
+        ctx.fillText(headerTag, cx, curY - (isStory ? 96 : 62));
+        if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+
+        metrics.forEach(item => {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+          ctx.font = `600 ${isStory ? 32 : 24}px sans-serif`;
+          ctx.fillText(item.label, cx, curY);
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = `900 ${isStory ? 90 : 66}px sans-serif`;
+          ctx.fillText(item.value, cx, curY + (isStory ? 90 : 64));
+
+          if (item.sub) {
+            ctx.fillStyle = accentColor;
+            ctx.font = `700 ${isStory ? 27 : 20}px sans-serif`;
+            ctx.fillText(item.sub, cx, curY + (isStory ? 130 : 94));
+          }
+
+          curY += blockGap;
+        });
+        ctx.restore();
+
+        // 4. Manekin Anatomi Depan & Belakang Semi-Transparan (Otot Terlatih Menyala)
+        const mannequinY = curY - (isStory ? 18 : 18);
+        const mannequinH = isStory ? 440 : 250;
+        this.drawAnatomyMannequin(ctx, cx, mannequinY, mannequinH, activeMuscles, accentColor, primary);
+
+        if (activeMuscles.size > primary.size) {
+          const en = State.settings.lang === 'en';
+          const y = mannequinY + mannequinH + (isStory ? 24 : 16);
+          ctx.save();
+          ctx.font = '600 ' + (isStory ? 24 : 19) + 'px sans-serif';
+          ctx.textBaseline = 'middle';
+          ctx.textAlign = 'left';
+          ctx.shadowColor = '#000';
+          ctx.shadowBlur = 5;
+          const drawKey = (x, label, alpha) => {
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = accentColor;
+            ctx.fillRect(x, y - 8, 16, 16);
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = '#fff';
+            ctx.fillText(label, x + 25, y);
+          };
+          drawKey(cx - 158, en ? 'Primary' : 'Utama', 1);
+          drawKey(cx - 6, en ? 'Supporting' : 'Pendukung', 0.54);
+          ctx.restore();
+        }
+
+        // 5. Logo Wordmark Resmi KinetiX (dari KinetiX_Brand_Logo_Vector_Pack_v3)
+        const wordmarkY = mannequinY + mannequinH + (isStory ? 60 : 42);
+        const wordmarkW = isStory ? 310 : 230;
+        this.drawOfficialKinetiXWordmark(ctx, cx, wordmarkY, wordmarkW);
+      },
+
+      buildShareCaption() {
+        const unit = State.settings?.unit || 'kg';
+        if (this.mode === 'workout') {
+          const sess = this.getLatestCompletedSession();
+          const summary = (sess && typeof WorkoutEngine !== 'undefined')
+            ? WorkoutEngine.calculateSessionSummary(sess)
+            : { totalVolumeKg: 0, totalSetsDone: 0 };
+          const vol = Math.round(UnitHelper.toDisplay(summary.totalVolumeKg || 0)).toLocaleString('id-ID');
+          const trained = [...this.getSessionMuscleGroups(sess)].map(key => MUSCLE_LABELS[key][State.settings.lang === 'en' ? 1 : 0]);
+          return `${sess?.splitTitle || 'Sesi Latihan'} • ${vol} ${unit} • ${this.formatCleanDuration(sess?.durationSec || 0)}${trained.length ? ' • ' + trained.join(', ') : ''} di KinetiX #KinetiX`;
+        }
+        const topPr = this.getTopPrList()[0];
+        return topPr
+          ? `Top PR: ${topPr.name} ${UnitHelper.toDisplay(topPr.kg)} ${unit} di KinetiX #KinetiX`
+          : `Progres latihan di KinetiX #KinetiX`;
+      },
+
+      async shareSocial() {
+        const canvas = document.getElementById('share-card-canvas');
+        if (!canvas) return;
+        const filename = `Kinetix_${this.mode === 'workout' ? 'Workout' : 'Pro'}_${TimeEngine.getTodayStr()}.png`;
+        const caption = this.buildShareCaption();
+
+        canvas.toBlob(async blob => {
+          if (!blob) return;
+@@kx android
+          if (PhoneStore.native && typeof PhoneStore.native.shareImage === 'function') {
+            try {
+              const reader = new FileReader();
+              const data = await new Promise((res, rej) => {
+                reader.onload = () => res(reader.result.split(',')[1]);
+                reader.onerror = rej;
+                reader.readAsDataURL(blob);
+              });
+              await PhoneStore.native.shareImage({ name: filename, data, text: caption });
+              return;
+            } catch (_) {}
+          }
+          try {
+            const file = new File([blob], filename, { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], title: 'Pencapaian KinetiX', text: caption });
+              return;
+            }
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+          saveOrShareAndroidFile(blob, filename, 'Kartu Pencapaian KinetiX');
+@@kx end
+@@kx ios
+          await saveOrShareAndroidFile(blob, filename, 'KinetiX', caption);
+@@kx end
+        }, 'image/png');
+      },
+
+      downloadPng() {
+        const canvas = document.getElementById('share-card-canvas');
+        if (!canvas) return;
+        const filename = `Kinetix_${this.mode === 'workout' ? 'Workout' : 'Pro'}_${TimeEngine.getTodayStr()}.png`;
+        canvas.toBlob(blob => {
+          if (blob) saveOrShareAndroidFile(blob, filename, 'Kartu Prestasi KinetiX');
+        }, 'image/png');
+      }
+    };
+

@@ -1,0 +1,256 @@
+    /* =========================================================================
+       #MODULE: WORKOUT_LIVE
+       ========================================================================= */
+    .set-row {
+      display: grid;
+      grid-template-columns: 30px repeat(3, minmax(0, 1fr)) 38px;
+      gap: 4px;
+      align-items: center;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+    .set-row.locked { opacity: 0.42; }
+    .set-row.done-row { border-color: var(--success); background: var(--success-soft); }
+
+    .set-input::placeholder { color: var(--text-muted); opacity: 0.75; font-weight: 700; }
+    .set-input {
+      width: 100%;
+      min-width: 0;
+      text-align: center;
+      padding: 7px 4px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .set-header-row {
+      display: grid;
+      grid-template-columns: 30px repeat(3, minmax(0, 1fr)) 38px;
+      gap: 4px;
+      padding: 0 8px 4px;
+      color: var(--text-muted);
+      font-size: 9px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .exercise-variation-group { margin: 0 0 8px; }
+    .exercise-card-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .exercise-edit-labels, .exercise-edit-row { display: grid; grid-template-columns: 42px repeat(3, minmax(0, 1fr)); gap: 6px; align-items: center; }
+    .exercise-edit-labels { color: var(--text-muted); font-size: 9px; font-weight: 800; text-align: center; margin: 8px 0 4px; }
+    .exercise-edit-row { margin-bottom: 6px; }
+    .exercise-edit-row strong { font-size: 11px; }
+    .exercise-edit-row .input-field { min-width: 0; padding: 7px 4px; text-align: center; }
+    .session-advice-list { margin: 4px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; overflow-wrap: anywhere; }
+    .manual-picker-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; margin-top: 10px; }
+    .set-input:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .check-btn {
+      width: 38px; height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 800;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .check-btn.checked { background: var(--success); color: #0B0D10; border-color: var(--success); }
+    .check-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .inline-advice {
+      background: var(--info-soft);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .timer-banner {
+      background: var(--bg-surface-2);
+@@kx android
+      border: 1px solid var(--accent);
+@@kx end
+@@kx ios
+      border: 1px solid var(--border-subtle);
+@@kx end
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .timer-banner.resting-active {
+      background: var(--warning-soft);
+@@kx android
+      border-color: var(--warning);
+@@kx end
+@@kx ios
+      border-color: var(--border-subtle);
+@@kx end
+    }
+
+    /* =========================================================================
+       #MODULE: NUTRITION_CARDS
+       ========================================================================= */
+    .filter-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .filter-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .filter-chip.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+
+    .recipe-box {
+      background: var(--bg-surface-2);
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    .ing-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border-subtle);
+    }
+    .ing-row:last-child { border-bottom: none; }
+
+    /* =========================================================================
+       #MODULE: INJURY_PILLS & COMPARISON_TABLE
+       ========================================================================= */
+    .injury-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.injury-dropdown-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface-2);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.injury-dropdown-btn.has-active {
+  border-color: var(--danger);
+  background: rgba(239, 68, 68, 0.10);
+  color: var(--danger);
+}
+.injury-active-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.injury-red-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid var(--danger);
+  color: var(--danger);
+}
+#wo-injury-subtitle-note {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--danger);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+    .tier-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      margin-top: 8px;
+    }
+    .tier-table th, .tier-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border-subtle);
+      text-align: left;
+      vertical-align: top;
+    }
+    .tier-table th { color: var(--text-muted); font-weight: 800; text-transform: uppercase; font-size:11px; }
+
+    /* =========================================================================
+       #MODULE: BOTTOM_NAV & FLOATING_AI
+       ========================================================================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 540px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 10px 4px;
+      z-index: 45;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size:11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 2px;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--accent); }
+    .nav-icon { font-size:16px; line-height: 1; }
+
+    .ai-fab {
+      position: fixed;
+      right: 16px;
+      bottom: 84px;
+      z-index: 50;
+      background: var(--accent);
+      color: var(--accent-fg);
+      border: none;
+      border-radius: 999px;
+      padding: 11px 15px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 12px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      cursor: grab;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+

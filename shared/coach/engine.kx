@@ -1,0 +1,427 @@
+    /* =========================================================================
+       #MODULE: AI_COACH (CONTEXT-TRAINED ON USER PROFILE, NO PERSONAL API KEY)
+       ========================================================================= */
+    const AiCoach = {
+@@kx android
+      replyTimer: null,
+@@kx end
+      pendingAction: null,
+      isLoading: false,
+
+      open() {
+        if (!State.isLoggedIn || !State.isPro) return;
+@@kx android
+        document.getElementById('ai-modal').classList.add('open');
+@@kx end
+@@kx ios
+        ModalInteraction.open('ai-modal', {
+          onEscape: () => this.close(),
+          initialFocus: '.card-header .btn-secondary'
+        });
+@@kx end
+        this.render();
+      },
+      close() {
+@@kx android
+        document.getElementById('ai-modal').classList.remove('open');
+@@kx end
+@@kx ios
+        ModalInteraction.close('ai-modal');
+@@kx end
+      },
+      askPreset(text) {
+        if (!this._deferPreset) {
+          this._deferPreset = true;
+          requestAnimationFrame(() => {
+            try { this.askPreset(text); } finally { this._deferPreset = false; }
+          });
+          return;
+        }
+        const enPresets = { 'Evaluasi kondisi BMI, lemak & progres saya saat ini': 'Assess my current BMI, body fat and progress', 'Berapa sisa kalori dan protein saya hari ini?': 'How many calories and how much protein do I have left today?', 'Apa saja gerakan latihan Pull dan Push saya?': 'What are my Pull and Push exercises?', 'Ubah jadwal latihan saya jadi 3x seminggu': 'Change my workout schedule to 3x per week' };
+        document.getElementById('ai-input').value = State.settings.lang === 'en' ? (enPresets[text] || text) : text;
+        this.send();
+      },
+      _sanitize(str) {
+        return str.replace(/<[^>]*>?/gm, '').trim().slice(0, 500);
+      },
+
+      _generateContextualResponse(query) {
+        const normalize = value => String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const q = normalize(query);
+        const isEn = State.settings.lang === 'en';
+        const local = (id, en) => isEn ? en : id;
+        const tr = value => isEn ? LocalizationEngine.translate(String(value ?? '')) : value;
+        const u = State.user;
+        const age = BiometricEngine.getAgeFromDob(u.dob);
+        const bmi = BiometricEngine.getBmiAnalysis();
+        const goal = BiometricEngine.getGoalProfile();
+        const targets = BiometricEngine.getTargets();
+        const totals = NutritionEngine.getTotals();
+        const remainingKcal = targets.kcal - totals.kcal;
+        const remainingProtein = targets.protein - totals.protein;
+        const todayDow = TimeEngine.now.getDay();
+        const activeDays = [...(State.schedule.activeDays || [])].sort((a,b) => a-b);
+        const manual = State.schedule.isManualMode;
+        const scheduled = manual && State.schedule.manualDates?.[TimeEngine.getTodayStr()];
+        const trainsToday = manual ? Boolean(scheduled) : activeDays.includes(todayDow);
+        const todayPlan = scheduled || (trainsToday
+          ? ScheduleEngine.getSplitPlanForSlot(activeDays.indexOf(todayDow))
+          : { title: local('Hari Istirahat', 'Rest Day'), bodyPart: null });
+        const has = (...terms) => terms.some(term => q.includes(normalize(term)));
+        const equipmentName = (isEn ? { gym: 'full gym', home: 'dumbbells at home', bodyweight: 'bodyweight training' } : { gym: 'gym lengkap', home: 'dumbbell di rumah', bodyweight: 'latihan tanpa alat' })[u.equipment] || u.equipment;
+        const injuryNames = (u.injuries || []).map(id => tr(INJURY_OPTIONS.find(item => item.id === id)?.label || id));
+        const exercisesFor = (part, code) => WorkoutEngine.resolvePlan(
+          WorkoutEngine.getExercisesForBodyPart(part, code), part
+        ).map(result => result.meta.name);
+        const repPlan = `${goal.repRange[0]}–${goal.repRange[1]} ${local('repetisi','reps')} @ RIR ${goal.targetRir}`;
+        const vary = (...choices) => choices[[...q].reduce((sum, char) => sum + char.charCodeAt(0), 0) % choices.length];
+        let proposedAction = null;
+
+        // Follow-up phrasing is connected to the user's previous question.
+        if (has('nyeri','sakit','pain','cedera akut','injured')) return {reply:local('Hentikan gerakan yang menimbulkan nyeri. Jangan menaikkan beban. Minta penilaian tenaga kesehatan.', 'Stop painful movements. Do not increase the load. Seek professional assessment.')};
+        if (/\bpr\b/.test(q) || has('personal record','rekor pribadi')) {
+          const requested = EXERCISE_DB.find(ex=>q.includes(normalize(ex.name)) || q.includes(ex.id.replaceAll('_',' ')));
+          const records = Object.entries(State.schedule.personalRecords || {}).filter(([id,kg])=>{
+            const ex=EXERCISE_MAP.get(id);
+            return ex && !ex.assisted && (!requested || requested.id===id) && Number.isFinite(kg) && kg>0;
+          }).sort((a,b)=>b[1]-a[1]).slice(0,5);
+          return {reply: records.length ? local('Rekor beban tercatat: ','Recorded loads: ')+records.map(([id,kg])=>
+            EXERCISE_MAP.get(id).name+' '+UnitHelper.toDisplay(kg)+' '+State.settings.unit).join(', ')
+            : local('Belum ada rekor yang cocok.', 'No matching record yet.')};
+        }
+        if (has('latihan terakhir','last workout','riwayat latihan','workout history')) {
+          const records=State.schedule.completedDates || {};
+          const date=Object.keys(records).sort().reverse().find(day=>records[day]?.exercises?.some(ex=>ex.sets?.some(st=>st.done)));
+          if (!date) return {reply:local('Belum ada sesi selesai.', 'No completed workout yet.')};
+          const entries=records[date].exercises.filter(ex=>ex.sets?.some(st=>st.done)).map(ex=>
+            (EXERCISE_MAP.get(ex.exId)?.name || local('Gerakan lama','Legacy exercise'))+' × '+ex.sets.filter(st=>st.done).length+' set');
+          return {reply:date+' · '+entries.join(', ')};
+        }
+        if (has('plateau','deload','stagnan')) return {reply:ProAnalyticsEngine.computeInsights().plateauStatus};
+        if (!targets.validProfile && has('kalibrasi','metabolisme','metabolism','calibration','nutri','protein','kalori','calorie','tdee','makan','meal','diet')) return {reply:local('Data profil belum sesuai cakupan model. Konsultasikan kebutuhan asupan dengan ahli gizi.', 'Your profile is outside the model scope. Ask a dietitian about individual needs.')};
+        const userMessages = (State.aiHistory || []).filter(item => item.role === 'user');
+        if (userMessages.length > 1 && has('itu', 'tadi', 'kok', 'kenapa', 'maksudnya', 'terus', 'why is that', 'what do you mean')) {
+          const previous = userMessages[userMessages.length - 2].text;
+          return { reply: local(`Saya menangkap ini sebagai lanjutan dari pertanyaanmu: “${previous}”. Bagian mana yang ingin kamu perjelas? Saya bisa mengaitkannya ke tujuan ${goal.label}, pilihan alat ${equipmentName}, atau data yang kamu catat.`, `I understand this as a follow-up to your question: “${previous}”. What would you like me to clarify? I can relate it to your ${tr(goal.label)} goal, ${equipmentName} equipment, or logged data.`), proposedAction };
+        }
+
+        if (q.includes('3x') || q.includes('3 kali') || q.includes('jadwal 3')) {
+          if (State.isPro) {
+            proposedAction = { type: 'SET_FREQUENCY', value: 3, description: local('Ubah jadwal menjadi 3 sesi Full Body per minggu.', 'Change the schedule to three Full Body sessions per week.') };
+            return { reply: local(`Jadwalmu sekarang ${State.schedule.freqPerWeek}x per minggu. Saya menyiapkan opsi 3 sesi Full Body A/B/C. Jadwal baru baru diterapkan setelah kamu memilih konfirmasi.`, `Your current schedule is ${State.schedule.freqPerWeek} sessions per week. I have prepared three Full Body A/B/C sessions. Your schedule changes only after you confirm.`), proposedAction };
+          }
+          return { reply: local(`Jadwal tersimpan sekarang ${State.schedule.freqPerWeek}x per minggu. Di Free, ubah hari latihan lewat kartu jadwal di Beranda.`, `Your saved schedule is ${State.schedule.freqPerWeek} sessions per week. On Free, change workout days using the schedule card on Home.`), proposedAction };
+        }
+
+        if (!has('kalori','protein','nutrisi','makan','food','calories','nutrition','macro') && has('hari ini', 'latihan apa', 'sesi hari', 'workout today', 'jadwal hari', 'should i train', 'train today', 'today’s workout', "today's workout")) {
+          if (manual && !scheduled) return {reply:local('Belum ada sesi manual yang dijadwalkan hari ini.', 'No manual session scheduled today.')};
+          const todayExercises = scheduled ? WorkoutEngine.resolvePlan(scheduled.exerciseIds || [], 'full').map(r=>r.meta.name) : trainsToday ? exercisesFor(todayPlan.bodyPart, todayPlan.code) : [];
+          if (!manual && !activeDays.length) return {reply:local('Jadwal belum diatur.', 'No schedule set.')};
+          if (trainsToday && !todayExercises.length) return {reply: local('Tidak ada gerakan yang sesuai dengan filter aktif.', 'No exercises match the current filters.'), proposedAction};
+          if (trainsToday) return { reply: local(`Hari ini adalah sesi ${todayPlan.title}. Untuk akses ${equipmentName}, gerakan yang diprogram: ${todayExercises.join(', ')}. Target ${goal.label}: ${repPlan}; jeda gerakan utama ${goal.compoundRest} detik.`, `Today's session is ${tr(todayPlan.title)}. With ${equipmentName}, your programmed exercises are: ${todayExercises.join(', ')}. ${tr(goal.label)} target: ${repPlan}; rest ${goal.compoundRest} seconds for main exercises.`), proposedAction };
+          const nextDay = activeDays.find(day => day > todayDow) ?? activeDays[0];
+          const nextPlan = ScheduleEngine.getSplitPlanForSlot(Math.max(0, activeDays.indexOf(nextDay)));
+          return { reply: local(`Hari ini terjadwal sebagai istirahat. Sesi selanjutnya ${DAY_FULL[nextDay]}: ${nextPlan.title}. Jika kamu merasa lelah, pertahankan hari pemulihan itu; bila jadwalmu berubah, edit hari aktif di Beranda.`, `Today is scheduled as a rest day. Next session: ${DAY_FULL[nextDay]} — ${tr(nextPlan.title)}. If you feel tired, keep the recovery day; if your schedule changes, edit active days on Home.`), proposedAction };
+        }
+
+        const askedExercise = EXERCISE_DB.find(ex => q.includes(normalize(ex.name)) || q.includes(normalize(ex.id.replaceAll('_', ' '))));
+        if (askedExercise && has('cara', 'bagaimana', 'gimana', 'gerakan', 'form', 'teknik', 'aman', 'latihan', 'how to', 'technique', 'safe')) {
+          const result = WorkoutEngine._resolveExercise(askedExercise.id, askedExercise.bodyPart);
+          const exercise = result.meta;
+          if (result.unresolved) {
+            return { reply: local(`Untuk kombinasi akses ${equipmentName} dan filter cedera (${injuryNames.join(', ') || 'aktif'}), belum tersedia variasi aman untuk ${askedExercise.name} di katalog. Sesuaikan akses alat atau filter cedera di Profil sebelum melakukan gerakan ini.`, `For your ${equipmentName} and injury filters (${injuryNames.join(', ') || 'active'}), the catalog has no suitable alternative for ${askedExercise.name}. Review your equipment access or injury filters in Profile before attempting this exercise.`), proposedAction };
+          }
+          const cues = (exercise.cues || []).slice(0, 3).map(tr).join(' ');
+          const reason = result.substitutionReason === 'injury'
+            ? local(`Filter ${injuryNames.join(', ')} aktif, jadi saya pilih ${exercise.name} sebagai variasi yang lebih sesuai. `, `Your ${injuryNames.join(', ')} filter is active, so I selected ${exercise.name} as a more suitable alternative. `)
+            : exercise.id !== askedExercise.id ? local(`Untuk akses ${equipmentName}, variasi yang tersedia adalah ${exercise.name}. `, `For ${equipmentName}, the available alternative is ${exercise.name}. `) : '';
+          return { reply: local(`${reason}${cues} Untuk fokus ${goal.label}, mulailah dengan ${repPlan}. Hentikan set bila muncul nyeri tajam atau teknik mulai lepas.`, `${reason}${cues} For your ${tr(goal.label)} goal, start with ${repPlan}. Stop if you feel sharp pain or lose proper form.`), proposedAction };
+        }
+
+        if (has('cedera', 'nyeri', 'sakit', 'terkilir', 'injury', 'pain')) {
+          const resolvedAll = ['push', 'pull', 'legs'].flatMap(part => WorkoutEngine.getExercisesForBodyPart(part)
+            .map(id => WorkoutEngine._resolveExercise(id, part)));
+          const substitutions = resolvedAll
+            .filter(result => result.substitutionReason === 'injury')
+            .map(result => `${result.substitutedFrom} → ${result.meta.name}`);
+          const unresolvedSlots = resolvedAll
+            .filter(result => result.unresolved)
+            .map(result => result.meta.name);
+          const filterInfo = injuryNames.length ? local(`Filter aktif: ${injuryNames.join(', ')}.`, `Active filters: ${injuryNames.join(', ')}.`) : local('Belum ada filter cedera aktif di profil.', 'No active injury filters in your profile.');
+          const unresolvedNote = unresolvedSlots.length ? local(` Slot tanpa variasi bebas konflik untuk alat ${equipmentName}: ${[...new Set(unresolvedSlots)].join('; ')} — pilih pengganti manual atau ubah akses alat.`, ` Slots without a suitable alternative for ${equipmentName}: ${[...new Set(unresolvedSlots)].join('; ')} — select a manual replacement or review equipment access.`) : '';
+          return { reply: local(`${filterInfo} ${substitutions.length ? `Penggantian pada sesi yang tersedia: ${[...new Set(substitutions)].join('; ')}.` : 'Gerakan program saat ini tidak sedang diganti oleh filter.'}${unresolvedNote} Jika gerakan terasa sakit, jangan dipaksakan; sesuaikan filter dan pilih rentang gerak yang nyaman.`, `${filterInfo} ${substitutions.length ? `Available session substitutions: ${[...new Set(substitutions)].join('; ')}.` : 'No programmed exercises are currently being substituted by filters.'}${unresolvedNote} If an exercise hurts, do not force it; review your filters and choose a comfortable range of motion.`), proposedAction };
+        }
+
+        const part = has('pull', 'punggung', 'bicep', 'back') ? 'pull'
+          : has('push', 'dada', 'bahu', 'shoulder', 'tricep', 'chest') ? 'push'
+          : has('kaki', 'leg', 'lutut', 'paha', 'hamstring', 'glute', 'betis') ? 'legs' : null;
+        if (part) {
+          const label = (isEn ? { push: 'Push (chest, shoulders, triceps)', pull: 'Pull (back, biceps)', legs: 'Legs (legs, glutes, calves)' } : { push: 'Push (dada, bahu, tricep)', pull: 'Pull (punggung, bicep)', legs: 'Legs (kaki, glute, betis)' })[part];
+          return { reply: local(`${vary('Saya cek dari profil alatmu:', 'Untuk kondisimu sekarang:', 'Dari program yang tersimpan:')} sesi ${label} memakai ${equipmentName}: ${exercisesFor(part).join(', ')}. Gunakan ${repPlan} dan jeda sekitar ${goal.compoundRest} detik untuk gerakan utama.`, `Based on your saved program, your ${label} session uses ${equipmentName}: ${exercisesFor(part).join(', ')}. Aim for ${repPlan} and rest about ${goal.compoundRest} seconds for main exercises.`), proposedAction };
+        }
+
+        if (has('alat', 'dumbbell', 'dumbel', 'tanpa alat', 'bodyweight', 'gym', 'home gym', 'equipment')) {
+          const sample = [...new Set(['push', 'pull', 'legs'].flatMap(exercisesFor))].slice(0, 8);
+          return { reply: local(`Profilmu sekarang memakai ${equipmentName}. Program mengambil variasi yang cocok dari alat itu. Contoh gerakanmu: ${sample.join(', ')}. Pilihan akses bisa diubah di Biometrik → Akses Alat & Lokasi.`, `Your profile uses ${equipmentName}. The program selects suitable exercises for your equipment. Examples: ${sample.join(', ')}. Change access in Biometrics → Equipment & Location.`), proposedAction };
+        }
+
+        if (has('kalori', 'protein', 'makan', 'nutrisi', 'makro', 'sisa asupan', 'calories', 'nutrition', 'macros', 'food intake')) {
+          const snack = remainingKcal > 0 && remainingProtein > 0
+            ? MEAL_CATALOG.snack.map(meal => ({ meal, macros: NutritionEngine._calcMealMacros(meal) }))
+              .filter(row => row.macros.kcal <= remainingKcal + 100)
+              .sort((a,b) => Math.abs(a.macros.p - Math.min(remainingProtein, 30)) - Math.abs(b.macros.p - Math.min(remainingProtein, 30)))[0]?.meal.name
+            : null;
+          const kcalGap = remainingKcal >= 0 ? local(`sisa ${remainingKcal} kkal`, `${remainingKcal} kcal remaining`) : local(`kelebihan ${Math.abs(remainingKcal)} kkal`, `${Math.abs(remainingKcal)} kcal above target`);
+          const proteinGap = remainingProtein > 0 ? local(`masih perlu ${remainingProtein}g protein`, `${remainingProtein}g protein remaining`) : local('target protein sudah terpenuhi', 'protein target met');
+          return { reply: local(`Untuk ${goal.label}, targetmu hari ini ${targets.kcal} kkal dan ${targets.protein}g protein. Log makanan saat ini ${totals.kcal} kkal dan ${totals.protein}g protein (${kcalGap}; ${proteinGap}).${snack ? ` Dari menu camilan tersimpan, ${snack} paling mendekati sisa targetmu.` : ''}`, `For your ${tr(goal.label)} goal, today's target is ${targets.kcal} kcal and ${targets.protein}g protein. Your food log contains ${totals.kcal} kcal and ${totals.protein}g protein (${kcalGap}; ${proteinGap}).${snack ? ` From your saved snack menu, ${tr(snack)} is the closest match to your remaining target.` : ''}`), proposedAction };
+        }
+
+        if (has('tdee', 'kalibrasi', 'metabolisme', '+150', '150 kkal', 'target dasar', 'calibration', 'metabolism', 'base target')) {
+          const insight = ProAnalyticsEngine.computeInsights();
+          const offset = targets.appliedOffset;
+          const shift = insight.recommendedTdeeShift;
+          const factor = targets.dayFactor;
+          const estimatedTarget = Math.round(BiometricEngine.getTargets(false).kcal + shift * factor);
+          return { reply: local(`Kalibrasi ini menggeser target makan dan porsi rekomendasi, bukan mengubah metabolisme atau menambahkan makanan ke log. Tren berat yang tersimpan ${insight.weeklyWeightDeltaKg ?? '—'} kg/minggu; penyesuaian aktif ${offset >= 0 ? '+' : ''}${offset} kkal/hari. ${shift ? `Saran sistem ${shift > 0 ? '+' : ''}${shift} kkal/hari akan membuat target hari ini sekitar ${estimatedTarget} kkal.` : 'Saat ini tidak ada koreksi baru yang disarankan.'} Tombol “Kembali ke target dasar” menghapus koreksi dan mengembalikan porsi rekomendasi; log yang sudah dimakan tetap.`, `Calibration changes your food target and recommended portions; it does not change your metabolism or add food to your log. Recorded weight trend: ${insight.weeklyWeightDeltaKg ?? '—'} kg/week; active adjustment: ${offset >= 0 ? '+' : ''}${offset} kcal/day. ${shift ? `The recommended ${shift > 0 ? '+' : ''}${shift} kcal/day adjustment would make today's target about ${estimatedTarget} kcal.` : 'No new adjustment is recommended.'} Resetting to your base target removes the adjustment and restores recommended portions without changing your existing food log.`), proposedAction };
+        }
+
+        if (!targets.validProfile && has('evaluasi','bmi','assessment','bia','progres','body weight')) return {reply:local('Target belum tersedia. Periksa profil dan batas usia.', 'Targets unavailable. Check profile and age range.')};
+        if (has('evaluasi', 'bmi', 'lemak', 'bia', 'berat badan', 'progres', 'plateau', 'stagnan', 'assessment', 'body fat', 'body weight', 'progress')) {
+          const history = (u.progressHistory || []).filter(item=>Number.isFinite(item.weightKg));
+          const latest = history[history.length - 1];
+          const prior = history.length > 1 ? history[history.length - 2] : null;
+          const trend = ProAnalyticsEngine.computeInsights().weeklyWeightDeltaKg ?? '—';
+          const change = latest && prior ? UnitHelper.toDisplay(latest.weightKg - prior.weightKg) : null;
+          return { reply: local(`${u.name}, profilmu mencatat berat ${UnitHelper.toDisplay(u.weightKg)} ${State.settings.unit}, BMI ${bmi.bmi} (${bmi.category}), dan fokus ${goal.label}. ${prior && latest ? `Dua evaluasi terakhir (${prior.date} ke ${latest.date}) berubah ${change > 0 ? '+' : ''}${change} ${State.settings.unit}; rata-rata riwayat ${trend} kg/minggu.` : 'Belum ada dua evaluasi untuk membandingkan tren.'} Target hari ini ${targets.kcal} kkal dan ${targets.protein}g protein.${State.isPro ? ` Data BIA terbaru: body fat ${u.bia?.bodyFatPct ?? '—'}%, visceral ${u.bia?.visceralFat ?? '—'}, pinggang ${u.measurements?.waist ?? '—'} cm.` : ''}`, `${u.name}, your profile records a weight of ${UnitHelper.toDisplay(u.weightKg)} ${State.settings.unit}, BMI ${bmi.bmi} (${tr(bmi.category)}), and a ${tr(goal.label)} goal. ${prior && latest ? `Your last two assessments (${prior.date} to ${latest.date}) changed by ${change > 0 ? '+' : ''}${change} ${State.settings.unit}; historical average ${trend} kg/week.` : 'Two assessments are needed to compare your trend.'} Today's target is ${targets.kcal} kcal and ${targets.protein}g protein.${State.isPro ? ` Latest BIA: body fat ${u.bia?.bodyFatPct ?? '—'}%, visceral fat ${u.bia?.visceralFat ?? '—'}, waist ${u.measurements?.waist ?? '—'} cm.` : ''}`), proposedAction };
+        }
+
+        if (has('istirahat', 'rest day', 'recovery', 'pemulihan', 'capek', 'lelah', 'tidur', 'tired', 'sleep')) {
+          return { reply: local(`Hari ini ${DAY_FULL[todayDow]} adalah ${trainsToday ? `hari latihan (${todayPlan.title})` : 'hari istirahat'} sesuai jadwalmu. Frekuensi program ${State.schedule.freqPerWeek} sesi per minggu. Jika kamu merasa lelah atau pemulihan belum cukup, kurangi beban/volume atau pilih istirahat ekstra daripada memaksakan sesi.`, `Today (${DAY_FULL[todayDow]}) is ${trainsToday ? `a training day (${tr(todayPlan.title)})` : 'a rest day'} according to your schedule. Your program has ${State.schedule.freqPerWeek} sessions per week. If you feel tired or under-recovered, reduce load or volume, or take extra rest rather than forcing the session.`), proposedAction };
+        }
+
+        if (has('halo', 'hai', 'hello', 'pagi', 'siang', 'malam', 'good morning', 'good evening')) {
+          return { reply: local(`Hai ${u.name}! Saya melihat tujuan ${goal.label}, akses ${equipmentName}, jadwal ${State.schedule.freqPerWeek}x/minggu, dan log hari ini ${totals.kcal} kkal. Apa yang ingin kamu putuskan—sesi hari ini, teknik gerakan, atau asupan?`, `Hi ${u.name}! Your goal is ${tr(goal.label)}, your equipment is ${equipmentName}, your schedule is ${State.schedule.freqPerWeek} sessions/week, and today's food log is ${totals.kcal} kcal. What would you like to discuss: today's workout, exercise technique, or nutrition?`), proposedAction };
+        }
+
+        if (!targets.validProfile) return {reply:local('Saya bisa memeriksa jadwal dan riwayat latihan.', 'I can check your schedule and workout history.')};
+        if (isEn) return { reply: `${u.name}, I can use your schedule, equipment, injury filters, assessments and food log. Your current target is ${targets.kcal} kcal and ${targets.protein}g protein. Is your question about today's workout, recovery, weight progress, or nutrition?`, proposedAction };
+        return { reply: vary(
+          `Saya belum menangkap maksud pertanyaanmu. Profilmu: ${goal.label}, akses ${equipmentName}, jadwal ${State.schedule.freqPerWeek}x/minggu. Ceritakan situasi konkretnya—misalnya gerakan yang sulit, waktu latihan, atau pilihan makanan—agar saya bisa mengaitkan jawaban dengan datamu.`,
+          `Biar tidak menebak, bagian mana yang ingin kamu ubah? Target saat ini ${targets.kcal} kkal/${targets.protein}g protein; tujuan ${goal.label}; alat ${equipmentName}.`,
+          `${u.name}, saya bisa memakai jadwal, alat, filter cedera, evaluasi, dan log makanmu. Pertanyaan ini tentang latihan, pemulihan, progres berat, atau menu?`), proposedAction };
+      },
+
+      send() {
+        if (this.isLoading || !State.isLoggedIn || !State.isPro) return;
+        const inputEl = document.getElementById('ai-input');
+        const clean = this._sanitize(inputEl.value);
+        if (!clean) return;
+
+        inputEl.value = '';
+        State.aiHistory.push({ role: 'user', text: clean });
+        this.isLoading = true;
+        this.render();
+
+        const conversation = State.aiHistory;
+        setTimeout(() => {
+          if (conversation !== State.aiHistory || !State.isLoggedIn || !State.isPro) { this.isLoading=false; return; }
+          const res = this._generateContextualResponse(clean);
+          State.aiHistory.push({ role: 'ai', text: res.reply });
+          State.aiHistory = State.aiHistory.slice(-20);
+          if (State.isPro && res.proposedAction) {
+            this.pendingAction = {
+              desc: res.proposedAction.description,
+              execute: () => {
+                if (res.proposedAction.type === 'SET_FREQUENCY') {
+                  ScheduleEngine.applyFrequency(res.proposedAction.value);
+                }
+              }
+            };
+          }
+          this.isLoading = false;
+          SyncEngine.markDirty();
+          this.render();
+        }, 180);
+      },
+
+      confirmAction() {
+        if (this.pendingAction) {
+          this.pendingAction.execute();
+          State.aiHistory.push({ role: 'ai', text: '✓ Perubahan telah disetujui dan diterapkan ke profil jadwal Anda.' });
+          this.pendingAction = null;
+          SyncEngine.markDirty();
+          this.render();
+        }
+      },
+
+      rejectAction() {
+        this.pendingAction = null;
+        State.aiHistory.push({ role: 'ai', text: 'Perubahan dibatalkan.' });
+        this.render();
+      },
+
+      render() {
+        const age = BiometricEngine.getAgeFromDob(State.user.dob);
+        document.getElementById('ai-mode-badge').textContent = State.isPro ? '★ PRO CONTEXT AI COACH' : 'PERSONAL CONTEXT AI COACH';
+        document.getElementById('ai-tier-note').textContent = State.isPro
+          ? `★ Konteks Pro: profil ${State.user.name}, ${age} tahun, metrik BIA, riwayat evaluasi, nutrisi dan jadwal.`
+          : `Konteks profil: usia ${age} tahun, BMI, tujuan latihan, jadwal dan log nutrisi; pemrosesan dilakukan di perangkat.`;
+
+        const body = document.getElementById('ai-chat-body');
+        body.textContent = '';
+        State.aiHistory.forEach(message => {
+          const bubble = document.createElement('div');
+          const isUser = message.role === 'user';
+          if (isUser) bubble.dataset.noI18n = '1';
+          bubble.style.alignSelf = isUser ? 'flex-end' : 'flex-start';
+          bubble.style.maxWidth = '86%';
+          bubble.style.padding = '8px 11px';
+          bubble.style.borderRadius = '12px';
+          bubble.style.fontSize = '12px';
+          bubble.style.whiteSpace = 'pre-wrap';
+          bubble.style.background = isUser ? 'var(--accent)' : 'var(--bg-surface-2)';
+          bubble.style.color = isUser ? 'var(--accent-fg)' : 'var(--text-primary)';
+          bubble.textContent = String(message.text || '').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*([^*]+)\*/g, '$1');
+          body.appendChild(bubble);
+        });
+
+        if (this.isLoading) {
+          const loading = document.createElement('div');
+          loading.style.alignSelf = 'flex-start';
+          loading.style.padding = '8px 11px';
+          loading.style.borderRadius = '12px';
+          loading.style.fontSize = '12px';
+          loading.style.background = 'var(--bg-surface-2)';
+          loading.style.color = 'var(--text-secondary)';
+          loading.textContent = '⏳ Menganalisis data profil Anda...';
+          body.appendChild(loading);
+        }
+        body.scrollTop = body.scrollHeight;
+
+        const pendingBox = document.getElementById('ai-pending-action-box');
+        if (this.pendingAction && State.isPro) {
+          pendingBox.classList.remove('hidden');
+          document.getElementById('ai-pending-desc').textContent = this.pendingAction.desc;
+        } else {
+          pendingBox.classList.add('hidden');
+        }
+      },
+
+      initFloatingSnap() {
+        const fab = document.getElementById('ai-fab-btn');
+@@kx android
+        let dragging = false, startX = 0, startY = 0, origX = 0, origY = 0;
+
+        fab.addEventListener('pointerdown', (e) => {
+@@kx end
+@@kx ios
+        if (!fab || fab.dataset.snapReady) return;
+        fab.dataset.snapReady = 'true';
+        let pointer = null, dragging = false, suppressClick = false;
+        let startX = 0, startY = 0, origX = 0, origY = 0;
+        const clamp = (n, min, max) => Math.max(min, Math.min(Math.max(min, max), n));
+        const bounds = () => {
+          const nav = document.querySelector('.bottom-nav');
+          const topbar = document.querySelector('.topbar');
+          const bottom = nav ? nav.getBoundingClientRect().top : window.innerHeight - 80;
+          const top = topbar ? Math.max(10, topbar.getBoundingClientRect().bottom + 8) : 60;
+          return { top, bottom: Math.min(window.innerHeight - 10, bottom - 8) };
+        };
+        const place = (x, y) => {
+          const b = bounds();
+          fab.classList.add('kx-fab-positioned');
+          fab.style.left = clamp(x, 10, window.innerWidth - fab.offsetWidth - 10) + 'px';
+          fab.style.top = clamp(y, b.top, b.bottom - fab.offsetHeight) + 'px';
+        };
+        fab.addEventListener('pointerdown', e => {
+          if (pointer !== null || e.button !== 0) return;
+          pointer = e.pointerId;
+@@kx end
+          dragging = false;
+@@kx ios
+          suppressClick = false;
+@@kx end
+          startX = e.clientX;
+          startY = e.clientY;
+          const rect = fab.getBoundingClientRect();
+          origX = rect.left;
+          origY = rect.top;
+@@kx android
+          fab.setPointerCapture(e.pointerId);
+@@kx end
+@@kx ios
+          fab.setPointerCapture(pointer);
+@@kx end
+        });
+@@kx android
+
+        fab.addEventListener('pointermove', (e) => {
+          if (!fab.hasPointerCapture(e.pointerId)) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+@@kx end
+@@kx ios
+        fab.addEventListener('pointermove', e => {
+          if (pointer !== e.pointerId) return;
+          const dx = e.clientX - startX, dy = e.clientY - startY;
+          if (dragging || Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+@@kx end
+            dragging = true;
+@@kx android
+            fab.style.left = Math.max(10, Math.min(window.innerWidth - fab.offsetWidth - 10, origX + dx)) + 'px';
+            fab.style.top = Math.max(60, Math.min(window.innerHeight - fab.offsetHeight - 80, origY + dy)) + 'px';
+            fab.style.right = 'auto';
+            fab.style.setProperty('bottom', 'auto', 'important');
+@@kx end
+@@kx ios
+            place(origX + dx, origY + dy);
+@@kx end
+          }
+        });
+@@kx android
+
+        fab.addEventListener('pointerup', (e) => {
+@@kx end
+@@kx ios
+        const finish = e => {
+          if (pointer !== e.pointerId) return;
+          pointer = null;
+@@kx end
+          if (fab.hasPointerCapture(e.pointerId)) fab.releasePointerCapture(e.pointerId);
+          if (dragging) {
+            const rect = fab.getBoundingClientRect();
+@@kx android
+            const snapLeft = rect.left + rect.width / 2 < window.innerWidth / 2;
+            fab.style.left = snapLeft ? '16px' : (window.innerWidth - fab.offsetWidth - 16) + 'px';
+@@kx end
+@@kx ios
+            place(rect.left + rect.width / 2 < window.innerWidth / 2 ? 16 : window.innerWidth - rect.width - 16, rect.top);
+            suppressClick = true;
+@@kx end
+          }
+@@kx android
+        });
+@@kx end
+@@kx ios
+          dragging = false;
+        };
+        fab.addEventListener('pointerup', finish);
+        fab.addEventListener('pointercancel', finish);
+        fab.addEventListener('lostpointercapture', finish);
+        fab.addEventListener('click', e => {
+          if (suppressClick && e.detail !== 0) {
+            suppressClick = false;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+          }
+        }, true);
+        window.addEventListener('resize', () => {
+          if (!fab.classList.contains('kx-fab-positioned')) return;
+          const rect = fab.getBoundingClientRect();
+          place(rect.left, rect.top);
+        }, { passive: true });
+@@kx end
+      }
+    };
+

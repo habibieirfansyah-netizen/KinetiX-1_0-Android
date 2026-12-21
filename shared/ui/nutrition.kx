@@ -1,0 +1,172 @@
+@@kx android
+      <section id="view-nutrition" class="tab-view hidden">
+@@kx end
+@@kx ios
+      <section id="view-nutrition" class="tab-view hidden" role="tabpanel" aria-labelledby="nav-tab-nutrition" tabindex="0">
+@@kx end
+        <div class="card">
+          <div class="card-header">
+            <div>
+@@kx android
+              <div class="card-title">Kalori & Makro Adaptif Harian</div>
+@@kx end
+@@kx ios
+              <div class="card-title md-nut-original-title">Kalori & Makro Adaptif Harian</div>
+@@kx end
+              <div class="card-sub" id="nutrition-model-note" role="note"></div>
+              <div class="card-sub" id="nut-goal-subtitle">Dipersonalisasi untuk tujuan Hypertrophy</div>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:3px;">
+                <div style="font-size:11px; color:var(--info);" id="nut-schedule-sync-badge">Sinkron otomatis dengan jadwal latihan hari ini</div>
+                <button type="button" class="btn btn-secondary btn-xs hidden" id="btn-nutrition-follow-schedule" onclick="NutritionEngine.followSchedule()">Ikuti Jadwal</button>
+              </div>
+            </div>
+            <select id="day-type-select" class="select-field" style="width:auto; padding:6px 10px; font-weight:700;" onchange="const v=this.value; requestAnimationFrame(() => NutritionEngine.setDayType(v))">
+              <option value="training">Hari Latihan</option>
+              <option value="rest">Hari Istirahat</option>
+            </select>
+          </div>
+
+@@kx android
+          <div class="grid-3">
+@@kx end
+@@kx ios
+          <div class="modern-only md-nut-dashboard" id="md-nut-dashboard" data-no-i18n="1">
+            <div class="md-nut-hero">
+              <div class="md-nut-energy"><small data-md-id="Kalori hari ini" data-md-en="Daily calories">Kalori hari ini</small><strong id="md-nut-kcal">0</strong><span id="md-nut-kcal-target"></span><small id="md-nut-remaining"></small></div>
+              <div class="md-nut-ring" id="md-nut-ring" role="progressbar" aria-label="Kalori / Calories" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41" fill="none" stroke="#E2E8F0" stroke-width="9"/><circle id="md-nut-ring-fill" cx="50" cy="50" r="41" fill="none" stroke="#2563EB" stroke-width="9" stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="257.61" stroke-dashoffset="257.61"/></svg><strong id="md-nut-percent">0%</strong></div>
+            </div>
+            <div class="md-nut-macro"><div class="md-row"><span data-md-id="Protein" data-md-en="Protein">Protein</span><strong id="md-nut-protein"></strong></div><div class="md-track md-nut-protein" role="progressbar" aria-label="Protein" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="md-nut-protein-fill"></span></div></div>
+<div class="md-nut-macro"><div class="md-row"><span data-md-id="Karbohidrat" data-md-en="Carbohydrates">Karbohidrat</span><strong id="md-nut-carbs"></strong></div><div class="md-track md-nut-carbs" role="progressbar" aria-label="Carbohydrates" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="md-nut-carbs-fill"></span></div></div>
+<div class="md-nut-macro"><div class="md-row"><span data-md-id="Lemak" data-md-en="Fat">Lemak</span><strong id="md-nut-fat"></strong></div><div class="md-track md-nut-fat" role="progressbar" aria-label="Fat" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="md-nut-fat-fill"></span></div></div>
+          </div>
+          <div class="grid-3 md-nut-original-stats">
+@@kx end
+            <div class="stat-box">
+              <div class="stat-label">Kalori</div>
+              <div class="stat-val tabular" id="nut-eaten-kcal">0 / —</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Protein</div>
+              <div class="stat-val tabular" id="nut-eaten-prot">0 / —</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Karbo / Lemak</div>
+              <div class="stat-val tabular" id="nut-eaten-cl" style="font-size:14px;">0/—g · 0/—g</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <div class="input-label" style="margin-bottom:6px;">Filter Prioritas Menu</div>
+            <div class="filter-row" id="nutrition-filter-row">
+              <button type="button" class="filter-chip active" data-filter="all" onclick="NutritionEngine.setFilter('all', this)">Semua</button>
+              <button type="button" class="filter-chip" data-filter="high_protein" onclick="NutritionEngine.setFilter('high_protein', this)">Tinggi Protein</button>
+              <button type="button" class="filter-chip" data-filter="visceral_safe" onclick="NutritionEngine.setFilter('visceral_safe', this)">Rendah Lemak Viseral</button>
+              <button type="button" class="filter-chip" data-filter="budget" onclick="NutritionEngine.setFilter('budget', this)">Hemat / Ekonomis</button>
+              <button type="button" class="filter-chip" data-filter="calorie_dense" onclick="NutritionEngine.setFilter('calorie_dense', this)">Padat Kalori (Naik BB)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- KARTU ANALITIK PRO: KALIBRASI TRUE TDEE ADAPTIF -->
+        <div class="card card-pro">
+          <div class="card-header">
+            <div>
+              <span class="badge badge-accent">★ KINETIX PRO • ADAPTIVE METABOLISM</span>
+              <div class="card-title" style="margin-top:4px;">Kalibrasi True TDEE Berdasarkan Tren Berat Aktual</div>
+            </div>
+          </div>
+          <div id="pro-nutrition-tdee-box"></div>
+        </div>
+
+        <div class="card" style="padding:10px 12px; font-size:11px; color:var(--text-secondary);">
+          <strong>Porsi otomatis:</strong> takaran mengikuti hari latihan/istirahat dan koreksi True TDEE aktif. Asupan yang sudah dicatat tidak berubah saat jadwal atau target berubah.
+        </div>
+
+@@kx ios
+        <h2 class="modern-only md-nut-section" data-md-id="Menu hari ini" data-md-en="Today’s meals">Menu hari ini</h2>
+@@kx end
+        <div id="meal-slots-container" style="display:flex; flex-direction:column; gap:14px;"></div>
+
+        <!-- Tambah Makanan Tambahan di Luar Menu -->
+@@kx android
+        <div class="card">
+@@kx end
+@@kx ios
+        <div class="card md-nut-custom">
+@@kx end
+          <div class="card-header">
+            <div>
+              <div class="card-title">Log Makanan Tambahan / Bebas</div>
+              <div class="card-sub">Catat makanan di luar menu tanpa mengunci log hari ini</div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="input-group">
+              <label class="input-label">Nama Makanan</label>
+              <input type="text" id="custom-food-name" class="input-field" placeholder="Misal: Pisang & Susu" />
+            </div>
+            <div class="input-group">
+              <label class="input-label">Kalori (kkal)</label>
+              <input type="number" id="custom-food-kcal" class="input-field" placeholder="220" />
+            </div>
+          </div>
+          <input type="hidden" id="custom-food-edit-id" value="" />
+          <div class="grid-3">
+            <div class="input-group">
+              <label class="input-label">Protein (g)</label>
+              <input type="number" id="custom-food-prot" class="input-field" placeholder="12" />
+            </div>
+            <div class="input-group">
+              <label class="input-label">Karbo (g)</label>
+              <input type="number" id="custom-food-carb" class="input-field" placeholder="30" />
+            </div>
+            <div class="input-group">
+              <label class="input-label">Lemak (g)</label>
+              <input type="number" id="custom-food-fat" class="input-field" placeholder="5" />
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-full" id="custom-food-submit" onclick="NutritionEngine.addCustomFood()">+ Tambahkan ke Log Hari Ini</button>
+            <button type="button" class="btn btn-secondary btn-xs hidden" id="custom-food-cancel" onclick="NutritionEngine.cancelCustomFoodEdit()">Batal Edit</button>
+          </div>
+          <div id="custom-foods-list" style="margin-top:10px; display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <div class="card">
+          <button type="button" class="btn btn-primary btn-full" id="btn-finish-nutrition" onclick="NutritionEngine.confirmCompleteDailyLog()">
+            ✓ Simpan Rekap Makan Hari Ini & Evaluasi Esok Hari
+          </button>
+          <p class="card-sub" style="margin-top:6px; text-align:center;">Makanan hari ini tetap bisa diedit kapan saja.</p>
+          <div id="nutrition-tomorrow-advice" class="hidden" style="background:var(--success-soft); border:1px solid var(--success); border-radius:12px; padding:12px; margin-top:12px; font-size:12px;"></div>
+        </div>
+
+        <!-- REKAP HARIAN MAKANAN, SCREENING KEMARIN & SARAN KEDEPAN -->
+@@kx android
+        <div class="card">
+@@kx end
+@@kx ios
+        <div class="card md-nut-history">
+@@kx end
+          <div class="card-header">
+            <div>
+              <div class="card-title">Rekap Harian Makanan & Screening Nutrisi</div>
+              <div class="card-sub">Ketuk log untuk melihat makanan dan makro.</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+              <span class="badge badge-info" id="nut-history-badge">2 Log</span>
+              <button type="button" class="btn btn-secondary btn-xs" onclick="NutritionEngine.openManualDailyLogForm()">+ Log Tanggal Lain</button>
+            </div>
+          </div>
+          <div id="nutrition-yesterday-screening" style="background:var(--bg-surface-2); border:1px solid var(--border-subtle); border-radius:12px; padding:10px 12px; margin-bottom:10px; font-size:12px;"></div>
+          <div id="nutrition-history-list" class="history-scroll-box"></div>
+          <div id="nutrition-history-pagination" class="history-pagination"></div>
+        </div>
+@@kx android
+              <div class="card-sub" role="note" style="padding:6px 4px 2px; font-size:11px; opacity:0.82;">ℹ️ Informasi nutrisi untuk kebugaran umum, bukan diagnosis atau perawatan medis.</div>
+@@kx end
+@@kx ios
+        <div class="card-sub kx-footnote" role="note" data-md-id="ℹ️ Informasi nutrisi untuk kebugaran umum, bukan diagnosis atau perawatan medis." data-md-en="ℹ️ Nutrition info is for general fitness only, not medical diagnosis or treatment.">ℹ️ Informasi nutrisi untuk kebugaran umum, bukan diagnosis atau perawatan medis.</div>
+@@kx end
+      </section>
+
+      <!-- TAB 4: BIOMETRIK LENGKAP, PROYEKSI PRO & RIWAYAT EVALUASI -->

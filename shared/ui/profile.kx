@@ -1,0 +1,793 @@
+@@kx android
+      <section id="view-profile" class="tab-view hidden">
+@@kx end
+@@kx ios
+      <section id="view-profile" class="tab-view hidden" role="tabpanel" aria-labelledby="nav-tab-profile" tabindex="0">
+@@kx end
+        <div id="profile-home-page">
+          <div class="card profile-home-card">
+            
+            <div class="profile-home-head">
+              <div class="profile-avatar profile-avatar-large" id="profile-avatar-mark" role="button" tabindex="0" aria-label="Foto profil" title="Ketuk untuk melihat foto layar penuh" style="cursor:pointer;" onclick="ProfileAvatarEngine.viewFull()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ProfileAvatarEngine.viewFull();}"></div>
+@@kx ios
+              <button type="button" class="modern-only md-icon md-settings" aria-label="Settings" onclick="ProfileNavEngine.open('settings')"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3m0-14-3 3m-8 8-3 3"/><circle cx="12" cy="12" r="8"/></svg></button>
+@@kx end
+              <input type="file" id="profile-avatar-input" accept="image/*" style="display:none;" onchange="ProfileAvatarEngine.handleFile(event)" />
+              <div class="profile-home-identity" style="flex:1; min-width:0;">
+@@kx android
+                <strong id="profile-home-name">Kinetix Athlete</strong>
+                <div class="profile-equipped-titles" id="profile-home-titles" role="button" tabindex="0" aria-label="Gelar terpasang, ketuk untuk mengubah" title="Ketuk untuk memilih atau melepas gelar" style="cursor:pointer;" onclick="GamificationEngine.toggleTitlePicker(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();GamificationEngine.toggleTitlePicker(event);}"></div>
+@@kx end
+@@kx ios
+                <strong id="profile-home-name">Kinetix Athlete</strong><span class="modern-only md-profile-tier" id="md-profile-tier">Free</span>
+                <div class="profile-equipped-titles" id="profile-home-titles" role="button" tabindex="0" aria-label="Gelar terpasang, ketuk untuk mengubah" aria-controls="profile-title-picker" aria-expanded="false" title="Ketuk untuk memilih atau melepas gelar" style="cursor:pointer;" onclick="GamificationEngine.toggleTitlePicker(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();GamificationEngine.toggleTitlePicker(event);}"></div>
+@@kx end
+              </div>
+              
+            </div>
+              <button type="button" class="profile-level-shortcut" onclick="ProfileNavEngine.open('progress')">
+              <span><strong id="profile-home-level">Level 1</strong><small id="profile-home-xp">0 XP • 100 ke level berikutnya</small></span>
+              <span class="profile-mini-track"><span id="profile-home-xp-fill"></span></span><b aria-hidden="true">›</b>
+            </button>
+@@kx ios
+            <div class="modern-only md-profile-stats" data-no-i18n="1"><div><small data-md-id="Sesi selesai" data-md-en="Workouts">Sesi selesai</small><strong id="md-profile-sessions">0</strong></div><div><small data-md-id="Total XP" data-md-en="Total XP">Total XP</small><strong id="md-profile-xp">0</strong></div></div>
+            <button type="button" class="modern-only md-title-collection-button" aria-controls="profile-title-picker" aria-expanded="false" id="md-title-collection-button" onclick="GamificationEngine.toggleTitlePicker(event)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span data-md-id="Koleksi gelar" data-md-en="Title collection">Koleksi gelar</span><small id="md-title-count"></small><span aria-hidden="true">›</span></button>
+@@kx end
+            <div class="profile-title-picker hidden" id="profile-title-picker" aria-label="Pilih gelar profil" aria-live="polite"></div>
+          </div>
+          <div class="profile-menu-group">
+            <div class="profile-menu-heading">Aktivitas saya</div>
+            <button type="button" class="profile-menu-row" onclick="ProfileNavEngine.open('progress')"><span class="profile-menu-icon">🏆</span><span><strong>Level & XP</strong><small>Reward, catatan XP, dan check-in</small></span><b>›</b></button>
+            <button type="button" class="profile-menu-row" onclick="ProfileNavEngine.open('preferences')"><span class="profile-menu-icon">🏋️</span><span><strong>Preferensi latihan</strong><small>Pengalaman, durasi, dan waktu favorit</small></span><b>›</b></button>
+          </div>
+          <div class="profile-menu-group">
+            <div class="profile-menu-heading">Hadiah</div>
+            <button type="button" class="profile-menu-row" onclick="ProfileNavEngine.open('vouchers')"><span class="profile-menu-icon">🎟️</span><span><strong>Voucher</strong><small>Hadiah Pro dan kode voucher</small></span><b>›</b></button>
+          </div>
+          <div class="profile-menu-group">
+            <div class="profile-menu-heading">Komunitas</div>
+@@kx android
+            <button type="button" class="profile-menu-row" onclick="ProfileNavEngine.open('friends')"><span class="profile-menu-icon">👥</span><span><strong>Teman</strong><small>Daftar teman, profil, dan chat</small></span><b>›</b></button>
+@@kx end
+@@kx ios
+            <button type="button" class="profile-menu-row" onclick="ProfileNavEngine.open('friends')"><span class="profile-menu-icon">👥</span><span><strong>Teman</strong><small>Daftar teman, profil, dan catatan</small></span><b>›</b></button>
+@@kx end
+            <button type="button" class="profile-menu-row" onclick="ProfileNavEngine.open('party')"><span class="profile-menu-icon">🎯</span><span><strong>Quest</strong><small>Daily, Weekly, dan Event</small></span><b>›</b></button>
+            <button type="button" class="profile-menu-row" onclick="ProfileNavEngine.open('calendar')"><span class="profile-menu-icon">🗓️</span><span><strong>Kalender olahraga</strong><small>Rencana latihan dan pengingat lokal</small></span><b>›</b></button>
+          </div>
+          <div class="profile-menu-group">
+            <div class="profile-menu-heading">Bantuan & Edukasi</div>
+@@kx android
+            <button type="button" class="profile-menu-row" onclick="ProfileNavEngine.open('faq')"><span class="profile-menu-icon">📘</span><span><strong>Kamus Istilah & FAQ</strong><small>Penjelasan RIR, TDEE, CNS, dan panduan latihan</small></span><b>›</b></button>
+@@kx end
+@@kx ios
+            <button type="button" class="profile-menu-row" onclick="ProfileNavEngine.open('faq')"><span class="profile-menu-icon"><span class="faq-legacy-icon" aria-hidden="true">📘</span></span><span><strong>Kamus Istilah & FAQ</strong><small>Penjelasan RIR, TDEE, CNS, dan panduan latihan</small></span><b>›</b></button>
+@@kx end
+          </div>
+          <div class="profile-menu-group">
+            <div class="profile-menu-heading">Akun</div>
+            <button type="button" class="profile-menu-row" onclick="ProfileNavEngine.open('data')"><span class="profile-menu-icon">📦</span><span><strong>Data & privasi</strong><small>Ekspor, pemulihan, dan hapus data</small></span><b>›</b></button>
+            <button type="button" class="profile-menu-row" onclick="ProfileNavEngine.open('settings')"><span class="profile-menu-icon">⚙️</span><span><strong>Pengaturan</strong><small>Tema, bahasa, satuan, dan paket</small></span><b>›</b></button>
+          </div>
+
+          <!-- TABEL PERBANDINGAN FREE VS KINETIX PRO, TAMPIL DI BAWAH AKUN SAAT FREE -->
+          <div class="card card-pro" id="profile-transparency-card">
+            <div class="card-header">
+              <div>
+                <span class="badge badge-accent">★ TRANSPARANSI PAKET PENGGUNA</span>
+                <div class="card-title" style="margin-top:4px;">Perbandingan Fitur: Free vs. Kinetix Pro</div>
+@@kx android
+                <div class="card-sub">Ketuk tombol di bawah untuk mencoba simulasi Pro</div>
+@@kx end
+              </div>
+            </div>
+
+            <table class="tier-table">
+              <thead>
+                <tr>
+                  <th>Aspek</th>
+                  <th>FREE (Gratis)</th>
+                  <th>KINETIX PRO ★</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Latihan & Keselamatan</strong></td>
+                  <td>Jadwal split, log set/RIR, filter cedera, timer manual.</td>
+                  <td><strong>Deteksi Plateau & Deload Otomatis</strong> lintas sesi + analisis e1RM.</td>
+                </tr>
+                <tr>
+                  <td><strong>Log Tanggal Terlewat</strong></td>
+                  <td>Melihat riwayat sesi yang sudah tersimpan.</td>
+                  <td><strong>Catat latihan lampau manual</strong> (gerakan, set, rep, beban, RIR).</td>
+                </tr>
+                <tr>
+                  <td><strong>Nutrisi & Metabolisme</strong></td>
+                  <td>Target kalori & makro dasar, menu dropdown, rekap harian.</td>
+                  <td><strong>Kalibrasi True TDEE Adaptif</strong> berdasarkan tren berat aktual.</td>
+                </tr>
+                <tr>
+                  <td><strong>Biometrik & Grafik</strong></td>
+                  <td>BMI otomatis dari tanggal lahir, tinggi & berat + evaluasi dasar.</td>
+                  <td><strong>Impor timbangan dari foto/PDF</strong>, 12 metrik BIA, 8 lingkar tubuh, dan grafik tren.</td>
+                </tr>
+                <tr>
+                  <td><strong>AI Coach</strong></td>
+                  <td>Terlatih pada profil, jadwal & nutrisi kamu (tanpa API pribadi).</td>
+                  <td><strong>Audit Menyeluruh</strong> (True TDEE, proyeksi & aksi jadwal otomatis).</td>
+                </tr>
+                <tr>
+                  <td><strong>Laporan & Ekspor</strong></td>
+                  <td>Backup & pemulihan data mentah (.json).</td>
+                  <td><strong>Laporan Evaluasi Bulanan</strong> terstruktur & Kartu Prestasi HD.</td>
+                </tr>
+              </tbody>
+            </table>
+
+@@kx android
+            <div id="profile-pro-cta-text" style="margin-top:12px; padding:10px 12px; border-radius:10px; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.32); font-size:12px; font-weight:700; text-align:center;">KinetiX Pro v1.0.0 Aktif ★ (Akses Penuh)</div>
+@@kx end
+          </div>
+        </div>
+
+        <div id="profile-detail-page" class="hidden">
+          <div class="card profile-detail-header">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="ProfileNavEngine.back()">‹ Kembali</button>
+            <strong id="profile-detail-title">Profil</strong>
+          </div>
+
+        <div class="card profile-detail-content hidden" data-profile-content="settings">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Pengaturan Tampilan & Satuan</div>
+              <div class="card-sub">Tema dan bahasa. Satuan beban diatur di Biometrik.</div>
+            </div>
+            <button type="button" class="btn btn-danger btn-xs" onclick="AuthEngine.logout()">Keluar</button>
+          </div>
+
+@@kx android
+          <div class="grid-2">
+@@kx end
+@@kx ios
+          <div class="modern-only md-settings-unit"><button class="btn btn-secondary btn-full" type="button" onclick="App.switchTab('biometric');ModernDaylight.showBioForm()"><span data-md-id="Satuan & pengukuran" data-md-en="Units & measurements">Satuan & pengukuran</span> ›</button></div>
+          <div class="grid-2 md-settings-form">
+@@kx end
+            <div class="input-group">
+              <label class="input-label" id="appearance-label" for="set-theme">Tema Tampilan</label>
+              <select id="set-theme" class="select-field" onchange="SettingsEngine.update('theme', this.value)">
+<optgroup label="Tema bawaan">
+  <option value="default-dark">Obsidian · Gelap</option>
+  <option value="default-light">Daylight · Terang</option>
+@@kx ios
+  <option value="kinetix-daylight">Modern Daylight</option>
+@@kx end
+  <option value="default-system">Bawaan · Ikuti perangkat</option>
+  <option value="default-amoled">AMOLED · Hitam pekat</option>
+  <option value="default-crimson">Crimson · Karbon merah</option>
+  <option value="default-nord">Nordic · Biru arktik</option>
+</optgroup>
+<optgroup label="Winamp">
+  <option value="dark">Winamp · Metal gelap</option>
+  <option value="light">Winamp · Metal terang</option>
+  <option value="system">Winamp · Ikuti perangkat</option>
+  <option value="winamp-amber">Winamp · Amber CRT</option>
+  <option value="winamp-cobalt">Winamp · Cobalt Cyber</option>
+</optgroup>
+</select>
+            </div>
+            <div class="input-group">
+              <label class="input-label">Bahasa / Language</label>
+              <select id="set-lang" class="select-field" onchange="SettingsEngine.update('lang', this.value)">
+                <option value="id">Bahasa Indonesia</option>
+                <option value="en">English (US)</option>
+              </select>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="card profile-detail-content hidden" data-profile-content="preferences">
+          <div class="card-header">
+            <div>
+              <span class="badge badge-accent">PROFIL ATLET</span>
+              <div class="card-title" style="margin-top:5px;">Identitas & Preferensi Latihan</div>
+@@kx android
+              <div class="card-sub">Nama tampilan disimpan secara lokal di perangkat ini.</div>
+@@kx end
+@@kx ios
+              <div class="card-sub">Nama tampilan disimpan di perangkat ini.</div>
+@@kx end
+            </div>
+          </div>
+          <div class="profile-hero">
+            <div class="profile-avatar" id="profile-preferences-avatar">👤</div>
+            <div style="min-width:0;flex:1;">
+              <label class="input-label" for="profile-display-name">Nama tampilan</label>
+              <input id="profile-display-name" class="input-field" maxlength="40" autocomplete="nickname" placeholder="Nama tampilan" onchange="GamificationEngine.updateDisplayName(this.value)" />
+@@kx android
+              <div class="profile-equipped-titles" id="profile-preferences-titles" aria-label="Gelar yang sedang dipakai" onclick="GamificationEngine.toggleTitlePicker(event)" style="cursor:pointer;"><span class="profile-title-empty">Belum memakai gelar (Tekan untuk lihat gelar)</span></div>
+@@kx end
+@@kx ios
+              <div class="profile-equipped-titles" id="profile-preferences-titles" role="button" tabindex="0" aria-label="Gelar yang sedang dipakai" aria-controls="profile-title-picker" aria-expanded="false" onclick="GamificationEngine.toggleTitlePicker(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();GamificationEngine.toggleTitlePicker(event);}" style="cursor:pointer;"><span class="profile-title-empty">Belum memakai gelar (Tekan untuk lihat gelar)</span></div>
+@@kx end
+            </div>
+          </div>
+          <div class="profile-form-grid" style="margin-top:12px;">
+            <div class="input-group"><label class="input-label" for="profile-experience">Pengalaman latihan</label><select id="profile-experience" class="select-field" onchange="GamificationEngine.updatePreference('experience',this.value)"><option value="new">Baru mulai</option><option value="regular">Rutin latihan</option><option value="experienced">Berpengalaman</option></select></div>
+            <div class="input-group"><label class="input-label" for="profile-session-length">Durasi sesi favorit</label><select id="profile-session-length" class="select-field" onchange="GamificationEngine.updatePreference('sessionMinutes',this.value)"><option value="30">Sekitar 30 menit</option><option value="45">Sekitar 45 menit</option><option value="60">Sekitar 60 menit</option><option value="75">75 menit atau lebih</option></select></div>
+            <div class="input-group"><label class="input-label" for="profile-training-time">Waktu latihan favorit</label><select id="profile-training-time" class="select-field" onchange="GamificationEngine.updatePreference('preferredTime',this.value)"><option value="any">Fleksibel</option><option value="morning">Pagi</option><option value="afternoon">Siang</option><option value="evening">Sore / malam</option></select></div>
+          </div>
+          <div class="profile-note" style="margin-top:8px;">Cedera dan ukuran tubuh tetap privat di Biometrik, tidak tampil ke teman.</div>
+        </div>
+
+        <div class="card card-pro profile-detail-content hidden" data-profile-content="progress">
+        <div class="card-header"><div><span class="badge badge-accent">LEVEL & REWARD</span><div class="card-title" style="margin-top:5px;">Progress tanpa tekanan</div><div class="card-sub">Level dihitung dari XP (100 XP per level); gelar adalah pencapaian terpisah dari hari latihan, kehadiran, atau streak. Hari istirahat tidak mengurangi XP.</div></div></div>
+          <div class="profile-stat-row">
+            <div class="profile-stat"><small>LEVEL</small><strong id="profile-level">Level 1</strong><span class="profile-note" id="profile-level-title">Rookie</span></div>
+            <div class="profile-stat"><small>XP MINGGU INI</small><strong id="profile-week-xp">0 / 100</strong><span class="profile-note">XP latihan dibatasi sesuai jadwalmu</span></div>
+          </div>
+          <div class="profile-xp-track" role="progressbar" aria-label="Progress menuju level berikutnya" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="profile-xp-fill" id="profile-xp-fill"></div></div>
+          <div class="profile-note" style="margin-top:5px;" id="profile-xp-total">0 XP total • 100 XP untuk level berikutnya</div>
+          <div class="profile-action-row" id="profile-reward-list"></div>
+          <div class="profile-social-card">
+            <strong>Check-in mingguan fleksibel</strong>
+            <div class="profile-note" id="profile-checkin-progress">0 dari 4 hari aktif minggu ini • Streak tidak di-reset.</div>
+            <div class="profile-action-row">
+              <button type="button" class="btn btn-secondary btn-xs" data-checkin-action onclick="GamificationEngine.claimCheckin('nutrition')">🥗 Sudah catat makan</button>
+              <button type="button" class="btn btn-secondary btn-xs" data-checkin-action onclick="GamificationEngine.claimCheckin('review')">🗓️ Sudah tinjau rencana</button>
+              <button type="button" class="btn btn-secondary btn-xs" data-checkin-action onclick="GamificationEngine.claimCheckin('rest')">🌿 Hari istirahat</button>
+            </div>
+@@kx android
+            <label class="profile-check"><input id="profile-checkin-reminder" type="checkbox" onchange="GamificationEngine.setCheckinReminder(this.checked)" />Pengingat streak Android pukul 21.00 (perlu izin notifikasi)</label>
+@@kx end
+@@kx ios
+            <label class="profile-check"><input id="profile-checkin-reminder" type="checkbox" onchange="GamificationEngine.setCheckinReminder(this.checked)" />Pengingat latihan pukul 18.00 (perlu izin notifikasi)</label>
+@@kx end
+          </div>
+          <div class="profile-note" style="margin-top:9px;">Membuka aplikasi otomatis menjadi check-in harian (+10 XP). Hari istirahat terjadwal bersifat netral untuk streak. Maksimal 1 reward sesi per hari; XP latihan mingguan mengikuti jadwal.</div>
+          <div class="profile-social-card">
+            <strong>XP didapat dari kegiatan ini</strong>
+            <div class="profile-note" style="margin-top:5px;">Sesi minimal 20 menit: <b>+25 XP</b>, maksimal 1 sesi per hari dan sebanyak hari latihan terjadwal per minggu.</div>
+            <div class="profile-note">Check-in harian otomatis atau manual: <b>+10 XP</b> sekali sehari.</div>
+            <div class="profile-note">Tidak ada XP dari tambah set, target kalori, atau timbang badan.</div>
+          </div>
+          <div class="profile-social-card">
+            <strong>Gelar, kehadiran & streak</strong>
+            <div class="profile-note" id="profile-achievement-summary"></div>
+            <div class="profile-note" style="margin-top:5px;">Riwayat kehadiran sebelum fitur ini tersedia dipulihkan dari check-in dan aktivitas tersimpan; hari aplikasi dibuka tanpa catatan lama tidak dapat direkonstruksi.</div>
+            <div class="profile-action-row" style="margin-top:8px;">
+              <button type="button" class="btn btn-secondary btn-xs" id="profile-streak-repair" onclick="GamificationEngine.useStreakRepair()">Gunakan Streak Repair</button>
+            </div>
+            <div class="profile-note" style="margin-top:6px;">Item Streak Repair didapat setiap 30 hari streak terbaik dan dapat memperbaiki satu hari latihan terlewat.</div>
+          </div>
+          <div class="profile-social-card">
+            <strong>Daftar gelar pencapaian</strong>
+            <div id="profile-achievements" class="profile-xp-ledger"></div>
+            <div class="profile-note" style="margin-top:6px;">Setiap gelar memberi XP satu kali; nilainya meningkat dari 25 hingga 200 XP sesuai tingkat pencapaian.</div>
+          </div>
+          <div class="profile-social-card"><strong>Riwayat perolehan XP</strong><div id="profile-xp-log" class="profile-xp-ledger"></div></div>
+        </div>
+
+        <div class="card profile-detail-content hidden" data-profile-content="friends">
+          <div class="friend-add">
+            <input id="social-add-name" class="input-field" maxlength="30" placeholder="Nama teman" autocomplete="off" aria-label="Nama teman" onkeydown="if(event.key==='Enter'){event.preventDefault();SocialEngine.addFriend();}" />
+            <button type="button" class="btn btn-primary" onclick="SocialEngine.addFriend()">+ Tambah</button>
+          </div>
+@@kx android
+          <div class="profile-note friend-note">Teman bersifat simulasi lokal. Tidak ada undangan atau pencarian akun nyata.</div>
+@@kx end
+@@kx ios
+          <div class="profile-note friend-note">Daftar teman dan catatan hanya tersimpan di perangkat ini. Tidak ada pesan yang dikirim.</div>
+@@kx end
+          <div class="friend-section-title"><span>Teman</span><b id="friends-count">0</b></div>
+          <div id="profile-friends-list" class="friend-list"></div>
+@@kx android
+          <details class="friend-privacy">
+            <summary>Privasi & Nearby</summary>
+            <label class="profile-check"><input id="profile-nearby-toggle" type="checkbox" onchange="SocialEngine.setPrivacy('nearbyEnabled',this.checked)" />Nearby lokal (lokasi tidak dibaca)</label>
+            <label class="profile-check"><input id="profile-workout-status-toggle" type="checkbox" onchange="SocialEngine.setPrivacy('workoutStatusVisible',this.checked)" />Bagikan status latihan ke teman (simulasi)</label>
+            <div id="profile-nearby-note" class="profile-note"></div>
+          </details>
+@@kx end
+        </div>
+
+        <div class="card profile-detail-content hidden" data-profile-content="friend">
+          <div id="friend-profile-body"></div>
+        </div>
+
+        <div class="card profile-detail-content hidden chat-card" data-profile-content="chat">
+          <div id="chat-head" class="chat-head"></div>
+          <div id="profile-chat-log" class="chat-log" role="log" aria-live="polite"></div>
+          <div class="chat-compose">
+@@kx android
+            <input id="social-chat-input" class="input-field" maxlength="240" placeholder="Tulis pesan" autocomplete="off" aria-label="Tulis pesan" onkeydown="if(event.key==='Enter'){event.preventDefault();SocialEngine.sendMessage();}" />
+            <button type="button" class="chat-send" aria-label="Kirim pesan" onclick="SocialEngine.sendMessage()"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.2 15 12 3.4 13.8z"/></svg></button>
+@@kx end
+@@kx ios
+            <input id="social-chat-input" class="input-field" maxlength="240" placeholder="Tulis catatan" autocomplete="off" aria-label="Tulis catatan" onkeydown="if(event.key==='Enter'){event.preventDefault();SocialEngine.sendMessage();}" />
+            <button type="button" class="chat-send" aria-label="Simpan catatan" onclick="SocialEngine.sendMessage()"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.2 15 12 3.4 13.8z"/></svg></button>
+@@kx end
+          </div>
+@@kx android
+          <div class="profile-note chat-note">Pesan hanya tersimpan di perangkat ini.</div>
+@@kx end
+@@kx ios
+          <div class="profile-note chat-note">Catatan hanya tersimpan di perangkat ini.</div>
+@@kx end
+        </div>
+
+        <div class="card profile-detail-content hidden" data-profile-content="party">
+<div class="quest-tabs" role="group" aria-label="Kategori quest">
+  <button type="button" class="btn btn-secondary" data-quest-page="daily" onclick="QuestEngine.open('daily')">Daily</button>
+  <button type="button" class="btn btn-secondary" data-quest-page="weekly" onclick="QuestEngine.open('weekly')">Weekly</button>
+  <button type="button" class="btn btn-secondary" data-quest-page="event" onclick="QuestEngine.open('event')">Event</button>
+</div><div id="quest-content" aria-live="polite"></div>
+<div id="quest-weekly-party" class="hidden">
+          <div class="card-header"><div><span class="badge badge-info">QUEST PARTY</span><div class="card-title" style="margin-top:5px;">Satu minggu, jadwal masing-masing</div><div class="card-sub">Quest selesai saat setiap anggota mencatat satu sesi dalam rentang waktu, tidak harus bersamaan.</div></div></div>
+          <div class="profile-social-card">
+@@kx android
+            <label class="input-label" for="party-members-select">Pilih teman simulasi untuk party (pilih satu atau lebih)</label>
+            <div id="party-member-options" class="profile-privacy" aria-label="Pilih partner latihan untuk quest party"></div>
+@@kx end
+@@kx ios
+            <div class="input-label" id="party-members-label">Pilih teman untuk party (pilih satu atau lebih)</div>
+            <div id="party-member-options" class="profile-privacy" role="group" aria-labelledby="party-members-label"></div>
+@@kx end
+            <button type="button" class="btn btn-primary btn-full" style="margin-top:8px;" onclick="SocialEngine.createPartyQuest()">Buat quest latihan mingguan</button>
+@@kx android
+            <div class="profile-note" style="margin-top:6px;">Quest berakhir tanpa penalti; progres XP pribadi tetap milikmu.</div>
+@@kx end
+@@kx ios
+            <div class="profile-note" style="margin-top:6px;">Catat sesi teman secara manual setelah mereka selesai latihan.</div>
+@@kx end
+          </div>
+          <div id="profile-party-list" class="profile-social-card"></div></div>
+        </div>
+
+        <div class="card profile-detail-content hidden" data-profile-content="calendar">
+@@kx android
+          <div class="card-header"><div><span class="badge badge-info">KALENDER OLAHRAGA</span><div class="card-title" style="margin-top:5px;">Rencana latihan bersama</div><div class="card-sub">Agenda dan reminder lokal. Belum sinkron ke kalender Android atau teman.</div></div></div>
+@@kx end
+@@kx ios
+          <div class="card-header"><div><span class="badge badge-info">KALENDER OLAHRAGA</span><div class="card-title" style="margin-top:5px;">Rencana latihan bersama</div><div class="card-sub">Agenda hanya tersimpan di perangkat ini.</div></div></div>
+@@kx end
+          <div class="profile-form-grid">
+            <div class="input-group"><label class="input-label" for="group-event-title">Nama agenda</label><input id="group-event-title" class="input-field" maxlength="60" value="Latihan bareng" data-en-default="Group workout" data-en-default="Group workout" /></div>
+            <div class="input-group"><label class="input-label" for="group-event-date">Tanggal</label><input id="group-event-date" class="input-field" type="date" /></div>
+            <div class="input-group"><label class="input-label" for="group-event-time">Waktu</label><input id="group-event-time" class="input-field" type="time" value="18:00" /></div>
+@@kx android
+            <div class="input-group"><label class="input-label" for="group-event-friend">Partner latihan</label><select id="group-event-friend" class="select-field"></select></div>
+@@kx end
+@@kx ios
+            <div class="input-group"><label class="input-label" for="group-event-friend">Teman lokal</label><select id="group-event-friend" class="select-field"></select></div>
+@@kx end
+          </div>
+@@kx android
+          <label class="profile-check"><input id="group-event-reminder" type="checkbox" checked />Tandai perlu pengingat (simulasi lokal)</label>
+@@kx end
+@@kx ios
+          <label class="profile-check"><input id="group-event-reminder" type="checkbox" checked />Tandai perlu pengingat</label>
+@@kx end
+          <button type="button" class="btn btn-primary btn-full" style="margin-top:8px;" onclick="SocialEngine.createCalendarEvent()">Simpan ke agenda lokal</button>
+          <div id="profile-event-list" class="profile-social-card"></div>
+        </div>
+
+        <div class="card profile-detail-content hidden" data-profile-content="vouchers">
+          <div class="card-header"><div><span class="badge badge-accent">VOUCHER KINETIX</span><div class="card-title" style="margin-top:5px;">Voucher Pro satu hari</div><div class="card-sub">Setiap Level 5, 10, 15, dan seterusnya memberi voucher Pro 1 hari.</div></div></div>
+          <div id="voucher-pro-status" class="profile-social-card"></div>
+          <div class="profile-social-card">
+@@kx android
+            <label class="input-label" for="voucher-code-input">Masukkan kode voucher</label>
+            <div class="profile-inline" style="margin-top:7px;"><input id="voucher-code-input" class="input-field" maxlength="40" autocomplete="off" placeholder="Kode voucher" /><button type="button" class="btn btn-primary btn-xs" onclick="VoucherEngine.redeemCode()">Tukar kode</button></div>
+            <div id="voucher-feedback" class="profile-note" style="margin-top:6px;">Kode promo dapat ditukar satu kali di perangkat ini.</div>
+@@kx end
+@@kx ios
+            <label class="input-label" for="voucher-code-input">Masukkan kode gelar</label>
+            <div class="profile-inline" style="margin-top:7px;"><input id="voucher-code-input" class="input-field" maxlength="40" autocomplete="off" placeholder="Kode gelar" /><button type="button" class="btn btn-primary btn-xs" onclick="VoucherEngine.redeemCode()">Tukar kode</button></div>
+            <div id="voucher-feedback" class="profile-note" role="status" style="margin-top:6px;"></div>
+@@kx end
+          </div>
+          <div class="profile-social-card"><strong>Voucher saya</strong><div id="voucher-list" style="margin-top:7px;"></div></div>
+        </div>
+
+        <!-- Ekspor Laporan & Kartu Prestasi -->
+        <div class="card profile-detail-content hidden" data-profile-content="data">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Laporan Evaluasi & Ekspor Data</div>
+              <div class="card-sub">Kartu prestasi HD dan laporan klinis terstruktur khusus Pro</div>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+@@kx android
+            <p class="card-sub">Data pengguna disimpan secara lokal di perangkat ini tanpa akun atau sinkronisasi server.</p>
+@@kx end
+@@kx ios
+            <p class="card-sub">Data pengguna disimpan tanpa enkripsi di perangkat ini, tanpa akun atau sinkronisasi server.</p>
+@@kx end
+            <button type="button" class="btn btn-primary btn-full" onclick="ShareCardModal.open()">
+              🏆 Buat Kartu Pencapaian (Share Card HD) <span class="badge badge-info" style="margin-left:4px;">PRO</span>
+            </button>
+            <button type="button" class="btn btn-secondary btn-full" onclick="DataPortability.exportClinicalReport()">
+              📄 Unduh Laporan Evaluasi Bulanan (.txt) <span class="badge badge-info" style="margin-left:4px;">PRO</span>
+            </button>
+            <div class="grid-2">
+              <button id="backup-export-btn" type="button" class="btn btn-secondary btn-full" onclick="DataPortability.exportJson()">⬇️ Backup JSON</button>
+              <div id="backup-restore-control" style="position:relative;min-width:0;">
+                <button id="backup-restore-btn" type="button" class="btn btn-secondary btn-full" onclick="DataPortability.beginImport(document.getElementById('backup-import-file'))">⬆️ Pulihkan JSON</button>
+                <input id="backup-import-file" type="file" accept=".json" disabled tabindex="-1" aria-label="Pulihkan JSON" style="position:absolute;inset:0;box-sizing:border-box;width:100%;height:100%;margin:0;opacity:0;z-index:2;cursor:pointer;pointer-events:none;" onclick="return DataPortability.allowPicker(event)" onchange="DataPortability.importJson(event)" />
+              </div>
+              <div id="backup-workout-notice" class="card-sub hidden" role="status" style="grid-column:1/-1;"></div>
+            </div>
+            <div id="profile-last-backup-note" class="profile-note" style="font-size:11px; margin-top:-2px;"></div>
+            <button type="button" class="btn btn-danger btn-full" onclick="DataPortability.confirmClearLocalData()">Hapus data lokal</button>
+@@kx android
+            <button type="button" class="btn btn-secondary btn-full" onclick="PrivacyPolicyModal.open()">
+              🛡️ Kebijakan Privasi &amp; Penafian Medis
+            </button>
+            <button type="button" class="btn btn-secondary btn-full" onclick="ErrorTelemetryEngine.openDiagnosticsModal()">
+              🩺 Diagnostik Aplikasi
+            </button>
+@@kx end
+          </div>
+        </div>
+
+        <!-- Kamus Istilah & FAQ Fitness -->
+        <div class="card profile-detail-content hidden" data-profile-content="faq">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Kamus Istilah & FAQ Fitness</div>
+              <div class="card-sub">Glosarium lengkap singkatan latihan, pemulihan, nutrisi, dan parameter biometrik di KinetiX</div>
+            </div>
+          </div>
+          <div class="input-group" style="margin-bottom:10px;">
+            <input id="faq-search-input" type="search" class="input-field" placeholder="Cari singkatan atau istilah (RIR, e1RM, CNS, TDEE, BIA, WHR)..." oninput="FaqEngine.setSearch(this.value)" />
+          </div>
+          <div class="filter-row" id="faq-category-row" style="margin-bottom:12px;">
+            <button type="button" class="filter-chip active" data-faq-cat="all" onclick="FaqEngine.setCategory('all', this)">Semua</button>
+            <button type="button" class="filter-chip" data-faq-cat="workout" onclick="FaqEngine.setCategory('workout', this)">Latihan & RIR</button>
+            <button type="button" class="filter-chip" data-faq-cat="recovery" onclick="FaqEngine.setCategory('recovery', this)">Pemulihan & CNS</button>
+            <button type="button" class="filter-chip" data-faq-cat="nutrition" onclick="FaqEngine.setCategory('nutrition', this)">Nutrisi & Makro</button>
+            <button type="button" class="filter-chip" data-faq-cat="biometric" onclick="FaqEngine.setCategory('biometric', this)">Biometrik & Tujuan</button>
+          </div>
+          <div id="faq-list-container" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FLOATING AI COACH BUTTON -->
+@@kx android
+    <button type="button" class="ai-fab" id="ai-fab-btn" aria-label="Buka AI Coach" onclick="AiCoach.open()">
+@@kx end
+@@kx ios
+    <button type="button" class="ai-fab" id="ai-fab-btn" aria-label="Buka AI Coach" data-pro-coach onclick="AiCoach.open()">
+@@kx end
+      <span>✨</span>
+      <span>AI Coach</span>
+    </button>
+
+    <!-- BOTTOM NAVIGATION BAR -->
+@@kx android
+    <nav class="bottom-nav" role="tablist" aria-label="Navigasi Utama">
+      <button type="button" class="nav-btn active" data-tab="home" onclick="App.switchTab('home')">
+        <span class="nav-icon" data-kx-nav-icon="kx-nav-home"><svg class="kx-svg-icon"><use href="#ico-kx-nav-home"></use></svg></span><span>Beranda</span>
+@@kx end
+@@kx ios
+    <nav class="bottom-nav" role="tablist" aria-label="Navigasi Utama" onkeydown="App.handleTabKey(event)">
+      <button type="button" class="nav-btn active" id="nav-tab-home" role="tab" aria-selected="true" aria-controls="view-home" tabindex="0" data-tab="home" onclick="App.switchTab('home')">
+        <span class="nav-icon">🏠</span><span>Beranda</span>
+@@kx end
+      </button>
+@@kx android
+      <button type="button" class="nav-btn" data-tab="workout" onclick="App.switchTab('workout')">
+        <span class="nav-icon" data-kx-nav-icon="kx-nav-workout"><svg class="kx-svg-icon"><use href="#ico-kx-nav-workout"></use></svg></span><span>Latihan</span>
+@@kx end
+@@kx ios
+      <button type="button" class="nav-btn" id="nav-tab-workout" role="tab" aria-selected="false" aria-controls="view-workout" tabindex="-1" data-tab="workout" onclick="App.switchTab('workout')">
+        <span class="nav-icon">🏋️</span><span>Latihan</span>
+@@kx end
+      </button>
+@@kx android
+      <button type="button" class="nav-btn" data-tab="nutrition" onclick="App.switchTab('nutrition')">
+        <span class="nav-icon" data-kx-nav-icon="kx-nav-nutrition"><svg class="kx-svg-icon"><use href="#ico-kx-nav-nutrition"></use></svg></span><span>Nutrisi</span>
+@@kx end
+@@kx ios
+      <button type="button" class="nav-btn" id="nav-tab-nutrition" role="tab" aria-selected="false" aria-controls="view-nutrition" tabindex="-1" data-tab="nutrition" onclick="App.switchTab('nutrition')">
+        <span class="nav-icon">🥗</span><span>Nutrisi</span>
+@@kx end
+      </button>
+@@kx android
+      <button type="button" class="nav-btn" data-tab="biometric" onclick="App.switchTab('biometric')">
+        <span class="nav-icon" data-kx-nav-icon="kx-nav-biometric"><svg class="kx-svg-icon"><use href="#ico-kx-nav-biometric"></use></svg></span><span>Biometrik</span>
+@@kx end
+@@kx ios
+      <button type="button" class="nav-btn" id="nav-tab-biometric" role="tab" aria-selected="false" aria-controls="view-biometric" tabindex="-1" data-tab="biometric" onclick="App.switchTab('biometric')">
+        <span class="nav-icon">📈</span><span>Biometrik</span>
+@@kx end
+      </button>
+@@kx android
+      <button type="button" class="nav-btn" data-tab="profile" onclick="App.switchTab('profile')">
+        <span class="nav-icon" data-kx-nav-icon="kx-nav-profile"><svg class="kx-svg-icon"><use href="#ico-kx-nav-profile"></use></svg></span><span>Profil</span>
+@@kx end
+@@kx ios
+      <button type="button" class="nav-btn" id="nav-tab-profile" role="tab" aria-selected="false" aria-controls="view-profile" tabindex="-1" data-tab="profile" onclick="App.switchTab('profile')">
+        <span class="nav-icon">👤</span><span>Profil</span>
+@@kx end
+      </button>
+    </nav>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 1: PANDUAN BIOMEKANIK LATIHAN (CANVAS)
+       ======================================================================= -->
+  <div id="guide-modal" class="modal-backdrop" onclick="if(event.target===this) GuideModal.close()">
+@@kx android
+    <div class="modal-sheet">
+@@kx end
+@@kx ios
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="guide-title" tabindex="-1">
+@@kx end
+      <div class="card-header">
+        <div>
+          <span class="badge badge-accent" id="guide-muscle-badge">OTOT TARGET</span>
+          <span class="badge badge-info" id="guide-equipment-badge" style="margin-top:4px;">Alat</span>
+          <h3 style="font-size:18px; margin-top:4px;" id="guide-title">Nama Gerakan</h3>
+        </div>
+        <button type="button" class="btn btn-secondary btn-xs" onclick="GuideModal.close()">Tutup ✕</button>
+      </div>
+      <div style="background:var(--bg-canvas); border:1px solid var(--border-subtle); border-radius:14px; padding:10px; margin-bottom:12px;">
+        <video id="guide-video" class="hidden" controls muted loop playsinline preload="metadata" style="width:100%; aspect-ratio:608/400; max-height:46vh; border-radius:10px; background:#d8e4e1;" aria-label="Video tutorial gerakan"></video>
+        <iframe id="guide-youtube" class="hidden" style="width:100%; aspect-ratio:16/9; max-height:46vh; border:0; border-radius:10px; background:#000;" title="Video tutorial YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        <a id="guide-youtube-fallback" class="hidden" href="#" target="_blank" rel="noopener noreferrer" aria-label="Putar video tutorial" onclick="return TutorialVideoEngine.openTutorial(event)" style="position:relative; display:block; width:100%; aspect-ratio:16/9; max-height:46vh; overflow:hidden; border-radius:10px; background:#000;">
+          <img id="guide-youtube-thumbnail" alt="" style="display:block; width:100%; height:100%; object-fit:cover;" />
+          <span aria-hidden="true" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); display:flex; align-items:center; justify-content:center; width:54px; height:54px; border-radius:50%; background:rgba(220,38,38,.92); color:#fff; font-size:24px; box-shadow:0 2px 8px rgba(0,0,0,.45); pointer-events:none;">▶</span>
+        </a>
+        <div id="guide-angles" role="group" aria-label="Kontrol video tutorial" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+          <button id="guide-angle-0" class="btn btn-secondary btn-sm" type="button" onclick="TutorialVideoEngine.selectView(0)">Serong depan</button>
+          <button id="guide-angle-1" class="btn btn-secondary btn-sm" type="button" onclick="TutorialVideoEngine.selectView(1)">Samping</button>
+          <button id="guide-angle-2" class="btn btn-secondary btn-sm" type="button" onclick="TutorialVideoEngine.selectView(2)">Sudut ketiga</button>
+          <button id="guide-extra-video" class="btn btn-secondary btn-sm hidden" type="button" onclick="TutorialVideoEngine.openRemote()">Video tambahan</button>
+          <a id="guide-yt-external" class="btn btn-secondary btn-sm hidden" href="#" target="_blank" rel="noopener noreferrer">Buka di YouTube</a>
+          <button id="guide-yt-edit-btn" class="btn btn-secondary btn-sm" type="button" onclick="TutorialVideoEngine.toggleEditor()">Atur Link YouTube</button>
+        </div>
+        <div id="guide-yt-editor" class="hidden" style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border-subtle); display:flex; flex-direction:column; gap:6px;">
+          <input id="guide-yt-input" class="input-field" type="url" placeholder="Tempel link YouTube (youtu.be/... atau youtube.com/watch?v=...)" style="font-size:12px;" />
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="TutorialVideoEngine.saveCustomLink()">Simpan Link</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="TutorialVideoEngine.copyConfig()">Salin Semua Config</button>
+          </div>
+        </div>
+        <div id="guide-video-status" class="hidden" role="status" style="padding:8px 2px 2px; color:var(--text-secondary); font-size:11px;"></div>
+      </div>
+      <div style="font-size:12px; font-weight:700; margin-bottom:6px;">Tutorial Gerakan (langkah demi langkah):</div>
+      <ol id="guide-steps" style="padding-left:18px; font-size:12px; color:var(--text-secondary); display:flex; flex-direction:column; gap:6px;"></ol>
+      <div role="note" style="background:var(--warning-soft); border:1px solid var(--warning); border-radius:10px; padding:9px 10px; margin-top:10px; font-size:11px; line-height:1.45; color:var(--text-secondary);">
+        <strong style="color:var(--text-primary);">Keamanan:</strong> Pilih beban dan rentang gerak yang terkendali. Hentikan latihan jika muncul nyeri tajam, kebas, pusing, atau gangguan keseimbangan.
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 2: KONFIRMASI KEPUTUSAN SAINS
+       ======================================================================= -->
+  <div id="decision-modal" class="modal-backdrop" onclick="if(event.target===this) DecisionModal.close()">
+@@kx android
+    <div class="modal-sheet">
+@@kx end
+@@kx ios
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="decision-title" aria-describedby="decision-body" tabindex="-1">
+@@kx end
+      <h3 style="font-size:16px;" id="decision-title">Konfirmasi Perubahan</h3>
+      <div id="decision-body" style="font-size:13px; color:var(--text-secondary); margin:10px 0 14px 0; line-height:1.55;"></div>
+      <div id="decision-actions" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
+
+  <div id="pr-list-modal" class="modal-backdrop" onclick="if(event.target===this) PRCelebration.closeList()">
+@@kx android
+    <div class="modal-sheet pr-list-sheet" role="dialog" aria-modal="true" aria-labelledby="pr-list-title">
+@@kx end
+@@kx ios
+    <div class="modal-sheet pr-list-sheet" role="dialog" aria-modal="true" aria-labelledby="pr-list-title" tabindex="-1">
+@@kx end
+      <div class="card-header">
+        <div>
+          <span class="badge badge-accent">🏆 PERSONAL RECORDS</span>
+          <h3 id="pr-list-title" style="font-size:16px; margin-top:5px;">Semua Personal Record</h3>
+          <div class="card-sub">Pilih satu rekor untuk melihat sertifikat pencapaiannya.</div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-xs" onclick="PRCelebration.closeList()">Tutup ✕</button>
+      </div>
+      <div id="pr-list-count-note" class="pr-list-count-note"></div>
+      <div id="pr-list-container" class="pr-list-scroll"></div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 3: PERSONAL RECORD CELEBRATION
+       ======================================================================= -->
+  <div id="pr-modal" class="modal-backdrop" onclick="if(event.target===this) PRCelebration.close()">
+@@kx android
+    <div class="modal-sheet pr-celebration-sheet">
+@@kx end
+@@kx ios
+    <div class="modal-sheet pr-celebration-sheet" role="dialog" aria-modal="true" aria-labelledby="pr-cert-title" aria-describedby="pr-motivation-message" tabindex="-1">
+@@kx end
+      <span class="pr-confetti p1" aria-hidden="true">✦</span>
+      <span class="pr-confetti p2" aria-hidden="true">✧</span>
+      <span class="pr-confetti p3" aria-hidden="true">✤</span>
+      <span class="pr-confetti p4" aria-hidden="true">✦</span>
+      <span class="pr-confetti p5" aria-hidden="true">✧</span>
+      <span class="pr-confetti p6" aria-hidden="true">✤</span>
+      <div class="pr-pr-message" id="pr-motivation-message" aria-live="polite">🏆 <strong>NEW MAX PR!</strong> Anda berhasil mengangkat beban baru pada gerakan latihan—rekor terberat Anda sepanjang masa!</div>
+      <article class="pr-certificate" aria-label="Certificate of Personal Record achievement">
+        <span class="pr-cert-corner tl" aria-hidden="true">❧</span>
+        <span class="pr-cert-corner tr" aria-hidden="true">❧</span>
+        <span class="pr-cert-corner bl" aria-hidden="true">❧</span>
+        <span class="pr-cert-corner br" aria-hidden="true">❧</span>
+        <div class="pr-cert-inner">
+          <div class="pr-cert-top">
+            <div class="pr-cert-brand"><span class="pr-cert-brand-mark">✦</span> KINETIX • TRAINING ACHIEVEMENT <span class="pr-cert-brand-mark">✦</span></div>
+@@kx android
+            <h2 class="pr-cert-title">Certificate of Achievement</h2>
+@@kx end
+@@kx ios
+            <h2 class="pr-cert-title" id="pr-cert-title">Certificate of Achievement</h2>
+@@kx end
+          </div>
+          <div class="pr-cert-main">
+            <div class="pr-cert-presented">Proudly presented to</div>
+            <div class="pr-cert-recipient" id="pr-recipient">Kinetix Athlete</div>
+            <div class="pr-cert-achieved">for achieving a new all-time best in</div>
+            <div class="pr-cert-result">
+              <h3 class="pr-cert-exercise" id="pr-ex-name">Incline Dumbbell Press</h3>
+              <div class="pr-cert-weight" id="pr-weight-val">20 kg</div>
+            </div>
+            <div class="pr-delta-chip hidden" id="pr-delta-chip"></div>
+          </div>
+          <div class="pr-certificate-footer">
+            <div class="pr-cert-meta">RECORD DATE<strong id="pr-issued-date">On file</strong></div>
+            <div class="pr-cert-seal" aria-hidden="true">PR</div>
+            <div class="pr-cert-meta right"><span id="pr-status-badge">PERSONAL BEST</span><strong>KINETIX</strong></div>
+          </div>
+        </div>
+      </article>
+      <div class="pr-celebration-actions">
+        <button type="button" class="btn btn-primary" onclick="PRCelebration.share()">↗ Bagikan Pencapaian</button>
+        <button type="button" class="btn btn-secondary" onclick="PRCelebration.close()">Tutup</button>
+      </div>
+      <div class="pr-share-feedback" id="pr-share-feedback" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 4: AI COACH (TERLATIH PADA DATA PROFIL PENGGUNA)
+       ======================================================================= -->
+  <div id="ai-modal" class="modal-backdrop" onclick="if(event.target===this) AiCoach.close()">
+@@kx android
+    <div class="modal-sheet">
+@@kx end
+@@kx ios
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title" tabindex="-1">
+@@kx end
+      <div class="card-header">
+        <div>
+          <span class="badge badge-accent" id="ai-mode-badge">PERSONAL CONTEXT AI</span>
+@@kx android
+          <h3 style="font-size:16px; margin-top:4px;">Kinetix AI Personal Coach</h3>
+@@kx end
+@@kx ios
+          <h3 id="ai-modal-title" style="font-size:16px; margin-top:4px;">Kinetix AI Personal Coach</h3>
+@@kx end
+        </div>
+        <button type="button" class="btn btn-secondary btn-xs" onclick="AiCoach.close()">Tutup ✕</button>
+      </div>
+
+      <div id="ai-tier-note" style="background:var(--bg-surface-2); border:1px solid var(--border-subtle); border-radius:12px; padding:10px; margin-bottom:10px; font-size:11px; color:var(--text-secondary);"></div>
+
+      <div id="ai-chat-body" style="max-height:240px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; margin-bottom:10px; padding-right:4px;"></div>
+
+      <div id="ai-pending-action-box" class="hidden" style="background:var(--warning-soft); border:1px solid var(--warning); border-radius:12px; padding:10px; margin-bottom:10px; font-size:12px;">
+        <strong>Konfirmasi Perubahan Profil:</strong>
+        <p id="ai-pending-desc" style="margin:4px 0 8px 0;"></p>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="AiCoach.confirmAction()">Setujui & Terapkan</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="AiCoach.rejectAction()">Tolak</button>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+        <button type="button" class="btn btn-secondary btn-xs" onclick="AiCoach.askPreset('Evaluasi kondisi BMI, lemak & progres saya saat ini')">Evaluasi Progres</button>
+        <button type="button" class="btn btn-secondary btn-xs" onclick="AiCoach.askPreset('Berapa sisa kalori dan protein saya hari ini?')">Sisa Kalori & Protein</button>
+        <button type="button" class="btn btn-secondary btn-xs" onclick="AiCoach.askPreset('Apa saja gerakan latihan Pull dan Push saya?')">Menu Gerakan</button>
+        <button type="button" class="btn btn-secondary btn-xs" onclick="AiCoach.askPreset('Ubah jadwal latihan saya jadi 3x seminggu')">Jadwal 3x/Minggu</button>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="ai-input" class="input-field" placeholder="Tanyakan apa saja sesuai profil & latihan Anda..." onkeydown="if(event.key==='Enter') AiCoach.send()" />
+        <button type="button" class="btn btn-primary" id="ai-send-btn" onclick="AiCoach.send()">Kirim</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 5: SHARE CARD PRO
+       ======================================================================= -->
+  <div id="share-modal" class="modal-backdrop" onclick="if(event.target===this) ShareCardModal.close()">
+@@kx android
+    <div class="modal-sheet">
+@@kx end
+@@kx ios
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="share-modal-title" tabindex="-1">
+@@kx end
+      <div class="card-header" style="margin-bottom:8px;">
+        <div>
+@@kx android
+          <span class="badge badge-accent"><svg class="kx-svg-icon"><use href="#ico-kx-bolt"></use></svg> KINETIX • STRAVA-STYLE OVERLAY</span>
+@@kx end
+@@kx ios
+          <span class="badge badge-accent"><svg class="kx-svg-icon"><use href="#ico-kx-bolt"></use></svg> KINETIX • WORKOUT STUDIO</span>
+@@kx end
+          <h3 style="font-size:16px; margin-top:4px;" id="share-modal-title">Kartu Share Sosmed</h3>
+        </div>
+        <button type="button" class="btn btn-secondary btn-xs" onclick="ShareCardModal.close()">Tutup ✕</button>
+      </div>
+
+      <input type="file" id="share-bg-photo-input" accept="image/*" style="display:none" onchange="ShareCardModal.handlePhotoUpload(event)" />
+
+      <div class="kx-share-chip-row">
+        <button type="button" class="kx-share-chip active" data-share-mode="workout" onclick="ShareCardModal.setMode('workout')">
+          <svg class="kx-svg-icon"><use href="#ico-kx-nav-workout"></use></svg> Sesi Latihan
+        </button>
+        <button type="button" class="kx-share-chip" data-share-mode="profile" onclick="ShareCardModal.setMode('profile')">
+          <svg class="kx-svg-icon"><use href="#ico-kx-trophy"></use></svg> Profil Pro
+        </button>
+      </div>
+
+      <div class="kx-share-chip-row">
+        <button type="button" class="kx-share-chip" data-share-bg="photo" onclick="ShareCardModal.pickPhoto()">
+          <svg class="kx-svg-icon"><use href="#ico-kx-sparkle"></use></svg> <span id="share-photo-btn-lbl">Foto Latar</span>
+        </button>
+        <button type="button" class="kx-share-chip" data-share-bg="transparent" onclick="ShareCardModal.setBg('transparent')">
+          Stiker PNG
+        </button>
+        <button type="button" class="kx-share-chip active" data-share-bg="dark" onclick="ShareCardModal.setBg('dark')">
+          Gelap
+        </button>
+      </div>
+
+      <div class="kx-share-chip-row">
+        <button type="button" class="kx-share-chip active" data-share-ratio="story" onclick="ShareCardModal.setRatio('story')">
+          <svg class="kx-svg-icon"><use href="#ico-kx-story"></use></svg> Story 9:16
+        </button>
+        <button type="button" class="kx-share-chip" data-share-ratio="feed" onclick="ShareCardModal.setRatio('feed')">
+          <svg class="kx-svg-icon"><use href="#ico-kx-target"></use></svg> Feed 1:1
+        </button>
+        <button type="button" class="kx-share-chip active" data-share-accent="volt" onclick="ShareCardModal.setAccent('volt')">Volt</button>
+        <button type="button" class="kx-share-chip" data-share-accent="orange" onclick="ShareCardModal.setAccent('orange')">Oranye</button>
+        <button type="button" class="kx-share-chip" data-share-accent="white" onclick="ShareCardModal.setAccent('white')">Putih</button>
+        <button type="button" class="kx-share-chip" data-share-accent="crimson" onclick="ShareCardModal.setAccent('crimson')">Crimson</button>
+      </div>
+
+      <div class="kx-share-preview-stage">
+        <canvas id="share-card-canvas" width="1080" height="1920"></canvas>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button type="button" class="btn btn-primary" onclick="ShareCardModal.shareSocial()">
+          <svg class="kx-svg-icon"><use href="#ico-kx-share"></use></svg> Bagikan ke Sosmed
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="ShareCardModal.downloadPng()">
+          <svg class="kx-svg-icon"><use href="#ico-kx-download"></use></svg> Simpan PNG HD
+        </button>
+      </div>
+    </div>
+  </div>
+@@kx android
+<script>
+@@kx end
+@@kx ios
+
+  <script>
+@@kx end

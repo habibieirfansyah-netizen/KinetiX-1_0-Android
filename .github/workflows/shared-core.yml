@@ -1,0 +1,19 @@
+name: KinetiX shared core
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run test:both
+      - name: Package the iOS web layer for native integration
+        uses: actions/upload-artifact@v4
+        with:
+          name: kinetix-ios-shared
+          path: dist/ios/
+          retention-days: 7

@@ -1,0 +1,231 @@
+<body>
+  <svg id="kx-svg-sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none"><defs><symbol id="ico-kx-brand" viewBox="0 0 24 24"><path d="M5 4v16M5 12l7-8M9.5 11.5L17 20M13 8h6M16.5 5.5L19.5 8l-3 2.5"/></symbol><symbol id="ico-kx-nav-home" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-6h4v6"/></symbol><symbol id="ico-kx-nav-schedule" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 9h18M8 13h3v3H8zM14 13h2M14 16h2"/></symbol><symbol id="ico-kx-nav-workout" viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 9v6M20.5 9v6M6.5 12h11"/></symbol><symbol id="ico-kx-nav-nutrition" viewBox="0 0 24 24"><path d="M4 12h16a8 8 0 0 1-16 0z"/><path d="M8 12c0-3 2-5 4-7 2 2 4 4 4 7M12 5v7"/></symbol><symbol id="ico-kx-nav-biometric" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/><circle cx="19" cy="6" r="1.5"/></symbol><symbol id="ico-kx-nav-profile" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><circle cx="12" cy="10" r="2.5"/><path d="M8.2 16.2a4.5 4.5 0 0 1 7.6 0"/></symbol><symbol id="ico-kx-share" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></symbol><symbol id="ico-kx-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 18h14"/></symbol><symbol id="ico-kx-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a1 1 0 0 0-1 1v1a3 3 0 0 0 3 3h1M16 6h3a1 1 0 0 1 1 1v1a3 3 0 0 1-3 3h-1"/><path d="M12 13v4M8.5 20h7"/></symbol><symbol id="ico-kx-fire" viewBox="0 0 24 24"><path d="M12.5 3c.5 3.5-2 5.2-2 8 0 1.4 1 2.5 2.3 2.5 1.5 0 2.5-1.3 2.2-3 2.3 1.7 3.5 4.1 3 6.8-.5 2.5-2.8 4.2-6 4.2-3.6 0-6-2.4-6-6 0-3.4 2.3-6.6 6.5-12.5z"/></symbol><symbol id="ico-kx-bolt" viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 9-12h-6l0-8z"/></symbol><symbol id="ico-kx-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="ico-kx-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9.5 2.5h5M12 2.5v2.5M18 6l1.5-1.5"/></symbol><symbol id="ico-kx-warning" viewBox="0 0 24 24"><path d="M12 3L2.5 19.5h19L12 3z"/><path d="M12 9.5v4.5M12 17h.01"/></symbol><symbol id="ico-kx-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M9.5 12l2 2 3.5-3.5"/></symbol><symbol id="ico-kx-crown" viewBox="0 0 24 24"><path d="M3 17l2-10 4.5 4L12 5l2.5 6L19 7l2 10H3z"/><path d="M4 20h16"/></symbol><symbol id="ico-kx-star" viewBox="0 0 24 24"><path d="M12 3l2.6 5.4 6 .9-4.3 4.2 1 6-5.3-2.8-5.3 2.8 1-6-4.3-4.2 6-.9L12 3z"/></symbol><symbol id="ico-kx-chart" viewBox="0 0 24 24"><path d="M4 20h16M6 16v-5M10.5 16V8M15 16v-7M19.5 16V5"/></symbol><symbol id="ico-kx-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol><symbol id="ico-kx-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-8.5-9.2C2.4 7.3 4.8 4.5 8 4.5c1.8 0 3.3.9 4 2.2.7-1.3 2.2-2.2 4-2.2 3.2 0 5.6 2.8 4.5 6.3C19 15.6 12 20 12 20z"/></symbol><symbol id="ico-kx-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/></symbol><symbol id="ico-kx-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol><symbol id="ico-kx-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M18.5 3.5v3M17 5h3"/></symbol><symbol id="ico-kx-story" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 5.5h3M11.5 18.5h1"/></symbol></defs></svg>
+
+@@kx android
+
+  <!-- BAR SIMULASI INTERAKTIF FREE VS PRO -->
+@@kx end
+  
+
+  <!-- =======================================================================
+       VIEW 1: AUTH / LOGIN GATE
+       ======================================================================= -->
+@@kx android
+    <div id="auth-screen" class="app-shell hidden" style="justify-content:center; padding:24px;">
+@@kx end
+@@kx ios
+    <div id="auth-screen" class="app-shell hidden" style="padding:24px;">
+@@kx end
+    <div class="card">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+@@kx android
+        <div class="brand-badge">K</div>
+@@kx end
+@@kx ios
+        <img class="kx-launch-icon" width="44" height="44" alt="" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEycHgiIGhlaWdodD0iNTEycHgiPgogIDxyZWN0IGlkPSJBcHBfSWNvbl9CYXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgcnk9IjExMiIgZmlsbD0iIzAwMDAwMCIvPgogIDxnIGlkPSJLaW5ldGlYX01vbm9ncmFtX0tYIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNTYsIDI1Nikgc2NhbGUoMC43MCkgdHJhbnNsYXRlKC0zNDMuNiwgLTIyMCkiIGZpbGw9IiNGRkZGRkYiPgogICAgPHBhdGggaWQ9IktfVmVydGljYWxfU3RlbSIgZD0iTSAxMDAuMDAsMTAwLjAwIEwgMTYyLjAwLDEwMC4wMCBMIDE2Mi4wMCwzNDAuMDAgTCAxMDAuMDAsMzQwLjAwIFoiLz4KICAgIDxwYXRoIGlkPSJLX1VwcGVyX0FybSIgZD0iTSAyMzYuMDAsMTAwLjAwIEwgMzEwLjAwLDEwMC4wMCBMIDE2Mi4wMCwyODkuNzQgTCAxNjIuMDAsMTk0Ljg3IFoiLz4KICAgIDxwYXRoIGlkPSJLX0xvd2VyX0xlZyIgZD0iTSAyMTYuNDAsMjIwLjAwIEwgMzEwLjAwLDM0MC4wMCBMIDIzNi4wMCwzNDAuMDAgTCAxNzkuNDAsMjY3LjQ0IFoiLz4KICAgIDxwYXRoIGlkPSJYX0Rvd25fUmlnaHRfVXBwZXIiIGQ9Ik0gMzI2LjAwLDEwMC4wMCBMIDQwMC4wMCwxMDAuMDAgTCA0NDguNjAsMTYyLjMxIEwgNDExLjYwLDIwOS43NCBaIi8+CiAgICA8cGF0aCBpZD0iWF9Eb3duX1JpZ2h0X0xvd2VyIiBkPSJNIDQ2NC42MCwyNzcuNjkgTCA1MDEuNjAsMjMwLjI2IEwgNTg3LjIwLDM0MC4wMCBMIDUxMy4yMCwzNDAuMDAgWiIvPgogICAgPHBhdGggaWQ9IlhfQ29udGludW91c19Gcm9udF9BcnJvdyIgZD0iTSAzMjYuMDAsMzQwLjAwIEwgNDkwLjgxLDEyOC43MSBMIDQ1NC4wMCwxMDAuMDAgTCA1ODcuMjAsMTAwLjAwIEwgNTg3LjIwLDIxNC4wMCBMIDUzMS45MSwxNzAuODggTCA0MDAuMDAsMzQwLjAwIFoiLz4KICA8L2c+Cjwvc3ZnPg==">
+@@kx end
+        <div>
+@@kx android
+          <h1 style="font-size:20px;">KinetiX</h1>
+          <div class="card-sub">Atur profil latihan pribadimu</div>
+@@kx end
+@@kx ios
+          <h1 class="brand-font" style="font-size:20px;">KinetiX</h1>
+          <div class="card-sub" id="ob-card-sub" data-ob-id="Atur profil latihan pribadimu" data-ob-en="Set up your personal training profile">Atur profil latihan pribadimu</div>
+@@kx end
+        </div>
+      </div>
+@@kx android
+      <div class="input-group">
+        <label class="input-label" for="onboard-name">Nama Panggilan (wajib)</label>
+        <input required id="onboard-name" class="input-field" maxlength="40" placeholder="Masukkan nama Anda" />
+      </div>
+      <div class="grid-2">
+        <div class="input-group">
+          <label class="input-label" for="onboard-dob">Tanggal Lahir (wajib)</label>
+          <input required id="onboard-dob" type="date" class="input-field" value="" />
+@@kx end
+@@kx ios
+      <form id="ob-form" novalidate onsubmit="event.preventDefault(); AuthEngine.handleSubmit()" oninput="AuthEngine.clearError(event.target)">
+        <h2 id="ob-heading" tabindex="-1"></h2>
+        <div id="ob-progress" class="card-sub" role="status" aria-live="polite"></div>
+        <div id="ob-fields">
+          <section class="ob-step-fields" data-ob-step="1" aria-labelledby="ob-heading">
+            <p class="ob-step-copy" data-ob-id="Mulai dari tujuan latihan yang ingin kamu capai." data-ob-en="Start with the training goal you want to work toward.">Mulai dari tujuan latihan yang ingin kamu capai.</p>
+            <div class="input-group">
+              <label class="input-label" for="onboard-goal" data-ob-id="Tujuan utama" data-ob-en="Main goal">Tujuan utama</label>
+              <select id="onboard-goal" class="select-field">
+                <option value="hypertrophy" data-ob-id="Hipertrofi" data-ob-en="Muscle growth">Hipertrofi</option>
+                <option value="weightgain" data-ob-id="Surplus Massa Sehat" data-ob-en="Healthy weight gain">Surplus Massa Sehat</option>
+                <option value="fatloss" data-ob-id="Fat Loss" data-ob-en="Fat loss">Fat Loss</option>
+                <option value="strength" data-ob-id="Kekuatan Maksimal" data-ob-en="Maximal strength">Kekuatan Maksimal</option>
+                <option value="endurance" data-ob-id="Daya Tahan" data-ob-en="Endurance">Daya Tahan</option>
+                <option value="athletic" data-ob-id="Daya Ledak Atletik" data-ob-en="Athletic power">Daya Ledak Atletik</option>
+              </select>
+            </div>
+          </section>
+          <section class="ob-step-fields" data-ob-step="2" aria-labelledby="ob-heading" hidden>
+            <p class="ob-step-copy" data-ob-id="Kami menyesuaikan saran dengan pengalamanmu. Pertanyaan ini boleh dilewati." data-ob-en="We tailor guidance to your experience. You can skip this question.">Kami menyesuaikan saran dengan pengalamanmu. Pertanyaan ini boleh dilewati.</p>
+            <div class="input-group">
+              <label class="input-label" for="onboard-experience" data-ob-id="Pengalaman latihan (opsional)" data-ob-en="Training experience (optional)">Pengalaman latihan (opsional)</label>
+              <select id="onboard-experience" class="select-field">
+                <option value="" data-ob-id="Lewati dulu" data-ob-en="Skip for now">Lewati dulu</option>
+                <option value="beginner" data-ob-id="Pemula" data-ob-en="Beginner">Pemula</option>
+                <option value="intermediate" data-ob-id="Menengah" data-ob-en="Intermediate">Menengah</option>
+                <option value="advanced" data-ob-id="Mahir" data-ob-en="Advanced">Mahir</option>
+              </select>
+            </div>
+          </section>
+          <section class="ob-step-fields" data-ob-step="3" aria-labelledby="ob-heading" hidden>
+            <p class="ob-step-copy" data-ob-id="Lengkapi profil dasar. Tinggi dan berat boleh dilewati dan ditambahkan nanti." data-ob-en="Add your basic profile. Height and weight are optional and can be added later.">Lengkapi profil dasar. Tinggi dan berat boleh dilewati dan ditambahkan nanti.</p>
+            <div class="input-group">
+              <label class="input-label" for="onboard-name" data-ob-id="Nama panggilan" data-ob-en="Nickname">Nama panggilan</label>
+              <input id="onboard-name" aria-describedby="ob-error-name" required class="input-field" maxlength="40" autocomplete="nickname" placeholder="Masukkan nama Anda" />
+              <small class="ob-error" id="ob-error-name" aria-live="polite"></small>
+            </div>
+            <div class="grid-2">
+              <div class="input-group">
+                <label class="input-label" for="onboard-dob" data-ob-id="Tanggal lahir" data-ob-en="Date of birth">Tanggal lahir</label>
+                <input id="onboard-dob" aria-describedby="ob-error-dob" required type="date" class="input-field" value="" autocomplete="bday" />
+                <small class="ob-error" id="ob-error-dob" aria-live="polite"></small>
+              </div>
+              <div class="input-group">
+                <label class="input-label" for="onboard-sex" data-ob-id="Jenis kelamin" data-ob-en="Sex">Jenis kelamin</label>
+                <select id="onboard-sex" aria-describedby="ob-error-sex" required class="select-field">
+                  <option value="" selected disabled data-ob-id="Pilih" data-ob-en="Choose">Pilih</option>
+                  <option value="male" data-ob-id="Pria" data-ob-en="Male">Pria</option>
+                  <option value="female" data-ob-id="Wanita" data-ob-en="Female">Wanita</option>
+                </select>
+                <small class="ob-error" id="ob-error-sex" aria-live="polite"></small>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="input-group">
+                <label class="input-label" for="onboard-height" data-ob-id="Tinggi (cm, opsional)" data-ob-en="Height (cm, optional)">Tinggi (cm, opsional)</label>
+                <input id="onboard-height" aria-describedby="ob-error-height" type="number" inputmode="decimal" class="input-field" value="" min="120" max="230" />
+                <small class="ob-error" id="ob-error-height" aria-live="polite"></small>
+              </div>
+              <div class="input-group">
+                <label class="input-label" for="onboard-weight" data-ob-id="Berat (kg, opsional)" data-ob-en="Weight (kg, optional)">Berat (kg, opsional)</label>
+                <input id="onboard-weight" aria-describedby="ob-error-weight" type="number" inputmode="decimal" step="0.1" class="input-field" value="" min="30" max="250" />
+                <small class="ob-error" id="ob-error-weight" aria-live="polite"></small>
+              </div>
+            </div>
+            <div class="input-group">
+              <label class="input-label" for="onboard-equip" data-ob-id="Peralatan latihan" data-ob-en="Training equipment">Peralatan latihan</label>
+              <select id="onboard-equip" class="select-field">
+                <option value="gym" data-ob-id="Gym lengkap" data-ob-en="Full gym">Gym lengkap</option>
+                <option value="home" data-ob-id="Dumbbell" data-ob-en="Dumbbells">Dumbbell</option>
+                <option value="bodyweight" data-ob-id="Berat badan" data-ob-en="Bodyweight">Berat badan</option>
+              </select>
+            </div>
+          </section>
+          <section class="ob-step-fields" data-ob-step="4" aria-labelledby="ob-heading" hidden>
+            <p class="ob-step-copy" data-ob-id="Periksa pilihanmu. Detail profil bisa diubah kapan saja." data-ob-en="Review your choices. You can update your profile details at any time.">Periksa pilihanmu. Detail profil bisa diubah kapan saja.</p>
+            <dl class="ob-review-list" id="ob-review">
+              <div><dt data-ob-id="Tujuan" data-ob-en="Goal">Tujuan</dt><dd id="ob-summary-goal"></dd></div>
+              <div><dt data-ob-id="Pengalaman" data-ob-en="Experience">Pengalaman</dt><dd id="ob-summary-experience"></dd></div>
+              <div><dt data-ob-id="Nama" data-ob-en="Name">Nama</dt><dd id="ob-summary-name"></dd></div>
+              <div><dt data-ob-id="Tanggal lahir" data-ob-en="Date of birth">Tanggal lahir</dt><dd id="ob-summary-dob"></dd></div>
+              <div><dt data-ob-id="Jenis kelamin" data-ob-en="Sex">Jenis kelamin</dt><dd id="ob-summary-sex"></dd></div>
+              <div><dt data-ob-id="Tinggi" data-ob-en="Height">Tinggi</dt><dd id="ob-summary-height"></dd></div>
+              <div><dt data-ob-id="Berat" data-ob-en="Weight">Berat</dt><dd id="ob-summary-weight"></dd></div>
+              <div><dt data-ob-id="Peralatan" data-ob-en="Equipment">Peralatan</dt><dd id="ob-summary-equipment"></dd></div>
+            </dl>
+          </section>
+@@kx end
+        </div>
+@@kx android
+        <div class="input-group">
+          <label class="input-label" for="onboard-sex">Jenis Kelamin</label>
+          <select id="onboard-sex" class="select-field">
+            <option value="male">Pria</option>
+            <option value="female">Wanita</option>
+          </select>
+@@kx end
+@@kx ios
+        <div class="ob-navigation" id="ob-navigation">
+          <button type="button" class="btn btn-secondary" id="ob-back" aria-controls="ob-fields" hidden onclick="AuthEngine.showStep(AuthEngine.step - 1, true)">Kembali</button>
+          <button type="button" class="btn btn-primary" id="ob-next" aria-controls="ob-fields" onclick="AuthEngine.advance()">Selanjutnya</button>
+          <button type="submit" class="btn btn-primary btn-full" id="ob-submit" hidden>Mulai latihan</button>
+@@kx end
+        </div>
+@@kx android
+      </div>
+      <div class="input-group">
+        <label class="input-label" for="onboard-goal">Tujuan Utama</label>
+        <select id="onboard-goal" class="select-field">
+          <option value="hypertrophy">Bangun otot</option>
+          <option value="weightgain">Naikkan berat badan (Surplus Massa)</option>
+          <option value="fatloss">Kurangi lemak</option>
+          <option value="strength">Tambah kekuatan</option>
+          <option value="endurance">Tingkatkan daya tahan</option>
+          <option value="athletic">Tingkatkan daya ledak</option>
+        </select>
+      </div>
+      <div class="grid-3">
+        <div class="input-group">
+          <label class="input-label" for="onboard-height">Tinggi (cm) (opsional)</label>
+          <input id="onboard-height" type="number" class="input-field" value="" min="120" max="230" />
+        </div>
+        <div class="input-group">
+          <label class="input-label" for="onboard-weight">Berat (kg) (opsional)</label>
+          <input id="onboard-weight" type="number" step="0.1" class="input-field" value="" min="30" max="250" />
+        </div>
+        <div class="input-group">
+          <label class="input-label" for="onboard-equip">Alat Latihan</label>
+          <select id="onboard-equip" class="select-field">
+            <option value="gym">Full Gym</option>
+            <option value="home">Dumbbell</option>
+            <option value="bodyweight">Bodyweight</option>
+          </select>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary btn-full" style="margin-top:10px;" onclick="AuthEngine.completeOnboarding()">Mulai Latihan Sekarang</button>
+@@kx end
+@@kx ios
+      </form>
+@@kx end
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       VIEW 2: MAIN APPLICATION SHELL
+       ======================================================================= -->
+  <div id="main-app" class="app-shell">
+    <header class="topbar">
+@@kx ios
+      <div id="md-timer-dock"></div>
+@@kx end
+      <div class="brand-logo">
+        <div class="brand-badge">K</div>
+        <div>
+          <div class="brand-font" style="font-size:15px; line-height:1.1;">KinetiX</div>
+          <div style="font-size:11px; color:var(--text-secondary);" id="topbar-goal-label">Hypertrophy</div>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:6px;">
+@@kx android
+        <button type="button" class="tier-pill" id="topbar-tier-btn" onclick="App.switchTab('profile')" title="KinetiX Pro v1.0.0">
+@@kx end
+@@kx ios
+        <span class="tier-pill" id="topbar-tier-btn" style="cursor:default">
+@@kx end
+          <span id="topbar-tier-label">FREE</span>
+@@kx android
+        </button>
+@@kx end
+@@kx ios
+        </span>
+@@kx end
+        <div class="sync-chip" id="sync-indicator">
+          <span class="sync-dot" id="sync-dot"></span>
+          <span id="sync-text">Tersimpan</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+
+      <!-- TAB 1: BERANDA & RINGKASAN PRO -->

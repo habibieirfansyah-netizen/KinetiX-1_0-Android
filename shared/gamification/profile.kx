@@ -1,0 +1,1006 @@
+    /* =========================================================================
+       #MODULE: GAMIFICATION_ENGINE
+       ========================================================================= */
+    const ProfileAvatarEngine = {
+      _outsideBound: false,
+      _bindOutsideClose() {
+        if (this._outsideBound) return;
+        this._outsideBound = true;
+        document.addEventListener('click', (e) => {
+          const wrap = document.getElementById('profile-more-wrap');
+          if (wrap && !wrap.contains(e.target)) this.closeMoreMenu();
+        });
+      },
+      toggleMoreMenu(event) {
+        if (event) event.stopPropagation();
+        this._bindOutsideClose();
+        const menu = document.getElementById('profile-more-menu');
+        const btn = document.getElementById('profile-more-btn');
+        const removeBtn = document.getElementById('profile-more-remove-photo');
+        if (!menu || !btn) return;
+        if (removeBtn) removeBtn.classList.toggle('hidden', !State.user?.avatarDataUrl);
+        const willOpen = menu.classList.contains('hidden');
+        menu.classList.toggle('hidden', !willOpen);
+        btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      },
+      closeMoreMenu() {
+        const menu = document.getElementById('profile-more-menu');
+        const btn = document.getElementById('profile-more-btn');
+        if (menu) menu.classList.add('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      },
+      openRenameModal() {
+        this.closeMoreMenu();
+        const currentName = escapeHTMLText(State.user?.name || '');
+        DecisionModal.open(
+          'Ganti Nama Profil',
+          `<div class="input-group" style="margin-top:4px;">
+             <label class="input-label" for="modal-profile-rename-input">Nama Tampilan</label>
+             <input id="modal-profile-rename-input" type="text" class="input-field" maxlength="40" value="${currentName}" placeholder="Masukkan nama tampilan" />
+           </div>`,
+          [
+            {
+              label: 'Simpan',
+              cls: 'btn-primary',
+              onClick: () => {
+                const inp = document.getElementById('modal-profile-rename-input');
+                const nextName = String(inp?.value || '').trim().slice(0, 40);
+                if (!nextName) return;
+                const prefInp = document.getElementById('profile-display-name');
+                if (prefInp) prefInp.value = nextName;
+                GamificationEngine.updateDisplayName(nextName);
+              }
+            },
+            { label: 'Batal', cls: 'btn-secondary', onClick: () => {} }
+          ]
+        );
+        setTimeout(() => {
+          const inp = document.getElementById('modal-profile-rename-input');
+          if (inp) { inp.focus(); inp.select(); }
+        }, 40);
+      },
+      pickFile() {
+        const inp = document.getElementById('profile-avatar-input');
+        if (inp) { inp.value = ''; inp.click(); }
+      },
+      openMenu() {
+        this.viewFull();
+      },
+      closeFull() {
+        const overlay = document.getElementById('avatar-fullscreen-overlay');
+        if (overlay) overlay.remove();
+        if (this._escHandler) {
+          document.removeEventListener('keydown', this._escHandler);
+          this._escHandler = null;
+        }
+      },
+      viewFull() {
+        this.closeMoreMenu();
+        this.closeFull();
+        const photo = State.user?.avatarDataUrl;
+        const displayName = escapeHTMLText(State.user?.name || 'Kinetix Athlete');
+        const initials = escapeHTMLText(
+          (State.user?.name || 'KX')
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(w => w[0] || '')
+            .join('')
+            .toUpperCase() || 'KX'
+        );
+
+        const overlay = document.createElement('div');
+        overlay.id = 'avatar-fullscreen-overlay';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'Foto profil layar penuh');
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(4,7,14,0.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;flex-direction:column;justify-content:space-between;padding:calc(16px + env(safe-area-inset-top, 0px)) 18px calc(22px + env(safe-area-inset-bottom, 0px)) 18px;';
+
+        const validPhoto = isSafeImageDataUrl(photo) ? photo : '';
+        const centerHtml = validPhoto
+          ? `<div style="display:flex;flex-direction:column;align-items:center;gap:14px;">
+               <img src="${validPhoto}" alt="Foto profil" onerror="State.user.avatarDataUrl='';SyncEngine.markDirty();ProfileAvatarEngine.closeFull();App.renderAll();" style="max-width:92vw;max-height:66vh;width:auto;height:auto;border-radius:18px;object-fit:contain;box-shadow:0 20px 54px rgba(0,0,0,0.7);border:2px solid rgba(255,255,255,0.14);" />
+               <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+                 <button type="button" class="btn btn-primary btn-sm" onclick="ProfileAvatarEngine.closeFull(); ProfileAvatarEngine.pickFile();">Ganti Foto</button>
+                 <button type="button" class="btn btn-danger btn-sm" onclick="State.user.avatarDataUrl=''; SyncEngine.markDirty(); ProfileAvatarEngine.closeFull(); App.renderAll();">Hapus Foto</button>
+               </div>
+             </div>`
+          : `<div style="display:flex;flex-direction:column;align-items:center;gap:14px;">
+               <div style="width:180px;height:180px;border-radius:50%;background:var(--accent,#14b8a6);color:#041014;display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:900;box-shadow:0 16px 40px rgba(0,0,0,0.5);">${initials}</div>
+               <div style="color:#94a3b8;font-size:13px;">Belum ada foto profil yang diunggah</div>
+               <button type="button" class="btn btn-primary btn-sm" onclick="ProfileAvatarEngine.closeFull(); ProfileAvatarEngine.pickFile();">Unggah Foto Sekarang</button>
+             </div>`;
+
+        overlay.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <strong style="color:#f8fafc;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${displayName}</strong>
+            <button type="button" aria-label="Tutup pratinjau foto" onclick="ProfileAvatarEngine.closeFull()" style="width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,0.28);background:rgba(255,255,255,0.14);color:#fff;font-size:16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">X</button>
+          </div>
+          <div id="avatar-fullscreen-stage" style="flex:1;display:flex;align-items:center;justify-content:center;padding:12px 0;">
+            ${centerHtml}
+          </div>
+          <div style="text-align:center;color:#64748b;font-size:11px;">Ketuk area gelap untuk menutup</div>
+        `;
+
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay || e.target.id === 'avatar-fullscreen-stage') {
+            this.closeFull();
+          }
+        });
+
+        this._escHandler = (e) => {
+          if (e.key === 'Escape') this.closeFull();
+        };
+        document.addEventListener('keydown', this._escHandler);
+        document.body.appendChild(overlay);
+      },
+      removePhoto() {
+        delete State.user.avatarDataUrl;
+        GamificationEngine._dirty = true;
+        GamificationEngine.render(true);
+        SyncEngine.markDirty();
+      },
+      handleFile(event) {
+        const file = event?.target?.files?.[0];
+        if (!file || !file.type.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const size = 256;
+            const canvas = document.createElement('canvas');
+            canvas.width = size; canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            State.user.avatarDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+            GamificationEngine._dirty = true;
+            GamificationEngine.render(true);
+            SyncEngine.markDirty();
+          };
+          img.src = String(e.target.result || '');
+        };
+        reader.readAsDataURL(file);
+      }
+    };
+
+    const GamificationEngine = {
+      LEVEL_XP: 100,
+      WORKOUT_XP: 25,
+      WORKOUT_MIN_DURATION_SEC: 20 * 60,
+      CHECKIN_XP: 10,
+      lastAward: null,
+      titlePickerOpen: false,
+@@kx ios
+      titlePickerOpener: null,
+@@kx end
+      ACHIEVEMENTS: [
+        { group: 'workout', threshold: 100, id: 'workout-100', idTitle: 'Perintis Besi', enTitle: 'Iron Initiate', xp: 25 },
+        { group: 'workout', threshold: 200, id: 'workout-200', idTitle: 'Penempa Raga', enTitle: 'Body Forger', xp: 40 },
+        { group: 'workout', threshold: 365, id: 'workout-365', idTitle: 'Kesatria Baja', enTitle: 'Steel Knight', xp: 55 },
+        { group: 'workout', threshold: 500, id: 'workout-500', idTitle: 'Penakluk Batas', enTitle: 'Limit Breaker', xp: 70 },
+        { group: 'workout', threshold: 730, id: 'workout-730', idTitle: 'Panglima Raga', enTitle: 'Vanguard', xp: 90 },
+        { group: 'workout', threshold: 1000, id: 'workout-1000', idTitle: 'Gladiatorial', enTitle: 'Gladiator', xp: 120 },
+        { group: 'workout', threshold: 1825, id: 'workout-1825', idTitle: 'Legiun Abadi', enTitle: 'Immortal Legion', xp: 160 },
+        { group: 'workout', threshold: 3650, id: 'workout-3650', idTitle: 'Titan Legendaris', enTitle: 'Mythic Titan', xp: 200 },
+        { group: 'login', threshold: 1, id: 'login-1', idTitle: 'Langkah Pertama', enTitle: 'First Step', xp: 25 },
+        { group: 'login', threshold: 7, id: 'login-7', idTitle: 'Pendatang Baru', enTitle: 'Regular Visitor', xp: 35 },
+        { group: 'login', threshold: 30, id: 'login-30', idTitle: 'Anggota Aktif', enTitle: 'Active Member', xp: 45 },
+        { group: 'login', threshold: 100, id: 'login-100', idTitle: 'Sahabat Kebugaran', enTitle: 'Fitness Companion', xp: 55 },
+        { group: 'login', threshold: 250, id: 'login-250', idTitle: 'Pengunjung Setia', enTitle: 'Loyal Patron', xp: 70 },
+        { group: 'login', threshold: 365, id: 'login-365', idTitle: 'Veteran Aplikasi', enTitle: 'App Veteran', xp: 85 },
+        { group: 'login', threshold: 730, id: 'login-730', idTitle: 'Pilar Komunitas', enTitle: 'Community Pillar', xp: 110 },
+        { group: 'login', threshold: 1000, id: 'login-1000', idTitle: 'Penjaga Waktu', enTitle: 'Timekeeper', xp: 135 },
+        { group: 'login', threshold: 1825, id: 'login-1825', idTitle: 'Sesepuh Kebugaran', enTitle: 'Fitness Elder', xp: 165 },
+        { group: 'login', threshold: 3650, id: 'login-3650', idTitle: 'Ikon Abadi', enTitle: 'Eternal Icon', xp: 200 },
+        { group: 'streak', threshold: 3, id: 'streak-3', idTitle: 'Percikan Awal', enTitle: 'First Spark', xp: 25 },
+        { group: 'streak', threshold: 7, id: 'streak-7', idTitle: 'Api Menyala', enTitle: 'Ignited', xp: 35 },
+        { group: 'streak', threshold: 14, id: 'streak-14', idTitle: 'Momentum Terjaga', enTitle: 'Unstoppable Flow', xp: 45 },
+        { group: 'streak', threshold: 30, id: 'streak-30', idTitle: 'Rantai Baja', enTitle: 'Iron Chain', xp: 60 },
+        { group: 'streak', threshold: 60, id: 'streak-60', idTitle: 'Mesin Disiplin', enTitle: 'Discipline Machine', xp: 75 },
+        { group: 'streak', threshold: 100, id: 'streak-100', idTitle: 'Kobaran Abadi', enTitle: 'Eternal Flame', xp: 95 },
+        { group: 'streak', threshold: 180, id: 'streak-180', idTitle: 'Tak Tergoyahkan', enTitle: 'Unbreakable', xp: 120 },
+        { group: 'streak', threshold: 365, id: 'streak-365', idTitle: 'Penguasa Waktu', enTitle: 'Master of Time', xp: 150 },
+        { group: 'streak', threshold: 500, id: 'streak-500', idTitle: 'Fenomena Hidup', enTitle: 'Living Phenomenon', xp: 175 },
+        { group: 'streak', threshold: 1000, id: 'streak-1000', idTitle: 'Dewa Konsistensi', enTitle: 'Streak God / Mythic', xp: 200 },
+        { group: 'special', threshold: 1, id: 'special-game-master', idTitle: 'GAME MASTER', enTitle: 'GAME MASTER', xp: 0, customFrame: { className: 'mythic-red', label: 'Mythic', rarity: 5 } },
+        { group: 'special', threshold: 1, id: 'special-beta-tester', idTitle: 'BETA TESTER', enTitle: 'BETA TESTER', xp: 0, customFrame: { className: 'mythic-green', label: 'Mythic', rarity: 4.5 } }
+      ],
+      weekKey(dateStr = TimeEngine.getTodayStr()) {
+        const d = new Date(`${dateStr}T00:00:00Z`);
+        if (Number.isNaN(d.getTime())) return '';
+        d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+        return d.toISOString().slice(0, 10);
+      },
+      getLevel(xp = State.gamification.xp) { return Math.floor(Math.max(0, xp) / this.LEVEL_XP) + 1; },
+      rewardName(level) {
+        const rewards = ['Frame Pulse', 'Lencana Momentum', 'Frame Orbit'];
+        return rewards[(Math.max(2, level) - 2) % rewards.length];
+      },
+      titleRequirement(item) {
+        const english = State.settings?.lang === 'en';
+        if (item?.id === 'special-game-master') {
+          return english
+            ? 'System Administrator & Chief Architect of KinetiX. Supreme authority behind the arena.'
+            : 'Administrator & Arsitek Utama sistem KinetiX. Pemegang otoritas tertinggi di balik kendali arena.';
+        }
+        if (item?.id === 'special-beta-tester') {
+          return english
+            ? 'Early Wave Pioneer of KinetiX. Tested experimental builds and forged the app prior to public release.'
+            : 'Perintis gelombang awal KinetiX. Menguji fitur eksperimental dan menempa aplikasi sebelum rilis publik.';
+        }
+        if (item.group === 'workout') {
+          return english
+            ? `Complete workouts on ${item.threshold} different days.`
+            : `Selesaikan latihan pada ${item.threshold} hari berbeda.`;
+        }
+        if (item.group === 'login') {
+          return english
+            ? `Check in or be present on ${item.threshold} different days.`
+            : `Check-in atau hadir pada ${item.threshold} hari berbeda.`;
+        }
+        return english
+          ? `Maintain a ${item.threshold}-day streak; scheduled rest days do not break it.`
+          : `Pertahankan streak ${item.threshold} hari beruntun; hari istirahat terjadwal tetap netral.`;
+      },
+      titleFrame(item) {
+        if (item?.customFrame) return item.customFrame;
+        const english = State.settings?.lang === 'en';
+        const groupAchievements = this.ACHIEVEMENTS.filter(achievement => achievement.group === item.group);
+        const position = groupAchievements.findIndex(achievement => achievement.id === item.id);
+        const tierIndex = Math.min(4, Math.floor(position * 5 / groupAchievements.length));
+        const tiers = [
+          { className: 'iron', label: english ? 'Iron' : 'Besi', rarity: 0 },
+          { className: 'bronze', label: english ? 'Bronze' : 'Perunggu', rarity: 1 },
+          { className: 'silver', label: english ? 'Silver' : 'Perak', rarity: 2 },
+          { className: 'gold', label: english ? 'Gold' : 'Emas', rarity: 3 },
+          { className: 'mythic', label: 'Mythic', rarity: 4 }
+        ];
+        return tiers[tierIndex];
+      },
+      isAchievementTitleUnlocked(item) {
+        const earned = State.gamification.earnedAchievements || {};
+        if (!item || !earned[item.id]) return false;
+        if (item.id === 'special-game-master' && !State.gamification.gmCodeRedeemed) return false;
+        if (item.id === 'special-beta-tester' && !State.gamification.btCodeRedeemed) return false;
+        return true;
+      },
+      getEquippedAchievementTitles() {
+        const validIds = new Set(this.ACHIEVEMENTS.filter(item => this.isAchievementTitleUnlocked(item)).map(item => item.id));
+        const selectedIds = Array.isArray(State.gamification.equippedAchievementTitles) ? State.gamification.equippedAchievementTitles : [];
+        State.gamification.equippedAchievementTitles = [...new Set(selectedIds.filter(id => validIds.has(id)))].slice(0, 3);
+        return State.gamification.equippedAchievementTitles
+          .map(id => this.ACHIEVEMENTS.find(item => item.id === id))
+          .filter(Boolean)
+          .sort((a, b) => (this.titleFrame(b).rarity - this.titleFrame(a).rarity)
+            || (b.threshold - a.threshold)
+            || (this.ACHIEVEMENTS.indexOf(a) - this.ACHIEVEMENTS.indexOf(b)));
+      },
+      renderEquippedTitles(container, titles) {
+        if (!container) return;
+@@kx ios
+        const english = State.settings?.theme === 'kinetix-daylight' && State.settings?.lang === 'en';
+@@kx end
+        container.innerHTML = titles.length
+          ? titles.map(item => {
+            const frame = this.titleFrame(item);
+@@kx android
+            return `<span class="profile-equipped-title profile-title-frame--${frame.className}" aria-label="${escapeHTMLText(item.idTitle)} • ${frame.label}"><span>${escapeHTMLText(item.idTitle)}</span></span>`;
+@@kx end
+@@kx ios
+            const label = english ? item.enTitle : item.idTitle;
+            return `<span class="profile-equipped-title profile-title-frame--${frame.className}" aria-label="${escapeHTMLText(label)} • ${frame.label}"><span>${escapeHTMLText(label)}</span></span>`;
+@@kx end
+          }).join('')
+@@kx android
+          : '<span class="profile-title-empty">Belum memakai gelar (Tekan untuk lihat gelar)</span>';
+@@kx end
+@@kx ios
+          : english
+            ? '<span class="profile-title-empty">No titles equipped (Tap to view titles)</span>'
+            : '<span class="profile-title-empty">Belum memakai gelar (Tekan untuk lihat gelar)</span>';
+@@kx end
+      },
+      toggleTitlePicker(ev) {
+        if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+@@kx ios
+        if (ev?.target?.closest?.('#profile-preferences-titles')) {
+          this.titlePickerOpen = !this.titlePickerOpen;
+          if (typeof ProfileNavEngine !== 'undefined') ProfileNavEngine.home();
+          const modernTrigger = document.getElementById('md-title-collection-button');
+          this.titlePickerOpener = modernTrigger?.getClientRects().length ? modernTrigger : document.getElementById('profile-home-titles');
+          this.render(true);
+          requestAnimationFrame(() => {
+            const target = this.titlePickerOpen
+              ? document.querySelector('#profile-title-picker button')
+              : this.titlePickerOpener;
+            target?.focus({ preventScroll: true });
+          });
+          return;
+        }
+        if (this.titlePickerOpen && ev?.target?.closest?.('#profile-title-picker')) {
+          this.titlePickerOpen = false;
+          this.render(true);
+          requestAnimationFrame(() => this.titlePickerOpener?.isConnected && this.titlePickerOpener.focus({ preventScroll: true }));
+          return;
+        }
+        if (!this.titlePickerOpen) this.titlePickerOpener = ev?.currentTarget || document.activeElement;
+@@kx end
+        this.titlePickerOpen = !this.titlePickerOpen;
+        this.render(true);
+      },
+      toggleAchievementTitle(id) {
+        const selected = this.ACHIEVEMENTS.find(item => item.id === id);
+        if (!this.isAchievementTitleUnlocked(selected)) return false;
+        const currentIds = this.getEquippedAchievementTitles().map(item => item.id);
+        const isEquipped = currentIds.includes(selected.id);
+        if (!isEquipped && currentIds.length >= 3) return false;
+        State.gamification.equippedAchievementTitles = isEquipped
+          ? currentIds.filter(itemId => itemId !== selected.id)
+          : [...currentIds, selected.id];
+        SyncEngine.markDirty();
+        this.render(true);
+        return true;
+      },
+      getWeeklyWorkoutXp(dateStr = TimeEngine.getTodayStr()) {
+        const currentWeek = this.weekKey(dateStr);
+        return (State.gamification.workoutAwards || []).filter(item => this.weekKey(item.date) === currentWeek).reduce((sum, item) => sum + (Number(item.xp) || 0), 0);
+      },
+      getWorkoutDayCount() {
+        return new Set(Object.keys(State.schedule.completedDates || {})).size;
+      },
+      isRestDay(dateStr) {
+        const day = new Date(`${dateStr}T00:00:00Z`).getUTCDay();
+        return !(State.schedule.activeDays || []).includes(day);
+      },
+      isStreakDay(dateStr) {
+        return Boolean(State.gamification.dailyPresence?.[dateStr] || State.gamification.repairedDates?.[dateStr] || this.isRestDay(dateStr));
+      },
+      getCurrentStreak(dateStr = TimeEngine.getTodayStr()) {
+        let streak = 0;
+        const cursor = new Date(`${dateStr}T00:00:00Z`);
+        for (let i = 0; i < 3650; i++) {
+          const date = cursor.toISOString().slice(0, 10);
+          if (!this.isStreakDay(date)) break;
+          streak++;
+          cursor.setUTCDate(cursor.getUTCDate() - 1);
+        }
+        return streak;
+      },
+      _bestStreakCacheKey: '',
+      _bestStreakCacheVal: 0,
+      getBestStreak() {
+        const presence = State.gamification.dailyPresence || {};
+        const repaired = State.gamification.repairedDates || {};
+        const pKeys = Object.keys(presence);
+        const rKeys = Object.keys(repaired);
+        const activeDaysKey = (State.schedule.activeDays || []).join(',');
+        const cKeys = Object.keys(State.schedule.completedDates || {});
+        const cacheKey = `${pKeys.length}|${rKeys.length}|${cKeys.length}|${activeDaysKey}|${pKeys[pKeys.length - 1] || ''}|${rKeys[rKeys.length - 1] || ''}`;
+        if (this._bestStreakCacheKey === cacheKey) return this._bestStreakCacheVal;
+
+        const knownDates = [...new Set([...pKeys, ...rKeys])].sort();
+        if (!knownDates.length) {
+          this._bestStreakCacheKey = cacheKey;
+          this._bestStreakCacheVal = 0;
+          return 0;
+        }
+        const activeSet = new Set(State.schedule.activeDays || []);
+        const startMs = Date.parse(`${knownDates[0]}T00:00:00Z`);
+        const endMs = Date.parse(`${knownDates[knownDates.length - 1]}T00:00:00Z`);
+        const dayMs = 86400000;
+        const maxLookbackMs = 12000 * dayMs;
+        const firstMs = (endMs - startMs) > maxLookbackMs ? (endMs - maxLookbackMs) : startMs;
+
+        let best = 0, current = 0;
+        const dObj = new Date(firstMs);
+        let y = dObj.getUTCFullYear(), m = dObj.getUTCMonth() + 1, d = dObj.getUTCDate(), dow = dObj.getUTCDay();
+        const daysInMonth = (yr, mo) => new Date(Date.UTC(yr, mo, 0)).getUTCDate();
+        let maxD = daysInMonth(y, m);
+        for (let t = firstMs; t <= endMs; t += dayMs) {
+          const date = y + '-' + (m < 10 ? '0' + m : m) + '-' + (d < 10 ? '0' + d : d);
+          if (presence[date] || repaired[date] || !activeSet.has(dow)) {
+            current++;
+            if (current > best) best = current;
+          } else {
+            current = 0;
+          }
+          dow = (dow + 1) % 7;
+          if (++d > maxD) {
+            d = 1;
+            if (++m > 12) { m = 1; y++; }
+            maxD = daysInMonth(y, m);
+          }
+        }
+        this._bestStreakCacheKey = cacheKey;
+        this._bestStreakCacheVal = best;
+        return best;
+      },
+      syncMilestones() {
+        if (!State.gamification.earnedAchievements) State.gamification.earnedAchievements = {};
+        if (!State.gamification.gmCodeRedeemed && State.gamification.earnedAchievements['special-game-master']) {
+          delete State.gamification.earnedAchievements['special-game-master'];
+          if (Array.isArray(State.gamification.equippedAchievementTitles)) {
+            State.gamification.equippedAchievementTitles = State.gamification.equippedAchievementTitles.filter(id => id !== 'special-game-master');
+          }
+          if (typeof SyncEngine !== "undefined" && SyncEngine.markDirty) SyncEngine.markDirty();
+        }
+        if (!State.gamification.btCodeRedeemed && State.gamification.earnedAchievements['special-beta-tester']) {
+          delete State.gamification.earnedAchievements['special-beta-tester'];
+          if (Array.isArray(State.gamification.equippedAchievementTitles)) {
+            State.gamification.equippedAchievementTitles = State.gamification.equippedAchievementTitles.filter(id => id !== 'special-beta-tester');
+          }
+        }
+        const earned = State.gamification.earnedAchievements || (State.gamification.earnedAchievements = {});
+        const previousAward = this.lastAward;
+        const counts = {
+          workout: this.getWorkoutDayCount(),
+          login: Object.keys(State.gamification.dailyPresence || {}).length,
+          streak: this.getBestStreak()
+        };
+        let changed = false;
+        const today = TimeEngine.getTodayStr();
+        this.ACHIEVEMENTS.forEach(item => {
+          if (counts[item.group] < item.threshold || earned[item.id]) return;
+          earned[item.id] = today;
+          this.awardXp(item.xp, `Gelar: ${item.idTitle}`, today, false);
+          changed = true;
+        });
+        const milestones = State.gamification.streakRepairMilestones || (State.gamification.streakRepairMilestones = []);
+        const bestStreak = counts.streak;
+        for (let milestone = 30; milestone <= bestStreak; milestone += 30) {
+          if (milestones.includes(milestone)) continue;
+          milestones.push(milestone);
+          State.gamification.streakRepairItems = (Number(State.gamification.streakRepairItems) || 0) + 1;
+          changed = true;
+        }
+        if (changed) {
+          milestones.sort((a, b) => a - b);
+          SyncEngine.markDirty();
+        }
+        this.lastAward = previousAward;
+        return changed;
+      },
+      grantMilestoneVouchers(oldLevel, newLevel) {
+        const granted = [];
+        for (let level = Math.floor(oldLevel / 5) * 5 + 5; level <= newLevel && State.vouchers.length < 200; level += 5) {
+          if (level % 5 !== 0 || State.vouchers.some(voucher => Number(voucher.issuedLevel) === level)) continue;
+          const voucher = { id: `level-${level}`, code: `KINETIX-LV${level}-PRO1D`, source: `Hadiah Level ${level}`, issuedLevel: level, days: 1, status: 'available' };
+          State.vouchers.push(voucher);
+          granted.push(voucher);
+        }
+        return granted;
+      },
+      awardXp(amount, activity, dateStr = TimeEngine.getTodayStr(), renderAfter = true) {
+        if (!Number.isInteger(amount) || amount < 10 || amount > 200) return false;
+        const oldLevel = this.getLevel();
+        State.gamification.xp += amount;
+        const entry = { date: dateStr, activity: String(activity).slice(0, 80), xp: amount };
+        State.gamification.xpLedger.push(entry);
+        State.gamification.xpLedger = State.gamification.xpLedger.slice(-200);
+        const vouchers = this.grantMilestoneVouchers(oldLevel, this.getLevel());
+        this.lastAward = { ...entry, vouchers };
+        SyncEngine.markDirty();
+        if (renderAfter) {
+          this.render();
+          VoucherEngine.render();
+        }
+        return true;
+      },
+      getWorkoutNoRewardReason(dateStr, durationSec) {
+        if ((Number(durationSec) || 0) < this.WORKOUT_MIN_DURATION_SEC) return 'Belum mendapat XP: sesi harus berlangsung minimal 20 menit.';
+        if ((State.gamification.workoutAwards || []).some(item => item.date === dateStr)) return 'XP sesi untuk tanggal ini sudah diberikan.';
+        const cap = Math.max(1, Math.min(7, Number(State.schedule.freqPerWeek) || 1)) * this.WORKOUT_XP;
+        if (this.getWeeklyWorkoutXp(dateStr) + this.WORKOUT_XP > cap) return 'Batas XP latihan pada minggu tersebut sudah tercapai.';
+        return 'Sesi tersimpan tanpa XP.';
+      },
+      awardWorkout(dateStr = TimeEngine.getTodayStr(), durationSec = 0) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr)) || !Number.isFinite(Date.parse(`${dateStr}T00:00:00Z`))) return false;
+        if ((Number(durationSec) || 0) < this.WORKOUT_MIN_DURATION_SEC) return false;
+        const awards = State.gamification.workoutAwards || (State.gamification.workoutAwards = []);
+        if (awards.some(item => item.date === dateStr)) return false;
+        const cap = Math.max(1, Math.min(7, Number(State.schedule.freqPerWeek) || 1)) * this.WORKOUT_XP;
+        if (this.getWeeklyWorkoutXp(dateStr) + this.WORKOUT_XP > cap) return false;
+        awards.push({ date: dateStr, xp: this.WORKOUT_XP });
+        return this.awardXp(this.WORKOUT_XP, 'Sesi latihan ≥20 menit', dateStr);
+      },
+      claimCheckin(kind) {
+        if (!['nutrition', 'review', 'rest'].includes(kind)) return false;
+        const today = TimeEngine.getTodayStr();
+        if (State.gamification.dailyCheckins[today]) return false;
+        State.gamification.dailyCheckins[today] = kind;
+        State.gamification.dailyPresence[today] = true;
+@@kx android
+        this.markNativeCheckin(today);
+@@kx end
+        const labels = { nutrition: 'Check-in: catat makan', review: 'Check-in: tinjau rencana', rest: 'Check-in: hari istirahat' };
+        return this.awardXp(this.CHECKIN_XP, labels[kind], today);
+      },
+      recordDailyPresence() {
+        if (!State.isLoggedIn) return false;
+        const today = TimeEngine.getTodayStr();
+        const hadCheckin = Boolean(State.gamification.dailyCheckins[today]);
+        State.gamification.dailyPresence[today] = true;
+        if (!hadCheckin) State.gamification.dailyCheckins[today] = 'presence';
+        SyncEngine.markDirty();
+        if (!hadCheckin) this.awardXp(this.CHECKIN_XP, 'Check-in otomatis: membuka aplikasi', today);
+@@kx android
+        this.markNativeCheckin(today);
+@@kx end
+@@kx ios
+        
+@@kx end
+        return true;
+      },
+      getNativeReminderPlugin() {
+        const capacitor = window.Capacitor;
+@@kx android
+        return capacitor?.Plugins?.StreakReminder || capacitor?.registerPlugin?.('StreakReminder') || null;
+      },
+      markNativeCheckin(dateStr) {
+        if (!State.gamification.checkinReminder) return;
+        const plugin = this.getNativeReminderPlugin();
+        if (!plugin?.markCheckin) return;
+        plugin.markCheckin({ date: dateStr }).catch(() => {
+          DecisionModal.open('Check-in belum tersinkron', '<p>Aplikasi tidak dapat memperbarui pengingat streak Android. Periksa izin notifikasi lalu buka kembali aplikasi.</p>', [{ label: 'Mengerti', cls: 'btn-secondary' }]);
+        });
+@@kx end
+@@kx ios
+        return capacitor?.Plugins?.KinetixTimer || null;
+@@kx end
+      },
+      async setCheckinReminder(enabled) {
+        const checkbox = document.getElementById('profile-checkin-reminder');
+        const plugin = this.getNativeReminderPlugin();
+        const previous = Boolean(State.gamification.checkinReminder);
+@@kx android
+        if (!plugin?.setReminder) {
+@@kx end
+@@kx ios
+        if (!plugin?.syncReminder) {
+@@kx end
+          if (checkbox) checkbox.checked = previous;
+@@kx android
+          if (enabled) DecisionModal.open('Notifikasi Android tidak tersedia', '<p>Pengingat streak memerlukan aplikasi Android terbaru. Pengaturan belum diubah.</p>', [{ label: 'Mengerti', cls: 'btn-secondary' }]);
+@@kx end
+@@kx ios
+          if (enabled) DecisionModal.open('Notifikasi tidak tersedia', '<p>Pengingat streak memerlukan aplikasi iOS. Pengaturan belum diubah.</p>', [{ label: 'Mengerti', cls: 'btn-secondary' }]);
+@@kx end
+          return false;
+        }
+        try {
+          const today = TimeEngine.getTodayStr();
+@@kx android
+          const result = await plugin.setReminder({
+@@kx end
+@@kx ios
+          const result = await plugin.syncReminder({
+@@kx end
+            enabled: Boolean(enabled),
+            activeDays: JSON.stringify(State.schedule.activeDays || []),
+            lastCheckinDate: State.gamification.dailyPresence[today] ? today : ''
+          });
+@@kx android
+          if (enabled && result?.permissionGranted === false) throw new Error('Izin notifikasi Android belum diberikan.');
+@@kx end
+@@kx ios
+          if (enabled && result?.permissionGranted === false) throw new Error('Izin notifikasi belum diberikan.');
+@@kx end
+          State.gamification.checkinReminder = Boolean(enabled);
+          SyncEngine.markDirty();
+          this.render();
+          return true;
+        } catch (error) {
+          if (checkbox) checkbox.checked = previous;
+          DecisionModal.open('Pengaturan pengingat gagal', `<p>${escapeHTMLText(error?.message || 'Izin notifikasi belum diberikan. Pengingat tidak diaktifkan.')}</p>`, [{ label: 'Mengerti', cls: 'btn-secondary' }]);
+          return false;
+        }
+      },
+      syncNativeReminder() {
+        const enabled = Boolean(State.gamification.checkinReminder);
+        const plugin = this.getNativeReminderPlugin();
+        if (!plugin?.syncReminder && enabled) {
+          State.gamification.checkinReminder = false;
+          SyncEngine.markDirty();
+@@kx android
+          DecisionModal.open('Notifikasi Android tidak tersedia', '<p>Pengingat streak dinonaktifkan karena plugin Android tidak tersedia.</p>', [{ label: 'Mengerti', cls: 'btn-secondary' }]);
+@@kx end
+@@kx ios
+          DecisionModal.open('Notifikasi tidak tersedia', '<p>Pengingat streak dinonaktifkan karena layanan pengingat tidak tersedia.</p>', [{ label: 'Mengerti', cls: 'btn-secondary' }]);
+@@kx end
+          return;
+        }
+        if (!plugin?.syncReminder) return;
+        const today = TimeEngine.getTodayStr();
+        plugin.syncReminder({
+          enabled,
+          activeDays: JSON.stringify(State.schedule.activeDays || []),
+          lastCheckinDate: State.gamification.dailyPresence[today] ? today : ''
+        }).then(result => {
+          if (enabled && result?.permissionGranted === false) {
+            State.gamification.checkinReminder = false;
+            SyncEngine.markDirty();
+            this.render();
+@@kx android
+            DecisionModal.open('Izin notifikasi tidak aktif', '<p>Pengingat streak dinonaktifkan karena izin notifikasi Android tidak tersedia. Aktifkan kembali dari Profil setelah memberi izin.</p>', [{ label: 'Mengerti', cls: 'btn-secondary' }]);
+@@kx end
+@@kx ios
+            DecisionModal.open('Izin notifikasi tidak aktif', '<p>Pengingat streak dinonaktifkan karena izin notifikasi tidak tersedia. Aktifkan kembali dari Profil setelah memberi izin.</p>', [{ label: 'Mengerti', cls: 'btn-secondary' }]);
+@@kx end
+          }
+        }).catch(() => {
+@@kx android
+          DecisionModal.open('Pengingat belum tersinkron', '<p>Pengingat streak Android gagal dijadwalkan. Periksa pengaturan aplikasi dan coba aktifkan kembali.</p>', [{ label: 'Mengerti', cls: 'btn-secondary' }]);
+@@kx end
+@@kx ios
+          DecisionModal.open('Pengingat belum tersinkron', '<p>Pengingat latihan gagal dijadwalkan. Periksa pengaturan aplikasi dan coba aktifkan kembali.</p>', [{ label: 'Mengerti', cls: 'btn-secondary' }]);
+@@kx end
+        });
+      },
+      findRepairableDate() {
+        const cursor = new Date(`${TimeEngine.getTodayStr()}T00:00:00Z`);
+        for (let i = 1; i <= 30; i++) {
+          cursor.setUTCDate(cursor.getUTCDate() - 1);
+          const date = cursor.toISOString().slice(0, 10);
+          if (this.isRestDay(date) || State.gamification.dailyPresence[date] || State.gamification.repairedDates[date]) continue;
+          return date;
+        }
+        return '';
+      },
+      useStreakRepair() {
+        const inventory = Number(State.gamification.streakRepairItems) || 0;
+        const missedDate = this.findRepairableDate();
+        if (!inventory || !missedDate) {
+          DecisionModal.open('Streak Repair belum dapat digunakan', `<p>${!inventory ? 'Kamu belum memiliki item Streak Repair.' : 'Tidak ada hari latihan terjadwal yang terlewat dalam 30 hari terakhir.'}</p>`, [{ label: 'Mengerti', cls: 'btn-secondary' }]);
+          return false;
+        }
+        State.gamification.streakRepairItems = inventory - 1;
+        State.gamification.repairedDates[missedDate] = true;
+        SyncEngine.markDirty();
+        this.syncMilestones();
+        App.renderAll();
+        DecisionModal.open('Streak diperbaiki', `<p>Hari latihan ${escapeHTMLText(missedDate)} telah dipulihkan. Streak kini ${this.getCurrentStreak()} hari.</p>`, [{ label: 'Lanjut', cls: 'btn-primary' }]);
+        return true;
+      },
+      syncActiveReminderDays() {
+        if (!State.gamification.checkinReminder) return;
+        const plugin = this.getNativeReminderPlugin();
+        if (!plugin?.syncReminder) return;
+        const today = TimeEngine.getTodayStr();
+        plugin.syncReminder({
+          enabled: true,
+          activeDays: JSON.stringify(State.schedule.activeDays || []),
+          lastCheckinDate: State.gamification.dailyPresence[today] ? today : ''
+        }).then(result => {
+          if (result?.permissionGranted === false) {
+            State.gamification.checkinReminder = false;
+            SyncEngine.markDirty();
+            this.render();
+@@kx android
+            DecisionModal.open('Izin notifikasi tidak aktif', '<p>Pengingat streak dinonaktifkan karena izin notifikasi Android tidak tersedia.</p>', [{ label: 'Mengerti', cls: 'btn-secondary' }]);
+@@kx end
+@@kx ios
+            DecisionModal.open('Izin notifikasi tidak aktif', '<p>Pengingat streak dinonaktifkan karena izin notifikasi tidak tersedia.</p>', [{ label: 'Mengerti', cls: 'btn-secondary' }]);
+@@kx end
+          }
+        }).catch(() => {
+@@kx android
+          DecisionModal.open('Pengingat belum tersinkron', '<p>Jadwal latihan berubah, tetapi pengingat Android gagal diperbarui.</p>', [{ label: 'Mengerti', cls: 'btn-secondary' }]);
+@@kx end
+@@kx ios
+          DecisionModal.open('Pengingat belum tersinkron', '<p>Jadwal latihan berubah, tetapi pengingat gagal diperbarui.</p>', [{ label: 'Mengerti', cls: 'btn-secondary' }]);
+@@kx end
+        });
+      },
+      updateDisplayName(value) {
+        const name = String(value || '').trim().slice(0, 40);
+        if (name) State.user.name = name;
+        SyncEngine.markDirty();
+        App.renderAll();
+      },
+      updatePreference(key, value) {
+        if (key === 'experience' && ['new', 'regular', 'experienced'].includes(value)) State.gamification.preferences.experience = value;
+        if (key === 'sessionMinutes' && [30, 45, 60, 75].includes(Number(value))) State.gamification.preferences.sessionMinutes = Number(value);
+        if (key === 'preferredTime' && ['any', 'morning', 'afternoon', 'evening'].includes(value)) State.gamification.preferences.preferredTime = value;
+        SyncEngine.markDirty();
+      },
+      render(force = false) {
+        const profView = document.getElementById('view-profile');
+        if (!force && profView && profView.classList.contains('hidden')) {
+          this._dirty = true;
+          return;
+        }
+        this.syncMilestones();
+        if (State.gamification?.earnedAchievements) {
+          if (!State.gamification.gmCodeRedeemed) delete State.gamification.earnedAchievements['special-game-master'];
+          if (!State.gamification.btCodeRedeemed) delete State.gamification.earnedAchievements['special-beta-tester'];
+        }
+        if (Array.isArray(State.gamification?.equippedAchievementTitles)) {
+          State.gamification.equippedAchievementTitles = State.gamification.equippedAchievementTitles.filter(id =>
+            (id !== 'special-game-master' || Boolean(State.gamification.gmCodeRedeemed)) &&
+            (id !== 'special-beta-tester' || Boolean(State.gamification.btCodeRedeemed))
+          );
+        }
+        const g = State.gamification || {};
+        const checkKeys = Object.keys(g.dailyCheckins || {});
+        const presKeys = Object.keys(g.dailyPresence || {});
+        const compKeys = Object.keys(State.schedule.completedDates || {});
+        const earnedKeys = Object.keys(g.earnedAchievements || {});
+        const sig = `${g.xp || 0}|${State.user.name}|${State.user.avatarDataUrl ? State.user.avatarDataUrl.length : 0}|${State.settings.lang}|${this.titlePickerOpen ? 1 : 0}|${ProfileNavEngine.current || 'home'}|${checkKeys.length}|${presKeys.length}|${compKeys.length}|${earnedKeys.length}|${(g.equippedAchievementTitles || []).join(',')}`;
+        if (!force && !this._dirty && this._renderSig === sig) {
+          return;
+        }
+        this._renderSig = sig;
+        this._dirty = false;
+        const xp = Math.max(0, Number(State.gamification.xp) || 0);
+        const level = this.getLevel(xp);
+        const levelProgress = xp % this.LEVEL_XP;
+        QuestEngine.render();
+        const weeklyXp = this.getWeeklyWorkoutXp();
+        const weeklyCap = Math.max(1, Math.min(7, Number(State.schedule.freqPerWeek) || 1)) * this.WORKOUT_XP;
+        const today = TimeEngine.getTodayStr();
+        const week = this.weekKey();
+        const checkinDates = Object.keys(State.gamification.dailyCheckins || {}).filter(date => this.weekKey(date) === week);
+        const workoutDays = this.getWorkoutDayCount();
+        const loginDays = Object.keys(State.gamification.dailyPresence || {}).length;
+        const currentStreak = this.getCurrentStreak();
+        const bestStreak = this.getBestStreak();
+        const achievementCounts = { workout: workoutDays, login: loginDays, streak: bestStreak, special: 1 };
+        const nameInput = document.getElementById('profile-display-name');
+        if (nameInput && nameInput.value !== State.user.name) nameInput.value = State.user.name;
+        const initials = String(State.user.name || 'K').trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toUpperCase() || 'K';
+@@kx android
+        const validAvatar = isSafeImageDataUrl(State.user?.avatarDataUrl)
+          ? State.user.avatarDataUrl
+          : '';
+@@kx end
+@@kx ios
+        const validAvatar = isSafeImageDataUrl(State.user?.avatarDataUrl) ? State.user.avatarDataUrl : '';
+@@kx end
+        if (State.user?.avatarDataUrl && !validAvatar) {
+          State.user.avatarDataUrl = '';
+        }
+        const avatar = document.getElementById('profile-avatar-mark');
+        if (avatar) {
+          if (validAvatar) {
+@@kx android
+            avatar.innerHTML = `<img src="${validAvatar}" alt="Foto profil" onerror="State.user.avatarDataUrl='';this.parentElement.textContent='${escapeHTMLText(initials)}';" />`;
+@@kx end
+@@kx ios
+            renderSafeProfileAvatar(avatar, validAvatar, initials);
+@@kx end
+          } else {
+            avatar.textContent = initials;
+          }
+          avatar.style.borderColor = State.gamification.equippedRewardLevel ? 'var(--accent)' : 'var(--info)';
+        }
+        const prefAvatar = document.getElementById('profile-preferences-avatar');
+        if (prefAvatar) {
+          prefAvatar.style.cursor = 'pointer';
+          prefAvatar.onclick = () => ProfileAvatarEngine.viewFull();
+          if (validAvatar) {
+@@kx android
+            prefAvatar.innerHTML = `<img src="${validAvatar}" alt="Foto profil" onerror="State.user.avatarDataUrl='';this.parentElement.textContent='${escapeHTMLText(initials)}';" />`;
+@@kx end
+@@kx ios
+            renderSafeProfileAvatar(prefAvatar, validAvatar, initials);
+@@kx end
+          } else {
+            prefAvatar.textContent = initials;
+          }
+        }
+        const homeName = document.getElementById('profile-home-name'); if (homeName) homeName.textContent = State.user.name || 'Atlet Kinetix';
+        const equippedTitles = this.getEquippedAchievementTitles();
+        const equippedTitleIds = new Set(equippedTitles.map(item => item.id));
+        this.renderEquippedTitles(document.getElementById('profile-home-titles'), equippedTitles);
+        this.renderEquippedTitles(document.getElementById('profile-preferences-titles'), equippedTitles);
+        const titleEditButton = document.getElementById('profile-title-edit');
+        if (titleEditButton) {
+          titleEditButton.textContent = this.titlePickerOpen ? 'Tutup daftar gelar' : 'Edit gelar';
+          titleEditButton.setAttribute('aria-expanded', String(this.titlePickerOpen));
+        }
+@@kx ios
+        for (const id of ['profile-home-titles', 'profile-preferences-titles']) {
+          const titleTrigger = document.getElementById(id);
+          if (titleTrigger) titleTrigger.setAttribute('aria-expanded', String(this.titlePickerOpen));
+        }
+        const mdTitleButton = document.getElementById('md-title-collection-button');
+        if (mdTitleButton) mdTitleButton.setAttribute('aria-expanded', String(this.titlePickerOpen));
+@@kx end
+        const titlePicker = document.getElementById('profile-title-picker');
+        if (titlePicker) {
+          titlePicker.classList.toggle('hidden', !this.titlePickerOpen);
+          if (this.titlePickerOpen) {
+            const earned = State.gamification.earnedAchievements || {};
+            const equippedIds = this.getEquippedAchievementTitles().map(item => item.id);
+            const workoutCount = this.getWorkoutDayCount();
+            const loginCount = Object.keys(State.gamification.dailyPresence || {}).length;
+            const streakCount = Math.max(this.getCurrentStreak(), this.getBestStreak());
+@@kx ios
+            const english = State.settings?.theme === 'kinetix-daylight' && State.settings?.lang === 'en';
+@@kx end
+            const getProgress = (item) => {
+              const target = Math.max(1, Number(item.threshold) || 1);
+              let current = 0;
+@@kx android
+              let unit = 'hari';
+              if (item.group === 'workout') { current = workoutCount; unit = 'sesi'; }
+              else if (item.group === 'login') { current = loginCount; unit = 'hari hadir'; }
+              else if (item.group === 'streak') { current = streakCount; unit = 'hari streak'; }
+              else if (item.group === 'special') { current = earned[item.id] ? 1 : 0; unit = 'khusus'; }
+@@kx end
+@@kx ios
+              let unit = english ? 'days' : 'hari';
+              if (item.group === 'workout') { current = workoutCount; unit = english ? 'sessions' : 'sesi'; }
+              else if (item.group === 'login') { current = loginCount; unit = english ? 'days present' : 'hari hadir'; }
+              else if (item.group === 'streak') { current = streakCount; unit = english ? 'streak days' : 'hari streak'; }
+              else if (item.group === 'special') { current = earned[item.id] ? 1 : 0; unit = english ? 'special' : 'khusus'; }
+@@kx end
+              const clamped = Math.min(target, Math.max(0, current));
+              const pct = earned[item.id] ? 100 : Math.min(100, Math.round((clamped / target) * 100));
+              return { current: earned[item.id] ? target : clamped, target, pct, unit };
+            };
+            const sortByRarity = (a, b) => this.titleFrame(b).rarity - this.titleFrame(a).rarity
+              || b.threshold - a.threshold
+              || this.ACHIEVEMENTS.indexOf(a) - this.ACHIEVEMENTS.indexOf(b);
+            const unlockedTitles = this.ACHIEVEMENTS.filter(item => {
+              if (item.id === 'special-game-master' && !State.gamification?.gmCodeRedeemed) return false;
+              if (item.id === 'special-beta-tester' && !State.gamification?.btCodeRedeemed) return false;
+              return Boolean(earned[item.id]);
+            }).sort((a, b) =>
+              sortByRarity(a, b) || Date.parse(earned[b.id]) - Date.parse(earned[a.id]));
+            const lockedTitles = this.ACHIEVEMENTS.filter(item => !earned[item.id] && item.group !== 'special').sort((a, b) =>
+              sortByRarity(a, b) || (getProgress(b).pct - getProgress(a).pct));
+            const renderChip = (item, unlocked) => {
+              const frame = this.titleFrame(item);
+              const isSpecial = item.group === 'special' || item.id === 'special-game-master' || item.id === 'special-beta-tester';
+              const prog = isSpecial ? null : getProgress(item);
+              const active = unlocked && equippedIds.includes(item.id);
+              const label = escapeHTMLText(State.settings.lang === 'en' ? item.enTitle : item.idTitle);
+              const tierLabel = escapeHTMLText(frame.label || '');
+              const req = escapeHTMLText(this.titleRequirement(item));
+              const progressHtml = prog ? `<span style="display:flex;align-items:center;gap:8px;width:100%;margin-top:1px;">
+@@kx android
+                  <span style="flex:1;height:5px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;">
+@@kx end
+@@kx ios
+                  <span class="md-title-progress-track" style="flex:1;height:5px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;">
+@@kx end
+                    <span style="display:block;height:100%;width:${prog.pct}%;border-radius:999px;background:var(--title-frame-color, var(--accent));transition:width .25s ease;"></span>
+                  </span>
+@@kx android
+                  <span style="font-size:11px;font-weight:700;white-space:nowrap;opacity:.9;">${prog.current}/${prog.target} ${prog.unit} (${prog.pct}%)</span>
+@@kx end
+@@kx ios
+                  <span class="md-title-progress-label" style="font-size:11px;font-weight:700;white-space:nowrap;opacity:.9;">${prog.current}/${prog.target} ${prog.unit} (${prog.pct}%)</span>
+@@kx end
+                </span>` : '';
+@@kx android
+              return `<button type="button" class="profile-title-option profile-title-frame--${frame.className}${active ? ' is-equipped' : ''}${unlocked ? '' : ' is-locked'}" ${unlocked ? `onclick="GamificationEngine.toggleAchievementTitle('${item.id}')"` : 'disabled'} title="${tierLabel} • ${req}" style="display:flex;flex-direction:column;align-items:stretch;gap:5px;width:100%;text-align:left;">
+@@kx end
+@@kx ios
+              return `<button type="button" class="profile-title-option profile-title-frame--${frame.className}${active ? ' is-equipped' : ''}${unlocked ? '' : ' is-locked'}" ${unlocked ? `aria-pressed="${active}" onclick="GamificationEngine.toggleAchievementTitle('${item.id}')"` : 'disabled'} title="${tierLabel} • ${req}" style="display:flex;flex-direction:column;align-items:stretch;gap:5px;width:100%;text-align:left;">
+@@kx end
+                <span style="display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;">
+                  <span>${unlocked ? (active ? '✓ ' : '') : '🔒 '}${label}</span>
+                  <span class="profile-title-tier" style="font-size:11px;font-weight:700;opacity:.9;">${tierLabel}</span>
+                </span>
+                <small style="opacity:.82;">${req}</small>
+@@kx ios
+                <span class="modern-only md-title-state">${State.settings.lang === 'en' ? (active ? 'Equipped' : unlocked ? 'Unlocked' : 'Locked') : (active ? 'Terpasang' : unlocked ? 'Terbuka' : 'Terkunci')}</span>
+@@kx end
+                ${progressHtml}
+              </button>`;
+            };
+            titlePicker.innerHTML = `
+              <div class="profile-title-picker-head" style="display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-bottom:8px;">
+@@kx android
+                <strong style="margin:0;flex:1;min-width:0;">Pilih Gelar Profil (${equippedIds.length}/3)</strong>
+                <button type="button" class="btn btn-secondary btn-xs" style="margin-left:auto;flex-shrink:0;padding:5px 12px;font-size:11px;line-height:1.2;border-radius:6px;" onclick="GamificationEngine.toggleTitlePicker(event)">Tutup</button>
+@@kx end
+@@kx ios
+                <strong style="margin:0;flex:1;min-width:0;">${State.settings.lang === 'en' ? 'Title collection' : 'Koleksi gelar'} (${equippedIds.length}/3)</strong>
+                <button type="button" class="btn btn-secondary btn-xs" style="margin-left:auto;flex-shrink:0;padding:8px 12px;font-size:13px;line-height:1.2;border-radius:6px;min-height:44px;" onclick="GamificationEngine.toggleTitlePicker(event)">${english ? 'Close' : 'Tutup'}</button>
+@@kx end
+              </div>
+              <div class="profile-title-picker-list">
+@@kx android
+                ${unlockedTitles.length ? unlockedTitles.map(it => renderChip(it, true)).join('') : '<div style="font-size:11px;color:var(--text-secondary);padding:4px 0;">Belum ada gelar terbuka. Progres menuju masing-masing gelar:</div>'}
+@@kx end
+@@kx ios
+                ${unlockedTitles.length ? unlockedTitles.map(it => renderChip(it, true)).join('') : `<div style="font-size:13px;color:var(--text-secondary);padding:4px 0;">${english ? 'No titles unlocked yet. Progress toward each title:' : 'Belum ada gelar terbuka. Progres menuju masing-masing gelar:'}</div>`}
+@@kx end
+                ${lockedTitles.map(it => renderChip(it, false)).join('')}
+              </div>
+            `;
+          }
+        }
+        const homeLevel = document.getElementById('profile-home-level'); if (homeLevel) homeLevel.textContent = `Level ${level}`;
+        const homeXp = document.getElementById('profile-home-xp'); if (homeXp) homeXp.textContent = `${xp} XP • ${this.LEVEL_XP - levelProgress} XP ke level berikutnya`;
+        const homeFill = document.getElementById('profile-home-xp-fill'); if (homeFill) homeFill.style.width = `${levelProgress}%`;
+        const levelNode = document.getElementById('profile-level'); if (levelNode) levelNode.textContent = `Level ${level}`;
+        const titleNode = document.getElementById('profile-level-title'); if (titleNode) titleNode.textContent = level >= 10 ? 'Elite' : level >= 5 ? 'Grinder' : level >= 3 ? 'Rising Athlete' : 'Rookie';
+        const weekNode = document.getElementById('profile-week-xp'); if (weekNode) weekNode.textContent = `${weeklyXp} / ${weeklyCap}`;
+        const totalNode = document.getElementById('profile-xp-total'); if (totalNode) totalNode.textContent = `${xp} XP total • ${this.LEVEL_XP - levelProgress} XP untuk level berikutnya`;
+        const fill = document.getElementById('profile-xp-fill'); if (fill) fill.style.width = `${levelProgress}%`;
+        const progress = document.querySelector('.profile-xp-track'); if (progress) progress.setAttribute('aria-valuenow', String(levelProgress));
+        const weeklyCheckin = document.getElementById('profile-checkin-progress');
+        if (weeklyCheckin) weeklyCheckin.textContent = `${Math.min(7, checkinDates.length)} dari 4 hari aktif minggu ini • Tidak ada streak yang di-reset.`;
+        const checkinReminder = document.getElementById('profile-checkin-reminder'); if (checkinReminder) checkinReminder.checked = Boolean(State.gamification.checkinReminder);
+        document.querySelectorAll('[data-checkin-action]').forEach(button => { button.disabled = Boolean(State.gamification.dailyCheckins[today]); });
+        const achievementSummary = document.getElementById('profile-achievement-summary');
+        if (achievementSummary) achievementSummary.innerHTML = `${workoutDays} hari latihan • ${loginDays} hari hadir • streak ${currentStreak} hari (terbaik ${bestStreak}) • ${Number(State.gamification.streakRepairItems) || 0} Streak Repair`;
+        const repairButton = document.getElementById('profile-streak-repair');
+        if (repairButton) {
+          repairButton.textContent = `Gunakan Streak Repair (${Number(State.gamification.streakRepairItems) || 0})`;
+          repairButton.disabled = !(Number(State.gamification.streakRepairItems) > 0 && this.findRepairableDate());
+        }
+        const achievementList = document.getElementById('profile-achievements');
+        if (achievementList) {
+@@kx android
+          const labels = { workout: 'Hari latihan', login: 'Total kehadiran', streak: 'Streak terbaik' };
+@@kx end
+@@kx ios
+          const labels = State.settings.theme === 'kinetix-daylight' && State.settings.lang === 'en' ? { workout: 'Workout days', login: 'Attendance', streak: 'Best streak', special: 'Exclusive titles' } : { workout: 'Hari latihan', login: 'Total kehadiran', streak: 'Streak terbaik', special: 'Gelar eksklusif' };
+@@kx end
+          const counts = { workout: workoutDays, login: loginDays, streak: bestStreak };
+          let previousGroup = '';
+@@kx android
+          achievementList.innerHTML = this.ACHIEVEMENTS.map(item => {
+@@kx end
+@@kx ios
+          achievementList.innerHTML = this.ACHIEVEMENTS.filter(item => State.settings.theme !== 'kinetix-daylight' || item.group !== 'special' || (Boolean(State.gamification.earnedAchievements[item.id]) && (item.id !== 'special-game-master' || State.gamification.gmCodeRedeemed) && (item.id !== 'special-beta-tester' || State.gamification.btCodeRedeemed))).map(item => {
+@@kx end
+            const earnedDate = State.gamification.earnedAchievements[item.id];
+            const groupTitle = item.group !== previousGroup ? `<div class="detail-section-title">${labels[item.group]}</div>` : '';
+            previousGroup = item.group;
+@@kx android
+            const progressText = earnedDate ? `Diraih ${escapeHTMLText(earnedDate)}` : `${Math.min(counts[item.group], item.threshold)} / ${item.threshold} hari`;
+            return `${groupTitle}<div class="profile-xp-entry"><span><strong>${escapeHTMLText(item.idTitle)}</strong><small>${escapeHTMLText(item.enTitle)} • ${progressText}</small></span><strong>${earnedDate ? '✓ ' : ''}+${item.xp} XP</strong></div>`;
+@@kx end
+@@kx ios
+            const modern = State.settings.theme === 'kinetix-daylight', english = State.settings.lang === 'en';
+            const current = Math.max(0, Math.min(Number(counts[item.group]) || 0, Number(item.threshold) || 1));
+            const progressText = earnedDate ? `${modern && english ? 'Earned' : 'Diraih'} ${escapeHTMLText(earnedDate)}` : `${current} / ${item.threshold} ${modern && english ? 'days' : 'hari'}`;
+            const pct = earnedDate ? 100 : Math.round(current / Math.max(1,Number(item.threshold)||1)*100);
+            return `${groupTitle}<div class="profile-xp-entry${modern ? ' md-achievement-entry' : ''}"><span><strong>${escapeHTMLText(modern && english ? item.enTitle : item.idTitle)}</strong><small>${modern ? escapeHTMLText(this.titleRequirement(item)) : escapeHTMLText(item.enTitle)} • ${progressText}</small>${modern && item.group !== 'special' ? `<progress aria-label="${escapeHTMLText(modern && english ? item.enTitle : item.idTitle)}" max="100" value="${pct}"></progress>` : ''}</span><strong>${earnedDate ? '✓ ' : ''}+${item.xp} XP</strong></div>`;
+@@kx end
+          }).join('');
+        }
+@@kx ios
+        if (typeof ModernDaylight !== 'undefined') ModernDaylight.titleMetrics();
+@@kx end
+        const experience = document.getElementById('profile-experience'); if (experience) experience.value = State.gamification.preferences.experience;
+        const sessionLength = document.getElementById('profile-session-length'); if (sessionLength) sessionLength.value = String(State.gamification.preferences.sessionMinutes);
+        const preferredTime = document.getElementById('profile-training-time'); if (preferredTime) preferredTime.value = State.gamification.preferences.preferredTime;
+        const rewardBox = document.getElementById('profile-reward-list');
+        if (rewardBox) {
+@@kx android
+          const levels = Array.from(new Set([...Array.from({ length: Math.max(0, level - 1) }, (_, index) => index + 2).slice(-3), Number(State.gamification.equippedRewardLevel)].filter(item => item >= 2 && item <= level))).sort((a, b) => a - b);
+@@kx end
+@@kx ios
+          const equipped = Number(State.gamification.equippedRewardLevel);
+          const levels = Array.from({length: Math.min(3, Math.max(0, level-1))}, (_, i) => level-i)
+            .map(n => equipped >= 2 && equipped <= level && this.rewardName(n) === this.rewardName(equipped) ? equipped : n)
+            .sort((a,b) => a-b);
+@@kx end
+          rewardBox.innerHTML = levels.length ? levels.map(rewardLevel => `<button type="button" class="btn ${Number(State.gamification.equippedRewardLevel) === rewardLevel ? 'btn-primary' : 'btn-secondary'} btn-xs" onclick="GamificationEngine.equipReward(${rewardLevel})">🎁 Lv.${rewardLevel}: ${escapeHTMLText(this.rewardName(rewardLevel))}${Number(State.gamification.equippedRewardLevel) === rewardLevel ? ' • Dipakai' : ''}</button>`).join('') : '<span class="profile-note">Reward kosmetik pertama terbuka di Level 2.</span>';
+        }
+        const ledger = document.getElementById('profile-xp-log');
+        if (ledger) {
+          const entries = [...(State.gamification.xpLedger || [])].reverse().slice(0, 30);
+          ledger.innerHTML = entries.length ? entries.map(item => `<div class="profile-xp-entry"><span>${escapeHTMLText(item.activity)}<small>${escapeHTMLText(item.date)}</small></span><strong>+${Number(item.xp) || 0} XP</strong></div>`).join('') : '<div class="profile-empty">XP belum diperoleh. Selesaikan latihan atau buka aplikasi untuk check-in harian.</div>';
+        }
+      },
+      equipReward(level) {
+        const selected = Number(level);
+        if (!Number.isInteger(selected) || selected < 2 || selected > this.getLevel()) return false;
+        State.gamification.equippedRewardLevel = Number(State.gamification.equippedRewardLevel) === selected ? 0 : selected;
+        SyncEngine.markDirty();
+        this.render();
+        return true;
+      }
+    };
+

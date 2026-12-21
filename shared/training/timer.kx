@@ -1,0 +1,311 @@
+    /* =========================================================================
+       #MODULE: TIMER_ENGINE
+       ========================================================================= */
+    (function initIosKeyboardAwareLayout() {
+      if (!window.visualViewport) return;
+      const onViewportChange = () => {
+        const vv = window.visualViewport;
+        const kbHeight = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+        document.documentElement.style.setProperty('--ios-kb-offset', kbHeight + 'px');
+        const finishCard = document.getElementById('wo-finish-card');
+        const bottomNav = document.querySelector('.bottom-nav');
+        if (kbHeight > 120) {
+          if (bottomNav) bottomNav.style.display = 'none';
+          if (finishCard) finishCard.style.bottom = (kbHeight + 8) + 'px';
+        } else {
+          if (bottomNav) bottomNav.style.display = '';
+          if (finishCard) finishCard.style.bottom = '';
+        }
+      };
+      window.visualViewport.addEventListener('resize', onViewportChange);
+      window.visualViewport.addEventListener('scroll', onViewportChange);
+    })();
+    (function syncTopbarHeight() {
+      const update = () => {
+        const tb = document.querySelector('.topbar');
+        if (!tb) return;
+        const h = Math.ceil(tb.getBoundingClientRect().height || tb.offsetHeight || 64);
+@@kx android
+        document.documentElement.style.setProperty('--topbar-height', h + 'px');
+@@kx end
+@@kx ios
+        const root = document.documentElement.style;
+        if (root.getPropertyValue('--topbar-height') !== h + 'px') root.setProperty('--topbar-height', h + 'px');
+@@kx end
+      };
+      window.addEventListener('resize', update);
+@@kx android
+      document.addEventListener('DOMContentLoaded', () => { try { SvgIconEngine.init(); } catch (_) {} });
+    document.addEventListener('DOMContentLoaded', () => {
+@@kx end
+@@kx ios
+      document.addEventListener('DOMContentLoaded', () => {
+@@kx end
+        update();
+        const tb = document.querySelector('.topbar');
+        if (tb && !tb._roAttached && typeof ResizeObserver !== 'undefined') {
+          tb._roAttached = true;
+@@kx android
+          new ResizeObserver(update).observe(tb);
+@@kx end
+@@kx ios
+          new ResizeObserver(() => requestAnimationFrame(update)).observe(tb);
+@@kx end
+        }
+      });
+      setTimeout(update, 120);
+      setTimeout(update, 500);
+    })();
+    const TimerEngine = {
+      remaining: 90,
+      interval: null,
+      isRunning: false,
+      label: 'ISTIRAHAT SET',
+      audioCtx: null,
+@@kx ios
+
+      iosAlarmDeadline: null,
+      iosAlarmRevision: 0,
+
+      // A single snapshot drives both clocks even when the workout tab is offscreen.
+      syncActivity(force = false) {
+        const cap = window.Capacitor;
+        if (cap?.getPlatform?.() !== 'ios' || !cap.Plugins?.KinetixTimer?.syncStopwatch) return;
+        const session = WorkoutEngine.activeSession;
+        const active = session && !session.readOnly && !session.manualSession &&
+          (session.started || WorkoutEngine.stopwatchRunning || session.durationSec > 0 || this.isRunning);
+        const running = active && WorkoutEngine.stopwatchRunning;
+        const snapshot = {
+          state: active ? (running ? 'running' : 'paused') : 'stopped',
+          startMs: running ? Date.parse(WorkoutEngine.clockOrigin) : 0,
+          elapsed: active && !running ? session.durationSec || 0 : 0,
+          restEndMs: active && this.isRunning ? Date.parse(this.deadline) : 0,
+          restSeconds: active && this.restPaused ? this.remaining : 0,
+          lang: State.settings.lang
+        };
+        const key = JSON.stringify(snapshot);
+        if (!force && this.activityKey === key) return;
+        this.activityKey = key;
+        const report = result => {
+          if (key !== this.activityKey) return;
+          const note = document.getElementById('live-activity-note');
+          if (!note) return;
+          note.hidden = !active || result?.visible === true;
+          note.textContent = note.hidden ? '' : snapshot.lang === 'en'
+            ? 'Live Activity unavailable. Check iOS version and Live Activities in Settings.'
+            : 'Aktivitas Langsung tidak tersedia. Periksa versi iOS dan izin Aktivitas Langsung di Pengaturan.';
+        };
+        Promise.resolve(cap.Plugins.KinetixTimer.syncStopwatch(snapshot)).then(report, () => report(null));
+      },
+
+      syncIOSAlarm() {
+        this.syncActivity();
+        const cap = window.Capacitor;
+        if (cap?.getPlatform?.() !== 'ios') return;
+        const revision = ++this.iosAlarmRevision;
+        const running = this.isRunning;
+        const deadline = running ? Date.parse(this.deadline) : 0;
+        const english = State.settings.lang === 'en';
+        const notice = document.getElementById('rest-notification-note');
+        this.iosAlarmDeadline = null;
+        if (notice) notice.hidden = true;
+        const warn = message => {
+          if (revision !== this.iosAlarmRevision || !running || !notice) return;
+          notice.textContent = message;
+          notice.hidden = false;
+        };
+        (async () => {
+          try {
+            const result = await cap.Plugins.KinetixTimer.syncTimer({
+              state: running ? 'running' : 'stopped', deadlineMs: deadline,
+              remainingMs: Math.max(0, deadline - Date.now()), lang: english ? 'en' : 'id'
+            });
+            if (revision !== this.iosAlarmRevision || !running) return;
+            if (result.scheduled) this.iosAlarmDeadline = deadline;
+            if (result.permissionGranted === false) warn(english
+              ? 'Enable KinetiX notifications in Settings for lock screen alerts.'
+              : 'Aktifkan notifikasi KinetiX di Pengaturan untuk pengingat layar terkunci.');
+          } catch (error) {
+            warn(english ? 'Could not schedule the lock screen alert.' : 'Pengingat layar terkunci gagal dijadwalkan.');
+          }
+        })();
+      },
+@@kx end
+
+      unlockAudio() {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!this.audioCtx) this.audioCtx = new Ctx();
+          if (this.audioCtx.state === 'suspended') this.audioCtx.resume();
+        } catch (_) {}
+      },
+
+      playRestChime() {
+        try {
+          const disk = window.Capacitor?.Plugins?.KinetixDisk;
+          if (disk && typeof disk.playRestAlarm === 'function') { disk.playRestAlarm(); return; }
+        } catch (_) {}
+        try {
+          this.unlockAudio();
+          if (!this.audioCtx) return;
+          const now = this.audioCtx.currentTime;
+          [1046.5, 1318.51, 1567.98].forEach((freq, idx) => {
+            const osc = this.audioCtx.createOscillator();
+            const gain = this.audioCtx.createGain();
+            const t = now + idx * 0.14;
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.exponentialRampToValueAtTime(0.65, t + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+            osc.connect(gain);
+            gain.connect(this.audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + 0.56);
+          });
+        } catch (_) {}
+      },
+
+      vibrateRestBrief() {
+        try {
+          // Prioritaskan getaran native Android via plugin KinetixDisk
+          const disk = window.Capacitor?.Plugins?.KinetixDisk;
+          if (disk && typeof disk.vibrateRest === 'function') {
+            disk.vibrateRest();
+            return;
+          }
+          // Fallback untuk browser biasa
+          if ('vibrate' in navigator) {
+            navigator.vibrate([180, 80, 180]);
+          }
+        } catch (_) {}
+      },
+
+      notifyRestFinished() {
+@@kx ios
+        if (this.iosAlarmDeadline === Date.parse(this.deadline)) return;
+@@kx end
+        this.playRestChime();
+        this.vibrateRestBrief();
+      },
+
+      setIdle(sec) {
+@@kx ios
+        this.restPaused = false;
+@@kx end
+        clearInterval(this.interval);
+        this.isRunning = false;
+        this.remaining = sec;
+        this.label = 'ISTIRAHAT SET (SIAP)';
+@@kx ios
+        this.syncIOSAlarm();
+@@kx end
+        this.updateUI();
+      },
+
+      start(sec, customLabel) {
+@@kx ios
+        this.restPaused = false;
+@@kx end
+        this.unlockAudio();
+        clearInterval(this.interval);
+        this.remaining = sec;
+        this.deadline=new Date(Date.now()+sec*1000).toISOString();
+        this.label = customLabel || 'ISTIRAHAT SET (SET BERIKUTNYA TERKUNCI)';
+        this.isRunning = true;
+@@kx ios
+        this.syncIOSAlarm();
+@@kx end
+        this.updateUI();
+        this.interval = setInterval(() => {
+          if (this.isRunning && this.remaining > 0) {
+            this.remaining=Math.max(0,Math.ceil((Date.parse(this.deadline)-Date.now())/1000));
+            this.updateUI();
+            if (this.remaining === 0) {
+              this.isRunning = false;
+@@kx ios
+              this.syncActivity();
+@@kx end
+              clearInterval(this.interval);
+              this.label = 'WAKTU ISTIRAHAT SELESAI — SILAKAN LANJUT';
+              this.notifyRestFinished();
+              this.updateUI();
+              WorkoutEngine.render();
+            }
+          }
+        }, 1000);
+      },
+
+      togglePause() {
+@@kx android
+        if(this.isRunning){this.remaining=Math.max(0,Math.ceil((Date.parse(this.deadline)-Date.now())/1000));this.stopSilent();}
+@@kx end
+@@kx ios
+        if(this.isRunning){this.remaining=Math.max(0,Math.ceil((Date.parse(this.deadline)-Date.now())/1000));this.stopSilent(true);}
+@@kx end
+        else this.start(this.remaining||90,this.label);
+        this.updateUI();WorkoutEngine.render();
+      },
+      adjust(delta) {
+@@kx android
+        this.remaining=Math.max(5,this.remaining+delta);
+        if(this.isRunning)this.deadline=new Date(Date.now()+1000*this.remaining).toISOString();
+@@kx end
+@@kx ios
+        const current = this.isRunning ? Math.ceil((Date.parse(this.deadline) - Date.now()) / 1000) : this.remaining;
+        this.remaining = Math.max(5, current + delta);
+        if (this.isRunning) {
+          this.deadline = new Date(Date.now() + 1000 * this.remaining).toISOString();
+          this.syncIOSAlarm();
+        }
+        this.syncActivity();
+@@kx end
+        this.updateUI();PhoneStore.save();
+      },
+
+      skip() {
+@@kx ios
+        this.restPaused = false;
+@@kx end
+        clearInterval(this.interval);
+        this.interval = null;
+        this.remaining = 0;
+        this.isRunning = false;
+@@kx ios
+        this.syncIOSAlarm();
+@@kx end
+        this.label = 'ISTIRAHAT DILEWATI — SET TERBUKA';
+        this.updateUI();
+        WorkoutEngine.render();
+      },
+
+@@kx android
+      stopSilent() {
+@@kx end
+@@kx ios
+      stopSilent(paused = false) {
+        this.restPaused = paused;
+@@kx end
+        clearInterval(this.interval);
+        this.interval = null;
+        this.isRunning = false;
+@@kx ios
+        this.syncIOSAlarm();
+@@kx end
+      },
+
+      updateUI() {
+        const m = String(Math.floor(this.remaining / 60)).padStart(2, '0');
+        const s = String(this.remaining % 60).padStart(2, '0');
+        const disp = document.getElementById('timer-display');
+        const lbl = document.getElementById('timer-status-text');
+        const btn = document.getElementById('timer-pause-btn');
+        const box = document.getElementById('rest-timer-box');
+        if (disp) disp.textContent = `${m}:${s}`;
+        if (lbl) lbl.textContent = this.label;
+        if (btn) btn.textContent = this.isRunning ? 'Jeda' : 'Mulai';
+        if (box) box.classList.toggle('resting-active', this.isRunning);
+      }
+    };
+

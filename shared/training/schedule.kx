@@ -1,0 +1,825 @@
+    /* =========================================================================
+       #MODULE: SCHEDULE_AND_CALENDAR_ENGINE
+       ========================================================================= */
+    const ScheduleEngine = {
+      calYear: null,
+      calMonth: null,
+
+      shiftMonth(delta) {
+        if (this.calYear === null || this.calMonth === null) {
+          this.calYear = TimeEngine.now.getFullYear();
+          this.calMonth = TimeEngine.now.getMonth();
+        }
+        const shifted = new Date(this.calYear, this.calMonth + delta, 1);
+        this.calYear = shifted.getFullYear();
+        this.calMonth = shifted.getMonth();
+        this.renderCalendar();
+      },
+
+      getSplitPlanForSlot(slotIdx) {
+        const freq = State.schedule.freqPerWeek;
+        if (freq <= 3) {
+          const codes = ['FB-A', 'FB-B', 'FB-C'];
+@@kx android
+          const isEnSplit = State?.settings?.lang === 'en';
+          const names = isEnSplit ? ['Full Body A (Foundational Strength)', 'Full Body B (Hypertrophy)', 'Full Body C (Stamina & Core)'] : ['Full Body A (Kekuatan Dasar)', 'Full Body B (Hipertrofi)', 'Full Body C (Stamina & Core)'];
+@@kx end
+@@kx ios
+          const names = ['Full Body A (Kekuatan Dasar)', 'Full Body B (Hipertrofi)', 'Full Body C (Stamina & Core)'];
+@@kx end
+          return { code: codes[slotIdx % 3], title: names[slotIdx % 3], bodyPart: 'full' };
+        }
+        if (freq === 4) {
+          const codes = ['UPR-A', 'LWR-A', 'UPR-B', 'LWR-B'];
+          const names = ['Upper Body A (Dada & Punggung)', 'Lower Body A (Kaki & Posterior)', 'Upper Body B (Bahu & Lengan)', 'Lower Body B (Kaki & Core)'];
+          const parts = ['upper', 'legs', 'upper', 'lower'];
+          return { code: codes[slotIdx % 4], title: names[slotIdx % 4], bodyPart: parts[slotIdx % 4] };
+        }
+        const codes = ['PSH-A', 'PLL-A', 'LEG-A', 'PSH-B', 'PLL-B', 'LEG-B', 'FB-C'];
+        const names = [
+          'Push A (Dada, Bahu & Tricep)',
+          'Pull A (Punggung & Bicep)',
+          'Legs A (Quad, Hamstring & Calf)',
+          'Push B (Dada, Bahu & Tricep)',
+          'Pull B (Punggung & Bicep)',
+          'Legs B (Quad, Hamstring & Calf)',
+          'Full Body & Core Stability'
+        ];
+        const parts = ['push', 'pull', 'legs', 'push', 'pull', 'legs', 'full'];
+        return { code: codes[slotIdx % codes.length], title: names[slotIdx % names.length], bodyPart: parts[slotIdx % parts.length] };
+      },
+
+      _promptSixSevenWarning(dayCount, onConfirm, onCancel) {
+        DecisionModal.open(
+          `⚠️ Peringatan Pemulihan Sistem Saraf (${dayCount} Hari Latihan)`,
+          `<p>Menjadwalkan latihan <strong>${dayCount} hari per minggu</strong> menyisakan sangat sedikit atau tanpa hari istirahat penuh.</p>
+           <ul style="padding-left:18px; margin-top:6px; display:flex; flex-direction:column; gap:4px;">
+             <li><strong>Risiko Fisiologis:</strong> Akumulasi kelelahan sistem saraf pusat (CNS fatigue), stres berlebih pada tendon/sendi, gangguan kualitas tidur, dan risiko <em>plateau</em> kekuatan.</li>
+             <li><strong>Saran Pemulihan:</strong> Pisahkan kelompok otot (Push / Pull / Legs), jaga intensitas di RIR 2–3, tidur 7.5–8.5 jam, dan lakukan <em>deload</em> tiap 4–6 minggu.</li>
+           </ul>`,
+          [
+            { label: `Tetap Terapkan ${dayCount} Hari dengan Protokol Pemulihan`, cls: 'btn-warning', onClick: onConfirm },
+            { label: 'Gunakan Jadwal Ideal (4 Hari / Minggu)', cls: 'btn-primary', onClick: () => { this.applyFrequency(4); if (onCancel) onCancel(); } }
+          ]
+        );
+      },
+
+      requestFrequencyChange(val) {
+        if (val === 'manual') {
+          if (!State.schedule.isManualMode && typeof DecisionModal !== 'undefined') {
+            DecisionModal.open(
+              'Saran Mode Jadwal Manual',
+              `<p>Pada mode <strong>Manual</strong>, pemilihan paket dan frekuensi latihan diatur sepenuhnya oleh Anda.</p>
+               <p style="margin-top:8px;">Untuk menghindari ketimpangan volume otot atau risiko cedera, Anda disarankan <strong>berkonsultasi dengan tenaga medis atau personal trainer</strong> agar program latihan tetap terstruktur sesuai kondisi fisik dan tujuan latihan Anda.</p>`,
+              [
+                {
+                  label: 'Mengerti & Aktifkan Manual',
+                  cls: 'btn-primary',
+                  onClick: () => this.applyManualMode()
+                },
+                {
+                  label: 'Batal',
+                  cls: 'btn-secondary',
+                  onClick: () => {
+                    const sel = document.getElementById('freq-select');
+                    if (sel) sel.value = State.schedule.freqPerWeek ? String(State.schedule.freqPerWeek) : 'manual';
+                  }
+                }
+              ]
+            );
+          } else {
+            this.applyManualMode();
+          }
+          return;
+        }
+        const freq = parseInt(val) || 4;
+        if (freq >= 6) {
+          this._promptSixSevenWarning(freq, () => this.applyFrequency(freq), () => {
+            const _freqEl = document.getElementById('freq-select');
+        if (_freqEl) {
+          const targetVal = State.schedule.isManualMode ? 'manual' : (State.schedule.freqPerWeek ? String(State.schedule.freqPerWeek) : 'manual');
+          _freqEl.value = targetVal;
+          const optIdx = [..._freqEl.options].findIndex(o => o.value === targetVal);
+          if (optIdx >= 0) {
+            _freqEl.selectedIndex = optIdx;
+            [..._freqEl.options].forEach((o, idx) => { o.selected = (idx === optIdx); });
+          }
+        }
+          });
+        } else {
+          this.applyFrequency(freq);
+        }
+      },
+
+      applyManualMode() {
+        State.schedule.isManualMode = true;
+        State.schedule.freqPerWeek = 0;
+        State.schedule.activeDays = [];
+        if (!WorkoutEngine.isSessionStarted()) WorkoutEngine.activeSession = null;
+        State.schedule._manualRev = (State.schedule._manualRev || 0) + 1;
+        ScheduleEngine._calDirty = true;
+        if (typeof App !== 'undefined') {
+          if (typeof App.markTabDirty === 'function') { App.markTabDirty('home'); App.markTabDirty('workout'); }
+          else if (App._tabDirty && typeof App._tabDirty === 'object') { App._tabDirty.home = true; App._tabDirty.workout = true; }
+        }
+        this._scheduleBackgroundSync(false);
+        this._fastRenderScheduleUI();
+      },
+
+      applyFrequency(freq) {
+        State.schedule.isManualMode = false;
+        State.schedule.freqPerWeek = freq;
+        const presets = {
+          2: [1, 4],
+          3: [1, 3, 5],
+          4: [1, 2, 4, 5],
+          5: [1, 2, 3, 5, 6],
+          6: [1, 2, 3, 4, 5, 6],
+          7: [0, 1, 2, 3, 4, 5, 6]
+        };
+        State.schedule.activeDays = presets[freq] || [1, 2, 4, 5];
+        if (!WorkoutEngine.isSessionStarted()) WorkoutEngine.activeSession = null;
+        this._scheduleBackgroundSync(true);
+        this._fastRenderScheduleUI();
+@@kx ios
+      },
+
+      bindDayGestures(strip) {
+        if (!strip || strip.dataset.gesturesBound) return;
+        strip.dataset.gesturesBound = 'true';
+        const selector = '.day-chip[data-day]';
+        let press = null;
+        let suppressClick = false;
+
+        const finish = () => {
+          if (press) clearTimeout(press.timer);
+          press = null;
+        };
+        strip.onpointerdown = event => {
+          const chip = event.target.closest(selector);
+          if (!chip || !event.isPrimary || event.button !== 0) return;
+          finish();
+          suppressClick = false;
+          const timer = setTimeout(() => {
+            suppressClick = true;
+            if (strip.contains(chip)) this.previewDayPlan(Number(chip.dataset.day));
+          }, 430);
+          press = {id: event.pointerId, x: event.clientX, y: event.clientY, timer};
+        };
+        strip.onpointermove = event => {
+          if (!press || press.id !== event.pointerId) return;
+          if (Math.abs(event.clientX - press.x) > 10 || Math.abs(event.clientY - press.y) > 10) {
+            suppressClick = true;
+            finish();
+          }
+        };
+        strip.onpointerup = strip.onpointercancel = strip.onpointerleave = finish;
+        strip.oncontextmenu = event => {
+          if (event.target.closest(selector)) event.preventDefault();
+        };
+        strip.onclick = event => {
+          const chip = event.target.closest(selector);
+          if (!chip) return;
+          if (suppressClick && event.detail !== 0) {
+            event.preventDefault();
+            event.stopPropagation();
+            return;
+          }
+          this.toggleDay(Number(chip.dataset.day));
+        };
+      },
+
+      previewDayPlan(dayIdx) {
+        const en = State.settings.lang === 'en';
+        const sorted = [...State.schedule.activeDays].sort((a, b) => a - b);
+        const slotIdx = sorted.indexOf(dayIdx);
+        const dayName = en ? ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][dayIdx] : DAY_FULL[dayIdx];
+        const actions = [{label: en ? 'Close' : 'Tutup', cls: 'btn-secondary'}];
+        if (slotIdx < 0) {
+          DecisionModal.open(dayName, en ? 'Rest day' : 'Hari istirahat', actions);
+          return;
+        }
+        const plan = this.getSplitPlanForSlot(slotIdx);
+        const rawIds = WorkoutEngine.getExercisesForBodyPart(plan.bodyPart, plan.code);
+        const equipLabel = { gym: en ? 'Full gym' : 'Gym Lengkap', home: 'Dumbbell', bodyweight: 'Bodyweight' }[State.user?.equipment] || (State.user?.equipment || 'Gym');
+        const exercises = WorkoutEngine.resolvePlan(rawIds, plan.bodyPart);
+        if (!exercises.length) return WorkoutEngine.showUnavailable();
+        const omitted = WorkoutEngine.omittedNotice(rawIds.length - exercises.length);
+        const itemsHtml = exercises.map((resolved, idx) => {
+          const meta = resolved.meta;
+          const subNote = resolved.substitutedFrom
+            ? `<div style="font-size:11px; color:var(--warning); margin-top:2px;">${State.settings?.lang === 'en' ? `Adjusted from ${escapeHTMLText(resolved.substitutedFrom)} (${resolved.substitutionReason === 'injury' ? 'injury protection' : 'equipment'})` : `Disesuaikan dari ${escapeHTMLText(resolved.substitutedFrom)} (${resolved.substitutionReason === 'injury' ? 'proteksi cedera' : 'alat'})`}</div>`
+            : '';
+          return `<div style="display:flex; align-items:flex-start; gap:8px; padding:8px 10px; border:1px solid var(--border-subtle); border-radius:10px; background:var(--bg-surface-2);">
+            <span class="badge badge-info" style="flex-shrink:0; margin-top:1px;">${idx + 1}</span>
+            <div style="min-width:0; flex:1;">
+              <div style="font-weight:700; font-size:12px;">${escapeHTMLText(meta.name)}</div>
+              <div style="font-size:11px; color:var(--text-secondary); margin-top:1px;">${muscleSummary(meta.id)} • 3 Set</div>
+              ${subNote}
+            </div>
+          </div>`;
+        }).join('');
+        DecisionModal.open(
+          `${dayName} • ${plan.code}`,
+          `<div style="font-size:12px; font-weight:700; margin-bottom:2px;">${escapeHTMLText(plan.title)}</div>
+           <div style="font-size:11px; color:var(--text-secondary); margin-bottom:10px;">${en ? "Exercises for your equipment" : "Gerakan sesuai alat"} (<strong>${escapeHTMLText(equipLabel)}</strong>):</div>
+           <div style="display:flex; flex-direction:column; gap:6px; max-height:240px; overflow-y:auto;">${itemsHtml}</div>${omitted}`,
+          actions
+        );
+@@kx end
+      },
+
+      toggleDay(dayIdx) {
+        const arr = State.schedule.activeDays;
+        const pos = arr.indexOf(dayIdx);
+        if (pos >= 0) {
+          if (arr.length <= 2) return;
+          arr.splice(pos, 1);
+          State.schedule.freqPerWeek = arr.length;
+          if (!WorkoutEngine.isSessionStarted()) WorkoutEngine.activeSession = null;
+          this._scheduleBackgroundSync(true);
+          this._fastRenderScheduleUI();
+        } else {
+          const nextCount = arr.length + 1;
+          const commit = () => {
+            arr.push(dayIdx);
+            arr.sort((a, b) => a - b);
+            State.schedule.freqPerWeek = arr.length;
+            if (!WorkoutEngine.isSessionStarted()) WorkoutEngine.activeSession = null;
+            this._scheduleBackgroundSync(true);
+            this._fastRenderScheduleUI();
+          };
+          if (nextCount >= 6) this._promptSixSevenWarning(nextCount, commit, null);
+          else commit();
+        }
+      },
+
+      _scheduleBackgroundSync(withNutrition = true) {
+        clearTimeout(this._bgSyncTimer);
+        this._bgSyncTimer = setTimeout(() => {
+          try {
+            if (withNutrition && typeof NutritionEngine !== 'undefined' && NutritionEngine.syncWithSchedule) {
+              NutritionEngine.syncWithSchedule(true);
+            }
+            if (typeof SyncEngine !== 'undefined' && SyncEngine.markDirty) {
+              SyncEngine.markDirty();
+            }
+            if (typeof GamificationEngine !== 'undefined' && GamificationEngine.syncActiveReminderDays) {
+              GamificationEngine.syncActiveReminderDays();
+            }
+          } catch (_) {}
+        }, 400);
+      },
+
+      _fastRenderScheduleUI() {
+        if (typeof this._renderSixSevenInlineWarning === 'function') {
+          this._renderSixSevenInlineWarning();
+        }
+        // Update visual chip hari secara instan tanpa menunggu render kalender penuh
+        const activeSet = new Set(State.schedule?.activeDays || []);
+        document.querySelectorAll('[data-day-idx], .sched-day-btn, .day-pill').forEach(el => {
+          const rawIdx = el.getAttribute('data-day-idx');
+          if (rawIdx !== null && rawIdx !== '') {
+            const isAct = activeSet.has(Number(rawIdx));
+            el.classList.toggle('active', isAct);
+            el.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+          }
+        });
+        const freqSel = document.getElementById('freq-select');
+        if (freqSel && !State.schedule?.isManualMode && State.schedule?.freqPerWeek) {
+          freqSel.value = String(State.schedule.freqPerWeek);
+        }
+        clearTimeout(this._uiDeferredTimer);
+        this._uiDeferredTimer = setTimeout(() => {
+          if (typeof App !== 'undefined') {
+            if (typeof App._refreshScheduleFast === 'function') App._refreshScheduleFast();
+            else if (typeof App.renderAll === 'function') App.renderAll();
+          }
+        }, 16);
+      },
+
+      handleTodayButton() {
+        if (State.schedule.isManualMode) { const t = TimeEngine.getTodayStr(); if (State.schedule.completedDates?.[t]) { WorkoutEngine.openCompletedHistory(t); return; } if (ManualScheduleController.getEntry(t)) ManualScheduleController.openSavedDetail(t); else ManualScheduleController.openDayPicker(t); return; }
+        const todayStr = TimeEngine.getTodayStr();
+        const dow = TimeEngine.now.getDay();
+        const session = WorkoutEngine.activeSession;
+        if (session && !session.readOnly && session.dateStr === todayStr) {
+          App.switchTab('workout');
+          return;
+        }
+        if (State.schedule.completedDates[todayStr]) {
+          WorkoutEngine.openCompletedHistory(todayStr);
+          return;
+        }
+        if (State.schedule.activeDays.includes(dow)) {
+          WorkoutEngine.openScheduledDay(dow, todayStr);
+        } else {
+          this.promptRestDayOverride(todayStr);
+        }
+      },
+
+      promptRestDayOverride(dateStr) {
+        DecisionModal.open(
+          '🛌 Hari Ini Jadwal Istirahat (Rest Day)',
+          `<p>Berdasarkan jadwal mingguan Anda, hari ini adalah waktu pemulihan otot dan sistem saraf pusat (CNS).</p>
+           <p style="margin-top:6px;">Jika Anda tetap ingin berlatih hari ini, sistem akan mengaktifkan <strong>Protokol Pemulihan (-10% beban & target RIR 3)</strong> agar terhindar dari <em>overreaching</em>. Pilih fokus sesi tambahan:</p>`,
+          [
+            {
+              label: '💪 Tetap Latihan: Push (Dada, Bahu & Tricep)',
+              cls: 'btn-warning',
+              onClick: () => this.startExtraSession('push')
+            },
+            {
+              label: '🏋️ Tetap Latihan: Pull (Punggung & Bicep)',
+              cls: 'btn-warning',
+              onClick: () => this.startExtraSession('pull')
+            },
+            {
+              label: '🦵 Tetap Latihan: Legs (Quad, Hamstring & Calf)',
+              cls: 'btn-warning',
+              onClick: () => this.startExtraSession('legs')
+            },
+            {
+              label: '✓ Tetap Istirahat (Optimal Recovery)',
+              cls: 'btn-primary',
+              onClick: () => {
+                State.schedule.restDayPenaltyFlag = false;
+                SyncEngine.markDirty();
+                App.renderAll();
+              }
+            }
+          ]
+        );
+      },
+
+      startExtraSession(bodyPart) {
+        const todayStr = TimeEngine.getTodayStr();
+        State.schedule.restDayPenaltyFlag = true;
+        const map = {
+          push: { code: 'PSH-EX', title: 'Extra Push Session (Dada, Bahu & Tricep)' },
+          pull: { code: 'PLL-EX', title: 'Extra Pull Session (Punggung & Bicep)' },
+          legs: { code: 'LEG-EX', title: 'Extra Legs Session (Quad, Hamstring & Calf)' }
+        };
+        const chosen = map[bodyPart] || map.push;
+        const rawIds = WorkoutEngine.getExercisesForBodyPart(bodyPart);
+        SyncEngine.markDirty();
+        WorkoutEngine.openCustomSplit(chosen.code, chosen.title, rawIds, todayStr, true, bodyPart);
+      },
+
+      _renderSixSevenInlineWarning() {
+        const box = document.getElementById('cns-six-seven-inline-warning');
+        if (!box) return;
+        const cnt = State.schedule.activeDays.length;
+        const bmiVal = typeof BiometricEngine !== 'undefined' ? BiometricEngine.getBmiAnalysis().bmi : 22;
+        const isSurplusMode = State.user?.goal === 'weightgain';
+        const blocks = [];
+
+        if (State.user?.goal === 'weightgain' && cnt >= 5) {
+          blocks.push(`
+            <div>
+              <strong>🔥 Peringatan Surplus Massa / Underweight (${cnt} Hari Latihan / Minggu):</strong>
+              <div style="margin-top:4px; color:var(--text-secondary);">
+                <strong>Risiko:</strong> Frekuensi ${cnt} hari/minggu saat target naik berat badan membakar kalori harian terlalu banyak dan memotong waktu pemulihan jaringan otot.
+              </div>
+              <div style="margin-top:4px; color:var(--text-secondary); display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span><strong>Saran:</strong> Idealnya batasi di <strong>3–4 hari/minggu</strong> agar surplus energi dialokasikan untuk penambahan massa otot.</span>
+                <button type="button" class="btn btn-primary btn-xs" onclick="ScheduleEngine.requestFrequencyChange('4')">Atur ke 4x / Minggu</button>
+              </div>
+            </div>`);
+        }
+
+        if (cnt >= 6) {
+          blocks.push(`
+            <div style="${blocks.length ? 'margin-top:8px; padding-top:8px; border-top:1px solid var(--warning);' : ''}">
+              <strong>⚠️ Peringatan Pemulihan Sistem Saraf (${cnt} Hari Latihan / Minggu):</strong>
+              <div style="margin-top:4px; color:var(--text-secondary);">
+                <strong>Risiko:</strong> Latihan ${cnt} hari per minggu membatasi pemulihan penuh sistem saraf pusat (CNS), meningkatkan potensi kelelahan otot kumulatif, iritasi sendi/tendon, dan penurunan kualitas tidur.
+              </div>
+              <div style="margin-top:4px; color:var(--text-secondary);">
+                <strong>Saran:</strong> Gunakan pembagian otot terpisah (Push / Pull / Legs), pertahankan RIR 2–3, cukupi tidur 7,5–8,5 jam, dan jadwalkan <em>deload</em> berkala.
+              </div>
+            </div>`);
+        }
+
+        if (blocks.length) {
+          box.classList.remove('hidden');
+          box.innerHTML = blocks.join('');
+        } else {
+          box.classList.add('hidden');
+          box.innerHTML = '';
+        }
+      },
+
+      openMonthYearPicker() {
+        const now = TimeEngine.now;
+        const curYear = this.calYear ?? now.getFullYear();
+        const curMonth = this.calMonth ?? now.getMonth();
+        const allDates = Object.keys(State.schedule.completedDates || {});
+        const earliestDataYear = allDates.length ? Number(allDates.reduce((min, d) => (d < min ? d : min), allDates[0]).slice(0, 4)) : curYear;
+        const minYear = Math.min(2010, earliestDataYear || curYear, curYear - 15);
+        const maxYear = Math.max(now.getFullYear() + 5, curYear + 5);
+        const monthOpts = MONTH_NAMES.map((m, idx) => `<option value="${idx}"${idx === curMonth ? ' selected' : ''}>${m}</option>`).join('');
+        let yearOpts = '';
+        for (let y = minYear; y <= maxYear; y++) {
+          yearOpts += `<option value="${y}"${y === curYear ? ' selected' : ''}>${y}</option>`;
+        }
+        DecisionModal.open(
+          'Pilih Bulan & Tahun',
+          `<div class="grid-2" style="margin-top:6px;">
+             <div class="input-group">
+               <label class="input-label" for="cal-jump-month">Bulan</label>
+               <select id="cal-jump-month" class="select-field">${monthOpts}</select>
+             </div>
+             <div class="input-group">
+               <label class="input-label" for="cal-jump-year">Tahun</label>
+               <select id="cal-jump-year" class="select-field">${yearOpts}</select>
+             </div>
+           </div>`,
+          [
+            {
+              label: 'Terapkan',
+              cls: 'btn-primary',
+              onClick: () => {
+                const mSel = document.getElementById('cal-jump-month');
+                const ySel = document.getElementById('cal-jump-year');
+                if (mSel) this.calMonth = parseInt(mSel.value, 10) || 0;
+                if (ySel) this.calYear = parseInt(ySel.value, 10) || now.getFullYear();
+                this.renderCalendar();
+              }
+            },
+            {
+              label: 'Bulan Ini',
+              cls: 'btn-secondary',
+              onClick: () => {
+                this.calYear = now.getFullYear();
+                this.calMonth = now.getMonth();
+                this.renderCalendar();
+              }
+            }
+          ]
+        );
+      },
+
+      render() {
+        const _freqEl = document.getElementById('freq-select');
+        if (_freqEl) {
+          const targetVal = State.schedule.isManualMode ? 'manual' : (State.schedule.freqPerWeek ? String(State.schedule.freqPerWeek) : 'manual');
+          _freqEl.value = targetVal;
+          const optIdx = [..._freqEl.options].findIndex(o => o.value === targetVal);
+          if (optIdx >= 0) {
+            _freqEl.selectedIndex = optIdx;
+            [..._freqEl.options].forEach((o, idx) => { o.selected = (idx === optIdx); });
+          }
+        }
+        this._renderSixSevenInlineWarning();
+
+        const subEl = document.getElementById('schedule-card-sub');
+        if (subEl) {
+@@kx ios
+          const en = State.settings.lang === 'en';
+@@kx end
+          subEl.textContent = State.schedule.isManualMode
+@@kx android
+            ? 'Mengisi jadwal latihan 6-7 hari memicu peringatan CNS'
+            : 'Ketuk hari untuk ganti aktif/istirahat dan tahan hari untuk melihat gerakannya. 6–7 hari memicu peringatan CNS.';
+@@kx end
+@@kx ios
+            ? (en ? 'Select a date to plan a workout.' : 'Pilih tanggal untuk mengatur latihan.')
+            : (en ? 'Tap to switch training and rest days. Hold to see exercises.' : 'Ketuk untuk ganti latihan atau istirahat. Tahan untuk melihat gerakan.');
+@@kx end
+        }
+        const advEl = document.getElementById('manual-medical-advisory');
+        if (advEl) advEl.classList.toggle('hidden', !State.schedule.isManualMode);
+
+        if (!State.schedule.isManualMode && Array.isArray(State.schedule.activeDays) && State.schedule.activeDays.length === 1) {
+          const fallbackDay = State.schedule.activeDays[0] === 2 ? 4 : 2;
+          State.schedule.activeDays = [State.schedule.activeDays[0], fallbackDay].sort((a, b) => a - b);
+          State.schedule.freqPerWeek = 2;
+        }
+        const strip = document.getElementById('week-strip-container');
+        if (State.schedule.isManualMode) {
+          if (strip) {
+            strip.classList.add('hidden');
+            strip.style.display = 'none';
+            strip.innerHTML = '';
+          }
+          const cnsInline = document.getElementById('cns-six-seven-inline-warning');
+          if (cnsInline && typeof ManualScheduleController !== 'undefined') {
+            const maxWeekDays = ManualScheduleController.getMaxWeeklyScheduledCount();
+            if (maxWeekDays >= 6) {
+              cnsInline.classList.remove('hidden');
+              cnsInline.innerHTML = `⚠️ <strong>Peringatan Pemulihan CNS (${maxWeekDays} Hari/Minggu):</strong> Anda menjadwalkan latihan manual <strong>${maxWeekDays} hari dalam seminggu</strong>. Sisipkan hari istirahat agar sistem saraf pusat (CNS) dan otot pulih optimal.`;
+            } else {
+              cnsInline.classList.add('hidden');
+            }
+          }
+          const todayStrM = TimeEngine.getTodayStr();
+          const mEntry = ManualScheduleController.getEntry(todayStrM);
+          const btnToday = document.getElementById('btn-start-today');
+          if (btnToday) {
+            btnToday.textContent = mEntry
+              ? `Latihan Manual Hari Ini: ${mEntry.title} — Ketuk Detail`
+              : 'Mode Manual Aktif — Ketuk Tanggal di Kalender untuk Pilih Latihan';
+          }
+          this.renderCalendar();
+          return;
+        }
+        if (strip) {
+          strip.classList.remove('hidden');
+          strip.style.display = '';
+        }
+@@kx android
+        if (!this.previewDayPlan) {
+          this.previewDayPlan = (dayIdx) => {
+            const sorted = [...State.schedule.activeDays].sort((a, b) => a - b);
+            const slotIdx = sorted.indexOf(dayIdx);
+            const dayName = (Array.isArray(DAY_FULL) && DAY_FULL[dayIdx]) || (Array.isArray(DAY_NAMES) && DAY_NAMES[dayIdx]) || `Hari ${dayIdx}`;
+            if (slotIdx < 0) {
+              DecisionModal.open(
+                `${dayName} • REST (Hari Istirahat)`,
+                '<p>Hari ini dijadwalkan sebagai <strong>hari istirahat (Rest Day)</strong> untuk pemulihan otot dan sistem saraf pusat (CNS).</p><p style="margin-top:6px; color:var(--text-secondary);">Ketuk singkat hari ini jika ingin mengubahnya menjadi hari latihan.</p>',
+                [{ label: 'Tutup', cls: 'btn-primary', onClick: () => {} }]
+              );
+              return;
+            }
+            const plan = this.getSplitPlanForSlot(slotIdx);
+            const en = State.settings.lang === 'en';
+            const rawIds = WorkoutEngine.getExercisesForBodyPart(plan.bodyPart, plan.code);
+            const equipLabel = { gym: en ? 'Full gym' : 'Gym Lengkap', home: 'Dumbbell', bodyweight: 'Bodyweight' }[State.user?.equipment] || (State.user?.equipment || 'Gym');
+            const exercises = WorkoutEngine.resolvePlan(rawIds, plan.bodyPart);
+            if (!exercises.length) return WorkoutEngine.showUnavailable();
+            const omitted = WorkoutEngine.omittedNotice(rawIds.length - exercises.length);
+            const itemsHtml = exercises.map((resolved, idx) => {
+              const meta = resolved.meta;
+              const subNote = resolved.substitutedFrom
+                ? `<div style="font-size:11px; color:var(--warning); margin-top:2px;">${State.settings?.lang === 'en' ? `Adjusted from ${escapeHTMLText(resolved.substitutedFrom)} (${resolved.substitutionReason === 'injury' ? 'injury protection' : 'equipment'})` : `Disesuaikan dari ${escapeHTMLText(resolved.substitutedFrom)} (${resolved.substitutionReason === 'injury' ? 'proteksi cedera' : 'alat'})`}</div>`
+                : '';
+              return `<div style="display:flex; align-items:flex-start; gap:8px; padding:8px 10px; border:1px solid var(--border-subtle); border-radius:10px; background:var(--bg-surface-2);">
+                <span class="badge badge-info" style="flex-shrink:0; margin-top:1px;">${idx + 1}</span>
+                <div style="min-width:0; flex:1;">
+                  <div style="font-weight:700; font-size:12px;">${escapeHTMLText(meta.name)}</div>
+                  <div style="font-size:11px; color:var(--text-secondary); margin-top:1px;">${muscleSummary(meta.id)} • 3 Set</div>
+                  ${subNote}
+                </div>
+              </div>`;
+            }).join('');
+            DecisionModal.open(
+              `${dayName} • ${plan.code}`,
+              `<div style="font-size:12px; font-weight:700; margin-bottom:2px;">${escapeHTMLText(plan.title)}</div>
+               <div style="font-size:11px; color:var(--text-secondary); margin-bottom:10px;">${State?.settings?.lang === 'en' ? 'Auto-selected exercises for your equipment profile' : 'Daftar gerakan otomatis sesuai profil alat'} (<strong>${escapeHTMLText(equipLabel)}</strong>):</div>
+               <div style="display:flex; flex-direction:column; gap:6px; max-height:240px; overflow-y:auto;">${itemsHtml}</div>${omitted}`,
+              [{ label: 'Tutup', cls: 'btn-primary', onClick: () => {} }]
+            );
+          };
+        }
+
+        if (!strip._delegated) {
+          strip._delegated = true;
+          let pressTimer = null;
+          let longPressed = false;
+          let pressDay = null;
+          let startX = 0;
+          let startY = 0;
+
+          const clearPress = () => {
+            if (pressTimer) {
+              clearTimeout(pressTimer);
+              pressTimer = null;
+            }
+          };
+
+          strip.onpointerdown = (e) => {
+            const chip = e.target.closest('.day-chip');
+            if (!chip) return;
+            const d = Number(chip.dataset.day);
+            if (!Number.isInteger(d)) return;
+            clearPress();
+            longPressed = false;
+            pressDay = d;
+            startX = e.clientX || 0;
+            startY = e.clientY || 0;
+            pressTimer = setTimeout(() => {
+              pressTimer = null;
+              longPressed = true;
+              if (navigator.vibrate) { try { navigator.vibrate(18); } catch (_) {} }
+              this.previewDayPlan(d);
+            }, 430);
+          };
+
+          strip.onpointermove = (e) => {
+            if (!pressTimer) return;
+            if (Math.abs((e.clientX || 0) - startX) > 10 || Math.abs((e.clientY || 0) - startY) > 10) {
+              clearPress();
+            }
+          };
+
+          strip.onpointerup = () => clearPress();
+          strip.onpointercancel = () => clearPress();
+          strip.oncontextmenu = (e) => {
+            if (e.target.closest('.day-chip')) e.preventDefault();
+          };
+
+          strip.onclick = (e) => {
+            const chip = e.target.closest('.day-chip');
+            if (!chip) return;
+            if (longPressed) {
+              longPressed = false;
+              e.preventDefault();
+              e.stopPropagation();
+              return;
+            }
+            const d = Number(chip.dataset.day);
+            if (Number.isInteger(d)) this.toggleDay(d);
+          };
+        }
+@@kx end
+@@kx ios
+        this.bindDayGestures(strip);
+@@kx end
+
+        const activeSorted = [...State.schedule.activeDays].sort((a, b) => a - b);
+        let stripHtml = '';
+        for (let d = 0; d < 7; d++) {
+          const slotIdx = activeSorted.indexOf(d);
+          const isTrain = slotIdx >= 0;
+          const plan = isTrain ? this.getSplitPlanForSlot(slotIdx) : { code: 'REST', title: 'Rest Day' };
+@@kx android
+          stripHtml += `<div class="day-chip${isTrain ? ' active-train' : ''}" data-day="${d}"><span class="d-name">${DAY_NAMES[d]}</span><span class="d-code">${plan.code}</span></div>`;
+@@kx end
+@@kx ios
+          stripHtml += `<button type="button" class="day-chip${isTrain ? ' active-train' : ''}" data-day="${d}"><span class="d-name">${State.settings.lang === 'en' ? ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d] : DAY_NAMES[d]}</span><span class="d-code">${escapeHTMLText(plan.code)}</span></button>`;
+@@kx end
+        }
+@@kx android
+        strip.innerHTML = stripHtml;
+@@kx end
+@@kx ios
+        // Keep the pressed button attached across background refreshes.
+        if (strip._renderedDays !== stripHtml || !strip.childElementCount) {
+          strip.innerHTML = stripHtml;
+          strip._renderedDays = stripHtml;
+        }
+@@kx end
+
+        const todayDow = TimeEngine.now.getDay();
+        const isTodayTrain = State.schedule.isManualMode
+          ? Boolean(State.schedule.manualDates?.[TimeEngine.getTodayStr()] || State.schedule.completedDates?.[TimeEngine.getTodayStr()])
+          : State.schedule.activeDays.includes(todayDow);
+        const btnTodayEl = document.getElementById('btn-start-today');
+        if (btnTodayEl) btnTodayEl.textContent = isTodayTrain
+          ? `Mulai Auto-Workout Hari Ini (${DAY_FULL[todayDow]})`
+          : `Hari Ini Rest Day (${DAY_FULL[todayDow]}) — Ketuk untuk Opsi`;
+
+        clearTimeout(this._deferCalTimer);
+        this._deferCalTimer = setTimeout(() => this.renderCalendar(), 0);
+      },
+
+      renderCalendar(force = false) {
+        const homeView = document.getElementById('view-home');
+        if (homeView && homeView.classList.contains('hidden')) {
+          State.schedule._manualRev = (State.schedule._manualRev || 0) + 1;
+        ScheduleEngine._calDirty = true;
+        if (typeof App !== 'undefined') {
+          if (typeof App.markTabDirty === 'function') { App.markTabDirty('home'); App.markTabDirty('workout'); }
+          else if (App._tabDirty && typeof App._tabDirty === 'object') { App._tabDirty.home = true; App._tabDirty.workout = true; }
+        }
+          return;
+        }
+        const grid = document.getElementById('calendar-grid');
+        if (!grid) return;
+        const now = TimeEngine.now;
+        if (this.calYear === null || this.calMonth === null) {
+          this.calYear = now.getFullYear();
+          this.calMonth = now.getMonth();
+        }
+        const completedKeys = Object.keys(State.schedule.completedDates || {});
+        const activeSessKey = WorkoutEngine.isSessionStarted() ? `${WorkoutEngine.activeSession.dateStr}:1` : '';
+        const manualRev = State.schedule._manualRev || 0; const cacheKey = `${this.calYear}-${this.calMonth}|${TimeEngine.getTodayStr()}|${State.isPro ? 1 : 0}|${State.schedule.isManualMode ? 1 : 0}|${State.schedule.activeDays.join(',')}|${manualRev}|${activeSessKey}|${completedKeys.length}|${completedKeys[completedKeys.length - 1] || ''}`;
+        if (!force && !this._calDirty && this._calCacheKey === cacheKey && grid.children.length > 0) {
+          return;
+        }
+        this._calCacheKey = cacheKey;
+        this._calDirty = false;
+
+        if (!grid._delegated) {
+          grid._delegated = true;
+          grid.onclick = (e) => {
+            const cell = e.target.closest('.cal-cell[data-date]');
+            if (!cell) return;
+            const dateStr = cell.dataset.date;
+            const dow = Number(cell.dataset.dow);
+            const isPlanned = cell.dataset.planned === '1';
+            const todayNow = TimeEngine.getTodayStr();
+            const currentSession = WorkoutEngine.activeSession;
+            if (currentSession && !currentSession.readOnly && currentSession.dateStr === dateStr) {
+              App.switchTab('workout');
+              return;
+            }
+            if (State.schedule.isManualMode) {
+              if (State.schedule.completedDates[dateStr]) {
+                WorkoutEngine.openCompletedHistory(dateStr);
+              } else if (dateStr < todayNow) {
+                ManualScheduleController.openPastDateMenu(dateStr);
+              } else if (ManualScheduleController.getEntry(dateStr)) {
+                ManualScheduleController.openSavedDetail(dateStr);
+              } else {
+                ManualScheduleController.openDayPicker(dateStr);
+              }
+              return;
+            }
+            if (dateStr > todayNow) return;
+            if (State.schedule.completedDates[dateStr]) {
+              WorkoutEngine.openCompletedHistory(dateStr);
+            } else if (dateStr < todayNow) {
+              WorkoutEngine.startManualSession(dateStr);
+            } else if (dateStr === todayNow) {
+              if (isPlanned) WorkoutEngine.openScheduledDay(dow, dateStr);
+              else this.promptRestDayOverride(dateStr);
+            }
+          };
+        }
+
+@@kx android
+        const calendarHint = document.getElementById('calendar-history-hint');
+        if (calendarHint) calendarHint.textContent = State.schedule.isManualMode ? 'Mode Manual: Ketuk tanggal mana saja di kalender untuk memilih paket & gerakan latihan.' : (State.isPro
+          ? 'Ketuk tanggal yang sudah lewat untuk membuka log atau menambahkan catatan latihan manual.'
+          : 'Ketuk tanggal lampau untuk membuka log. Catatan manual tersedia di Kinetix Pro.');
+@@kx end
+
+        const year = this.calYear;
+        const month = this.calMonth;
+        const monthLabelEl = document.getElementById('cal-month-label');
+        if (monthLabelEl) monthLabelEl.textContent = `${MONTH_NAMES[month]} ${year} ▾`;
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const todayStr = TimeEngine.getTodayStr();
+        const activeSorted = [...State.schedule.activeDays].sort((a, b) => a - b);
+        const ymPrefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
+
+        let html = DAY_NAMES.map(n => `<div class="cal-head">${n}</div>`).join('');
+        for (let i = 0; i < firstDay; i++) {
+          html += '<div class="cal-cell empty"></div>';
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dateStr = `${ymPrefix}${String(day).padStart(2, '0')}`;
+          const dow = (firstDay + day - 1) % 7;
+          const completed = State.schedule.completedDates[dateStr];
+          const activeSession = WorkoutEngine.isSessionStarted() && WorkoutEngine.activeSession.dateStr === dateStr
+            ? WorkoutEngine.activeSession
+            : null;
+          const isManualMode = Boolean(State.schedule.isManualMode);
+          const manualEntry = isManualMode ? ManualScheduleController.getEntry(dateStr) : null;
+          const slotIdx = isManualMode ? -1 : activeSorted.indexOf(dow);
+          const isPlanned = isManualMode ? Boolean(manualEntry) : (slotIdx >= 0);
+          const isFuture = dateStr > todayStr;
+          const isMissed = !isManualMode && dateStr < todayStr && !completed;
+
+          const dayPlan = completed
+            ? { code: completed.splitCode || 'DONE', title: completed.splitTitle || 'Selesai' }
+            : (activeSession
+              ? { code: activeSession.splitCode || 'ACTIVE', title: activeSession.splitTitle || 'Latihan aktif' }
+              : (isManualMode
+@@kx android
+                ? (manualEntry ? { code: manualEntry.code, title: manualEntry.title } : { code: '', title: 'Pilih latihan' })
+@@kx end
+@@kx ios
+                ? (manualEntry ? { code: manualEntry.code, title: manualEntry.title } : { code: '+', title: 'Pilih latihan' })
+@@kx end
+                : (isPlanned ? this.getSplitPlanForSlot(slotIdx) : { code: 'REST', title: 'Rest Day' })));
+
+          const cls = 'cal-cell' +
+            (dateStr === todayStr ? ' today' : '') +
+            (isFuture ? ' future' : '') +
+            (isMissed ? ' missed' : '') +
+            (activeSession ? ' active-session' : '') +
+            (completed ? ' done' : (isPlanned ? ' planned' : ''));
+@@kx android
+          const statusIcon = completed ? '✓' : (activeSession ? '▶' : '');
+
+          html += `<div class="${cls}" data-date="${dateStr}" data-dow="${dow}" data-planned="${isPlanned ? '1' : '0'}"><span>${day}${statusIcon}</span><span class="cal-tag">${dayPlan.code}</span></div>`;
+@@kx end
+@@kx ios
+          const code = dayPlan.code === '+' ? '' : escapeHTMLText(dayPlan.code || '');
+          const disabled = isFuture && !isManualMode ? ' disabled' : '';
+          const current = dateStr === todayStr ? ' aria-current="date"' : '';
+          html += `<button type="button" class="${cls}" data-date="${dateStr}" data-dow="${dow}" data-planned="${isPlanned ? '1' : '0'}"${current}${disabled}><span>${day}</span><span class="cal-tag">${code}</span></button>`;
+@@kx end
+        }
+
+        grid.innerHTML = html;
+
+        const doneCount = completedKeys.length;
+        const completedCountEl = document.getElementById('completed-count-badge');
+        completedCountEl.textContent = doneCount.toLocaleString(State.settings.lang === 'en' ? 'en-US' : 'id-ID');
+@@kx android
+        completedCountEl.parentElement.setAttribute('aria-label', `${doneCount} hari latihan selesai`);
+@@kx end
+@@kx ios
+        completedCountEl.parentElement.setAttribute('aria-label', State.settings.lang === 'en'
+          ? `${doneCount} training day${doneCount === 1 ? '' : 's'} completed` : `${doneCount} hari latihan selesai`);
+@@kx end
+      }
+    };
+

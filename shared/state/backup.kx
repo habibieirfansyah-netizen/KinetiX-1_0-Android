@@ -1,0 +1,194 @@
+    const DataPortability = {
+      confirmClearLocalData() {
+@@kx android
+        DecisionModal.open('Hapus data lokal?', '<p>Riwayat dan setelan yang tersimpan pada browser ini akan dihapus. Aplikasi akan dimulai ulang ke pengaturan awal.</p>', [
+@@kx end
+@@kx ios
+        DecisionModal.open('Hapus data lokal?', '<p>Riwayat dan setelan yang tersimpan di perangkat ini akan dihapus.</p>', [
+@@kx end
+          { label: 'Hapus & Mulai Ulang', cls: 'btn-danger', onClick: () => this.clearLocalData() },
+          { label: 'Batal', cls: 'btn-secondary', onClick: () => {} }
+        ]);
+      },
+      async clearLocalData() {
+        clearTimeout(SyncEngine.timer);
+        WorkoutEngine.resetStopwatchManual();TimerEngine.stopSilent();
+        WorkoutEngine.activeSession=null;WorkoutEngine.historySession=null;
+@@kx ios
+        TimerEngine.syncActivity();
+@@kx end
+        State=createDefaultState();
+@@kx android
+        PhoneStore.last='';PhoneStore.save();
+@@kx end
+@@kx ios
+        PhoneStore.erasing=true;PhoneStore.cancelRetry();
+        if(PhoneStore.timer){clearTimeout(PhoneStore.timer);PhoneStore.timer=null;}
+        PhoneStore.dirty=false;PhoneStore.last='';
+@@kx end
+        DecisionModal.open('Menghapus data lokal','<p>Mohon tunggu.</p>',[]);
+        try {
+          await PhoneStore.queue;
+@@kx ios
+          PhoneStore.revision+=1;
+@@kx end
+          if(PhoneStore.native)await PhoneStore.native.erase({revision:String(PhoneStore.revision)});
+          localStorage.removeItem(StorageVault.KEY);
+@@kx android
+          PhoneStore.last='';
+@@kx end
+@@kx ios
+          PhoneStore.last='';PhoneStore.erasing=false;
+@@kx end
+          DecisionModal.close();App.renderAll();
+        }catch(_){
+          DecisionModal.open('Penghapusan belum selesai','<p>Coba lagi untuk menghapus seluruh salinan di perangkat.</p>',[
+            {label:'Coba lagi',cls:'btn-primary',onClick:()=>this.clearLocalData()}]);
+        }
+      },
+      exportClinicalReport() {
+        const lines = [
+          'LAPORAN EVALUASI KINETIX',
+          `Tanggal: ${TimeEngine.formatDisplayDate()}`,
+          `Nama: ${State.user.name} | Berat: ${State.user.weightKg} kg | Tinggi: ${State.user.heightCm} cm`,
+          `Tujuan: ${State.user.goal} | Total XP: ${State.gamification.xp}`,
+          `Total Sesi Selesai: ${Object.keys(State.schedule.completedDates || {}).length}`
+        ].join('\n');
+        const blob = new Blob([lines], { type: 'text/plain;charset=utf-8' });
+        saveOrShareAndroidFile(blob, `Kinetix_Report_${TimeEngine.getTodayStr()}.txt`, 'Laporan Evaluasi KinetiX');
+      },
+
+      updateBackupStatusNote() {
+        this.syncImportControl();
+        const el = document.getElementById('profile-last-backup-note');
+        if (!el) return;
+        const isEn = State?.settings?.lang === 'en';
+        const last = State?.settings?.lastBackupAt;
+        el.textContent = last
+          ? (isEn ? `Last JSON backup: ${last}` : `Cadangan JSON terakhir: ${last}`)
+          : (isEn ? 'Tip: Export a JSON backup periodically so your workout history stays safe if you switch devices.' : 'Saran: Ekspor cadangan JSON secara berkala agar riwayat latihan aman saat berganti perangkat.');
+      },
+      async exportJson() {
+        if (this.hasActiveWorkout()) { this.showActiveWorkoutBlock(); return; }
+        const blob = new Blob([encodeKinetixBackup(State)], { type: 'application/json' });
+        const sent = await saveOrShareAndroidFile(blob, `Kinetix_Backup_${TimeEngine.getTodayStr()}.json`, 'Cadangan Data KinetiX');
+        if (sent) {
+          State.settings.lastBackupAt = new Date().toLocaleString(State.settings.lang === 'en' ? 'en-US' : 'id-ID');
+          SyncEngine.markDirty();
+          this.updateBackupStatusNote();
+        }
+      },
+
+      hasActiveWorkout() {
+        const session = WorkoutEngine.activeSession;
+        if ((session && !session.readOnly) || WorkoutEngine.stopwatchRunning || TimerEngine.isRunning || WorkoutEngine._finishingSession) return true;
+        const draft = State.workoutDraft;
+        const saved = draft?.session;
+        if (!saved || saved.readOnly || State.schedule?.completedDates?.[saved.dateStr]) return false;
+        return Boolean(draft.clock || saved.started || saved.manualSession || saved.durationSec > 0 ||
+          saved.exercises?.some(ex => ex.sets?.some(set => set.done || Object.values(set.entered || {}).some(Boolean))));
+      },
+      syncImportControl() {
+        const blocked = this.hasActiveWorkout();
+        const input = document.getElementById('backup-import-file');
+        if (input) {
+          input.disabled = blocked;
+          input.style.pointerEvents = blocked ? 'none' : 'auto';
+          input.setAttribute('aria-label', State.settings?.lang === 'en' ? 'Restore JSON' : 'Pulihkan JSON');
+        }
+        for (const id of ['backup-export-btn','backup-restore-btn']) {
+          const button = document.getElementById(id);
+          if (button) { button.disabled = blocked; button.style.opacity = blocked ? '0.5' : ''; }
+        }
+        const notice = document.getElementById('backup-workout-notice');
+        if (notice) {
+          notice.classList.toggle('hidden', !blocked);
+          notice.textContent = State.settings?.lang === 'en' ? 'Backup and restore unavailable during an active workout.' : 'Backup dan pemulihan tidak tersedia selama latihan aktif.';
+        }
+        return blocked;
+      },
+      allowPicker(event) {
+        if (this.hasActiveWorkout()) {
+          event.preventDefault();
+          this.showActiveWorkoutBlock();
+          return false;
+        }
+        return true;
+      },
+      showActiveWorkoutBlock() {
+        const en = State.settings?.lang === 'en';
+        DecisionModal.open(en ? 'Workout in progress' : 'Latihan masih aktif',
+          en ? '<p>Finish or cancel your active workout before exporting or restoring a backup. Your current workout and data have not been changed.</p>' : '<p>Selesaikan atau batalkan sesi latihan aktif sebelum membuat atau memulihkan cadangan. Latihan dan data saat ini tidak diubah.</p>',
+          [{label:en?'Close':'Tutup',cls:'btn-secondary',onClick:()=>{}}]);
+      },
+      beginImport(input) {
+        if (this.hasActiveWorkout()) { if (input) input.disabled = true; this.showActiveWorkoutBlock(); return; }
+        if (!input) return;
+        input.disabled = false;
+        input.click();
+      },
+      importJson(event) {
+        const input = event?.target;
+        const file = input?.files?.[0];
+        if (!file) return;
+        if (input) input.value = '';
+        if (this.hasActiveWorkout()) { this.showActiveWorkoutBlock(); return; }
+        const reject = (msg) => DecisionModal.open('Cadangan tidak dapat diimpor', `<p>${msg || 'Pilih file cadangan JSON Kinetix yang valid dan berukuran maksimal 15 MB. File yang ditolak tidak mengubah data saat ini.'}</p>`, [{ label: 'Tutup', cls: 'btn-secondary', onClick: () => {} }]);
+        if (file.size > 15 * 1024 * 1024 || !/\.json$/i.test(file.name || '')) {
+          reject();
+          return;
+        }
+        DecisionModal.open('Memulihkan cadangan?', '<p>Sedang memproses file JSON, mohon tunggu sebentar?</p>', []);
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          setTimeout(() => {
+            try {
+              const parsed = JSON.parse(String(e.target.result || ''));
+              let decoded;
+              try { decoded = decodeKinetixBackup(parsed); }
+              catch (_) { reject('Format atau versi cadangan tidak didukung. Gunakan versi KinetiX yang sesuai.'); return; }
+              if (this.hasActiveWorkout()) { this.showActiveWorkoutBlock(); return; }
+              const restored = normalizeState(decoded);
+              DecisionModal.open('Memulihkan cadangan?', '<p>Data saat ini akan diganti dengan isi cadangan. Pastikan Anda sudah mengekspor data saat ini.</p>', [
+                { label: 'Batal', cls: 'btn-secondary', onClick: () => {} },
+                { label: 'Pulihkan', cls: 'btn-primary', onClick: () => {
+                  if (this.hasActiveWorkout()) { this.showActiveWorkoutBlock(); return; }
+                  const previous = State;
+                  const previousHistory = WorkoutEngine.historySession;
+                  try {
+                    WorkoutEngine.resetStopwatchManual();
+                    TimerEngine.stopSilent();
+                    WorkoutEngine.activeSession = null;
+                    WorkoutEngine.historySession = null;
+                    State = restored;
+                    PhoneStore.restoreWorkout();
+                    updateLocalDay();
+                    App.workoutHistoryLimit = 15; BiometricEngine._historyLimit = 10; BiometricEngine._bioDirty = true; ScheduleEngine._calDirty = true; GamificationEngine._dirty = true;
+                    App.renderAll();
+                    App.switchTab(State.activeTab || 'profile');
+                  } catch (_) {
+                    State = previous;
+                    WorkoutEngine.resetStopwatchManual();
+                    TimerEngine.stopSilent();
+                    WorkoutEngine.activeSession = null;
+                    WorkoutEngine.historySession = previousHistory;
+                    try { App.renderAll(); App.switchTab(State.activeTab || 'profile'); } catch (_) {}
+                    reject('Cadangan gagal dimuat. Data sebelumnya tetap aktif.');
+                    return;
+                  }
+                  GamificationEngine.recordDailyPresence();
+                  SyncEngine.markDirty();
+                  PhoneStore.save(true);
+                  DecisionModal.open('Cadangan dimuat', '<p>Data cadangan telah dimuat. Periksa status penyimpanan untuk memastikan data tersimpan di perangkat.</p>', [{ label: 'Selesai', cls: 'btn-primary', onClick: () => {} }]);
+                } }
+              ]);
+            } catch (_) {
+              reject();
+            }
+          }, 40);
+        };
+        reader.onerror = () => reject();
+        reader.readAsText(file);
+      }
+    };
+

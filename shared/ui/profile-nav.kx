@@ -1,0 +1,313 @@
+    /* =========================================================================
+       #MODULE: PROFILE_NAVIGATION
+       ========================================================================= */
+    const FaqEngine = {
+      category: 'all',
+      query: '',
+      items: [
+        // --- WORKOUT & RIR ---
+        {
+          cat: 'workout',
+          q: 'Apa itu Rep (Repetisi) dan Set?',
+          a: '<strong>Repetisi (Rep)</strong> adalah satu kali gerakan penuh dari posisi awal hingga kembali ke posisi awal (misalnya 1 kali naik-turun Squat). <strong>Set</strong> adalah kumpulan beberapa repetisi yang dilakukan berurutan sebelum beristirahat (misal: 3 set × 10 rep).',
+          qEn: 'What are Reps (Repetitions) and Sets?',
+          aEn: '<strong>Repetition (Rep)</strong> is one complete movement from the starting position back to the start (for example, 1 full Squat). A <strong>Set</strong> is a group of consecutive reps performed before resting (e.g., 3 sets × 10 reps).'
+        },
+        {
+          cat: 'workout',
+          q: 'Apa itu RIR (Reps in Reserve) dan RPE?',
+          a: '<strong>RIR (Reps in Reserve)</strong> adalah sisa repetisi yang masih sanggup kamu lakukan dengan teknik yang benar sebelum otot gagal mengangkat beban. Target <strong>RIR 2</strong> berarti berhenti saat tersisa ±2 repetisi cadangan. Skala ini kebalikan dari <strong>RPE</strong> (skala 1–10 tingkat beratnya usaha; RPE 8 setara dengan RIR 2).',
+          qEn: 'What are RIR (Reps in Reserve) and RPE?',
+          aEn: '<strong>RIR (Reps in Reserve)</strong> is the number of reps you could still complete with clean form before muscular failure. A target of <strong>RIR 2</strong> means stopping with ~2 reps left in the tank. It mirrors <strong>RPE</strong> (a 1–10 exertion scale; RPE 8 equals RIR 2).'
+        },
+        {
+          cat: 'workout',
+          q: 'Apa itu Failure (RIR 0) dan kapan boleh dilakukan?',
+          a: '<strong>Failure (RIR 0)</strong> adalah kondisi saat otot tidak lagi sanggup menyelesaikan 1 repetisi penuh dengan teknik yang benar. Hindari menyentuh failure di setiap set karena memicu kelelahan saraf tinggi; simpan RIR 0–1 hanya pada set terakhir gerakan isolasi yang aman.',
+          qEn: 'What is Muscular Failure (RIR 0) and when should you use it?',
+          aEn: '<strong>Failure (RIR 0)</strong> is the point where your muscles cannot complete another full repetition with proper form. Avoid hitting failure on every set as it drives heavy neural fatigue; reserve RIR 0–1 for the final set of safe isolation exercises.'
+        },
+        {
+          cat: 'workout',
+          q: 'Apa itu 1RM dan e1RM (Estimated One-Rep Max)?',
+          a: '<strong>1RM</strong> adalah beban terberat yang sanggup kamu angkat untuk 1 repetisi maksimal. Karena menguji 1RM langsung berisiko cedera bagi pemula, KinetiX menghitung <strong>e1RM</strong> (estimasi 1RM) secara otomatis dari catatan beban dan repetisi set latihanmu untuk memantau kenaikan kekuatan.',
+          qEn: 'What are 1RM and e1RM (Estimated One-Rep Max)?',
+          aEn: '<strong>1RM</strong> is the maximum weight you can lift for a single repetition. Since testing a true 1RM carries higher injury risk for beginners, KinetiX automatically calculates your <strong>e1RM</strong> from your logged weights and reps to track strength progress safely.'
+        },
+        {
+          cat: 'workout',
+          q: 'Apa itu Volume Latihan (Tonnage)?',
+          a: '<strong>Volume Latihan</strong> adalah total kerja mekanis yang dilakukan otot, dihitung dari <em>Jumlah Set × Repetisi × Beban</em> (atau total set efektif per kelompok otot per minggu). Volume yang terukur adalah pemicu utama pertumbuhan massa otot.',
+          qEn: 'What is Training Volume (Tonnage)?',
+          aEn: '<strong>Training Volume</strong> is the total mechanical work performed by your muscles, calculated as <em>Sets × Reps × Load</em> (or total hard sets per muscle group per week). Structured volume is a primary driver of muscle hypertrophy.'
+        },
+        {
+          cat: 'workout',
+          q: 'Apa itu Progressive Overload?',
+          a: '<strong>Progressive Overload</strong> adalah prinsip menaikkan tantangan latihan secara bertahap dari minggu ke minggu—bisa dengan menambah beban angkatan terkecil, menambah 1–2 repetisi pada beban yang sama, atau memperlambat kontrol gerak—agar otot terus beradaptasi dan tidak jalan di tempat.',
+          qEn: 'What is Progressive Overload?',
+          aEn: '<strong>Progressive Overload</strong> is the gradual increase of training stress over time—by adding the smallest weight increment, performing 1–2 extra reps with the same weight, or improving movement control—so your muscles continuously adapt and grow.'
+        },
+        {
+          cat: 'workout',
+          q: 'Apa bedanya gerakan Compound dan Isolation?',
+          a: '<strong>Compound</strong> adalah gerakan majemuk yang melibatkan banyak sendi dan kelompok otot besar sekaligus (contoh: Squat, Bench Press, Lat Pulldown, Deadlift). <strong>Isolation</strong> hanya menggerakkan satu sendi untuk menargetkan satu otot spesifik (contoh: Bicep Curl, Tricep Pushdown, Lateral Raise).',
+          qEn: 'What is the difference between Compound and Isolation exercises?',
+          aEn: '<strong>Compound</strong> exercises involve multiple joints and large muscle groups simultaneously (e.g., Squat, Bench Press, Lat Pulldown, Deadlift), making them most efficient for mass and strength. <strong>Isolation</strong> moves a single joint to target one specific muscle (e.g., Bicep Curl, Lateral Raise).'
+        },
+        {
+          cat: 'workout',
+          q: 'Apa arti Split Latihan (Full Body, Upper/Lower, PPL)?',
+          a: '<strong>Split</strong> adalah pembagian fokus otot dalam seminggu: <strong>Full Body</strong> melatih seluruh tubuh dalam 1 sesi (cocok untuk 2–3x/minggu); <strong>Upper/Lower</strong> membagi tubuh atas dan bawah (cocok untuk 4x/minggu); <strong>PPL (Push / Pull / Legs)</strong> membagi gerakan dorong, tarik, dan kaki.',
+          qEn: 'What do Workout Splits (Full Body, Upper/Lower, PPL) mean?',
+          aEn: 'A <strong>Split</strong> organizes which muscles you train each day: <strong>Full Body</strong> trains the whole body in one session (ideal for 2–3 days/week); <strong>Upper/Lower</strong> alternates upper and lower body (ideal for 4 days/week); <strong>PPL (Push / Pull / Legs)</strong> separates pushing, pulling, and leg movements.'
+        },
+        {
+          cat: 'workout',
+          q: 'Apa itu Plateau dalam latihan?',
+          a: '<strong>Plateau</strong> adalah kondisi saat beban angkatan atau jumlah repetisi tidak mengalami kemajuan selama beberapa minggu berturut-turut meski sudah berlatih rutin. Biasanya disebabkan kurang pemulihan, kurang kalori/protein, atau butuh fase <em>Deload</em>.',
+          qEn: 'What is a Training Plateau?',
+          aEn: 'A <strong>Plateau</strong> occurs when your lifted weights or rep counts stall for several consecutive weeks despite consistent training. It usually signals insufficient recovery, inadequate calories/protein, or the need for a <em>Deload</em> week.'
+        },
+
+        // --- RECOVERY & CNS ---
+        {
+          cat: 'recovery',
+          q: 'Apa itu CNS (Central Nervous System) & CNS Fatigue?',
+          a: '<strong>CNS</strong> adalah sistem saraf pusat (otak dan sumsum tulang belakang) yang mengirim sinyal kontraksi ke otot. <strong>CNS Fatigue</strong> adalah kelelahan saraf akibat latihan terlalu berat atau terlalu sering, ditandai tenaga mendadak turun, genggaman melemah, motivasi turun, dan tidur gelisah.',
+          qEn: 'What are CNS (Central Nervous System) and CNS Fatigue?',
+          aEn: 'The <strong>CNS</strong> (brain and spinal cord) sends contraction signals to your muscles. <strong>CNS Fatigue</strong> is cumulative neural exhaustion from excessive intensity or frequency, marked by sudden strength drops, weaker grip, low motivation, and restless sleep.'
+        },
+        {
+          cat: 'recovery',
+          q: 'Apa itu Deload dan kapan perlu dilakukan?',
+          a: '<strong>Deload</strong> adalah minggu pemulihan terencana (biasanya tiap 4–6 minggu) di mana beban atau jumlah set diturunkan sementara sekitar 30–40%. Tujuannya menghilangkan kelelahan menumpuk pada sendi, tendon, dan sistem saraf agar performa melonjak lagi setelahnya.',
+          qEn: 'What is a Deload and when should you take one?',
+          aEn: 'A <strong>Deload</strong> is a planned recovery week (typically every 4–6 weeks) where training loads or sets are temporarily reduced by ~30–40%. It clears accumulated fatigue in joints, tendons, and the nervous system so performance rebounds stronger afterward.'
+        },
+        {
+          cat: 'recovery',
+          q: 'Apa itu DOMS (Nyeri Otot Setelah Latihan)?',
+          a: '<strong>DOMS (Delayed Onset Muscle Soreness)</strong> adalah rasa pegal atau kaku pada otot yang muncul 12–48 jam setelah latihan baru atau intensitas tinggi. DOMS adalah respons adaptasi normal jaringan otot dan bukan tanda cedera, selama tidak berupa nyeri tajam pada sendi.',
+          qEn: 'What is DOMS (Delayed Onset Muscle Soreness)?',
+          aEn: '<strong>DOMS</strong> is muscle stiffness or tenderness appearing 12–48 hours after unfamiliar or intense training. It is a normal tissue adaptation response—not an injury—as long as there is no sharp joint pain.'
+        },
+        {
+          cat: 'recovery',
+          q: 'Apa bedanya Overreaching dan Overtraining?',
+          a: '<strong>Overreaching</strong> adalah kelelahan jangka pendek akibat lonjakan latihan yang bisa pulih dalam beberapa hari istirahat. Jika dipaksakan terus tanpa pemulihan, kondisi ini berubah menjadi <strong>Overtraining</strong>—penurunan performa kronis yang butuh waktu berminggu-minggu untuk pulih.',
+          qEn: 'What is the difference between Overreaching and Overtraining?',
+          aEn: '<strong>Overreaching</strong> is short-term fatigue from a spike in training stress that resolves within a few rest days. Pushing through it without recovery leads to <strong>Overtraining</strong>—chronic performance decline requiring weeks to recover.'
+        },
+        {
+          cat: 'recovery',
+          q: 'Kenapa jadwal >= 5 hari/minggu diberi peringatan saat tujuan naik berat badan?',
+          a: 'Pada tujuan <strong>Surplus Massa / Underweight</strong>, latihan beban 5–7 hari/minggu membakar kalori harian terlalu banyak dan memangkas jeda pemulihan 36–48 jam untuk pembentukan jaringan otot baru. Jadwal <strong>3–4 hari/minggu</strong> jauh lebih efektif menyimpan energi untuk menaikkan bobot.',
+          qEn: 'Why does training >= 5 days/week trigger a warning on a weight gain goal?',
+          aEn: 'On a <strong>Lean Mass Surplus / Underweight</strong> goal, training 5–7 days/week burns extra daily calories and cuts into the 36–48 hour recovery window needed to synthesize new muscle tissue. A <strong>3–4 day/week</strong> schedule preserves energy much better for steady weight gain.'
+        },
+
+        // --- NUTRITION & MACROS ---
+        {
+          cat: 'nutrition',
+          q: 'Apa bedanya BMR dan TDEE?',
+          a: '<strong>BMR (Basal Metabolic Rate)</strong> adalah jumlah kalori minimum yang dibakar tubuh hanya untuk fungsi hidup dasar saat istirahat total. <strong>TDEE (Total Daily Energy Expenditure)</strong> adalah total pembakaran kalori harianmu setelah BMR dikalikan aktivitas fisik dan frekuensi latihan.',
+          qEn: 'What is the difference between BMR and TDEE?',
+          aEn: '<strong>BMR (Basal Metabolic Rate)</strong> is the minimum energy your body burns at complete rest to sustain vital functions. <strong>TDEE (Total Daily Energy Expenditure)</strong> is your total daily calorie burn after accounting for daily movement and workout frequency.'
+        },
+        {
+          cat: 'nutrition',
+          q: 'Apa itu True TDEE Adaptif (Fitur Pro)?',
+          a: 'Rumus TDEE standar hanyalah estimasi awal. <strong>True TDEE Adaptif</strong> menghitung pembakaran kalori nyata tubuhmu berdasarkan perubahan berat badan aktual dan catatan asupan kalori harian, lalu mengoreksi target kalori otomatis jika metabolisme lebih cepat atau lambat dari perkiraan.',
+          qEn: 'What is Adaptive True TDEE (Pro Feature)?',
+          aEn: 'Standard TDEE formulas are only starting estimates. <strong>Adaptive True TDEE</strong> calculates your real-world calorie expenditure from actual body weight trends and logged intake, automatically adjusting your daily target if your metabolism runs faster or slower than predicted.'
+        },
+        {
+          cat: 'nutrition',
+          q: 'Apa bedanya Surplus Kalori, Defisit Kalori, dan Maintenance?',
+          a: '<strong>Surplus Kalori</strong> berarti makan lebih banyak dari TDEE (+200 s.d. +450 kkal) untuk menaikkan berat badan dan massa otot. <strong>Defisit Kalori</strong> berarti makan di bawah TDEE (-300 s.d. -500 kkal) untuk memangkas lemak tubuh. <strong>Maintenance</strong> menyamai TDEE untuk menjaga bobot stabil.',
+          qEn: 'What are Calorie Surplus, Calorie Deficit, and Maintenance?',
+          aEn: '<strong>Calorie Surplus</strong> means eating above your TDEE (+200 to +450 kcal) to gain weight and muscle mass. <strong>Calorie Deficit</strong> means eating below TDEE (-300 to -500 kcal) to reduce body fat. <strong>Maintenance</strong> matches TDEE to keep body weight stable.'
+        },
+        {
+          cat: 'nutrition',
+          q: 'Apa itu Makronutrien (Protein, Karbohidrat, Lemak)?',
+          a: '<strong>Makronutrien</strong> adalah 3 sumber energi utama makanan: <strong>Protein</strong> (4 kkal/g) untuk membangun dan memperbaiki serat otot; <strong>Karbohidrat</strong> (4 kkal/g) sebagai bahan bakar utama tenaga angkatan; dan <strong>Lemak sehat</strong> (9 kkal/g) untuk produksi hormon dan penyerapan vitamin.',
+          qEn: 'What are Macronutrients (Protein, Carbohydrates, Fats)?',
+          aEn: '<strong>Macronutrients</strong> are the 3 primary energy sources in food: <strong>Protein</strong> (4 kcal/g) to build and repair muscle fibers; <strong>Carbohydrates</strong> (4 kcal/g) as your main fuel for lifting performance; and <strong>Healthy Fats</strong> (9 kcal/g) for hormone production and vitamin absorption.'
+        },
+        {
+          cat: 'nutrition',
+          q: 'Apa maksud tag menu Padat Kalori dan Rendah Lemak Viseral?',
+          a: '<strong>Padat Kalori</strong> adalah makanan tinggi energi dalam volume ringkas (seperti smoothie oat, selai kacang, alpukat) agar pengguna kurus mudah mencapai surplus tanpa cepat begah. <strong>Rendah Lemak Viseral</strong> mengutamakan protein rendah lemak jenuh dan serat tinggi untuk mengontrol lemak perut.',
+          qEn: 'What do the Calorie-Dense and Low Visceral Fat meal tags mean?',
+          aEn: '<strong>Calorie-Dense</strong> highlights energy-rich meals in compact portions (such as oat smoothies, peanut butter, and avocado) so underweight users can hit a surplus without feeling overly stuffed. <strong>Low Visceral Fat</strong> prioritizes lean proteins and high fiber to control abdominal fat.'
+        },
+        {
+          cat: 'nutrition',
+          q: 'Kenapa target kalori Hari Latihan lebih tinggi dari Hari Istirahat?',
+@@kx android
+          a: 'Pada <strong>Hari Latihan (Training Day)</strong>, tubuh membutuhkan ekstra karbohidrat dan energi untuk performa angkatan serta pemulihan otot pasca-latihan (+8%). Pada <strong>Hari Istirahat (Rest Day)</strong>, kebutuhan energi sedikit diturunkan (-8%) menyesuaikan aktivitas yang lebih rendah.',
+@@kx end
+@@kx ios
+          a: 'KinetiX membagi target kalori mingguan berdasarkan frekuensi latihan. Target hari latihan lebih tinggi daripada hari istirahat.',
+@@kx end
+          qEn: 'Why is the calorie target higher on Training Days than Rest Days?',
+@@kx android
+          aEn: 'On <strong>Training Days</strong>, your body requires extra carbohydrates and energy to fuel lifting performance and post-workout recovery (+8%). On <strong>Rest Days</strong>, energy intake is scaled down slightly (-8%) to match lower activity.'
+@@kx end
+@@kx ios
+          aEn: 'KinetiX distributes the weekly calorie target according to your training frequency. Training days have a higher target than rest days.'
+@@kx end
+        },
+
+        // --- BIOMETRICS & GOALS ---
+        {
+          cat: 'biometric',
+          q: 'Apa itu BMI / IMT dan kategori Underweight?',
+          a: '<strong>BMI (Body Mass Index)</strong> atau <strong>IMT (Indeks Massa Tubuh)</strong> adalah rasio berat badan terhadap tinggi badan kuadrat (kg/m²). Nilai di bawah <strong>18,5</strong> masuk kategori <strong>Underweight (Kurus)</strong>, <strong>18,5–24,9</strong> Normal, <strong>25,0–29,9</strong> Overweight, dan <strong>≥ 30</strong> Obesitas.',
+          qEn: 'What is BMI and what defines the Underweight category?',
+          aEn: '<strong>BMI (Body Mass Index)</strong> is the ratio of body weight to height squared (kg/m²). A score below <strong>18.5</strong> is classified as <strong>Underweight</strong>, <strong>18.5–24.9</strong> Normal, <strong>25.0–29.9</strong> Overweight, and <strong>≥ 30</strong> Obese.'
+        },
+        {
+          cat: 'biometric',
+          q: 'Apa itu BIA (Bioelectrical Impedance Analysis)?',
+          a: '<strong>BIA</strong> adalah teknologi pada timbangan pintar yang mengalirkan sinyal listrik sangat lemah dan aman untuk memperkirakan komposisi tubuh secara terpisah—seperti persentase lemak tubuh, massa otot rangka, kadar air, dan lemak viseral.',
+          qEn: 'What is BIA (Bioelectrical Impedance Analysis)?',
+          aEn: '<strong>BIA</strong> is the technology used in smart scales that sends a tiny, safe electrical current through the body to estimate body composition separately—including body fat percentage, skeletal muscle mass, body water, and visceral fat.'
+        },
+        {
+          cat: 'biometric',
+          q: 'Apa bedanya Body Fat % dan Skeletal Muscle (Massa Otot Rangka)?',
+          a: '<strong>Body Fat %</strong> adalah persentase jaringan lemak dari total berat badanmu. <strong>Skeletal Muscle</strong> adalah berat otot yang menempel pada rangka dan bisa dilatih/dibesarkan melalui latihan beban—berbeda dengan berat organ atau cairan tubuh.',
+          qEn: 'What is the difference between Body Fat % and Skeletal Muscle?',
+          aEn: '<strong>Body Fat %</strong> is the proportion of fat tissue relative to your total body weight. <strong>Skeletal Muscle</strong> is the muscle attached to your bones that grows through resistance training—distinct from organ or water weight.'
+        },
+        {
+          cat: 'biometric',
+          q: 'Apa itu Visceral Fat (Lemak Viseral) dan WHR?',
+          a: '<strong>Visceral Fat</strong> adalah lemak yang tersimpan di dalam rongga perut mengelilingi organ dalam; kadar tinggi berkaitan dengan risiko metabolik. <strong>WHR (Waist-to-Hip Ratio)</strong> adalah perbandingan lingkar pinggang dibagi lingkar pinggul untuk menilai distribusi lemak perut.',
+          qEn: 'What are Visceral Fat and WHR (Waist-to-Hip Ratio)?',
+          aEn: '<strong>Visceral Fat</strong> is fat stored deep inside the abdominal cavity surrounding internal organs; elevated levels raise metabolic health risks. <strong>WHR</strong> divides waist circumference by hip circumference to evaluate abdominal fat distribution.'
+        },
+        {
+          cat: 'biometric',
+          q: 'Apa itu Metabolic Age (Usia Metabolik)?',
+          a: '<strong>Metabolic Age</strong> membandingkan laju pembakaran energi dasar (BMR) tubuhmu dengan rata-rata orang seusiamu. Jika usia metabolik lebih rendah dari usia kalender, artinya rasio massa otot dan efisiensi metabolisme tubuhmu tergolong baik.',
+          qEn: 'What is Metabolic Age?',
+          aEn: '<strong>Metabolic Age</strong> compares your basal metabolic rate (BMR) against the statistical average for your chronological age. A metabolic age lower than your actual age indicates strong muscle mass and metabolic efficiency.'
+        },
+        {
+          cat: 'biometric',
+          q: 'Apa bedanya tujuan Hypertrophy, Surplus Massa, Strength, Endurance, dan Athletic?',
+          a: '<strong>Hypertrophy</strong> fokus membesarkan ukuran otot (8–12 rep, surplus tipis). <strong>Surplus Massa</strong> khusus menaikkan berat badan sehat bagi postur kurus (+450 kkal, 6–10 rep). <strong>Strength</strong> melatih kekuatan angkatan maksimal beban berat (4–6 rep). <strong>Endurance</strong> melatih ketahanan stamina otot (15–20 rep). <strong>Athletic Power</strong> melatih kecepatan dan daya ledak (5–8 rep).',
+          qEn: 'How do Hypertrophy, Lean Mass Surplus, Strength, Endurance, and Athletic goals differ?',
+          aEn: '<strong>Hypertrophy</strong> focuses on muscle size (8–12 reps, mild surplus). <strong>Lean Mass Surplus</strong> targets healthy weight gain for underweight builds (+450 kcal, 6–10 reps). <strong>Strength</strong> builds maximal force with heavy loads (4–6 reps). <strong>Endurance</strong> improves muscular stamina (15–20 reps). <strong>Athletic Power</strong> develops speed and explosiveness (5–8 reps).'
+        }
+      ],
+      setCategory(cat, btnEl) {
+        this.category = cat;
+        document.querySelectorAll('[data-faq-cat]').forEach(btn => btn.classList.remove('active'));
+        if (btnEl) btnEl.classList.add('active');
+        this.render();
+      },
+      setSearch(val) {
+        this.query = String(val || '').trim().toLowerCase();
+        this.render();
+      },
+      render() {
+        const container = document.getElementById('faq-list-container');
+        if (!container) return;
+        const isEn = typeof State !== 'undefined' && State.settings?.lang === 'en';
+        const filtered = this.items.filter(item => {
+          const matchCat = this.category === 'all' || item.cat === this.category;
+          const hay = isEn
+            ? `${item.qEn} ${item.aEn} ${item.q}`.toLowerCase()
+            : `${item.q} ${item.a}`.toLowerCase();
+          const matchQuery = !this.query || hay.includes(this.query);
+          return matchCat && matchQuery;
+        });
+        if (!filtered.length) {
+          container.innerHTML = isEn
+            ? '<div style="padding:14px; border-radius:12px; background:var(--bg-surface-2); border:1px solid var(--border-subtle); color:var(--text-secondary); font-size:12px; text-align:center;">No matching terms found. Try keywords like <strong>RIR</strong>, <strong>e1RM</strong>, <strong>CNS</strong>, <strong>TDEE</strong>, or <strong>BIA</strong>.</div>'
+            : '<div style="padding:14px; border-radius:12px; background:var(--bg-surface-2); border:1px solid var(--border-subtle); color:var(--text-secondary); font-size:12px; text-align:center;">Istilah tidak ditemukan. Coba kata kunci lain seperti <strong>RIR</strong>, <strong>e1RM</strong>, <strong>CNS</strong>, <strong>TDEE</strong>, atau <strong>BIA</strong>.</div>';
+          return;
+        }
+        const catLabels = isEn
+          ? { workout: 'Workout', recovery: 'Recovery', nutrition: 'Nutrition', biometric: 'Biometrics' }
+          : { workout: 'Latihan', recovery: 'Pemulihan', nutrition: 'Nutrisi', biometric: 'Biometrik' };
+        const searchOpenCount = this.query ? Math.min(filtered.length, 4) : 0;
+        container.innerHTML = filtered.map((item, idx) => `
+          <details ${idx < searchOpenCount ? 'open' : ''} data-no-i18n="1" style="background:var(--bg-surface-2); border:1px solid var(--border-subtle); border-radius:12px; padding:10px 12px;">
+            <summary style="cursor:pointer; font-weight:700; font-size:13px; color:var(--text-primary); list-style:none; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span>${isEn ? item.qEn : item.q}</span>
+              <span style="font-size:11px; font-weight:600; color:var(--accent); white-space:nowrap;">${catLabels[item.cat] || ''}</span>
+            </summary>
+            <div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border-subtle); font-size:12px; line-height:1.55; color:var(--text-secondary);">
+              ${isEn ? item.aEn : item.a}
+            </div>
+          </details>`).join('');
+      }
+    };
+
+    const ProfileNavEngine = {
+      titles: {
+        settings: 'Pengaturan', preferences: 'Preferensi latihan', progress: 'Level & XP',
+@@kx android
+        friends: 'Teman', friend: 'Profil teman', chat: 'Chat', party: 'Quest', calendar: 'Kalender olahraga',
+@@kx end
+@@kx ios
+        friends: 'Teman', friend: 'Profil teman', chat: 'Catatan', party: 'Quest', calendar: 'Kalender olahraga',
+@@kx end
+        vouchers: 'Voucher', data: 'Data & privasi', faq: 'Kamus Istilah & FAQ'
+      },
+      current: null, chatFrom: 'friends',
+      home() {
+        this.current = null;
+        const landing = document.getElementById('profile-home-page');
+        const detail = document.getElementById('profile-detail-page');
+        if (landing) landing.classList.remove('hidden');
+        if (detail) detail.classList.add('hidden');
+        document.querySelectorAll('[data-profile-content]').forEach(page => page.classList.add('hidden'));
+      },
+      open(pageName) {
+        if (!Object.prototype.hasOwnProperty.call(this.titles, pageName)) return false;
+        const landing = document.getElementById('profile-home-page');
+        const detail = document.getElementById('profile-detail-page');
+        if (landing) landing.classList.add('hidden');
+        if (detail) detail.classList.remove('hidden');
+        document.querySelectorAll('[data-profile-content]').forEach(page => page.classList.toggle('hidden', page.dataset.profileContent !== pageName));
+        const title = document.getElementById('profile-detail-title');
+        if (title) title.textContent = (pageName === 'faq' && State.settings?.lang === 'en') ? 'Fitness Glossary & FAQ' : this.titles[pageName];
+        this.current = pageName;
+@@kx ios
+        if (pageName === 'data') { DataPortability.syncImportControl(); DataPortability.updateBackupStatusNote(); }
+@@kx end
+        requestAnimationFrame(() => {
+          if (this.current !== pageName) return;
+          if (pageName === 'party') QuestEngine.open('daily');
+          if (pageName === 'progress') GamificationEngine.render();
+          if (['friends', 'party', 'calendar'].includes(pageName) && SocialEngine._dirty !== false) {
+            SocialEngine.render();
+            SocialEngine._dirty = false;
+          }
+          if (pageName === 'friend') SocialEngine.renderFriendProfile();
+          if (pageName === 'chat') SocialEngine.renderChat(true);
+          if (pageName === 'vouchers' && VoucherEngine._dirty !== false) {
+            VoucherEngine.render();
+            VoucherEngine._dirty = false;
+          }
+          if (pageName === 'faq') FaqEngine.render();
+          const mainEl = document.querySelector('main');
+          if (mainEl) mainEl.scrollTop = 0;
+          if (typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+        });
+        return true;
+      },
+      back() {
+        if (this.current === 'chat') this.open(this.chatFrom === 'friend' ? 'friend' : 'friends');
+        else if (this.current === 'friend') this.open('friends');
+        else this.home();
+      }
+    };
+

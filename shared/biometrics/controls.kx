@@ -1,0 +1,10 @@
+    const BiometricEngine = {
+@@kx android
+ savePersonalTarget(input) {
+   if (!input.reportValidity()) return;
+   if (input.value === '') delete State.user.personalTargetKg;
+   else State.user.personalTargetKg = Math.max(20, Math.min(500, Math.round(UnitHelper.toKg(input.valueAsNumber) * 10) / 10));
+   SyncEngine.markDirty();
+   App.renderAll();
+ },
+@@kx end

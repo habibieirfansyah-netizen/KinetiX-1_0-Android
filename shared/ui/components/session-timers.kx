@@ -1,0 +1,40 @@
+          <div id="wo-sticky-timers" class="wo-sticky-timers">
+            <div id="wo-stopwatch-bar" style="display:flex; align-items:center; justify-content:space-between; background:var(--bg-surface-2); border:1px solid var(--border-subtle); border-radius:12px; padding:8px 12px;">
+              <div>
+                <div style="font-size:11px; font-weight:800; color:var(--text-muted);" id="stopwatch-status-label">MULAI TIMER SAAT KAMU SIAP</div>
+                <div class="tabular" style="font-size:18px; font-weight:800;" id="session-stopwatch-display">00:00:00</div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-stopwatch-toggle" onclick="WorkoutEngine.handleStartButton()">
+                &#9654; Mulai Latihan
+              </button>
+            </div>
+
+            <div id="wo-locked-banner" class="hidden" style="background:var(--success-soft); border:1px solid var(--success); border-radius:12px; padding:10px 12px; font-size:12px;">
+              <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
+                <div>
+                  <strong><svg class="kx-svg-icon"><use href="#ico-kx-check"></use></svg> Log latihan tersimpan.</strong> Ketuk <strong>Edit Hasil</strong> pada gerakan untuk mengoreksi set.
+                  <div id="wo-completed-duration" class="profile-note" style="margin-top:5px;"></div>
+                </div>
+                <button type="button" class="btn btn-primary btn-xs" style="flex-shrink:0; white-space:nowrap;" onclick="ShareCardModal.openWorkout()">
+                  <svg class="kx-svg-icon"><use href="#ico-kx-share"></use></svg> Share Sesi
+                </button>
+              </div>
+            </div>
+
+            <div class="timer-banner" id="rest-timer-box">
+              <div>
+                <div style="font-size:11px; font-weight:800; color:var(--text-muted);" id="timer-status-text">ISTIRAHAT SET (SIAP)</div>
+                <div class="tabular" style="font-size:20px; font-weight:800;" id="timer-display">01:30</div>
+@@kx ios
+                <small id="rest-notification-note" role="status" hidden></small>
+                <small id="live-activity-note" role="status" hidden></small>
+@@kx end
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-secondary btn-xs" onclick="TimerEngine.adjust(15)">+15s</button>
+                <button type="button" class="btn btn-secondary btn-xs" onclick="TimerEngine.togglePause()" id="timer-pause-btn">Mulai</button>
+                <button type="button" class="btn btn-danger btn-xs" onclick="TimerEngine.skip()">Lewati</button>
+              </div>
+            </div>
+          </div>
+

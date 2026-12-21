@@ -1,0 +1,151 @@
+    const SettingsEngine = {
+      applyTheme() {
+        const choice = State.settings.theme;
+        const root = document.documentElement;
+@@kx android
+        const stock = choice.startsWith('default-');
+        let mode = stock ? choice.slice(8) : choice;
+@@kx end
+@@kx ios
+        const stock = choice === 'kinetix-daylight' || choice.startsWith('default-');
+        let mode = choice === 'kinetix-daylight' ? 'light' : stock ? choice.slice(8) : choice;
+@@kx end
+        if (mode === 'system') {
+          mode = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+@@kx android
+        root.dataset.theme = mode;
+        root.dataset.skin = stock ? 'default' : 'winamp';
+        document.getElementById('classic-amp-theme').media = stock ? 'not all' : 'all';
+        try { localStorage.setItem('kinetix_theme_fast', choice); } catch (_) {}
+        if (root.dataset.themeChoice !== choice) {
+          root.dataset.themeChoice = choice;
+          document.dispatchEvent(new Event('kinetix-theme-change'));
+@@kx end
+@@kx ios
+        const skin = stock ? 'default' : 'winamp';
+        const media = stock ? 'not all' : 'all';
+        const changed = root.dataset.theme !== mode || root.dataset.skin !== skin || root.dataset.themeChoice !== choice;
+        if (root.dataset.theme !== mode) root.dataset.theme = mode;
+        if (root.dataset.skin !== skin) root.dataset.skin = skin;
+        const sheet = document.getElementById('classic-amp-theme');
+        if (sheet.media !== media) sheet.media = media;
+        if (root.dataset.themeChoice !== choice || this._persistedTheme !== choice) {
+          try { localStorage.setItem('kinetix_theme_fast', choice); this._persistedTheme = choice; } catch (_) {}
+@@kx end
+        }
+@@kx ios
+        if (root.dataset.themeChoice !== choice) root.dataset.themeChoice = choice;
+        if (changed) document.dispatchEvent(new Event('kinetix-theme-change'));
+@@kx end
+      },
+
+      update(key, val) {
+        State.settings[key] = val;
+@@kx ios
+        if (key === 'lang') {
+          App.markAllTabsDirty();
+          WorkoutEngine._rendered = false;
+          LocalizationEngine.clearCache();
+        }
+@@kx end
+        this.applyTheme();
+        SyncEngine.markDirty();
+        requestAnimationFrame(() => App.renderAll());
+      },
+
+      changeUnit(newUnit) {
+        State.settings.unit = newUnit;
+        State.settings.increment = newUnit === 'lbs' ? 5 : 2.5;
+        SyncEngine.markDirty();
+        App.renderAll();
+      },
+
+      renderIncrements() {
+        const sel = document.getElementById('set-increment');
+        if (!sel) return;
+        const unit = (State?.settings?.unit === 'lbs') ? 'lbs' : 'kg';
+        const opts = unit === 'lbs' ? [2.5, 5, 10] : [1.25, 2.5, 5];
+        const cur = Number(State?.settings?.increment) || (unit === 'lbs' ? 5 : 2.5);
+        sel.innerHTML = opts.map(v => `<option value="${v}" ${Math.abs(cur - v) < 0.01 ? 'selected' : ''}>${v} ${unit}</option>`).join('');
+      }
+    };
+
+@@kx android
+        async function saveOrShareAndroidFile(blob, filename, title) {
+@@kx end
+@@kx ios
+        async function saveOrShareAndroidFile(blob, filename, title, caption = '') {
+      const cap = window.Capacitor;
+      if (cap?.getPlatform?.() === 'ios' && cap.Plugins?.KinetixTimer?.shareFile) {
+        try {
+          const data = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result.split(',')[1]);
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+          });
+          const result = await cap.Plugins.KinetixTimer.shareFile({name:filename, data, caption});
+          return result.completed === true;
+        } catch (_) {
+          const en = State.settings.lang === 'en';
+          DecisionModal.open(en ? 'Export failed' : 'Ekspor gagal', en ? '<p>Try sharing the file again.</p>' : '<p>Coba bagikan berkas lagi.</p>',
+            [{label:en ? 'Close' : 'Tutup', cls:'btn-secondary', onClick:()=>{}}]);
+          return false;
+        }
+      }
+@@kx end
+      if (PhoneStore.native) {
+        try {
+          const reader = new FileReader();
+          const data = await new Promise((res,rej)=>{reader.onload=()=>res(reader.result.split(',')[1]);reader.onerror=rej;reader.readAsDataURL(blob);});
+@@kx android
+          const result = await PhoneStore.native.export({name:filename,data});
+          return !result?.cancelled && result?.success !== false;
+@@kx end
+@@kx ios
+          await PhoneStore.native.export({name:filename,data}); return true;
+@@kx end
+        } catch (_) {DecisionModal.open('Ekspor gagal','<p>Coba ekspor lagi dan pilih folder tujuan.</p>',[{label:'Tutup',cls:'btn-secondary'}]);}
+        return;
+      }
+      try {
+        const file = new File([blob], filename, { type: blob.type || 'application/octet-stream' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+@@kx android
+          await navigator.share({ files: [file], title: title || filename });
+@@kx end
+@@kx ios
+          await navigator.share({ files: [file], title: title || filename, ...(caption ? {text:caption} : {}) });
+@@kx end
+          return true;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      return true;
+    }
+
+    const KX_BACKUP_VERSION = 1;
+    function encodeKinetixBackup(state, exportedAt = new Date().toISOString()) {
+      return JSON.stringify({...state, kinetixBackup: {format:'kinetix', version:KX_BACKUP_VERSION, exportedAt}});
+    }
+    function decodeKinetixBackup(parsed) {
+      const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+      if (!record(parsed) || !['user','schedule','settings','nutrition'].every(key => record(parsed[key]))) throw new Error('Invalid backup schema');
+      if (Object.prototype.hasOwnProperty.call(parsed,'kinetixBackup')) {
+        const meta = parsed.kinetixBackup;
+        if (!record(meta) || meta.format !== 'kinetix' || meta.version !== KX_BACKUP_VERSION || typeof meta.exportedAt !== 'string' || !Number.isFinite(Date.parse(meta.exportedAt))) throw new Error('Unsupported backup version');
+      }
+      const {kinetixBackup, ...state} = parsed;
+      return state;
+    }
+

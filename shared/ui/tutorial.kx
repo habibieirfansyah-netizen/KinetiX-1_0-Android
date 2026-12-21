@@ -1,0 +1,645 @@
+    /* =========================================================================
+       #MODULE: GUIDE_MODAL & SHARE_CARD_MODAL
+       ========================================================================= */
+    // Isi link YouTube di dalam tanda petik '' sesuai ID gerakan
+    const YOUTUBE_TUTORIALS = {
+      bird_dog_hold: 'https://www.youtube.com/watch?v=xEDnlOxeJH4', // Bird-Dog Core Stabilization (McGill Protocol)
+      seated_ankle_neutral_calf: 'https://www.youtube.com/watch?v=9bdOZ-1usoM', // Seated Towel-Resisted Calf Press (Ankle-Safe)
+      floor_glute_bridge_bw: 'https://www.youtube.com/watch?v=PhTDzR0TpZs', // Floor Glute Bridge (Ankle & Knee Safe)
+      cable_terminal_knee_ext: 'https://www.youtube.com/watch?v=W7n9dUiEbLM', // Terminal Knee Extension (TKE Cable / Band)
+      straight_leg_quad_raise: 'https://www.youtube.com/watch?v=zo2pqw794B0', // Straight-Leg Quad Raise (Knee-Safe)
+      chest_supported_neutral_row_bw: 'https://www.youtube.com/watch?v=SkFBcrHVGn4', // Prone Floor Towel Row (Joint-Safe Pull)
+      prone_scapular_retraction: 'https://www.youtube.com/watch?v=59T0k41Xdqk', // Prone Scapular Retraction (T-Hold)
+      scapular_wall_slide: 'https://www.youtube.com/watch?v=tWDGEyMWv10', // Scapular Wall Slide (Shoulder & Neck Safe)
+      cuff_cable_lateral_raise: 'https://www.youtube.com/watch?v=BGw_YA3KiHs', // Forearm-Cuff Cable Lateral Raise
+      wall_scapular_push: 'https://www.youtube.com/watch?v=qqVHikvbt7w', // Wall Scapular Push-Up & Serratus Press
+      forearm_pec_deck_fly: 'https://www.youtube.com/watch?v=3jYo5cMU3d4', // Forearm-Pad Pec Deck Fly
+      floor_neutral_db_press: 'https://www.youtube.com/watch?v=Bx4QPVH-J1g', // Floor Neutral-Grip Dumbbell Press
+      incline_db_press: 'https://www.youtube.com/watch?v=IP4oeKh1Sd4', // Incline Dumbbell Press
+      machine_chest_press: 'https://www.youtube.com/watch?v=VesHgJR14E8', // Neutral-Grip Machine Chest Press
+      overhead_db_press: 'https://www.youtube.com/watch?v=rO_iEImwHyo', // Seated Dumbbell Shoulder Press
+      lateral_raise_db: 'https://www.youtube.com/watch?v=pgrWjBfaFe8', // Dumbbell Lateral Raise
+      tricep_rope_pushdown: 'https://www.youtube.com/watch?v=n2FSCB4vRSA', // Cable Rope Tricep Pushdown
+      db_tricep_extension: 'https://www.youtube.com/watch?v=-Vyt2QdsR7E', // Dumbbell Overhead Triceps Extension
+      push_up: 'https://www.youtube.com/watch?v=IODxDxX7oi4', // Push-Up
+      knee_push_up: 'https://www.youtube.com/watch?v=lFR1GWy1Dcs', // Knee Push-Up
+      pike_push_up: 'https://www.youtube.com/watch?v=lIZ_C4VJnmc', // Pike Push-Up
+      prone_y_raise: 'https://www.youtube.com/watch?v=QdGTI4Lshg4', // Prone Y Raise
+      close_grip_push_up: 'https://www.youtube.com/watch?v=G2mlaEfpEIM', // Close-Grip Push-Up
+      assisted_dip_machine: 'https://www.youtube.com/watch?v=P9CkuhCc0TE', // Assisted Dip Machine
+      chest_dips: 'https://www.youtube.com/watch?v=2z8JmcrW-As', // Chest Dips
+      barbell_decline_bench_press: 'https://www.youtube.com/watch?v=LfyQBUKR8SE', // Decline Barbell Bench Press
+      smith_bench_press: 'https://www.youtube.com/watch?v=yFQshytandQ', // smith_bench_press
+      barbell_flat_bench_press: 'https://www.youtube.com/watch?v=lWFknlOTbyM', // Flat Barbell Bench Press
+      flat_db_press: 'https://www.youtube.com/watch?v=O7ECGhZj_Hc', // Flat Dumbbell Press
+      barbell_incline_bench_press: 'https://www.youtube.com/watch?v=5kyLUGVq_pk', // Incline Barbell Bench Press
+      mid_cable_chest_press: 'https://www.youtube.com/watch?v=4Y8QgiT2-OA', // Mid-Cable Chest Press
+      db_chest_fly: 'https://www.youtube.com/watch?v=Z2plyYaToHQ', // Dumbbell Fly
+      db_pullover: 'https://www.youtube.com/watch?v=ieFKuQAGYIA', // Dumbbell Pullover
+      high_to_low_cable_crossover: 'https://www.youtube.com/watch?v=8Um35Es-ROE', // High-to-Low Cable Crossover
+      low_to_high_cable_fly: 'https://www.youtube.com/watch?v=eQ_NBB6OBH4', // Low-to-High Cable Fly
+      pec_deck_fly_machine: 'https://www.youtube.com/watch?v=3jYo5cMU3d4', // Pec Deck Chest Fly Machine
+      db_arnold_press: 'https://www.youtube.com/watch?v=pQDrcNoDNVM', // Arnold Press
+      barbell_overhead_press: 'https://www.youtube.com/watch?v=KP1sYz2VICk', // Overhead Press (Military Press)
+      smith_shoulder_press: 'https://www.youtube.com/watch?v=evtRb6cPF-Q', // Seated Smith Shoulder Press
+      shoulder_press_machine: 'https://www.youtube.com/watch?v=3R14MnZbcpw', // Shoulder Press Machine
+      cable_front_raise: 'https://www.youtube.com/watch?v=vtH93qBItdk', // Cable Front Raise
+      db_front_raise: 'https://www.youtube.com/watch?v=sOcYlBI85hc', // Dumbbell Front Raise
+      cable_lateral_raise: 'https://www.youtube.com/watch?v=BGw_YA3KiHs', // Cable Lateral Raise
+      close_grip_bench_press: 'https://www.youtube.com/watch?v=UYJsFzqdgK4', // Close-Grip Bench Press
+      smith_close_grip_press: 'https://www.youtube.com/watch?v=0TPkV7AXX8o', // Smith Close-Grip Press
+      tricep_dips: 'https://www.youtube.com/watch?v=2z8JmcrW-As', // Tricep Dips
+      db_tricep_kickback: 'https://www.youtube.com/watch?v=ShCYaoHmWmk', // Dumbbell Tricep Kickback
+      cable_overhead_rope_extension: 'https://www.youtube.com/watch?v=57fWTQID-1Y', // Overhead Rope Extension
+      barbell_skullcrusher: 'https://www.youtube.com/watch?v=tj81tVq3wLo', // Skullcrusher (Lying Tricep Extension)
+      lat_pulldown: 'https://www.youtube.com/watch?v=lueEJGjTuPQ', // Wide-Grip Lat Pulldown
+      chest_supported_row: 'https://www.youtube.com/watch?v=SC_Fg-fbzKQ', // Chest-Supported Machine Row
+      cable_face_pull: 'https://www.youtube.com/watch?v=eTCBSFlCJ_s', // Cable Face Pull
+      db_bicep_curl: 'https://www.youtube.com/watch?v=6DeLZ6cbgWQ', // db_bicep_curl
+      db_one_arm_row: 'https://www.youtube.com/watch?v=dFzUjzfih7k', // One-Arm Dumbbell Row
+      db_supported_row: 'https://www.youtube.com/watch?v=ym-Mp8tCF00', // Chest-Supported Dumbbell Row
+      db_reverse_fly: 'https://www.youtube.com/watch?v=evXOlgLTPCw', // Dumbbell Reverse Fly
+      prone_lat_sweep: 'https://www.youtube.com/watch?v=GO7aJNPqHKA', // Prone Lat Sweep
+      reverse_snow_angel: 'https://www.youtube.com/watch?v=0qLP2RNKX4A', // Reverse Snow Angel
+      prone_w_raise: 'https://www.youtube.com/watch?v=tl9GV1DjwYs', // Prone W Raise
+      towel_biceps_curl: 'https://www.youtube.com/watch?v=astPQqDb1s4', // Self-Resisted Towel Curl
+      barbell_bicep_curl: 'https://www.youtube.com/watch?v=kwG2ipFRgfo', // Barbell Bicep Curl
+      cable_bicep_curl: 'https://www.youtube.com/watch?v=2MUEL4nL6hA', // Cable Bicep Curl (Straight Bar / Rope)
+      db_hammer_curl: 'https://www.youtube.com/watch?v=Hy5L3-QJETc', // Hammer Curl
+      cable_hammer_rope_curl: 'https://www.youtube.com/watch?v=VY4walmoM-I', // Hammer Rope Curl
+      db_concentration_curl: 'https://www.youtube.com/watch?v=Jvj2wV0vOYU', // Concentration Curl
+      preacher_curl_machine: 'https://www.youtube.com/watch?v=AR-oARBkYxI', // Preacher Curl Machine
+      assisted_pull_up_machine: 'https://www.youtube.com/watch?v=gx0RWT7WbmA', // Assisted Pull-Up Machine
+      chin_up: 'https://www.youtube.com/watch?v=e1YSApl-QcM', // Chin-Up
+      close_reverse_lat_pulldown: 'https://www.youtube.com/watch?v=apzFTbsm7HU', // Lat Pulldown (Close / Reverse Grip)
+      pull_up: 'https://www.youtube.com/watch?v=eGo4IYlbE5g', // Pull-Up
+      single_arm_cable_row: 'https://www.youtube.com/watch?v=1jN6qeXdvWA', // Single-Arm Cable Row
+      straight_arm_pulldown: 'https://www.youtube.com/watch?v=32auHIqgEoM', // Straight-Arm Pulldown
+      bent_over_barbell_row: 'https://www.youtube.com/watch?v=bm0_q9bR_HA', // Bent-Over Barbell Row
+      inverted_row: 'https://www.youtube.com/watch?v=KnsdArfXkLU', // Inverted Row (Palang Rendah)
+      iso_lateral_row_machine: 'https://www.youtube.com/watch?v=w49UGytisik', // Iso-Lateral Row Machine
+      pendlay_row: 'https://www.youtube.com/watch?v=KWwsiwSUdfQ', // Pendlay Row
+      seated_cable_row: 'https://www.youtube.com/watch?v=vwHG9Jfu4sw', // Seated Cable Row
+      smith_bent_over_row: 'https://www.youtube.com/watch?v=qXrTDQG1oUQ', // Smith Bent-Over Row
+      barbell_upright_row: 'https://www.youtube.com/watch?v=jaAV-rD45I0', // Barbell Upright Row
+      reverse_cable_fly: 'https://www.youtube.com/watch?v=IloCYmYWayM', // Reverse Cable Fly
+      rear_delt_fly_machine: 'https://www.youtube.com/watch?v=dC7jhEk-29A', // Reverse Pec Deck / Rear Delt Fly Machine
+      barbell_shrug: 'https://www.youtube.com/watch?v=NAqCVe2mwzM', // Barbell Shrug
+      db_shrug: 'https://www.youtube.com/watch?v=cJRVVxmytaM', // Dumbbell Shrug
+      smith_shrug: 'https://www.youtube.com/watch?v=cT5_GyOXIgE', // Smith Shrug
+      leg_press_45: 'https://www.youtube.com/watch?v=K5n2vg3oZa4', // 45° Leg Press Machine
+      barbell_rdl: 'https://www.youtube.com/watch?v=3VXmecChYYM', // Romanian Deadlift (RDL)
+      seated_leg_curl: 'https://www.youtube.com/watch?v=x4aLje2kGKU', // Seated Hamstring Curl
+      standing_calf_raise: 'https://www.youtube.com/watch?v=k8ipHzKeAkQ', // Standing Calf Raise
+      db_goblet_squat: 'https://www.youtube.com/watch?v=meJSJEG_sT0', // Dumbbell Goblet Squat
+      db_rdl: 'https://www.youtube.com/watch?v=hQgFixeXdZo', // Dumbbell Romanian Deadlift
+      db_glute_bridge: 'https://www.youtube.com/watch?v=E6VLOEz7tWE', // Dumbbell Glute Bridge
+      db_calf_raise: 'https://www.youtube.com/watch?v=hPA98_r-6e4', // Dumbbell Standing Calf Raise
+      bodyweight_squat: 'https://www.youtube.com/watch?v=8uoaYwS6iFM', // Bodyweight Squat
+      single_leg_hip_hinge: 'https://www.youtube.com/watch?v=tX_0Pas9iNI', // Single-Leg Hip Hinge
+      hamstring_walkout: 'https://www.youtube.com/watch?v=6yeyt5mUo94', // Glute Bridge Hamstring Walkout
+      bodyweight_calf_raise: 'https://www.youtube.com/watch?v=k8ipHzKeAkQ', // Standing Bodyweight Calf Raise
+      hip_adductor_machine: 'https://www.youtube.com/watch?v=MLBm7i341Rw', // Hip Adductor Machine (Inner Thigh)
+      seated_calf_raise_machine: 'https://www.youtube.com/watch?v=BxfKOyI8sUg', // Seated Calf Raise
+      smith_standing_calf_raise: 'https://www.youtube.com/watch?v=FNdI5TynYxs', // Smith Standing Calf Raise (dengan pijakan step)
+      cable_pull_through: 'https://www.youtube.com/watch?v=yXopOhzEoeo', // Cable Pull-Through
+      conventional_deadlift: 'https://www.youtube.com/watch?v=r4MzxtBKyNE', // Conventional Deadlift
+      smith_rdl: 'https://www.youtube.com/watch?v=3VXmecChYYM', // Smith Romanian Deadlift (RDL)
+      sumo_deadlift: 'https://www.youtube.com/watch?v=JbY72Him34Q', // Sumo Deadlift
+      lying_leg_curl: 'https://www.youtube.com/watch?v=jxctD6fL_FQ', // Lying Leg Curl
+      barbell_hip_thrust: 'https://www.youtube.com/watch?v=pUdIL5x0fWg', // Barbell Hip Thrust
+      smith_hip_thrust: 'https://www.youtube.com/watch?v=0VCeVzRxo2U', // Smith Hip Thrust
+      cable_glute_kickback: 'https://www.youtube.com/watch?v=l4zReIOfPCQ', // Cable Kickback (Glutes)
+      hip_abductor_machine: 'https://www.youtube.com/watch?v=OjI5OpV6IWA', // Hip Abductor Machine (Outer Thigh)
+      roman_chair_back_extension: 'https://www.youtube.com/watch?v=k6LyPhGRV-o', // Back Extension / Hyperextension (Roman Chair)
+      barbell_back_squat: 'https://www.youtube.com/watch?v=9PV96eMj_m4', // Back Squat
+      barbell_bulgarian_split_squat: 'https://www.youtube.com/watch?v=SkNsa3eBwLA', // Barbell Bulgarian Split Squat
+      barbell_lunges: 'https://www.youtube.com/watch?v=NcDtORTfVNQ', // Barbell Lunges
+      db_sumo_squat: 'https://www.youtube.com/watch?v=Sq88Uw0roVU', // Dumbbell Sumo Squat
+      barbell_front_squat: 'https://www.youtube.com/watch?v=nmUof3vszxM', // Front Squat
+      hack_squat_machine: 'https://www.youtube.com/watch?v=-lAnEGH2blE', // Hack Squat Machine
+      smith_bulgarian_split_squat: 'https://www.youtube.com/watch?v=oLi2QcD0B3M', // Smith Bulgarian Split Squat
+      smith_squat: 'https://www.youtube.com/watch?v=AHnX-aimA4E', // Smith Machine Squat
+      smith_reverse_lunges: 'https://www.youtube.com/watch?v=xrPteyQLGAo', // Smith Reverse Lunges
+      db_step_ups: 'https://www.youtube.com/watch?v=7AtIjR-QqVA', // Step-Ups
+      db_walking_lunges: 'https://www.youtube.com/watch?v=P5W2mvm1aGE', // Walking Lunges
+      leg_extension_machine: 'https://www.youtube.com/watch?v=swZQC689o9U', // Leg Extension
+      captains_chair_leg_raise: 'https://www.youtube.com/watch?v=bpwnud0o6-A', // Captain's Chair Leg Raise
+      hanging_knee_raise: 'https://www.youtube.com/watch?v=l7OroezzX9k', // Hanging Knee Raise
+      hanging_leg_raise: 'https://www.youtube.com/watch?v=Pr1ieGZ5atk', // Hanging Leg Raise
+      kneeling_cable_crunch: 'https://www.youtube.com/watch?v=b9FJ4hIK3pI', // Kneeling Cable Crunch
+      weighted_sit_up: 'https://www.youtube.com/watch?v=kZvSaq192cg', // Weighted Sit-Up
+      cable_woodchopper: 'https://www.youtube.com/watch?v=pAplQXk3dkU', // Cable Woodchopper
+      db_russian_twist: 'https://www.youtube.com/watch?v=wkD8rjkodUI', // Russian Twist
+      'incline-dumbbell-bicep-curl': 'https://www.youtube.com/watch?v=DCe8f6vMe9A', // Incline Dumbbell Bicep Curl
+      'standing-dumbbell-bicep-curl': 'https://www.youtube.com/watch?v=6DeLZ6cbgWQ', // Standing Dumbbell Bicep Curl
+      'flat-smith-bench-press': 'https://www.youtube.com/watch?v=jjYdpy5qECk', // Flat Smith Bench Press
+      'incline-smith-bench-press': 'https://www.youtube.com/watch?v=8urE8Z8AMQ4', // Incline Smith Bench Press
+      plank: 'https://www.youtube.com/watch?v=u6ZelKyUM6g', // Plank
+      'side-plank': 'https://www.youtube.com/watch?v=NXr4Fw8q60o', // Side Plank
+      'dead-bug': 'https://www.youtube.com/watch?v=o4GKiEoYClI', // Dead Bug
+      'bicycle-crunch': 'https://www.youtube.com/watch?v=HWX93vAoLvw', // Bicycle Crunch
+      'lying-leg-raise': 'https://www.youtube.com/watch?v=3oIpxsn6FxQ', // Lying Leg Raise
+      'mountain-climbers': 'https://www.youtube.com/watch?v=cnyTQDSE884', // Mountain Climbers
+      'ab-wheel-rollout': 'https://www.youtube.com/watch?v=9ZCoAbI7uX0', // Ab Wheel Rollout
+      'pallof-press': 'https://www.youtube.com/watch?v=_2xWmYNnFS8', // Pallof Press
+      'bodyweight-reverse-lunges': 'https://www.youtube.com/watch?v=xrPteyQLGAo', // Bodyweight Reverse Lunges
+      'bodyweight-bulgarian-split-squat': 'https://www.youtube.com/watch?v=vgn7bSXkgkA', // Bodyweight Bulgarian Split Squat
+      'table-doorframe-inverted-row': 'https://www.youtube.com/watch?v=eCojBl6k_HE', // Table / Doorframe Inverted Row
+      supine_march_core: 'https://www.youtube.com/watch?v=KPB2EAs-hyE', // Supine Heel-Slide & Core Marching (Spine-Safe)
+    };
+
+    const TutorialVideoEngine = {
+      STORAGE_KEY: 'kinetix_custom_yt_v1',
+      requestId: 0,
+      controller: null,
+      exercise: null,
+      angle: null,
+      getCustomMap() {
+        try {
+          const raw = localStorage.getItem(this.STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (_) { return {}; }
+      },
+      getMergedMap() {
+        return { ...YOUTUBE_TUTORIALS, ...this.getCustomMap() };
+      },
+      extractYouTubeId(raw) {
+        const val = String(raw || '').trim();
+        if (!val) return '';
+        if (/^[a-zA-Z0-9_-]{11}$/.test(val)) return val;
+        const match = val.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        return match ? match[1] : '';
+      },
+      toggleEditor(forceOpen) {
+        const editor = document.getElementById('guide-yt-editor');
+        const input = document.getElementById('guide-yt-input');
+        if (!editor || !this.exercise) return;
+        const show = typeof forceOpen === 'boolean' ? forceOpen : editor.classList.contains('hidden');
+        editor.classList.toggle('hidden', !show);
+        if (show && input) {
+          input.value = this.getMergedMap()[this.exercise.id] || '';
+          input.focus();
+        }
+      },
+      saveCustomLink() {
+        if (!this.exercise) return;
+        const input = document.getElementById('guide-yt-input');
+        const status = document.getElementById('guide-video-status');
+        const raw = String(input?.value || '').trim();
+        const map = this.getCustomMap();
+        if (!raw) {
+          delete map[this.exercise.id];
+          try { localStorage.setItem(this.STORAGE_KEY, JSON.stringify(map)); } catch (_) {}
+          this.toggleEditor(false);
+          this.open(this.exercise);
+          return;
+        }
+        const ytId = this.extractYouTubeId(raw);
+        if (!ytId) {
+          status.textContent = 'Link YouTube tidak dikenali. Pastikan formatnya youtube.com/watch?v=... atau youtu.be/...';
+          status.classList.remove('hidden');
+          return;
+        }
+        map[this.exercise.id] = 'https://www.youtube.com/watch?v=' + ytId;
+        try { localStorage.setItem(this.STORAGE_KEY, JSON.stringify(map)); } catch (_) {}
+        this.toggleEditor(false);
+        this.open(this.exercise);
+      },
+      renderOfflineGuide(exMeta) {
+        const status = document.getElementById('guide-video-status');
+        if (!status) return;
+        const isEn = State?.settings?.lang === 'en';
+        const ex = exMeta || this.exercise || {};
+        const muscle = escapeHTMLText(ex.muscle || (isEn ? 'Target Muscle' : 'Otot Target'));
+        const equip = escapeHTMLText(ex.equipment || (isEn ? 'Standard Equipment' : 'Alat Standar'));
+        const pattern = escapeHTMLText(ex.pattern || (isEn ? 'Controlled Compound/Isolation' : 'Gerakan Terkontrol'));
+        const customCue = ex.cues || ex.instructions || ex.desc || '';
+        const cueHtml = customCue
+          ? `<li>${escapeHTMLText(String(customCue))}</li>`
+          : (isEn
+              ? `<li><strong>Setup:</strong> Brace your core, align joints naturally, and stabilize your stance/grip before initiating the lift.</li>
+                 <li><strong>Execution:</strong> Drive smoothly through the target muscle (${muscle}) without using momentum.</li>
+                 <li><strong>Tempo &amp; Breathing:</strong> Lower the weight under control for 2–3 seconds, exhale on exertion, and stop at your target RIR.</li>`
+              : `<li><strong>Posisi Awal:</strong> Kunci core (bracing), sejajarkan sendi secara alami, dan pastikan tumpuan/genggaman stabil sebelum mengangkat.</li>
+                 <li><strong>Eksekusi:</strong> Dorong atau tarik secara halus menggunakan otot utama (${muscle}) tanpa mengayunkan beban.</li>
+                 <li><strong>Tempo &amp; Napas:</strong> Turunkan beban terkontrol 2–3 detik, buang napas saat fase dorong/tarik, dan berhenti sesuai target RIR.</li>`);
+        status.innerHTML = `<div style="padding:10px 12px; border-radius:10px; background:var(--bg-surface-2); border:1px solid var(--border-subtle); text-align:left; font-size:12px; line-height:1.5;">
+          <div style="font-weight:700; margin-bottom:4px;">📴 ${isEn ? 'Offline Technique Guide (No Internet Connection)' : 'Panduan Teknik Offline (Tanpa Koneksi Internet)'}</div>
+          <div style="font-size:11px; color:var(--text-secondary); margin-bottom:6px;">${muscle} • ${pattern} • ${equip}</div>
+          <ul style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:4px;">${cueHtml}</ul>
+        </div>`;
+        status.classList.remove('hidden');
+      },
+      openTutorial(event) {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          if (event) event.preventDefault();
+          this.renderOfflineGuide(this.exercise);
+          return false;
+        }
+        const capacitor = window.Capacitor;
+        if (capacitor?.getPlatform?.() !== 'android') return true;
+        const videoId = this.extractYouTubeId(event.currentTarget.href);
+        if (!videoId) return true;
+        const player = capacitor.Plugins?.TutorialPlayer || capacitor.registerPlugin?.('TutorialPlayer');
+        if (!player) return true;
+        event.preventDefault();
+        player.open({ videoId }).catch(error => {
+          const status = document.getElementById('guide-video-status');
+@@kx android
+          status.textContent = (State?.settings?.lang === 'en' ? 'Unable to open in-app video: ' : 'Video gagal dibuka dalam aplikasi: ') + (error?.message || (State?.settings?.lang === 'en' ? 'unknown error.' : 'kesalahan tidak diketahui.'));
+@@kx end
+@@kx ios
+          status.textContent = 'Video gagal dibuka dalam aplikasi: ' + (error?.message || 'kesalahan tidak diketahui.');
+@@kx end
+          status.classList.remove('hidden');
+        });
+        return false;
+      },
+      async copyConfig() {
+        const merged = this.getMergedMap();
+        const out = Object.keys(YOUTUBE_TUTORIALS).map(id => {
+          const ex = EXERCISE_MAP.get(id);
+          const comment = ex ? ' // ' + ex.name : '';
+          const safe = String(merged[id] || '').split("'").join("\\'");
+          return '      ' + id + ": '" + safe + "'," + comment;
+        });
+        const nl = String.fromCharCode(10);
+        const text = 'const YOUTUBE_TUTORIALS = {' + nl + out.join(nl) + nl + '    };';
+        const status = document.getElementById('guide-video-status');
+        try {
+          await navigator.clipboard.writeText(text);
+          status.textContent = 'Konfigurasi seluruh link YouTube berhasil disalin ke clipboard.';
+        } catch (_) {
+          status.textContent = 'Gagal menyalin otomatis. Cek izin clipboard browser.';
+        }
+        status.classList.remove('hidden');
+      },
+      open(exercise) {
+        this.exercise = exercise;
+        const rawLink = this.getMergedMap()[exercise.id] || '';
+        const ytId = this.extractYouTubeId(rawLink);
+        const ytFrame = document.getElementById('guide-youtube');
+        const ytFallback = document.getElementById('guide-youtube-fallback');
+        const ytThumbnail = document.getElementById('guide-youtube-thumbnail');
+        const ytExt = document.getElementById('guide-yt-external');
+        const video = document.getElementById('guide-video');
+        const status = document.getElementById('guide-video-status');
+        const angleBtns = [0, 1, 2].map(i => document.getElementById('guide-angle-' + i));
+        document.getElementById('guide-angle-0').parentElement.hidden = false;
+@@kx ios
+        if (navigator.onLine === false && ytId) {
+          clearTimeout(this._ytLoadTimer);
+          ytFrame.src = 'about:blank';
+          for (const node of [ytFrame, ytFallback, ytExt, video, ...angleBtns]) node?.classList.add('hidden');
+          this.renderOfflineGuide(exercise);
+          return;
+        }
+@@kx end
+        if (ytId) {
+          video.classList.add('hidden');
+          angleBtns.forEach(btn => btn?.classList.add('hidden'));
+          document.getElementById('guide-extra-video').classList.add('hidden');
+          ytExt.href = 'https://www.youtube.com/watch?v=' + ytId;
+          ytExt.classList.remove('hidden');
+          ytFallback.classList.add('hidden');
+          const isAndroidApp = window.Capacitor?.getPlatform?.() === 'android';
+          if (location.protocol === 'file:' || isAndroidApp) {
+            ytFrame.src = 'about:blank';
+            ytFrame.classList.add('hidden');
+            ytFallback.href = ytExt.href;
+            clearTimeout(this._ytLoadTimer); this._ytLoadTimer = setTimeout(() => { if (this.exercise?.id === exercise.id) ytThumbnail.src = 'https://img.youtube.com/vi/' + ytId + '/hqdefault.jpg'; }, 50);
+            ytFallback.classList.remove('hidden');
+            ytExt.classList.add('hidden');
+            status.textContent = isAndroidApp
+              ? 'Ketuk ikon putar untuk memutar video di aplikasi.'
+              : 'Pratinjau berupa gambar. Ketuk ikon putar untuk membuka video di YouTube.';
+            status.classList.remove('hidden');
+            return;
+          }
+@@kx android
+          if (navigator.onLine === false) {
+            ytFrame.classList.add('hidden');
+            status.textContent = 'Perangkat sedang offline. Sambungkan internet untuk streaming YouTube.';
+            status.classList.remove('hidden');
+            return;
+          }
+@@kx end
+@@kx ios
+
+@@kx end
+          ytFrame.src = 'about:blank'; clearTimeout(this._ytLoadTimer); this._ytLoadTimer = setTimeout(() => { if (this.exercise?.id === exercise.id) ytFrame.src = 'https://www.youtube-nocookie.com/embed/' + ytId + '?rel=0&modestbranding=1&playsinline=1'; }, 60);
+          ytFrame.classList.remove('hidden');
+          status.textContent = 'Streaming YouTube. Jika video tidak muncul di sini, ketuk "Buka di YouTube".';
+          status.classList.remove('hidden');
+          return;
+        }
+        ytFrame.src = 'about:blank';
+        ytFrame.classList.add('hidden');
+        ytFallback.classList.add('hidden');
+        ytThumbnail.removeAttribute('src');
+        ytExt.classList.add('hidden');
+        const hasVideo = Boolean(document.getElementById('media-' + exercise.id + '-0'));
+        angleBtns.forEach(btn => btn?.classList.toggle('hidden', !hasVideo));
+        if (!hasVideo) {
+          document.getElementById('guide-extra-video').classList.add('hidden');
+          video.classList.add('hidden');
+@@kx android
+          status.classList.add('hidden');
+@@kx end
+@@kx ios
+          this.renderOfflineGuide(exercise);
+@@kx end
+          return;
+        }
+        document.getElementById('guide-angle-2').textContent = document.getElementById('media-' + exercise.id + '-2')?.dataset.angle || 'Serong belakang';
+        document.getElementById('guide-extra-video').classList.toggle('hidden', !this.remoteBase());
+        const primary = document.getElementById('media-' + exercise.id + '-0')?.dataset.primary;
+        this.selectView(Number(primary) || 0);
+      },
+      selectView(angle) {
+        if (!this.exercise || ![0, 1, 2].includes(angle) || angle === this.angle) return;
+        const video = document.getElementById('guide-video');
+        const status = document.getElementById('guide-video-status');
+        const source = document.getElementById('media-' + this.exercise.id + '-' + angle);
+        const initial = this.angle === null;
+        const playing = initial ? !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches : !video.paused;
+        const time = initial ? 0 : (video.currentTime || 0) % 5;
+        this.cancelPending();
+        this.angle = angle;
+        const token = this.requestId;
+        for (let i = 0; i < 3; i++) {
+          const button = document.getElementById('guide-angle-' + i);
+          button.setAttribute('aria-pressed', String(i === angle));
+          button.classList.toggle('btn-primary', i === angle);
+          button.classList.toggle('btn-secondary', i !== angle);
+        }
+        video.querySelectorAll('track').forEach(track => track.remove());
+        status.classList.remove('hidden');
+        const onError = () => {
+          if (token !== this.requestId) return;
+          video.pause();
+          status.textContent = 'Video gagal diputar. Coba sudut lain atau ikuti langkah tertulis di bawah.';
+        };
+        video.onerror = onError;
+        if (!source) { video.removeAttribute('src'); video.removeAttribute('poster'); video.load(); onError(); return; }
+        video.onloadedmetadata = () => {
+          if (token !== this.requestId) return;
+          video.currentTime = time;
+          if (playing) video.play()?.catch(() => {});
+        };
+        video.muted = true;
+        video.loop = true;
+        video.poster = 'data:image/jpeg;base64,' + source.dataset.poster;
+        video.src = 'data:video/mp4;base64,' + source.content.textContent.trim();
+        video.setAttribute('aria-label', this.exercise.name + ' • ' + source.dataset.angle);
+        video.classList.remove('hidden');
+        status.textContent = 'Model 3D · 1 repetisi · 5 detik';
+        video.load();
+      },
+      remoteBase() {
+        return String(window.KINETIX_TUTORIAL_API_BASE || document.querySelector('meta[name="kinetix-tutorial-api"]')?.content || '').trim();
+      },
+      openRemote() {
+        if (!this.exercise || !this.remoteBase()) return;
+        const exercise = this.exercise;
+        this.clear();
+        this.exercise = exercise;
+        for (let i = 0; i < 3; i++) {
+          const button = document.getElementById('guide-angle-' + i);
+          button.setAttribute('aria-pressed', 'false');
+          button.classList.remove('btn-primary');
+          button.classList.add('btn-secondary');
+        }
+        this.load(exercise.id);
+      },
+      cancelPending() {
+        this.requestId++;
+        this.controller?.abort();
+        this.controller = null;
+      },
+      _isAllowedUrl(value, allowLocal = false) {
+        try {
+          const url = new URL(value);
+          const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+          return (url.protocol === 'https:' || (allowLocal && local && url.protocol === 'http:')) && !url.username && !url.password;
+        } catch (_) { return false; }
+      },
+      clear() {
+        this.cancelPending();
+        this.exercise = null;
+        this.angle = null;
+        const ytFrame = document.getElementById('guide-youtube');
+        const ytExt = document.getElementById('guide-yt-external');
+        const editor = document.getElementById('guide-yt-editor');
+        if (ytFrame) { ytFrame.src = 'about:blank'; ytFrame.classList.add('hidden'); }
+        const ytFallback = document.getElementById('guide-youtube-fallback');
+        const ytThumbnail = document.getElementById('guide-youtube-thumbnail');
+        if (ytFallback) { ytFallback.href = '#'; ytFallback.classList.add('hidden'); }
+        if (ytThumbnail) ytThumbnail.removeAttribute('src');
+        if (ytExt) { ytExt.href = '#'; ytExt.classList.add('hidden'); }
+        if (editor) editor.classList.add('hidden');
+        const video = document.getElementById('guide-video');
+        const status = document.getElementById('guide-video-status');
+        if (video) {
+          video.onloadedmetadata = null;
+          video.onerror = null;
+          video.removeAttribute?.('poster');
+          video.pause?.();
+          video.removeAttribute?.('src');
+          video.querySelectorAll?.('track').forEach(track => track.remove());
+          video.classList.add('hidden');
+          video.load?.();
+        }
+        if (status) {
+          status.textContent = '';
+          status.classList.add('hidden');
+        }
+      },
+      async load(exerciseId) {
+        const configuredBase = this.remoteBase();
+        if (!configuredBase) return;
+        let base;
+        try { base = new URL(configuredBase); } catch (_) { return; }
+        if (!this._isAllowedUrl(base.href, true) || base.search || base.hash) return;
+
+        const requestId = ++this.requestId;
+        const controller = new AbortController();
+        this.controller = controller;
+        const timeout = setTimeout(() => controller.abort(), 6000);
+        const status = document.getElementById('guide-video-status');
+        status.textContent = 'Memuat video tutorial…';
+        status.classList.remove('hidden');
+        try {
+          const endpoint = `${base.href.replace(/\/$/, '')}/api/v1/tutorials/${encodeURIComponent(exerciseId)}`;
+          const response = await fetch(endpoint, {
+            method: 'GET',
+            credentials: 'omit',
+            referrerPolicy: 'no-referrer',
+            cache: 'no-store',
+            headers: { Accept: 'application/json' },
+            signal: controller.signal
+          });
+          if (!response.ok) throw new Error('Tutorial video tidak tersedia.');
+          const declaredLength = Number(response.headers.get('content-length') || 0);
+          if (declaredLength > 65536) throw new Error('Respons tutorial terlalu besar.');
+          const reader = response.body?.getReader();
+          let raw = '';
+          if (reader) {
+            const chunks = [];
+            let totalBytes = 0;
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              totalBytes += value.byteLength;
+              if (totalBytes > 65536) {
+                await reader.cancel();
+                throw new Error('Respons tutorial terlalu besar.');
+              }
+              chunks.push(value);
+            }
+            const bytes = new Uint8Array(totalBytes);
+            let offset = 0;
+            chunks.forEach(chunk => { bytes.set(chunk, offset); offset += chunk.byteLength; });
+            raw = new TextDecoder().decode(bytes);
+          } else {
+            raw = await response.text();
+            if (raw.length > 65536) throw new Error('Respons tutorial terlalu besar.');
+          }
+          const data = JSON.parse(raw);
+          if (requestId !== this.requestId) return;
+          if (data.exerciseId !== exerciseId || !this._isAllowedUrl(data.videoUrl, true)) throw new Error('Respons video tidak valid.');
+          const video = document.getElementById('guide-video');
+          video.loop = false;
+          video.src = data.videoUrl;
+          video.poster = this._isAllowedUrl(data.posterUrl, true) ? data.posterUrl : '';
+          const captionOk = data.captionUrl && this._isAllowedUrl(data.captionUrl, true);
+          if (captionOk) {
+            const track = document.createElement('track');
+            track.kind = 'captions';
+            track.src = data.captionUrl;
+            track.srclang = /^[a-z]{2,3}(-[A-Z]{2})?$/.test(data.captionLang || '') ? data.captionLang : 'id';
+            track.label = 'Subtitle';
+            track.default = true;
+            video.appendChild(track);
+          }
+          video.classList.remove('hidden');
+          status.textContent = data.title ? `Video: ${String(data.title).slice(0, 120)}` : 'Video tutorial';
+          video.load?.();
+        } catch (_) {
+          if (requestId === this.requestId) status.textContent = 'Video belum tersedia. Pilih salah satu sudut kamera untuk memutar panduan bawaan.';
+        } finally {
+          clearTimeout(timeout);
+          if (this.controller === controller) this.controller = null;
+        }
+      }
+    };
+
+    const GuideModal = {
+      open(exId) {
+        TutorialVideoEngine.clear();
+        const ex = EXERCISE_MAP.get(exId) || EXERCISE_DB[0];
+        document.getElementById('guide-muscle-badge').textContent = ex.muscle;
+        const equipmentLabels = { gym: 'Gym lengkap', home: 'Home Gym (Dumbbell)', bodyweight: 'Bodyweight (Tanpa Alat)' };
+        document.getElementById('guide-equipment-badge').textContent = (ex.equipment || ['gym'])
+          .map(key => equipmentLabels[key] || key).join(' / ');
+        document.getElementById('guide-title').textContent = ex.name;
+        const ol = document.getElementById('guide-steps');
+        const tutorialCues = [
+          'Bernapas teratur: hembuskan napas saat mengangkat, menarik, atau mendorong; tarik napas saat kembali.',
+          'Jaga gerakan tetap halus dan terkendali; hindari ayunan, pantulan, dan memaksakan rentang gerak.'
+        ];
+        ol.innerHTML = [...(ex.cues || []), ...tutorialCues].map(c => `<li>${c}</li>`).join('');
+@@kx android
+        document.getElementById('guide-modal').classList.add('open');
+@@kx end
+@@kx ios
+        ModalInteraction.open('guide-modal', {
+          onEscape: () => this.close(),
+          initialFocus: '.card-header .btn-secondary'
+        });
+@@kx end
+        requestAnimationFrame(() => TutorialVideoEngine.open(ex));
+      },
+      close() {
+        TutorialVideoEngine.clear();
+@@kx android
+        document.getElementById('guide-modal').classList.remove('open');
+@@kx end
+@@kx ios
+        ModalInteraction.close('guide-modal');
+@@kx end
+      }
+    };
+
+@@kx android
+    
+    /* =========================================================================
+       #MODULE: CUSTOM_GEOMETRIC_SVG_ICON_ENGINE
+       ========================================================================= */
+    const SvgIconEngine = {
+      MAP: {
+        '🏆': 'kx-trophy',
+        '🔥': 'kx-fire',
+        '⚡': 'kx-bolt',
+        '⏱️': 'kx-timer',
+        '⏱': 'kx-timer',
+        '⚠️': 'kx-warning',
+        '⚠': 'kx-warning',
+        '🛡️': 'kx-shield',
+        '🛡': 'kx-shield',
+        '👑': 'kx-crown',
+        '📊': 'kx-chart',
+        '🎯': 'kx-target',
+        '😴': 'kx-moon',
+        '🛌': 'kx-moon',
+        '🔒': 'kx-lock',
+        '✨': 'kx-sparkle',
+        '🏋️': 'kx-nav-workout',
+        '🏋': 'kx-nav-workout',
+        '🥗': 'kx-nav-nutrition',
+        '📅': 'kx-nav-schedule',
+        '🗓️': 'kx-nav-schedule',
+        '🗓': 'kx-nav-schedule'
+      },
+      svgMarkup(iconId) {
+        return `<svg class="kx-svg-icon" aria-hidden="true"><use href="#ico-${iconId}"></use></svg>`;
+      },
+      upgradeElement(rootEl = document.body) {
+        if (!rootEl) return;
+        const targets = rootEl.querySelectorAll('.card-title, .badge, .btn, .nav-icon, h2, h3, h4, .profile-stat small, .summary-chip');
+        const keys = Object.keys(this.MAP);
+        targets.forEach(el => {
+          if (el.dataset.kxSvgDone === '1' || el.querySelector('.kx-svg-icon')) return;
+          const firstNode = el.firstChild;
+          if (!firstNode || firstNode.nodeType !== Node.TEXT_NODE) return;
+          const txt = firstNode.nodeValue || '';
+          const trimmed = txt.trimStart();
+          for (const emoji of keys) {
+            if (trimmed.startsWith(emoji)) {
+              const rest = trimmed.slice(emoji.length);
+              firstNode.nodeValue = rest;
+              el.insertAdjacentHTML('afterbegin', this.svgMarkup(this.MAP[emoji]));
+              el.dataset.kxSvgDone = '1';
+              break;
+            }
+          }
+        });
+      },
+      init() {
+        this.upgradeElement(document.body);
+        if (this._obs) return;
+        let scheduled = false;
+        this._obs = new MutationObserver(() => {
+          if (scheduled) return;
+          scheduled = true;
+          requestAnimationFrame(() => {
+            scheduled = false;
+            this.upgradeElement(document.body);
+          });
+        });
+        this._obs.observe(document.body, { childList: true, subtree: true });
+      }
+    };
+
+@@kx end

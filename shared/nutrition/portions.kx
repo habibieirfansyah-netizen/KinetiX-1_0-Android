@@ -1,0 +1,61 @@
+      setFilter(filterKey, btnEl) {
+        State.nutrition.filter = filterKey;
+        document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+        if (btnEl) btnEl.classList.add('active');
+        this.render();
+      },
+
+      makeConsumedMealRecord(slot, meal) {
+        const ingredients = this._getEffectiveIngredients(meal).map(item => ({
+          name: item.name, qty: item.qty, unit: item.unit,
+          kcal: item.kcal, p: item.p, c: item.c, f: item.f
+        }));
+        return { mealId: meal.id, macros: this._calcMealMacros(meal), ingredients };
+      },
+
+      selectMeal(slot, mealId) {
+        State.nutrition.selected[slot] = mealId;
+        if (State.nutrition.eaten[slot]) {
+          const meal = MEAL_CATALOG[slot].find(item => item.id === mealId);
+          if (meal) State.nutrition.consumedMeals[slot] = this.makeConsumedMealRecord(slot, meal);
+        }
+        this.syncTodayHistory();
+        SyncEngine.markDirty();
+        this.render();
+      },
+
+      toggleEaten(slot) {
+        const isEaten = Boolean(State.nutrition.eaten[slot]);
+        State.nutrition.eaten[slot] = !isEaten;
+        if (isEaten) {
+          delete State.nutrition.consumedMeals[slot];
+        } else {
+          const meal = MEAL_CATALOG[slot].find(item => item.id === State.nutrition.selected[slot]) || MEAL_CATALOG[slot][0];
+          State.nutrition.consumedMeals[slot] = this.makeConsumedMealRecord(slot, meal);
+        }
+        this.syncTodayHistory();
+        SyncEngine.markDirty();
+        this.render();
+      },
+
+      _getEffectiveIngredients(meal, applyRecommendedPortion = true) {
+        const overrides = State.nutrition.customIngredients[meal.id] || {};
+        const dayFactor = applyRecommendedPortion ? this.getDayPortionFactor() : 1;
+        return meal.ingredients.map((ing, idx) => {
+          const baseQty = overrides[idx] !== undefined ? overrides[idx] : ing.qty;
+          const qty = Math.max(0, Math.round(baseQty * dayFactor * 10) / 10);
+          return { ...ing, qty };
+        });
+      },
+
+      _calcMealMacros(meal, applyRecommendedPortion = true) {
+        const ings = this._getEffectiveIngredients(meal, applyRecommendedPortion);
+        return ings.reduce((acc, item) => {
+          acc.kcal += Math.round(item.kcal * item.qty);
+          acc.p += Math.round(item.p * item.qty);
+          acc.c += Math.round(item.c * item.qty);
+          acc.f += Math.round(item.f * item.qty);
+          return acc;
+        }, { kcal: 0, p: 0, c: 0, f: 0 });
+      },
+

@@ -1,0 +1,165 @@
+    /* =========================================================================
+       #MODULE: PRO_ANALYTICS_ENGINE
+       ========================================================================= */
+    const ProAnalyticsEngine = {
+
+      computeInsights() {
+        const rawHist = [...new Map((State.user.progressHistory || []).filter(item => {
+          const date = item?.date;
+          return /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date)) &&
+            new Date(date).toISOString().slice(0,10) === date && date <= TimeEngine.getTodayStr() &&
+            Number.isFinite(item.weightKg) && item.weightKg > 0;
+        }).map(item => [item.date,item])).values()].sort((a,b)=>a.date.localeCompare(b.date));
+
+
+        let first = null, latest = null;
+        for (let i = 0; i < rawHist.length; i++) {
+          if (Number.isFinite(rawHist[i]?.weightKg)) { first = rawHist[i]; break; }
+        }
+        for (let i = rawHist.length - 1; i >= 0; i--) {
+          if (Number.isFinite(rawHist[i]?.weightKg)) { latest = rawHist[i]; break; }
+        }
+        latest = latest || { weightKg: State.user.weightKg };
+        first = first || latest;
+        const daysSpan = Math.max(7, (new Date(latest.date || TimeEngine.getTodayStr()) - new Date(first.date || TimeEngine.getTodayStr())) / 86400000);
+        const weeksSpan = Math.max(1, daysSpan / 7);
+        const weeklyWeightDeltaKg = (latest.weightKg - first.weightKg) / weeksSpan;
+
+        const targets = BiometricEngine.getTargets();
+        const midIdealKg = State.user.personalTargetKg || BiometricEngine.referenceTargetKg();
+        const enough = rawHist.length >= 3 && daysSpan >= 14;
+        const gap = midIdealKg - latest.weightKg;
+        const estWeeks = midIdealKg && enough && gap * weeklyWeightDeltaKg > 0 ? Math.ceil(gap / weeklyWeightDeltaKg) : null;
+        const trend = trainingTrend(State.schedule.completedDates || {}, EXERCISE_MAP, State.settings.lang);
+
+        // A short log cannot establish an individual's energy requirement.
+        const eligible = enough && targets.validProfile && targets.age >= 20 && targets.age <= 78 && ['male','female'].includes(State.user.sex);
+        const bmi = State.user.weightKg / ((State.user.heightCm / 100) ** 2);
+        const recommendedTdeeShift = !eligible ? 0 :
+          State.user.goal === 'fatloss' && bmi >= 25 && targets.kcal >= 1800 && weeklyWeightDeltaKg > -0.15 ? -150 :
+          State.user.goal === 'hypertrophy' && weeklyWeightDeltaKg < 0.1 ? 150 : 0;
+        return {
+          weeklyWeightDeltaKg: enough ? Math.round(weeklyWeightDeltaKg * 100) / 100 : null,
+          estWeeks,
+          ...trend,
+          recommendedTdeeShift
+        };
+
+      },
+
+      applyAdaptiveTdee() {
+        const ins = this.computeInsights();
+        State.nutrition.adaptiveTdeeOffset = ins.recommendedTdeeShift;
+        NutritionEngine.syncTodayHistory();
+        SyncEngine.markDirty();
+        if (typeof FaqEngine !== 'undefined' && ProfileNavEngine?.current === 'faq') FaqEngine.render();
+        App.renderAll();
+      },
+
+      resetAdaptiveTdee() {
+        State.nutrition.adaptiveTdeeOffset = 0;
+        NutritionEngine.syncTodayHistory();
+        SyncEngine.markDirty();
+        App.renderAll();
+      },
+
+      renderWidgets() {
+        const ins = this.computeInsights();
+        const homeBox = document.getElementById('pro-home-readiness-box');
+        const nutBox = document.getElementById('pro-nutrition-tdee-box');
+        const bioBox = document.getElementById('pro-biometric-projection-box');
+
+        if (!State.isPro) {
+          if (homeBox) homeBox.innerHTML = `
+            <div class="pro-blur-wrap">
+              <div class="pro-blur-content">
+                <div class="grid-2">
+                  <div class="stat-box"><div class="stat-label">e1RM</div><div class="stat-val">—</div></div>
+                  <div class="stat-box"><div class="stat-label">Status Deload</div><div class="stat-val">—</div></div>
+                </div>
+              </div>
+              <div class="pro-overlay-cta">
+                <div style="font-size:12px; font-weight:700; margin-bottom:6px;">Tren performa antar sesi</div>
+@@kx android
+                <button type="button" class="btn btn-primary btn-xs" onclick="ProfileNavEngine.open('vouchers')">Lihat voucher Pro</button>
+@@kx end
+@@kx ios
+                <button type="button" class="btn btn-primary btn-xs" onclick="ModernDaylight.profile('vouchers')">Lihat voucher Pro</button>
+@@kx end
+              </div>
+            </div>`;
+
+          if (nutBox) nutBox.innerHTML = `
+            <div class="pro-blur-wrap">
+              <div class="pro-blur-content">
+                <div class="stat-box"><div class="stat-label">Estimasi kebutuhan energi</div><div class="stat-val">—</div></div>
+              </div>
+              <div class="pro-overlay-cta">
+                <div style="font-size:12px; font-weight:700; margin-bottom:6px;">Kalibrasi Metabolisme Adaptif Mingguan</div>
+@@kx android
+                <button type="button" class="btn btn-primary btn-xs" onclick="ProfileNavEngine.open('vouchers')">Lihat voucher Pro</button>
+@@kx end
+@@kx ios
+                <button type="button" class="btn btn-primary btn-xs" onclick="ModernDaylight.profile('vouchers')">Lihat voucher Pro</button>
+@@kx end
+              </div>
+            </div>`;
+
+          if (bioBox) bioBox.innerHTML = `
+            <div class="pro-blur-wrap">
+              <div class="pro-blur-content">
+                <div class="stat-box"><div class="stat-label">Estimasi Target Tercapai</div><div class="stat-val">—</div></div>
+              </div>
+              <div class="pro-overlay-cta">
+                <div style="font-size:12px; font-weight:700; margin-bottom:6px;">Proyeksi Komposisi Tubuh & Waktu Target</div>
+@@kx android
+                <button type="button" class="btn btn-primary btn-xs" onclick="ProfileNavEngine.open('vouchers')">Lihat voucher Pro</button>
+@@kx end
+@@kx ios
+                <button type="button" class="btn btn-primary btn-xs" onclick="ModernDaylight.profile('vouchers')">Lihat voucher Pro</button>
+@@kx end
+              </div>
+            </div>`;
+          return;
+        }
+
+        homeBox.innerHTML = `
+          <div style="font-size:12px; color:var(--text-secondary);">
+            <div class="grid-2" style="margin-bottom:8px;">
+              <div class="stat-box"><div class="stat-label">${State.settings.lang === 'en' ? 'Comparable exercises' : 'Gerakan sebanding'}</div><div class="stat-val" style="color:var(--success);">${ins.trendCount}</div></div>
+              <div class="stat-box"><div class="stat-label">Tren e1RM Blok Ini</div><div class="stat-val">${ins.trendLabel}</div></div>
+            </div>
+            <p><strong>Analisis Blok:</strong> ${ins.plateauStatus}</p>
+          </div>`;
+
+        const curOffset = BiometricEngine.getTargets().appliedOffset;
+        const targets = BiometricEngine.getTargets();
+        const dayFactor = targets.dayFactor;
+        const unadjustedTarget = BiometricEngine.getTargets(false).kcal;
+        const proposedTarget = Math.round(unadjustedTarget + ins.recommendedTdeeShift * dayFactor);
+        const trendExplanation = ins.recommendedTdeeShift === 0
+          ? 'Tidak ada penyesuaian baru. Tren perlu minimal 3 tanggal selama 14 hari. Target dasar tetap dipakai kecuali koreksi lama masih aktif.'
+          : State.user.goal === 'fatloss'
+            ? `Tren turun berat sekitar ${ins.weeklyWeightDeltaKg ?? '—'} kg/minggu; sistem mengusulkan pengurangan kecil karena laju turun belum melewati ambang program.`
+            : `Tren berat sekitar ${ins.weeklyWeightDeltaKg ?? '—'} kg/minggu; sistem mengusulkan tambahan kecil karena kenaikan belum melewati ambang program.`;
+        nutBox.innerHTML = `
+          <div style="font-size:12px; color:var(--text-secondary);">
+            <p>Perkiraan laju perubahan berat dari riwayat evaluasi: <strong>${ins.weeklyWeightDeltaKg ?? '—'} kg/minggu</strong>.</p>
+            <p>Fitur ini mengubah <strong>target kalori dan porsi rekomendasi</strong> berdasarkan tren tercatat; fitur ini tidak mengubah metabolisme tubuh dan tidak menambahkan makanan ke log Anda. Penyesuaian sekarang: <strong>${curOffset >= 0 ? '+' : ''}${curOffset} kkal/hari</strong>; target hari ini <strong>${targets.kcal} kkal</strong>.</p>
+            <div style="background:var(--bg-surface-2); border-radius:10px; padding:9px 10px; margin:8px 0;">${trendExplanation}<br/>Jika diterapkan: <strong>${ins.recommendedTdeeShift >= 0 ? '+' : ''}${ins.recommendedTdeeShift} kkal/hari</strong> pada target dasar, sehingga target hari ini menjadi sekitar <strong>${proposedTarget} kkal</strong>.</div>
+            ${ins.recommendedTdeeShift !== 0 && ins.recommendedTdeeShift !== curOffset ? `<button type="button" class="btn btn-primary btn-sm" style="margin-top:4px;" onclick="ProAnalyticsEngine.applyAdaptiveTdee()">Terapkan koreksi ${ins.recommendedTdeeShift >= 0 ? '+' : ''}${ins.recommendedTdeeShift} kkal/hari</button>` : (ins.recommendedTdeeShift !== 0 ? `<div class="badge badge-success">Koreksi yang disarankan sudah aktif</div>` : `<div class="badge badge-info">Tidak ada koreksi baru yang disarankan</div>`)}
+            ${curOffset !== 0 ? `<button type="button" class="btn btn-secondary btn-sm" style="margin:4px 0 0 6px;" onclick="ProAnalyticsEngine.resetAdaptiveTdee()">Kembali ke target dasar</button>` : ''}
+          </div>`;
+
+        if (!targets.validProfile) nutBox.textContent = State.settings.lang === 'en' ? 'Energy estimate unavailable for this profile.' : 'Estimasi energi tidak tersedia untuk profil ini.';
+        bioBox.innerHTML = `
+          <div style="font-size:12px; color:var(--text-secondary);">
+            <div class="grid-2" style="margin-bottom:8px;">
+              <div class="stat-box"><div class="stat-label">Laju Perubahan</div><div class="stat-val">${ins.weeklyWeightDeltaKg ?? '—'} kg/mgg</div></div>
+              <div class="stat-box"><div class="stat-label">Estimasi Target</div><div class="stat-val">${ins.estWeeks ? '~'+ins.estWeeks+' minggu' : '—'}</div></div>
+            </div>
+            <p>Estimasi linier dari minimal tiga tanggal selama 14 hari. Tidak menjamin waktu pencapaian target.</p>
+          </div>`;
+      }
+    };
+

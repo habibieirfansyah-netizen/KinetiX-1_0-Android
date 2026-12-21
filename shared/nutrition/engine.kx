@@ -1,0 +1,57 @@
+    /* =========================================================================
+       #MODULE: NUTRITION_ENGINE (AUTO-SYNCED, DROPDOWNS, INGREDIENT MACROS & REKAP)
+       ========================================================================= */
+    const NutritionEngine = {
+@@kx ios
+      activeMealDetail: null,
+      openMeal(slot) {
+        if (!Object.prototype.hasOwnProperty.call(MEAL_CATALOG, slot)) return;
+        const id = 'nutrition-meal-link-' + slot;
+        const top = document.getElementById(id)?.getBoundingClientRect().top;
+        this.activeMealDetail = this.activeMealDetail === slot ? null : slot;
+        this.render();
+        const link = document.getElementById(id);
+        link?.focus({preventScroll:true});
+        if (link && Number.isFinite(top)) {
+          let parent = link.parentElement;
+          while (parent && !/auto|scroll/.test(getComputedStyle(parent).overflowY)) parent = parent.parentElement;
+          const scroll = parent || document.scrollingElement;
+          if (scroll) scroll.scrollTop += link.getBoundingClientRect().top - top;
+        }
+      },
+      closeMeal({restoreScroll = true, render = true} = {}) {
+        const slot = this.activeMealDetail;
+        this.activeMealDetail = null;
+        if (render) this.render();
+        if (restoreScroll && slot) document.getElementById('nutrition-meal-link-' + slot)?.focus({preventScroll:true});
+      },
+      catalogText(value) {
+        const en = {"Telur Rebus, Roti Gandum & Pisang":"Boiled Eggs, Whole Wheat Bread & Banana","Overnight Oat Protein & Chia":"Overnight Protein Oats & Chia","Tahu Orak-Arik Sayur & Ubi Kukus":"Vegetable Tofu Scramble & Steamed Sweet Potato","Mass Smoothie Oat, Pisang & Selai Kacang":"Mass-Gain Oat, Banana & Peanut Butter Smoothie","Nasi Putih, Dada Ayam Bakar & Tempe":"White Rice, Grilled Chicken Breast & Tempeh","Nasi Merah, Ikan Kembung & Sayur Bening":"Brown Rice, Mackerel & Clear Vegetable Soup","Kentang Rebus, Sapi Has Dalam & Buncis":"Boiled Potatoes, Beef Tenderloin & Green Beans","Nasi Putih Porsi Ekstra, Ayam Paha Bakar & Alpukat":"Extra White Rice, Grilled Chicken Thigh & Avocado","Nasi Merah, Ikan Nila Pepes & Kangkung":"Brown Rice, Steamed Spiced Tilapia & Water Spinach","Dada Ayam Suwir, Brokoli & Tahu Kukus":"Shredded Chicken Breast, Broccoli & Steamed Tofu","Tongkol / Salmon Panggang & Sayur Hijau":"Grilled Mackerel Tuna / Salmon & Greens","Nasi Putih, Telur Dadar Daging Cincang & Tempe":"White Rice, Minced Beef Omelette & Tempeh","Greek Yogurt Plain & Kacang Almond":"Plain Greek Yogurt & Almonds","Roti Panggang Selai Kacang, Madu & Susu":"Peanut Butter Toast, Honey & Milk","Edamame Rebus & Susu Kedelai":"Boiled Edamame & Soy Milk","Apel Merah & Selai Kacang Murni":"Red Apple & Pure Peanut Butter","Rebus telur selama 9 menit dalam air mendidih, panggang roti gandum sebentar, dan sajikan bersama pisang.":"Boil the eggs in boiling water for 9 minutes, lightly toast the whole wheat bread, and serve with banana.","Campurkan oat, susu/whey, dan biji chia dengan 200 ml air dingin dalam wadah tertutup, simpan di kulkas semalaman.":"Mix oats, milk or whey, and chia seeds with 200 ml cold water in a sealed container; refrigerate overnight.","Hancurkan tahu kasar, tumis singkat dengan irisan wortel dan daun bawang, lalu sajikan bersama ubi kukus.":"Roughly crumble tofu, briefly sauté with sliced carrots and scallions, and serve with steamed sweet potato.","Blender seluruh bahan hingga halus; solusi padat kalori (±800 kkal) yang mudah diminum tanpa membuat perut cepat begah.":"Blend all ingredients until smooth; a calorie-dense drink (about 800 kcal) that is easy to consume.","Marinasi dada ayam dengan bawang putih dan ketumbar; panggang di teflon anti lengket hingga matang merata.":"Marinate chicken breast with garlic and coriander; grill in a nonstick pan until cooked through.","Lumuri ikan kembung dengan jeruk nipis dan kunyit lalu panggang; rebus bayam dan jagung dengan temu kunci.":"Coat mackerel with lime and turmeric and grill; boil spinach and corn with fingerroot.","Rebus kentang utuh hingga empuk, panggang irisan daging sapi tanpa minyak berlebih, dan kukus buncis.":"Boil whole potatoes until tender, grill beef slices without excess oil, and steam green beans.","Panggang paha ayam dengan bumbu bawang dan kecap manis tipis, sajikan bersama nasi hangat dan irisan alpukat segar.":"Grill chicken thighs with garlic seasoning and a little sweet soy sauce; serve with warm rice and fresh avocado.","Bungkus fillet ikan nila dengan bumbu kunyit dan kemangi lalu kukus 20 menit; tumis kangkung cepat dengan 1 sdt minyak zaitun.":"Wrap tilapia with turmeric and basil and steam for 20 minutes; quickly sauté water spinach with 1 tsp olive oil.","Rebus dada ayam dengan daun salam lalu suwir; kukus brokoli dan tahu selama 6 menit agar nutrisi terjaga.":"Boil chicken breast with Indonesian bay leaves and shred; steam broccoli and tofu for 6 minutes.","Panggang ikan dengan perasan lemon dan lada hitam, sajikan bersama biji-bijian matang dan sayuran hijau.":"Grill fish with lemon juice and black pepper; serve with cooked grains and green vegetables.","Kocok telur bersama daging cincang dan daun bawang, masak dadar di teflon, lalu sajikan bersama nasi hangat dan tempe.":"Whisk eggs with minced beef and scallions, cook an omelette in a nonstick pan, and serve with warm rice and tempeh.","Sajikan Greek yogurt dingin dengan taburan kacang almond panggang cincang tanpa tambahan gula.":"Serve chilled Greek yogurt topped with chopped roasted almonds, without added sugar.","Oleskan selai kacang pada roti panggang hangat dan dampingi segelas susu untuk menambah ±520 kkal sebelum tidur.":"Spread peanut butter on warm toast and serve with a glass of milk for about 520 kcal before bed.","Rebus edamame dalam air sedikit garam selama 5 menit, tiriskan, dan sajikan bersama susu kedelai dingin.":"Boil edamame in lightly salted water for 5 minutes, drain, and serve with chilled soy milk.","Iris apel merah tipis dan cocolkan dengan selai kacang murni sebagai camilan sore.":"Thinly slice red apple and dip in pure peanut butter for an afternoon snack.","Telur Ayam Rebus (per 1 butir ±55g)":"Boiled Chicken Egg (per egg ±55g)","Roti Gandum Utuh (per 1 lembar ±32g)":"Whole Wheat Bread (per slice ±32g)","Pisang Cavendish (per 1 buah ±118g)":"Cavendish Banana (per fruit ±118g)","Rolled Oat (per 100g)":"Rolled Oats (per 100g)","Whey / Susu Protein Bubuk (per 100g)":"Whey / Protein Milk Powder (per 100g)","Biji Chia (per 100g)":"Chia Seeds (per 100g)","Tahu Putih (per 100g)":"White Tofu (per 100g)","Ubi Jalar Kukus (per 100g)":"Steamed Sweet Potato (per 100g)","Wortel & Daun Bawang (per 100g)":"Carrots & Scallions (per 100g)","Rolled Oat / Havermut (per 100g)":"Rolled Oats / Oatmeal (per 100g)","Pisang Cavendish Matang (per 1 buah ±118g)":"Ripe Cavendish Banana (per fruit ±118g)","Selai Kacang Alami (per 1 sdm ±16g)":"Natural Peanut Butter (per tbsp ±16g)","Susu Full Cream / Whey (per 250ml)":"Whole Milk / Whey (per 250ml)","Nasi Putih Kukus (per 100g)":"Steamed White Rice (per 100g)","Dada Ayam Tanpa Kulit (per 100g)":"Skinless Chicken Breast (per 100g)","Tempe Kedelai (per 1 potong ±35g)":"Soy Tempeh (per piece ±35g)","Nasi Merah Kukus (per 100g)":"Steamed Brown Rice (per 100g)","Ikan Kembung Segar (per 100g)":"Fresh Mackerel (per 100g)","Bayam & Jagung Manis (per 100g)":"Spinach & Sweet Corn (per 100g)","Kentang Rebus (per 100g)":"Boiled Potatoes (per 100g)","Daging Sapi Lean / Has Dalam (per 100g)":"Lean Beef / Tenderloin (per 100g)","Buncis Kukus (per 100g)":"Steamed Green Beans (per 100g)","Paha Ayam Tanpa Tulit (per 100g)":"Skinless Chicken Thigh (per 100g)","Buah Alpukat Segar (per 100g)":"Fresh Avocado (per 100g)","Fillet Ikan Nila (per 100g)":"Tilapia Fillet (per 100g)","Kangkung Segar (per 100g)":"Fresh Water Spinach (per 100g)","Dada Ayam Rebus (per 100g)":"Boiled Chicken Breast (per 100g)","Brokoli Kukus (per 100g)":"Steamed Broccoli (per 100g)","Tahu Putih (per 1 potong ±60g)":"White Tofu (per piece ±60g)","Ikan Tongkol / Salmon (per 100g)":"Mackerel Tuna / Salmon (per 100g)","Quinoa / Beras Campur Matang (per 100g)":"Cooked Quinoa / Mixed Rice (per 100g)","Kacang Panjang / Asparagus (per 100g)":"Long Beans / Asparagus (per 100g)","Telur Ayam (per 1 butir ±55g)":"Chicken Egg (per egg ±55g)","Daging Sapi Cincang (per 100g)":"Minced Beef (per 100g)","Greek Yogurt Plain (per 100g)":"Plain Greek Yogurt (per 100g)","Kacang Almond Panggang (per 100g)":"Roasted Almonds (per 100g)","Roti Gandum / Tawar Tebal (per 1 lembar ±35g)":"Whole Wheat / Thick White Bread (per slice ±35g)","Susu Full Cream (per 250ml)":"Whole Milk (per 250ml)","Edamame Kupas Rebus (per 100g)":"Boiled Shelled Edamame (per 100g)","Susu Kedelai Tanpa Gula (per 100ml)":"Unsweetened Soy Milk (per 100ml)","Apel Merah (per 1 buah ±150g)":"Red Apple (per fruit ±150g)","Selai Kacang Tanpa Gula (per 100g)":"Unsweetened Peanut Butter (per 100g)"};
+        return State.settings.lang === 'en' ? (en[value] || value) : value;
+      },
+      foodDisplayName(food) {
+        return food.source === 'menu' ? this.catalogText(food.name) : food.name;
+      },
+      ingredientDisplay(ing, catalog) {
+        const unit = catalog && State.settings.lang === 'en' ? ({butir:'egg',lembar:'slice',buah:'fruit',sdm:'tbsp',gelas:'glass',potong:'piece'}[ing.unit] || ing.unit) : ing.unit;
+        return (catalog ? this.catalogText(ing.name) : ing.name) + (ing.qty != null ? ` (${ing.qty} ${unit || ''})` : '');
+      },
+      text(id, en) { return State.settings.lang === 'en' ? en : id; },
+      localizedEvaluation(value) {
+        const text = String(value || '');
+        if (State.settings.lang !== 'en') return text || 'Ketuk untuk melihat rincian makanan.';
+        if (!text) return 'Tap to view food details.';
+        const shortfall = text.match(/^Protein hari ini (.+?)g \/ (.+?)g \(kurang ~(.+?)g dari target (.+?)\)\. Tambahkan sumber protein tinggi di sarapan\/makan siang besok\.$/);
+        if (shortfall) return `Today's protein: ${shortfall[1]}g / ${shortfall[2]}g (about ${shortfall[3]}g below the ${LocalizationEngine.translate(shortfall[4])} target). Add a high-protein food at breakfast or lunch tomorrow.`;
+        const aligned = text.match(/^Asupan (.+?) kkal & (.+?)g protein selaras dengan target (.+?)\. Pertahankan ritme ini esok hari\.$/);
+        if (aligned) return `Recorded intake: ${aligned[1]} kcal and ${aligned[2]}g protein. Maintain consistent logging tomorrow (${LocalizationEngine.translate(aligned[3])}).`;
+        const fixed = {
+          'Log makanan ditambahkan secara manual.': 'Food log added manually.',
+          'Log makanan diperbarui dari rincian item.': 'Food log updated from item details.',
+          'Catatan makanan sebelum pergantian hari.': 'Food recorded before the day changed.'
+        };
+        return fixed[text] || LocalizationEngine.translate(text);
+      },
+@@kx end
+      historyPageSize: 50,
+      historyLimit: 50,

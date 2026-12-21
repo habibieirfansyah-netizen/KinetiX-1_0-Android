@@ -1,0 +1,148 @@
+    /* =========================================================================
+       #MODULE: VOUCHER_ENGINE
+       ========================================================================= */
+    const VoucherEngine = {
+      expiryTimer: null,
+      scheduleExpiration() {
+        if (this.expiryTimer) clearTimeout(this.expiryTimer);
+        this.expiryTimer = null;
+        const expiresAt = State.proTrialUntil ? Date.parse(State.proTrialUntil) : NaN;
+        if (!Number.isFinite(expiresAt)) return;
+        const remaining = expiresAt - Date.now();
+        if (remaining <= 0) {
+          App.renderAll();
+          return;
+        }
+        this.expiryTimer = setTimeout(() => {
+          this.expiryTimer = null;
+          App.renderAll();
+        }, Math.min(remaining, 2147483647));
+      },
+      redeemCode(value) {
+        const input = document.getElementById('voucher-code-input');
+        const feedback = document.getElementById('voucher-feedback');
+        const code = String(value || (input && input.value) || '').trim().toUpperCase();
+        if (code === 'GMKINETIX') {
+          if (!State.gamification) State.gamification = {};
+          if (!State.gamification.earnedAchievements) State.gamification.earnedAchievements = {};
+          if (State.gamification.gmCodeRedeemed && State.gamification.earnedAchievements['special-game-master']) {
+            if (feedback) feedback.textContent = 'Gelar GAME MASTER sudah terbuka di akun ini.';
+            return false;
+          }
+          State.gamification.gmCodeRedeemed = true;
+          State.gamification.earnedAchievements['special-game-master'] = TimeEngine.getTodayStr();
+          if (input) input.value = '';
+          if (feedback) feedback.textContent = 'Kode rahasia terverifikasi! Gelar GAME MASTER berhasil dibuka.';
+          GamificationEngine._dirty = true;
+          SyncEngine.markDirty();
+          App.renderAll();
+          this.render();
+          if (typeof DecisionModal !== 'undefined' && DecisionModal.open) {
+            DecisionModal.open(
+              'Gelar Khusus Terbuka!',
+              '<p>Kode rahasia <strong>GMKINETIX</strong> berhasil diverifikasi. Gelar <strong>GAME MASTER</strong> kini terbuka dan dapat dipasang melalui menu gelar di profilmu.</p>',
+              [{ label: 'Lanjut', cls: 'btn-primary' }]
+            );
+          }
+          return true;
+        }
+        if (code === 'BTKINETIX') {
+          if (!State.gamification) State.gamification = {};
+          if (!State.gamification.earnedAchievements) State.gamification.earnedAchievements = {};
+          if (State.gamification.btCodeRedeemed && State.gamification.earnedAchievements['special-beta-tester']) {
+            if (feedback) feedback.textContent = 'Gelar BETA TESTER sudah terbuka di akun ini.';
+            return false;
+          }
+          State.gamification.btCodeRedeemed = true;
+          State.gamification.earnedAchievements['special-beta-tester'] = TimeEngine.getTodayStr();
+          if (input) input.value = '';
+          if (feedback) feedback.textContent = 'Kode rahasia terverifikasi! Gelar BETA TESTER berhasil dibuka.';
+          GamificationEngine._dirty = true;
+          SyncEngine.markDirty();
+          App.renderAll();
+          this.render();
+          if (typeof DecisionModal !== 'undefined' && DecisionModal.open) {
+            DecisionModal.open(
+              'Gelar Khusus Terbuka!',
+              '<p>Kode rahasia <strong>BTKINETIX</strong> berhasil diverifikasi. Gelar <strong>BETA TESTER</strong> kini terbuka dan dapat dipasang melalui menu gelar di profilmu.</p>',
+              [{ label: 'Lanjut', cls: 'btn-primary' }]
+            );
+          }
+          return true;
+        }
+        if (feedback) feedback.textContent = State.settings.lang === 'en'
+          ? 'Code not recognized.' : 'Kode tidak dikenali.';
+        return false;
+      },
+      activate(voucherId) {
+        const voucher = State.vouchers.find(item => item.id === voucherId && item.status === 'available');
+        if (!voucher) return false;
+        const now = Date.now();
+        const until = State.proTrialUntil ? Date.parse(State.proTrialUntil) : NaN;
+        if (State.isPro && !Number.isFinite(until)) return false;
+        const startAt = State.isPro && until > now ? until : now;
+        const newUntil = new Date(startAt + voucher.days * 24 * 60 * 60 * 1000);
+        voucher.status = 'redeemed';
+        voucher.redeemedAt = new Date(now).toISOString();
+        voucher.expiresAt = newUntil.toISOString();
+        State.proTrialUntil = voucher.expiresAt;
+        State.isPro = true;
+        SyncEngine.markDirty();
+        App.renderAll();
+        this.render();
+        return true;
+      },
+      render() {
+        this.scheduleExpiration();
+        const status = document.getElementById('voucher-pro-status');
+        if (status) {
+          const statusBox = (status.parentElement && status.parentElement.children.length === 1 && !status.parentElement.classList.contains('card'))
+            ? status.parentElement
+            : status;
+          const until = State.proTrialUntil ? Date.parse(State.proTrialUntil) : NaN;
+          const availableCount = (State.vouchers || []).filter(v => v.status === 'available').length;
+          if (State.isPro && Number.isFinite(until)) {
+            statusBox.style.display = '';
+            status.textContent = State.settings.lang === 'en'
+              ? `Temporary Pro access is active until ${new Date(until).toLocaleString('en-US')}.`
+              : `Akses Pro sementara aktif sampai ${new Date(until).toLocaleString('id-ID')}.`;
+          } else if (State.isPro) {
+            statusBox.style.display = '';
+@@kx android
+            status.textContent = 'Mode Pro simulasi aktif. Voucher bisa disimpan dan digunakan setelah kembali ke Free.';
+@@kx end
+@@kx ios
+            status.textContent = State.settings.lang === 'en' ? 'Pro is active.' : 'Pro aktif.';
+@@kx end
+          } else if (availableCount > 0) {
+            statusBox.style.display = '';
+            status.textContent = State.settings.lang === 'en'
+              ? `Available vouchers: ${availableCount} Kinetix Pro access voucher(s).`
+              : `Voucher yang tersedia: ${availableCount} voucher akses Kinetix Pro.`;
+          } else {
+            status.textContent = '';
+            statusBox.style.display = 'none';
+          }
+        }
+        const list = document.getElementById('voucher-list');
+        if (!list) return;
+        const vouchers = [...State.vouchers].reverse();
+        list.innerHTML = vouchers.length ? vouchers.map(voucher => {
+          const canActivate = voucher.status === 'available' && (!State.isPro || Boolean(State.proTrialUntil));
+          const action = voucher.status === 'redeemed'
+            ? `<span class="badge badge-success">${voucher.expiresAt && Date.parse(voucher.expiresAt) > Date.now() ? 'Aktif' : 'Sudah digunakan'}</span>`
+            : `<button type="button" class="btn btn-primary btn-xs" ${canActivate ? '' : 'disabled'} onclick="VoucherEngine.activate('${escapeHTMLText(voucher.id)}')">${canActivate ? 'Aktifkan 1 hari Pro' : 'Tersedia setelah Free'}</button>`;
+          const issued = voucher.issuedLevel ? `Hadiah Level ${voucher.issuedLevel}` : voucher.source;
+          return `<div class="profile-event-row"><span><strong>${escapeHTMLText(issued)}</strong><br><small class="profile-note">${escapeHTMLText(voucher.code)} • Pro ${voucher.days} hari</small></span>${action}</div>`;
+        }).join('') : '<div class="profile-empty">Belum ada voucher. Hadiah otomatis didapat setiap 5 level.</div>';
+      }
+    };
+
+    /* =========================================================================
+@@kx android
+       #MODULE: SOCIAL_DEMO_ENGINE
+@@kx end
+@@kx ios
+       #MODULE: LOCAL_TRAINING_PARTNERS
+@@kx end
+       ========================================================================= */

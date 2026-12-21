@@ -1,0 +1,14 @@
+@@kx ios
+      mealOptions(slot, list, filtered) {
+        const n = State.nutrition;
+        const isEaten = Boolean(n.eaten[slot]);
+        const loggedId = isEaten && n.consumedMeals?.[slot]?.mealId;
+        const pool = filtered.length ? filtered.slice() : list.slice();
+        const chosen = list.find(m => m.id === loggedId) ||
+          (isEaten ? list : pool).find(m => m.id === n.selected[slot]) || pool[0];
+        if (!pool.includes(chosen)) pool.unshift(chosen);
+        if (!isEaten) n.selected[slot] = chosen.id;
+        return { isEaten, chosen, pool };
+      },
+
+@@kx end

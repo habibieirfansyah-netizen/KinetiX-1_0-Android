@@ -1,0 +1,1370 @@
+      openScheduledDay(dayIdx, dateStr) {
+        const activeSorted = [...State.schedule.activeDays].sort((a, b) => a - b);
+        const slotIdx = Math.max(0, activeSorted.indexOf(dayIdx));
+        const plan = ScheduleEngine.getSplitPlanForSlot(slotIdx);
+        const rawIds = this.getExercisesForBodyPart(plan.bodyPart, plan.code);
+        this.openCustomSplit(plan.code, plan.title, rawIds, dateStr, false, plan.bodyPart);
+      },
+
+      openCustomSplit(code, title, rawIds, dateStr, isExtraRestOverride, bodyPart = 'full') {
+        const gp = BiometricEngine.getGoalProfile();
+        const penalty = Boolean(State.schedule.restDayPenaltyFlag || isExtraRestOverride);
+        const plan = this.resolvePlan(rawIds, bodyPart);
+        if (!plan.length) {
+          if (!this.displayedSession) {
+            document.getElementById('wo-active-wrapper').classList.add('hidden');
+            document.getElementById('wo-not-scheduled-lock').classList.remove('hidden');
+          }
+          return this.showUnavailable();
+        }
+        const exercises = plan.map(resolved => {
+          const ex = resolved.meta;
+          return {
+            exId: ex.id,
+            recommendedExId: ex.id,
+            recommendedExName: ex.name,
+            substitutedFrom: resolved.substitutedFrom,
+            substitutionReason: resolved.substitutionReason,
+            unresolved: Boolean(resolved.unresolved),
+            conflictReasons: resolved.conflictReasons || [],
+            matchedInjuries: resolved.matchedInjuries || [],
+            sets: [
+              { w: 0, r: 0, rir: 0, done: false, advice: null, entered: { w: false, r: false, rir: false } },
+              { w: 0, r: 0, rir: 0, done: false, advice: null, entered: { w: false, r: false, rir: false } },
+              { w: 0, r: 0, rir: 0, done: false, advice: null, entered: { w: false, r: false, rir: false } }
+            ]
+          };
+        });
+
+        this.activeSession = {
+          dateStr,
+          splitCode: code,
+          excludedCount: rawIds.length - exercises.length,
+          splitTitle: title,
+          bodyPart,
+          readOnly: false,
+          isExtraRestSession: Boolean(isExtraRestOverride),
+          durationSec: 0,
+          penaltyApplied: penalty,
+          manualSession: false,
+          started: false,
+          exercises
+        };
+
+        this.resetStopwatchManual();
+        TimerEngine.setIdle(gp.compoundRest);
+        App.switchTab('workout');
+        this.render();
+      },
+
+      handleStartButton() {
+        const session = this.activeSession;
+        if (!session || session.readOnly || session.manualSession) return false;
+        if (this.stopwatchRunning || session.durationSec > 0) {
+          this.toggleStopwatchManual();
+          return true;
+        }
+        DecisionModal.open('Mulai latihan?', `<p>Sesi <strong>${escapeHTMLText(session.splitTitle)}</strong> siap. Timer latihan baru berjalan setelah kamu menekan tombol mulai.</p>`, [
+          { label: 'Mulai latihan', cls: 'btn-primary', onClick: () => this.confirmStartSession() },
+          { label: 'Belum, nanti saja', cls: 'btn-secondary', onClick: () => {} }
+        ]);
+        return true;
+      },
+
+      confirmStartSession() {
+        const session = this.activeSession;
+        if (!session || session.readOnly || session.manualSession || this.stopwatchRunning) return false;
+        this.toggleStopwatchManual();
+@@kx ios
+        if (typeof UIInteractionGuard !== 'undefined') requestAnimationFrame(UIInteractionGuard.syncStickyTimerOffset);
+@@kx end
+        return this.stopwatchRunning;
+      },
+
+      isSessionStarted(session = this.activeSession) {
+        if (!session || session.readOnly) return false;
+        if (session.manualSession) return true;
+        if (session.started) return true;
+        if (this.stopwatchRunning && this.activeSession === session) return true;
+        if ((session.durationSec || 0) > 0) return true;
+        if (Array.isArray(session.exercises) && session.exercises.some(ex => Array.isArray(ex.sets) && ex.sets.some(s => s.done))) return true;
+        return false;
+      },
+
+      startManualSession(dateStr, confirmed = false) {
+        if (!dateStr || dateStr >= TimeEngine.getTodayStr() || State.schedule.completedDates[dateStr]) return;
+        if (!State.isPro) {
+          DecisionModal.open(
+            'Catatan Latihan Tanggal Lampau • Pro',
+            '<p>Mencatat latihan yang terlewat secara manual adalah fitur Kinetix Pro. Kamu dapat memilih gerakan dan mengisi set, repetisi, beban, serta RIR untuk tanggal tersebut.</p>',
+            [
+@@kx android
+              { label: 'Lihat Rincian Paket', cls: 'btn-secondary', onClick: () => App.switchTab('profile') },
+              { label: 'Voucher Pro', cls: 'btn-primary', onClick: () => ProfileNavEngine.open('vouchers') }
+@@kx end
+@@kx ios
+              { label: 'Lihat voucher Pro', cls: 'btn-secondary', onClick: () => ModernDaylight.profile('vouchers') },
+@@kx end
+            ]
+          );
+          return;
+        }
+        if (!confirmed) {
+          const [yy, mm, dd] = String(dateStr).split('-').map(Number);
+          const readableDate = (yy && mm && dd && Array.isArray(MONTH_NAMES) && MONTH_NAMES[mm - 1])
+            ? `${dd} ${MONTH_NAMES[mm - 1]} ${yy}`
+            : dateStr;
+          DecisionModal.open(
+            'Isi Catatan Latihan Manual?',
+            `<p>Anda memilih tanggal <strong>${readableDate}</strong>. Lanjutkan masuk ke menu latihan untuk mengisi catatan latihan manual pada tanggal ini?</p>`,
+            [
+              {
+                label: 'Ya, Lanjut Isi Manual',
+                cls: 'btn-primary',
+                onClick: () => this.startManualSession(dateStr, true)
+              },
+              {
+                label: 'Batal',
+                cls: 'btn-secondary',
+                onClick: () => {}
+              }
+            ]
+          );
+          return;
+        }
+        this.resetStopwatchManual();
+        TimerEngine.stopSilent();
+        this.activeSession = {
+          dateStr,
+          splitCode: 'MANUAL',
+          splitTitle: 'Latihan Manual',
+          bodyPart: 'full',
+          manualSession: true,
+          started: true,
+          readOnly: false,
+          isExtraRestSession: false,
+          durationSec: 0,
+          penaltyApplied: false,
+          exercises: []
+        };
+        if (typeof ScheduleEngine !== 'undefined') {
+          ScheduleEngine._calDirty = true;
+          ScheduleEngine.renderCalendar();
+        }
+        App.switchTab('workout');
+        this.render();
+      },
+
+      addManualExercise(exId) {
+        const session = this.activeSession;
+        const meta = EXERCISE_MAP.get(exId);
+        if (!session || session.readOnly || session !== this.displayedSession || !meta) return;
+        if (!this.available(meta) || session.exercises.some(item => item.exId === exId)) return this.showUnavailable();
+        session.exercises.push({
+          exId: meta.id,
+          substitutedFrom: null,
+          substitutionReason: null,
+          sets: Array.from({ length: 3 }, () => ({ w: 0, r: 0, rir: 0, done: false, advice: null, entered: { w: false, r: false, rir: false } }))
+        });
+        this.render();
+      },
+
+      updateManualDuration(minutes) {
+        if (!this.activeSession?.manualSession || this.activeSession.readOnly) return false;
+        const value = Number(minutes);
+        if (!Number.isInteger(value) || value < 0 || value > 600) return false;
+        this.activeSession.durationSec = value * 60;
+        this.render();
+        return true;
+      },
+
+      cancelRestDayWorkout() {
+        if (this.activeSession?.readOnly) return;
+        const message = this.activeSession
+          ? 'Sesi yang belum diselesaikan ini akan ditutup dan tidak disimpan ke riwayat latihan.'
+          : 'Kembali ke status hari istirahat dan tutup pilihan sesi latihan hari ini?';
+        DecisionModal.open('Yakin ingin menghentikan latihan?', `<p>${message}</p>`, [
+          { label: 'Ya, hentikan latihan', cls: 'btn-danger', onClick: () => this.confirmCancelWorkout() },
+          { label: 'Lanjut latihan', cls: 'btn-secondary' }
+        ]);
+      },
+
+      confirmCancelWorkout() {
+        this.resetStopwatchManual();
+        TimerEngine.stopSilent();
+        this.activeSession = null;
+@@kx ios
+        if (typeof TimerEngine !== "undefined") TimerEngine.syncActivity?.();
+        State.workoutDraft = null;
+@@kx end
+        State.schedule.restDayPenaltyFlag = false;
+        SyncEngine.markDirty();
+        App.switchTab('home');
+        App.renderAll();
+      },
+
+      openCompletedHistory(dateStr) {
+        const record = State.schedule.completedDates[dateStr];
+        if (!record) return;
+        this.historySession = { ...kxClone(record), dateStr, readOnly: true };
+        App.switchTab('workout', { showWorkoutHistory: true });
+      },
+
+      requestExerciseChange(exIdx, newExId) {
+        const session = this.displayedSession;
+        const oldItem = session?.exercises?.[exIdx];
+        const nextMeta = EXERCISE_MAP.get(newExId);
+        if (!oldItem || !nextMeta || oldItem.exId === newExId) return;
+        const apply = () => this.applyExerciseChange(exIdx, newExId);
+        if (session.readOnly || oldItem.sets.some(set => set.done)) {
+          const oldMeta = EXERCISE_MAP.get(oldItem.exId) || EXERCISE_DB[0];
+          const explanation = session.readOnly
+            ? 'Gerakan pada log tersimpan akan diganti. Rep dan RIR dipertahankan; beban diatur ke nilai awal gerakan baru agar bisa diperiksa kembali.'
+            : 'Gerakan ini sudah memiliki set selesai. Beban akan diatur ke nilai awal gerakan baru dan tanda selesai dihapus; rep dan RIR tetap dipertahankan.';
+          DecisionModal.open(session.readOnly ? 'Ganti gerakan di log?' : 'Ganti gerakan yang sedang dicatat?', `<p><strong>${oldMeta.name}</strong> → <strong>${nextMeta.name}</strong>. ${explanation}</p>`, [
+            { label: 'Ganti Gerakan', cls: 'btn-primary', onClick: apply },
+            { label: 'Batal', cls: 'btn-secondary', onClick: () => this.render() }
+          ]);
+        } else {
+          apply();
+        }
+      },
+
+      applyExerciseChange(exIdx, newExId) {
+        const session = this.displayedSession;
+        const item = session?.exercises?.[exIdx];
+        const meta = EXERCISE_MAP.get(newExId);
+        if (!item || !meta) return;
+        if (!session.readOnly && (!this.available(meta) ||
+            session.exercises.some((other, i) => i !== exIdx && other.exId === newExId))) return this.showUnavailable();
+        item.unresolved = false;
+        item.matchedInjuries = [];
+        item.conflictReasons = [];
+        if (!item.recommendedExId) {
+          const prevMeta = EXERCISE_MAP.get(item.exId);
+          item.recommendedExId = item.exId;
+          item.recommendedExName = prevMeta ? prevMeta.name : item.exId;
+        }
+        item.exId = meta.id;
+        if (meta.id === item.recommendedExId) {
+          item.substitutedFrom = null;
+          item.substitutionReason = null;
+        } else {
+          item.substitutedFrom = item.recommendedExName || null;
+          item.substitutionReason = 'manual_swap';
+        }
+        item.sets = item.sets.map(set => session.readOnly
+          ? { ...set, advice: null }
+          : { w: 0, r: 0, rir: 0, entered: { w: false, r: false, rir: false }, advice: null, done: false, isExtra: set.isExtra });
+        if (session.readOnly) this.persistEditedHistory();
+        else this.render();
+      },
+
+      restoreRecommendedExercise(exIdx) {
+        const session = this.displayedSession;
+        const item = session?.exercises?.[exIdx];
+        if (!item || !item.recommendedExId || item.exId === item.recommendedExId) return;
+        this.requestExerciseChange(exIdx, item.recommendedExId);
+      },
+
+      openExerciseEditor(exIdx) {
+        const session = this.displayedSession;
+        const item = session?.exercises?.[exIdx];
+        if (!item) return;
+        const rows = item.sets.map((set, setIdx) => {
+          const locked = !set.done;
+          const disAttr = locked ? 'disabled' : '';
+          const rowStyle = locked ? 'style="opacity:0.45;"' : '';
+          const labelSuffix = locked ? ' <small style="display:block;font-size:11px;font-weight:400;opacity:.8;">Belum selesai</small>' : '';
+          return `
+          <div class="exercise-edit-row" ${rowStyle}>
+            <strong>Set ${setIdx + 1}${labelSuffix}</strong>
+@@kx android
+            <input id="exercise-edit-${exIdx}-${setIdx}-w" type="number" min="0" step="0.1" value="${UnitHelper.toDisplay(set.w)}" class="input-field" aria-label="Beban set ${setIdx + 1}" ${disAttr} />
+@@kx end
+@@kx ios
+            <input id="exercise-edit-${exIdx}-${setIdx}-w" type="number" min="0" step="0.01" value="${UnitHelper.toDisplay(set.w)}" class="input-field" aria-label="Beban set ${setIdx + 1}" ${disAttr} />
+@@kx end
+            <input id="exercise-edit-${exIdx}-${setIdx}-r" type="number" min="0" max="100" step="1" value="${set.r}" class="input-field" aria-label="Repetisi set ${setIdx + 1}" ${disAttr} />
+            <input id="exercise-edit-${exIdx}-${setIdx}-rir" type="number" min="0" max="10" step="1" value="${set.rir}" class="input-field" aria-label="RIR set ${setIdx + 1}" ${disAttr} />
+          </div>`;
+        }).join('');
+        const meta = EXERCISE_MAP.get(item.exId) || EXERCISE_DB[0];
+        DecisionModal.open(`Edit hasil — ${meta.name}`, `
+          <p class="card-sub" style="margin-bottom:8px;">Periksa beban (${State.settings.unit}), repetisi, dan RIR untuk set yang sudah selesai. Set yang belum selesai tidak dapat diedit.</p>
+          <div class="exercise-edit-labels"><span>SET</span><span>BEBAN</span><span>REP</span><span>RIR</span></div>
+          ${rows}`, [
+          { label: session.readOnly ? 'Simpan Perubahan Log' : 'Simpan Hasil Set', cls: 'btn-primary', onClick: () => this.saveExerciseEdit(exIdx) },
+          { label: 'Batal', cls: 'btn-secondary' }
+        ]);
+      },
+
+      saveExerciseEdit(exIdx) {
+        const session = this.displayedSession;
+        const item = session?.exercises?.[exIdx];
+        if (!item) return;
+        const values = item.sets.map((set, setIdx) => {
+          if (!set.done) return { locked: true };
+          const wRaw = document.getElementById(`exercise-edit-${exIdx}-${setIdx}-w`)?.value;
+          const rRaw = document.getElementById(`exercise-edit-${exIdx}-${setIdx}-r`)?.value;
+          const rirRaw = document.getElementById(`exercise-edit-${exIdx}-${setIdx}-rir`)?.value;
+          const w = wRaw === '' ? 0 : parseFloat(wRaw);
+          const r = rRaw === '' ? 0 : parseInt(rRaw, 10);
+          const rir = rirRaw === '' ? 0 : parseInt(rirRaw, 10);
+          return { locked: false, w, r, rir };
+        });
+        if (values.some(v => !v.locked && (!Number.isFinite(v.w) || v.w < 0 || !Number.isInteger(v.r) || v.r < 0 || v.r > 100 || !Number.isInteger(v.rir) || v.rir < 0 || v.rir > 10))) {
+          DecisionModal.open('Periksa hasil set', '<p>Beban tidak boleh negatif, repetisi harus 0–100, dan RIR harus 0–10.</p>', [{ label: 'Kembali', cls: 'btn-secondary', onClick: () => this.openExerciseEditor(exIdx) }]);
+          return;
+        }
+        values.forEach((value, setIdx) => {
+          if (value.locked) return;
+          Object.assign(item.sets[setIdx], { w: UnitHelper.toKg(value.w), r: value.r, rir: value.rir, advice: null });
+        });
+        if (session.readOnly) this.persistEditedHistory();
+        else this.render();
+      },
+
+      calculateSessionSummary(session) {
+        let totalVolumeKg = 0, totalSetsDone = 0, sumRir = 0, bestE1rmKg = 0, bestExName = '';
+        (session.exercises || []).forEach(exItem => {
+          const exMeta = EXERCISE_MAP.get(exItem.exId) || EXERCISE_DB[0];
+          (exItem.sets || []).filter(set => set.done).forEach(set => {
+            if (!exMeta.assisted) totalVolumeKg += set.w * set.r;
+            totalSetsDone += 1;
+            sumRir += set.rir;
+            const e1rm = !exMeta.assisted && set.w > 0 ? set.w * (1 + (set.r + set.rir) / 30) : 0;
+            if (e1rm > bestE1rmKg) { bestE1rmKg = e1rm; bestExName = exMeta.name; }
+          });
+        });
+        return {
+          totalVolumeKg: Math.round(totalVolumeKg), totalSetsDone,
+          avgRir: totalSetsDone ? (sumRir / totalSetsDone).toFixed(1) : '—',
+          bestE1rmKg: Math.round(bestE1rmKg * 10) / 10, bestExName,
+          durationSec: Math.max(0, Math.floor(session.durationSec || 0)),
+          durMin: Math.round((session.durationSec || 0) / 60)
+        };
+      },
+
+      getSessionEvaluation(session, summary) {
+        const gp = BiometricEngine.getGoalProfile();
+        const en = State.settings.lang === 'en';
+        const tr = (id, english) => en ? english : id;
+        const inc = parseFloat(State.settings.increment) || 2.5;
+        const unit = State.settings.unit;
+        const userInjuries = (State.user.injuries || []).map(id => INJURY_OPTIONS.find(o => o.id === id)?.label || id);
+        const assistedItems = (session.exercises || []).filter(i => EXERCISE_MAP.get(i.exId)?.assisted && i.sets.some(s => s.done));
+        const doneExercises = (session.exercises || []).filter(i => !EXERCISE_MAP.get(i.exId)?.assisted).map(item => ({ item, sets: item.sets.filter(set => set.done) })).filter(row => row.sets.length);
+        const priorSessions = Object.values(State.schedule.completedDates || {}).filter(record => record.dateStr && record.dateStr < session.dateStr).sort((a, b) => b.dateStr.localeCompare(a.dateStr));
+        const notes = assistedItems.map(i => `${escapeHTMLText(EXERCISE_MAP.get(i.exId).name)}: ${tr('bandingkan repetisi dan RIR pada tingkat bantuan mesin yang sama.', 'compare repetitions and RIR at the same machine assistance level.')}`);
+        const nextLoadPlans = [];
+
+        doneExercises.forEach(({ item, sets }) => {
+          const meta = EXERCISE_MAP.get(item.exId) || EXERCISE_DB[0];
+          const prevPerf = LoadIntelligence.getLastPerformance(item.exId, session.dateStr);
+          const currentBestSet = sets.reduce((prev, st) => setScore(st) >= setScore(prev) ? st : prev);
+          const currentBest = currentBestSet.w > 0 ? currentBestSet.w * (1 + (currentBestSet.r + currentBestSet.rir) / 30) : currentBestSet.r;
+
+          if (!prevPerf) {
+            notes.push(`${escapeHTMLText(meta.name)}: ${tr('baseline baru tercatat', 'new baseline recorded')} (${UnitHelper.toDisplay(currentBestSet.w)} ${unit} × ${currentBestSet.r} rep @ RIR ${currentBestSet.rir}).`);
+          } else {
+            const prevBestSet = prevPerf.bestSet;
+            const prevBestVal = prevBestSet.w > 0 ? prevBestSet.w * (1 + (prevBestSet.r + prevBestSet.rir) / 30) : prevBestSet.r;
+            const changePct = prevBestVal ? Math.round((currentBest - prevBestVal) / prevBestVal * 100) : 0;
+            const refLabel = prevPerf.matchType === 'exact'
+              ? `${tr('sesi', 'session')} ${escapeHTMLText(prevPerf.dateStr)}`
+              : `${tr('gerakan mirip', 'similar exercise')} (${escapeHTMLText(prevPerf.sourceMeta.name)} ${tr('pada', 'on')} ${escapeHTMLText(prevPerf.dateStr)}: ${UnitHelper.toDisplay(prevBestSet.w)} ${unit} × ${prevBestSet.r} rep)`;
+            if (prevPerf.matchType === 'similar') notes.push(`${escapeHTMLText(meta.name)}: ${tr('dibandingkan dengan', 'compared with')} ${refLabel} → ${tr('performa hari ini', 'current performance')} ${UnitHelper.toDisplay(currentBestSet.w)} ${unit} × ${currentBestSet.r} rep @ RIR ${currentBestSet.rir}.`);
+            else if (Math.abs(changePct) < 2) notes.push(`${escapeHTMLText(meta.name)}: ${tr('stabil dibanding', 'stable compared with')} ${refLabel} (${UnitHelper.toDisplay(currentBestSet.w)} ${unit} × ${currentBestSet.r} rep).`);
+            else if (changePct > 0) notes.push(`${escapeHTMLText(meta.name)}: ${tr('estimasi kekuatan naik', 'estimated strength increased')} +${changePct}% ${tr('dibanding', 'versus')} ${refLabel}.`);
+            else notes.push(`${escapeHTMLText(meta.name)}: ${tr('estimasi kekuatan turun', 'estimated strength decreased')} ${Math.abs(changePct)}% ${tr('dibanding', 'versus')} ${refLabel} → ${tr('perhatikan pemulihan & nutrisi', 'review recovery and nutrition')}.`);
+          }
+
+          const lastW = Number(currentBestSet.w) || 0;
+          const allDone = sets.length === item.sets.length;
+          const allAtTop = allDone && sets.every(s => canProgressSet(s, gp));
+          const anyTooHard = sets.some(s => s.rir < gp.targetRir - 1);
+          const dispW = UnitHelper.toDisplay(lastW);
+          if (lastW > 0) {
+            let nextDisp = dispW, actionTag = tr('Pertahankan', 'Maintain');
+            if (allAtTop && nextLoad(dispW, inc) > dispW) { nextDisp = nextLoad(dispW, inc); actionTag = `${tr('Naik', 'Increase')} +${inc} ${unit}`; }
+            else if (anyTooHard && dispW > inc) { nextDisp = Math.round((dispW - inc) * 100) / 100; actionTag = `${tr('Turun', 'Decrease')} -${inc} ${unit}`; }
+            nextLoadPlans.push(`<strong>${escapeHTMLText(meta.name)}</strong>: ${tr('terakhir', 'last session')} ${dispW} ${unit} × ${currentBestSet.r} ${tr('rep', 'reps')} → ${tr('sesi berikutnya', 'next session')} <strong>${nextDisp} ${unit}</strong> (${actionTag})`);
+          } else {
+            nextLoadPlans.push(`<strong>${escapeHTMLText(meta.name)}</strong> : ${tr('terakhir', 'last session')} ${currentBestSet.r} ${tr('rep', 'reps')} (bodyweight) → ${allAtTop ? tr('naikkan kesulitan variasi / tempo lambat', 'increase exercise difficulty / use a slower tempo') : tr(`bangun menuju ${gp.repRange[1]} rep @ RIR ${gp.targetRir}`, `build toward ${gp.repRange[1]} reps @ RIR ${gp.targetRir}`)}`);
+          }
+        });
+
+        const suggestions = [];
+        if (!doneExercises.length) {
+          suggestions.push(tr('Belum ada set selesai. Catat hasil tiap set agar evaluasi Personal Trainer dapat dihitung.', 'No completed sets yet. Log each set to generate your Personal Trainer evaluation.'));
+        } else {
+          const allSets = doneExercises.flatMap(d => d.sets);
+          const avgRirNum = allSets.reduce((acc, s) => acc + Number(s.rir), 0) / allSets.length;
+          const lowRirSets = doneExercises.flatMap(({ item, sets }) => sets.map(set => ({ item, set })).filter(row => row.set.rir < gp.targetRir));
+          const inRepZoneCount = allSets.filter(s => s.r >= gp.repRange[0] && s.r <= gp.repRange[1]).length;
+          const zoneAccuracyPct = Math.round((inRepZoneCount / allSets.length) * 100);
+          suggestions.push(`<strong>${tr('Audit Tujuan', 'Goal Audit')} (${escapeHTMLText(en ? LocalizationEngine.translate(gp.label) : gp.label)}):</strong> ${zoneAccuracyPct}% ${tr('set berada di zona repetisi ideal', 'of sets are within the target repetition range')} (${gp.repRange[0]}–${gp.repRange[1]} rep) ${tr('dengan rerata RIR', 'with average RIR')} ${avgRirNum.toFixed(1)} (target RIR ${gp.targetRir}).`);
+          if (lowRirSets.length) {
+            const failureSets = lowRirSets.filter(row => row.set.rir === 0);
+            const affected = [...new Set(lowRirSets.map(row => row.item.exId))].map(id => EXERCISE_MAP.get(id)?.name || id);
+            suggestions.push(`<strong>${tr('Manajemen Kelelahan', 'Fatigue Management')}:</strong> ${failureSets.length ? `${failureSets.length} ${tr('set menyentuh RIR 0 (failure) dan ', 'set(s) reached RIR 0 (failure) and ')}` : ''}${lowRirSets.length} ${tr('set di bawah target RIR', 'set(s) below target RIR')} ${gp.targetRir} ${tr('pada', 'in')} <em>${escapeHTMLText(affected.join(', '))}</em>. ${tr('Hindari memaksakan failure di setiap set agar pemulihan CNS tetap terjaga.', 'Avoid forcing every set to failure to support CNS recovery.')}`);
+          } else {
+            suggestions.push(`<strong>${tr('Kualitas Stimulus', 'Stimulus Quality')}:</strong> ${tr('Distribusi RIR terkendali tanpa kelelahan berlebih; rasio stimulus-to-fatigue sangat baik untuk progres jangka panjang.', 'Controlled RIR without excessive fatigue supports a favorable stimulus-to-fatigue ratio for long-term progress.')}`);
+          }
+          if (userInjuries.length) suggestions.push(`<strong>${tr('Proteksi Cedera Aktif', 'Active Injury Precautions')} (${escapeHTMLText(userInjuries.map(label => en ? LocalizationEngine.translate(label) : label).join(', '))}):</strong> ${tr('Seluruh gerakan sesi telah disesuaikan. Jika muncul rasa nyeri tajam saat pemanasan sesi berikutnya, segera gunakan tombol', 'Session exercises have been adjusted. If sharp pain occurs during your next warm-up, use the')} <em>${tr('Cari pengganti gerakan', 'Find exercise substitute')}</em>${tr('.', ' button.')}`);
+          if (nextLoadPlans.length) suggestions.push(`<strong>${tr('Target Beban Sesi Berikutnya', 'Next Session Target Loads')}:</strong><br/>• ${nextLoadPlans.join('<br/>• ')}`);
+        }
+        const previousComparable = priorSessions.find(record => record.summary?.totalVolumeKg > 0 && (record.splitCode === session.splitCode || record.bodyPart === session.bodyPart));
+        if (summary.totalVolumeKg > 0 && previousComparable?.summary?.totalVolumeKg > 0) {
+          const pct = Math.round((summary.totalVolumeKg - previousComparable.summary.totalVolumeKg) / previousComparable.summary.totalVolumeKg * 100);
+          notes.unshift(State.settings.lang === 'en' ? `Session volume ${summary.totalVolumeKg.toLocaleString('en-US')} kg, ${pct >= 0 ? '+' : ''}${pct}% versus recorded session ${previousComparable.dateStr}.` : `Total volume sesi ${summary.totalVolumeKg.toLocaleString('id-ID')} kg (${pct >= 0 ? '+' : ''}${pct}% dibanding sesi ${previousComparable.dateStr}).`);
+        } else if (doneExercises.length && summary.totalVolumeKg === 0) {
+          notes.unshift(tr('Sesi berbasis bodyweight tanpa beban eksternal; progres diukur dari konsistensi repetisi dan RIR.', 'Bodyweight session without external load; progress is measured by repetition and RIR consistency.'));
+        }
+        return { notes: notes.length ? notes : [tr('Belum ada set selesai untuk dibandingkan.', 'No completed sets to compare yet.')], suggestions };
+      },
+
+      persistEditedHistory() {
+        const session = this.displayedSession;
+        if (!session?.readOnly) return;
+        session.summary = this.calculateSessionSummary(session);
+        State.schedule.completedDates[session.dateStr] = kxClone(session);
+        State.schedule.personalRecords = {};
+        Object.values(State.schedule.completedDates).forEach(record => (record.exercises || []).forEach(ex => (ex.sets || []).filter(set => set.done && set.w > 0 && !EXERCISE_MAP.get(ex.exId)?.assisted).forEach(set => {
+          State.schedule.personalRecords[ex.exId] = Math.max(State.schedule.personalRecords[ex.exId] || 0, set.w);
+        })));
+        SyncEngine.markDirty();
+        ScheduleEngine.renderCalendar();
+        this.render();
+      },
+
+      resetStopwatchManual() {
+        clearInterval(this.stopwatchInterval);
+        this.stopwatchRunning = false;
+        this.updateStopwatchUI();
+      },
+
+      toggleStopwatchManual() {
+        if (!this.activeSession || this.activeSession.readOnly || this.activeSession.manualSession) return;
+        if (this.stopwatchRunning) {
+          clearInterval(this.stopwatchInterval);
+          this.stopwatchRunning = false;
+        } else {
+          this.activeSession.started = true;
+          this.stopwatchRunning = true;
+          this.stopwatchInterval = setInterval(() => {
+            if (this.stopwatchRunning && this.activeSession && !this.activeSession.readOnly) {
+              this.activeSession.durationSec = (this.activeSession.durationSec || 0) + 1;
+              this.updateStopwatchUI();
+            }
+          }, 1000);
+        }
+        this.updateStopwatchUI();
+        if (typeof ScheduleEngine !== 'undefined') {
+          ScheduleEngine._calDirty = true;
+          ScheduleEngine.renderCalendar();
+        }
+      },
+
+      updateStopwatchUI() {
+@@kx ios
+        if (typeof TimerEngine !== "undefined") TimerEngine.syncActivity?.();
+@@kx end
+        const session = this.displayedSession;
+        const sec = session?.durationSec || 0;
+        const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+        const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        const disp = document.getElementById('session-stopwatch-display');
+        if (disp) disp.textContent = `${h}:${m}:${s}`;
+@@kx ios
+        if (typeof ModernDaylight !== 'undefined') ModernDaylight.workoutClock(session, sec);
+@@kx end
+        const durationSummary = document.getElementById('wo-duration-total');
+        if (durationSummary) durationSummary.textContent = session?.manualSession
+          ? (sec ? this.formatDuration(sec) + ' (input manual)' : 'Belum dicatat (input manual)')
+          : this.formatDuration(sec);
+        const btn = document.getElementById('btn-stopwatch-toggle');
+        const lbl = document.getElementById('stopwatch-status-label');
+@@kx ios
+
+@@kx end
+        if (btn && lbl) {
+          if (this.stopwatchRunning) {
+            lbl.textContent = 'TIMER LATIHAN BERJALAN';
+            btn.textContent = '\u23F8 Pause Latihan';
+            btn.className = 'btn btn-secondary btn-sm';
+          } else if (sec > 0) {
+            lbl.textContent = 'TIMER LATIHAN DIJEDA (PAUSE)';
+            btn.textContent = '\u25B6 Lanjutkan Latihan';
+            btn.className = 'btn btn-primary btn-sm';
+          } else {
+            lbl.textContent = 'TIMER LATIHAN BELUM DIMULAI';
+            btn.textContent = '\u25B6 Mulai Latihan';
+            btn.className = 'btn btn-primary btn-sm';
+          }
+        }
+      },
+
+      addExtraSet(exIdx) {
+        if (!this.activeSession || this.activeSession.readOnly) return;
+        const exItem = this.activeSession.exercises[exIdx];
+        const lastSet = exItem.sets[exItem.sets.length - 1];
+        DecisionModal.open(
+          '⚠️ Peringatan Sains: Penambahan Set Ekstra',
+          `<p>Menambah set di luar volume terprogram meningkatkan risiko <strong>kelelahan sistem saraf pusat (CNS fatigue)</strong> dan stres berlebih pada tendon.</p>
+           <p style="margin-top:6px;">Lakukan set tambahan ini dengan tempo terkontrol dan sisakan minimal <strong>2 RIR</strong>.</p>`,
+          [
+            {
+              label: 'Saya Paham — Tambahkan 1 Set',
+              cls: 'btn-warning',
+              onClick: () => {
+                exItem.sets.push({ w: 0, r: 0, rir: 0, done: false, advice: null, entered: { w: false, r: false, rir: false }, isExtra: true });
+                this.render();
+              }
+            },
+            { label: 'Batal', cls: 'btn-secondary', onClick: () => {} }
+          ]
+        );
+      },
+
+      evaluateExerciseSets(exItem, exMeta, gp = BiometricEngine.getGoalProfile(), lang = State.settings.lang) {
+        const completedSets = (exItem?.sets || []).filter(set => set.done);
+        const [minRep, maxRep] = gp.repRange;
+        const belowTarget = completedSets.filter(set => Number(set.rir) < gp.targetRir);
+        const atFailure = belowTarget.filter(set => Number(set.rir) === 0);
+        const allPlannedDone = completedSets.length === (exItem?.sets || []).length && completedSets.length > 0;
+        const allAtTop = allPlannedDone && completedSets.every(set => canProgressSet(set, gp));
+        const weighted = completedSets.some(set => Number(set.w) > 0);
+        let recommendation;
+
+        if (belowTarget.length) {
+          const setNumbers = belowTarget.map(set => (exItem.sets.indexOf(set) + 1)).join(', ');
+          recommendation = atFailure.length
+            ? kxWorkoutText('failure', {sets:setNumbers, rir:gp.targetRir, count:atFailure.length, weighted}, lang)
+            : kxWorkoutText('below', {sets:setNumbers, rir:gp.targetRir}, lang);
+        } else if (allAtTop && weighted && completedSets.some(st => nextLoad(UnitHelper.toDisplay(st.w), Number(State.settings.increment)||2.5) === UnitHelper.toDisplay(st.w))) {
+          recommendation = lang === 'en' ? 'Keep the load. The selected increment exceeds 10%.' : 'Pertahankan beban. Kenaikan melebihi 10%.';
+        } else if (allAtTop && weighted) {
+          recommendation = completedSets.some(st => st.r < maxRep)
+            ? (lang === 'en' ? 'All sets have enough reserve. Increase by one equipment increment.' : 'Cadangan tenaga cukup di semua set. Naikkan satu tingkat beban alat.')
+            : kxWorkoutText('topWeighted', {count:completedSets.length, max:maxRep, min:minRep}, lang);
+        } else if (allAtTop) {
+          recommendation = kxWorkoutText('topBodyweight', {count:completedSets.length}, lang);
+        } else if (completedSets.some(set => Number(set.r) < minRep)) {
+          recommendation = kxWorkoutText('lowReps', {min:minRep, max:maxRep, rir:gp.targetRir}, lang);
+        } else {
+          recommendation = kxWorkoutText('maintain', {max:maxRep}, lang);
+        }
+
+        return {
+          type: 'exercise-summary',
+          completedCount: completedSets.length,
+          plannedCount: (exItem?.sets || []).length,
+          targetRepRange: [minRep, maxRep],
+          targetRir: gp.targetRir,
+          allPlannedDone,
+          allAtTop,
+          belowTargetCount: belowTarget.length,
+          setResults: completedSets.map((set, index) => ({
+            setNumber: exItem.sets.indexOf(set) + 1,
+            w: Number(set.w) || 0,
+            r: Number(set.r) || 0,
+            rir: Number(set.rir) || 0
+          })),
+          recommendation: exMeta.assisted ? kxWorkoutText('assisted', {}, lang) : recommendation
+        };
+      },
+
+      evaluateSetScience(exMeta, setObj, gp = BiometricEngine.getGoalProfile()) {
+        const isEn = State?.settings?.lang === 'en';
+        const [minRep, maxRep] = gp.repRange;
+        const r = Number(setObj?.r);
+        const rir = Number(setObj?.rir);
+        const weightKg = Math.max(0, Number(setObj?.w) || 0);
+        const dispW = UnitHelper.toDisplay(weightKg);
+        const effInc = parseFloat(State.settings.increment) || 2.5;
+        const goal = State.user.goal || 'hypertrophy';
+        const stepDisp = (val, delta) => {
+          return Math.max(0, Math.round((val + delta) * 100) / 100);
+        };
+
+        const goalCoachingCue = isEn
+          ? ({
+              hypertrophy: 'Hypertrophy Focus: control a 2-3 second eccentric (lowering) phase and reach a full stretch at the bottom to maximize mechanical tension.',
+              weightgain: 'Mass Gain Focus: keep controlled eccentrics and steady progressive tension across your working sets.',
+              strength: 'Maximal Strength Focus: drive the concentric phase as explosively as possible and maintain full-body bracing without pushing to failure.',
+              fatloss: 'Fat Loss Focus: maintain working load to preserve muscle mass and stick to the rest timer to keep calorie density optimal.',
+              endurance: 'Endurance Focus: keep a steady breathing rhythm and consistent tempo to build lactate tolerance and muscular work capacity.',
+              athletic: 'Athletic Power Focus: prioritize peak bar/movement speed; stop the set immediately once rep velocity begins to slow down.'
+            }[goal] || 'Maintain clean technique and full control on every repetition.')
+          : ({
+              hypertrophy: 'Fokus Hypertrophy: jaga fase eksentrik (turun) 2-3 detik dan regangan penuh di posisi bawah untuk memaksimalkan ketegangan mekanis.',
+              weightgain: 'Fokus Surplus Massa: jaga fase turun terkontrol dan tingkatkan ketegangan mekanis secara bertahap.',
+              strength: 'Fokus Maximal Strength: dorong fase konsentris se-eksplosif mungkin dan jaga kekakuan tubuh (bracing) tanpa memaksakan set hingga gagal.',
+              fatloss: 'Fokus Fat Loss: pertahankan intensitas beban untuk menjaga massa otot dan patuhi timer istirahat agar densitas kalori tetap optimal.',
+              endurance: 'Fokus Endurance: jaga ritme napas dan tempo konstan untuk meningkatkan toleransi laktat serta kapasitas kerja otot.',
+              athletic: 'Fokus Athletic Power: utamakan kecepatan gerak puncak; hentikan set segera jika kecepatan dorongan mulai melambat.'
+            }[goal] || 'Jaga teknik bersih dan kontrol penuh di setiap repetisi.');
+
+        const suggestedSet = { w: weightKg, r: Math.min(maxRep, Math.max(minRep, r || minRep)), rir: gp.targetRir };
+        if (!Number.isFinite(Number(setObj?.w ?? 0)) || Number(setObj?.w) < 0 || setObj?.rir == null || setObj.rir === '' || !Number.isInteger(r) || r < 1 || !Number.isInteger(rir) || rir < 0 || rir > 10 || !Number.isFinite(weightKg)) {
+          return {
+            type: 'invalid',
+            msg: isEn
+              ? 'Set log is incomplete; enter actual reps and RIR before requesting advice.'
+              : 'Hasil set belum lengkap; isi repetisi dan RIR aktual sebelum meminta saran.',
+            suggestedSet: null
+          };
+        }
+
+        const rirSurplus = rir - gp.targetRir;
+
+
+        if (exMeta.assisted) {
+          if (dispW >= effInc && canProgressSet(setObj, gp)) {
+            const lessAssistDisp = stepDisp(dispW, -(effInc));
+            suggestedSet.w = UnitHelper.toKg(lessAssistDisp);
+            suggestedSet.r = minRep;
+            return {
+              type: 'assisted-progress',
+              msg: isEn
+                ? `High reserve (RIR ${rir} vs target ${gp.targetRir}). Reduce machine assistance to ${lessAssistDisp} ${State.settings.unit} and reset to ${minRep} reps on the next set. ${goalCoachingCue}`
+                : `Cadangan tenaga tinggi (RIR ${rir} vs target ${gp.targetRir}). Kurangi bantuan mesin ke ${lessAssistDisp} ${State.settings.unit} dan mulai di ${minRep} rep pada set berikutnya. ${goalCoachingCue}`,
+              suggestedKg: suggestedSet.w,
+              suggestedSet
+            };
+          }
+          if (rir < gp.targetRir) {
+            const moreAssistDisp = stepDisp(dispW, effInc);
+            suggestedSet.w = UnitHelper.toKg(moreAssistDisp);
+            suggestedSet.r = Math.min(maxRep, Math.max(minRep, r));
+            return {
+              type: 'assisted-deload',
+              msg: isEn
+                ? `RIR ${rir} is below target (RIR ${gp.targetRir}). Increase assistance to ${moreAssistDisp} ${State.settings.unit} to keep form clean. ${goalCoachingCue}`
+                : `RIR ${rir} di bawah target (RIR ${gp.targetRir}). Tambah bantuan mesin ke ${moreAssistDisp} ${State.settings.unit} agar teknik tetap terjaga. ${goalCoachingCue}`,
+              suggestedKg: suggestedSet.w,
+              suggestedSet
+            };
+          }
+          suggestedSet.r = Math.min(maxRep, r + 1);
+          return {
+            type: 'assist',
+            msg: isEn
+              ? `Good control at ${dispW} ${State.settings.unit} assistance. Aim for ${suggestedSet.r} reps on the next set. ${goalCoachingCue}`
+              : `Kontrol bagus pada bantuan ${dispW} ${State.settings.unit}. Targetkan ${suggestedSet.r} rep pada set berikutnya. ${goalCoachingCue}`,
+            suggestedKg: weightKg,
+            suggestedSet
+          };
+        }
+
+        if (rir < gp.targetRir) {
+          const deficit = gp.targetRir - rir;
+          const needsLoadReduction = rir === 0 || deficit >= 2 || r < minRep || goal === 'strength' || goal === 'athletic';
+          if (needsLoadReduction && weightKg > 0 && dispW > effInc) {
+            const downDisp = stepDisp(dispW, -effInc);
+            suggestedSet.w = UnitHelper.toKg(downDisp < dispW ? downDisp : Math.max(0, dispW - effInc));
+          }
+          suggestedSet.r = Math.min(maxRep, r);
+          if (weightKg === 0 && needsLoadReduction) suggestedSet.r = Math.max(1, Math.min(r, maxRep) - 1);
+          const loadText = isEn
+            ? (suggestedSet.w < weightKg ? `reduce weight to ${UnitHelper.toDisplay(suggestedSet.w)} ${State.settings.unit}` : 'keep the same weight and do not add reps')
+            : (suggestedSet.w < weightKg ? `turunkan beban ke ${UnitHelper.toDisplay(suggestedSet.w)} ${State.settings.unit}` : 'pertahankan beban dan jangan menambah repetisi');
+          const bodyweightText = weightKg === 0 && needsLoadReduction
+            ? (isEn ? ' Since this is bodyweight-only, lower your target reps by one step or choose an easier variation.' : ' Karena tanpa beban luar, kurangi target repetisi satu langkah atau pilih variasi yang lebih mudah.')
+            : '';
+          return {
+            type: 'below-target-rir',
+            msg: isEn
+              ? `RIR ${rir} is too close to failure (target ${gp.label}: RIR ${gp.targetRir}). For the next set, ${loadText}.${bodyweightText} ${goalCoachingCue}`
+              : `RIR ${rir} terlalu dekat ke failure (target ${gp.label}: RIR ${gp.targetRir}). Untuk set berikutnya, ${loadText}.${bodyweightText} ${goalCoachingCue}`,
+            suggestedKg: suggestedSet.w,
+            suggestedSet
+          };
+        }
+
+        if (r < minRep) {
+          suggestedSet.r = Math.min(minRep, r + 1);
+          return {
+            type: 'build-reps',
+            msg: isEn
+              ? `${r} reps is still below the ${gp.label} zone (${minRep}–${maxRep} reps), but RIR ${rir} meets your target. Keep the same weight and aim for +1 rep on the next set. ${goalCoachingCue}`
+              : `${r} rep masih di bawah zona ${gp.label} (${minRep}–${maxRep} rep), namun RIR ${rir} memenuhi target. Pertahankan beban dan targetkan +1 rep pada set berikutnya. ${goalCoachingCue}`,
+            suggestedKg: weightKg,
+            suggestedSet
+          };
+        }
+
+        if (canProgressSet(setObj, gp)) {
+          if (weightKg > 0) {
+            const nextWDisp = nextLoad(dispW, effInc);
+            if (nextWDisp <= dispW) return {
+              type:'hold', suggestedSet, suggestedKg:weightKg,
+              msg:isEn ? 'Keep this load. The selected increment exceeds 10%. Only select a smaller step if available.' : 'Pertahankan beban. Kenaikan melebihi 10%. Pilih langkah lebih kecil hanya jika alat tersedia.'
+            };
+            suggestedSet.w = UnitHelper.toKg(nextWDisp);
+            suggestedSet.r = minRep;
+            const reasonEn = rirSurplus >= 2
+              ? `Your reserve (RIR ${rir}) exceeded the ${gp.label} target (RIR ${gp.targetRir}) by +${rirSurplus}.`
+              : `You reached the upper ${gp.label} limit (${r} reps @ RIR ${rir}).`;
+            const reasonId = rirSurplus >= 2
+              ? `Cadangan tenaga (RIR ${rir}) melebihi target ${gp.label} (RIR ${gp.targetRir}) sebesar +${rirSurplus}.`
+              : `Anda mencapai batas atas zona ${gp.label} (${r} rep @ RIR ${rir}).`;
+            return {
+              type: 'increase-load',
+              msg: isEn
+                ? `${reasonEn} Increase weight to ${nextWDisp} ${State.settings.unit} and reset to ${minRep} reps on the next set for optimal stimulus. ${goalCoachingCue}`
+                : `${reasonId} Naikkan beban ke ${nextWDisp} ${State.settings.unit} dan mulai di ${minRep} rep pada set berikutnya agar stimulus latihan optimal. ${goalCoachingCue}`,
+              suggestedKg: suggestedSet.w,
+              suggestedSet
+            };
+          } else {
+            return {type:'bodyweight',suggestedKg:0,suggestedSet,
+              msg:isEn ? 'Keep the movement controlled. No extra load is assigned.' : 'Jaga kontrol gerakan. Tidak ada penambahan beban otomatis.'};
+          }
+        }
+
+        if (rir === gp.targetRir + 1 && r < maxRep) {
+          suggestedSet.r = Math.min(maxRep, r + 1);
+          return {
+            type: 'room-to-progress',
+            msg: isEn
+              ? `Slightly above target reserve (RIR ${rir} vs target ${gp.targetRir}). Keep ${dispW} ${State.settings.unit} and aim for ${suggestedSet.r} reps on the next set. ${goalCoachingCue}`
+              : `Sedikit di atas target cadangan tenaga (RIR ${rir} vs target ${gp.targetRir}). Pertahankan ${dispW} ${State.settings.unit} dan targetkan ${suggestedSet.r} rep pada set berikutnya. ${goalCoachingCue}`,
+            suggestedKg: weightKg,
+            suggestedSet
+          };
+        }
+
+        suggestedSet.r = r;
+        return {
+          type: 'on-target',
+          msg: isEn
+            ? `Ideal execution for ${gp.label} (${r} reps @ RIR ${rir}). Maintain ${dispW} ${State.settings.unit} on the next set. ${goalCoachingCue}`
+            : `Eksekusi ideal untuk ${gp.label} (${r} rep @ RIR ${rir}). Pertahankan beban ${dispW} ${State.settings.unit} di set berikutnya. ${goalCoachingCue}`,
+          suggestedKg: weightKg,
+          suggestedSet
+        };
+      },
+
+      copyPreviousSet(exIdx, setIdx) {
+        if (!this.activeSession || this.activeSession.readOnly || TimerEngine.isRunning) return;
+        const exItem = this.activeSession.exercises?.[exIdx];
+        const prevSt = exItem?.sets?.[setIdx - 1];
+        const currSt = exItem?.sets?.[setIdx];
+        if (this.historySession || !prevSt?.done || !currSt || currSt.done) return;
+        currSt.advice = null;
+        currSt.w = Number(prevSt.w) || 0;
+        currSt.r = Number(prevSt.r) || 0;
+        currSt.rir = Number(prevSt.rir) || 0;
+        currSt.entered = {
+          w: currSt.w > 0 || Boolean(prevSt.entered?.w),
+          r: currSt.r > 0 || Boolean(prevSt.entered?.r),
+          rir: prevSt.rir != null && prevSt.rir !== '' && Number.isFinite(Number(prevSt.rir))
+        };
+        SyncEngine.markDirty();
+        this.render();
+      },
+      toggleSet(exIdx, setIdx) {
+        if (!this.activeSession || this.activeSession.readOnly) return;
+        if (TimerEngine.isRunning) return;
+
+        if (exIdx > 0) {
+          const prevEx = this.activeSession.exercises[exIdx - 1];
+          if (!prevEx.sets.every(s => s.done)) return;
+        }
+
+        const exItem = this.activeSession.exercises[exIdx];
+        const setObj = exItem.sets[setIdx];
+        if (!setObj.done && !this.available(EXERCISE_MAP.get(exItem.exId))) return this.showUnavailable();
+        if (setIdx > 0 && !exItem.sets[setIdx - 1].done) return;
+        if (setObj.done && (exItem.sets.slice(setIdx + 1).some(set => set.done) || this.activeSession.exercises.slice(exIdx + 1).some(item => item.sets.some(set => set.done)))) return false;
+
+        if (!setObj.done) {
+          if (!this.activeSession.manualSession && !this.stopwatchRunning && !(Number(this.activeSession.durationSec) > 0)) {
+            this.handleStartButton();
+            return false;
+          }
+          const entered = setObj.entered || {};
+          if (!entered.w || !entered.r || !entered.rir || setObj.r < 1 || setObj.r > 100 || setObj.rir < 0 || setObj.rir > 10 || setObj.w < 0) {
+            DecisionModal.open('Lengkapi hasil set', '<p>Isi beban, repetisi, dan RIR sebelum menandai set selesai. Beban 0 boleh dipakai untuk gerakan tanpa beban luar; RIR 0 juga merupakan nilai yang valid.</p>', [{ label: 'Kembali mengisi', cls: 'btn-secondary' }]);
+            return false;
+          }
+        }
+
+        setObj.done = !setObj.done;
+        if (setObj.done) {
+          const exMeta = EXERCISE_MAP.get(exItem.exId) || EXERCISE_DB[0];
+          setObj.advice = null;
+
+          const prevPR = State.schedule.personalRecords[exItem.exId] || 0;
+          if (!exMeta.assisted && setObj.w > prevPR) {
+            State.schedule.personalRecords[exItem.exId] = setObj.w;
+            PRCelebration.open(exItem.exId, setObj.w, prevPR, true, this.activeSession.dateStr);
+          }
+
+          if (!this.activeSession.manualSession) {
+            const atExerciseEnd = setIdx === exItem.sets.length - 1;
+            const atWorkoutEnd = atExerciseEnd && exIdx === this.activeSession.exercises.length - 1;
+            if (atExerciseEnd && !atWorkoutEnd) {
+              TimerEngine.start(120, 'TRANSISI ANTAR-GERAKAN (GERAKAN BERIKUTNYA TERKUNCI)');
+            } else if (!atWorkoutEnd) {
+              const gp = BiometricEngine.getGoalProfile();
+              const restSec = exMeta.isCompound ? gp.compoundRest : Math.max(45, gp.compoundRest - 30);
+              const extraRecovery = Number(setObj.rir) === 0 ? 30 : 0;
+              TimerEngine.start(restSec + extraRecovery, extraRecovery ? 'PEMULIHAN EKSTRA (+30 DTK)' : 'ISTIRAHAT SET');
+            }
+          }
+        } else {
+          setObj.advice = null;
+        }
+        this.render();
+      },
+
+      applySuggestedLoad(exIdx, fromSetIdx, newKg) {
+        const exItem = this.activeSession.exercises[exIdx];
+        const nextSet = exItem && exItem.sets[fromSetIdx + 1];
+        if (!nextSet || nextSet.done) return false;
+        nextSet.w = newKg;
+        nextSet.entered ||= { w: false, r: false, rir: false };
+        nextSet.entered.w = true;
+        this.render();
+      },
+
+      applySuggestedSet(exIdx, fromSetIdx) {
+        const exItem = this.activeSession?.exercises?.[exIdx];
+        const completedSet = exItem?.sets?.[fromSetIdx];
+        const nextSet = exItem?.sets?.[fromSetIdx + 1];
+        const exMeta = EXERCISE_MAP.get(exItem?.exId) || EXERCISE_DB[0];
+        const suggestion = completedSet?.done ? this.evaluateSetScience(exMeta, completedSet).suggestedSet : null;
+        if (!suggestion || !nextSet || nextSet.done || !completedSet.done) return false;
+        Object.assign(nextSet, { w: suggestion.w, r: suggestion.r, rir: suggestion.rir });
+        nextSet.entered = { w: true, r: true, rir: true };
+        this.render();
+        return true;
+      },
+
+      markSetInputTouched(exIdx, setIdx, field, el) {
+        if (!this.activeSession || this.activeSession.readOnly || !['w', 'r', 'rir'].includes(field)) return;
+        const setObj = this.activeSession.exercises?.[exIdx]?.sets?.[setIdx];
+        if (!setObj || setObj.done) return;
+        setObj.entered ||= { w: false, r: false, rir: false };
+        if (el && String(el.value ?? '').trim() !== '') {
+          setObj.entered[field] = true;
+        }
+      },
+
+      updateSetInput(exIdx, setIdx, field, val) {
+        if (!this.activeSession || this.activeSession.readOnly) return;
+        const setObj = this.activeSession.exercises[exIdx].sets[setIdx];
+        if (!setObj || setObj.done) return;
+        if (!['w', 'r', 'rir'].includes(field)) return;
+        const raw = String(val ?? '').trim();
+        setObj.entered ||= { w: false, r: false, rir: false };
+        setObj.entered[field] = raw !== '';
+        if (field === 'w') setObj.w = raw === '' ? 0 : UnitHelper.toKg(Math.max(0, parseFloat(raw) || 0));
+        else setObj[field] = raw === '' ? 0 : parseInt(raw, 10) || 0;
+        PhoneStore.save();
+      },
+
+      formatDuration(seconds) {
+        const total = Math.max(0, Math.floor(Number(seconds) || 0));
+        const hours = Math.floor(total / 3600);
+        const minutes = Math.floor((total % 3600) / 60);
+        const secs = total % 60;
+@@kx ios
+        if (State.settings.lang === 'en') return hours ? `${hours}h ${minutes}m ${secs}s` : minutes ? `${minutes}m ${secs}s` : `${secs}s`;
+@@kx end
+        if (hours) return `${hours} jam ${minutes} mnt ${secs} dtk`;
+        if (minutes) return `${minutes} mnt ${secs} dtk`;
+        return `${secs} dtk`;
+      },
+
+      finishSession() {
+        if (!this.activeSession || this.activeSession.readOnly) return;
+        const finishedSets = this.activeSession.exercises.reduce((count, item) => count + item.sets.filter(set => set.done).length, 0);
+        if (!finishedSets) {
+          DecisionModal.open('Belum ada set yang dicatat', '<p>Tandai set yang benar-benar dilakukan sebelum menyimpan sesi ke kalender.</p>', [{ label: 'Kembali ke latihan', cls: 'btn-secondary' }]);
+          return false;
+        }
+        const duration = this.activeSession.manualSession
+          ? (this.activeSession.durationSec ? `${this.formatDuration(this.activeSession.durationSec)} (diisi manual)` : 'belum dicatat')
+          : this.formatDuration(this.activeSession.durationSec);
+        DecisionModal.open('Selesaikan latihan?', `<p>Yakin ingin menyimpan sesi latihan ini ke riwayat?</p><p style="margin-top:8px;">Durasi tercatat: <strong>${escapeHTMLText(duration)}</strong>.</p><p style="margin-top:8px;">XP latihan diberikan jika durasi mencapai minimal 20 menit. Hasil latihan masih dapat dikoreksi dari riwayat.</p>`, [
+          { label: 'Ya, simpan latihan', cls: 'btn-primary', onClick: () => this.confirmFinishSession() },
+          { label: 'Kembali latihan', cls: 'btn-secondary', onClick: () => {} }
+        ]);
+        return true;
+      },
+
+      confirmFinishSession() {
+        if (this._finishingSession || !this.activeSession || this.activeSession.readOnly) return false;
+        this._finishingSession = true;
+        const dateStr = String(this.activeSession.dateStr || '').trim() || TimeEngine.getTodayStr();
+        this.activeSession.dateStr = dateStr;
+
+        const rollbackSnapshot = {
+          completedDates: kxClone(State.schedule.completedDates || {}),
+          prescriptions: kxClone(State.schedule.prescriptions || {}),
+          exerciseHistory: kxClone(State.schedule.exerciseHistory || {}),
+          restDayPenaltyFlag: State.schedule.restDayPenaltyFlag,
+          gamification: kxClone(State.gamification || {}),
+          vouchers: kxClone(State.vouchers || []),
+          session: kxClone(this.activeSession)
+        };
+
+        try {
+          const sessionDraft = kxClone(this.activeSession);
+          if (!sessionDraft || typeof sessionDraft !== 'object' || !Array.isArray(sessionDraft.exercises) || !sessionDraft.dateStr) {
+            throw new Error('Salinan sesi latihan tidak valid.');
+          }
+
+          const gp = BiometricEngine.getGoalProfile();
+          sessionDraft.exercises.forEach(exItem => {
+            const doneSets = (exItem.sets || []).filter(s => s.done);
+            if (doneSets.length > 0 && !EXERCISE_MAP.get(exItem.exId)?.assisted) {
+            const last = doneSets[doneSets.length - 1];
+            const best = doneSets.reduce((prev, st) => setScore(st) >= setScore(prev) ? st : prev);
+              const allPrescribedSetsDone = doneSets.length === exItem.sets.length;
+            const allSetsAtTop = allPrescribedSetsDone && doneSets.every(set => canProgressSet(set, gp));
+              const anyWellBelowTarget = doneSets.some(set => set.rir <= gp.targetRir - 2);
+              const dispW = UnitHelper.toDisplay(best.w);
+              const inc = parseFloat(State.settings.increment) || 2.5;
+              const nextDisp = allSetsAtTop && best.w > 0
+                ? nextLoad(dispW, inc)
+                : (anyWellBelowTarget && best.w > 0 && dispW > inc ? Math.round((dispW - inc) * 100) / 100 : dispW);
+              const nextKg = UnitHelper.toKg(nextDisp);
+              State.schedule.prescriptions[exItem.exId] = nextKg;
+              State.schedule.exerciseHistory ||= {};
+              State.schedule.exerciseHistory[exItem.exId] = { dateStr, lastWeightKg: last.w, lastReps: last.r, lastRir: last.rir, recommendedNextKg: nextKg };
+            }
+          });
+
+          sessionDraft.summary = this.calculateSessionSummary(sessionDraft);
+          const xpAwarded = GamificationEngine.awardWorkout(dateStr, sessionDraft.durationSec);
+          sessionDraft.xpEarned = xpAwarded ? GamificationEngine.WORKOUT_XP : 0;
+          const earnedVoucher = GamificationEngine.lastAward?.vouchers?.find(voucher => voucher.issuedLevel);
+          sessionDraft.xpNote = xpAwarded
+            ? `Sesi ${this.formatDuration(sessionDraft.durationSec)}: +25 XP.${earnedVoucher ? ` Voucher Pro 1 hari didapat di Level ${earnedVoucher.issuedLevel}!` : ''}`
+            : GamificationEngine.getWorkoutNoRewardReason(dateStr, sessionDraft.durationSec);
+          sessionDraft.readOnly = true;
+
+          const persistedCopy = kxClone(sessionDraft);
+          if (!persistedCopy || !persistedCopy.readOnly || persistedCopy.dateStr !== dateStr) {
+            throw new Error('Gagal menyiapkan salinan riwayat sesi.');
+          }
+
+          State.schedule.restDayPenaltyFlag = false;
+          State.schedule.completedDates[dateStr] = persistedCopy;
+          SocialEngine.recordWorkout(dateStr);
+          SyncEngine.markDirty();
+
+@@kx android
+          this.activeSession = sessionDraft;
+          State.workoutDraft = null;
+          PhoneStore.save(true);
+@@kx end
+          if (typeof PhoneStore !== 'undefined' && PhoneStore.ready && PhoneStore.last === '' && !PhoneStore.native) {
+            throw new Error('Penyimpanan lokal gagal menyimpan sesi latihan.');
+          }
+
+@@kx ios
+          this.activeSession = sessionDraft;
+          State.workoutDraft = null;
+@@kx end
+          this.resetStopwatchManual();
+          TimerEngine.stopSilent();
+          try {
+            const nativeTimer = window.Capacitor?.Plugins?.KinetixTimer;
+            if (nativeTimer) {
+              const lang = (typeof State !== 'undefined' && State.settings?.lang === 'en') ? 'en' : 'id';
+              nativeTimer.syncStopwatch({ state: 'stopped', elapsedMs: 0, title: lang === 'en' ? 'Workout Stopwatch' : 'Timer Latihan', lang });
+              nativeTimer.syncTimer({ state: 'stopped', remainingMs: 0, totalMs: 0, title: lang === 'en' ? 'Set Rest Timer' : 'Istirahat Set', lang });
+            }
+          } catch (_) {}
+
+          ScheduleEngine.renderCalendar();
+          App.renderAll();
+          this.render();
+          return true;
+        } catch (err) {
+          State.schedule.completedDates = rollbackSnapshot.completedDates;
+          State.schedule.prescriptions = rollbackSnapshot.prescriptions;
+          State.schedule.exerciseHistory = rollbackSnapshot.exerciseHistory;
+          State.schedule.restDayPenaltyFlag = rollbackSnapshot.restDayPenaltyFlag;
+          State.gamification = rollbackSnapshot.gamification;
+          State.vouchers = rollbackSnapshot.vouchers;
+          this.activeSession = rollbackSnapshot.session;
+          if (this.activeSession) this.activeSession.readOnly = false;
+          if (typeof DecisionModal !== 'undefined' && DecisionModal.open) {
+            DecisionModal.open(
+              'Gagal menyimpan sesi latihan',
+              `<p>Sesi belum dikunci karena penyimpanan gagal: <strong>${escapeHTMLText(err?.message || 'Kesalahan penyimpanan')}</strong>. Periksa ruang penyimpanan perangkat lalu coba simpan kembali.</p>`,
+              [{ label: 'Tutup', cls: 'btn-secondary' }]
+            );
+          }
+          return false;
+        } finally {
+          this._finishingSession = false;
+        }
+      },
+
+      render() {
+        const todayStr = TimeEngine.getTodayStr();
+        const todayDow = TimeEngine.now.getDay();
+        const isTodayScheduled = State.schedule.activeDays.includes(todayDow);
+        const todayCompleted = State.schedule.completedDates[todayStr];
+
+        if (!this.displayedSession) {
+          if (todayCompleted) {
+            this.activeSession = kxClone(todayCompleted);
+            this.activeSession.readOnly = true;
+          } else if (isTodayScheduled) {
+            this.openScheduledDay(todayDow, todayStr);
+            return;
+          } else {
+            document.getElementById('wo-not-scheduled-lock').classList.remove('hidden');
+            document.getElementById('wo-active-wrapper').classList.add('hidden');
+            return;
+          }
+        }
+
+        document.getElementById('wo-not-scheduled-lock').classList.add('hidden');
+        document.getElementById('wo-active-wrapper').classList.remove('hidden');
+
+        const s = this.displayedSession;
+        const gp = BiometricEngine.getGoalProfile();
+        document.getElementById('wo-split-badge').textContent = `${s.splitCode} • ${gp.label.toUpperCase()}`;
+        document.getElementById('wo-title').textContent = s.splitTitle;
+        document.getElementById('wo-subtitle').textContent = `Tanggal: ${s.dateStr} • ${s.exercises.length} Gerakan${s.manualSession ? ' • Catatan manual tanpa timer' : ` • Target: ${gp.repRange[0]}–${gp.repRange[1]} Rep @ RIR ${gp.targetRir}`}`;
+        if (!s.readOnly && s.excludedCount > 0) {
+          document.getElementById('wo-subtitle').textContent += ' • ' + this.omittedNotice(s.excludedCount);
+        }
+        const woInjNote = document.getElementById('wo-injury-subtitle-note');
+        if (woInjNote) {
+          const activeInjLabels = (State.user.injuries || []).map(id => INJURY_OPTIONS.find(o => o.id === id)?.label || id);
+          if (activeInjLabels.length) {
+            woInjNote.classList.remove('hidden');
+            woInjNote.innerHTML = '<span>⚠️ Filter Cedera Aktif:</span> ' + activeInjLabels.map(lbl => `<span class="injury-red-tag">${escapeHTMLText(lbl)}</span>`).join(' ');
+          } else {
+            woInjNote.classList.add('hidden');
+            woInjNote.innerHTML = '';
+          }
+        }
+
+        // Tampilkan tombol "Tidak Jadi Latihan" bila sesi aktif belum dikunci (terutama pada hari rest)
+        const cancelBtn = document.getElementById('btn-cancel-rest-session');
+        if (cancelBtn) cancelBtn.classList.toggle('hidden', s.readOnly);
+
+        document.getElementById('wo-locked-banner').classList.toggle('hidden', !s.readOnly);
+        document.getElementById('wo-finish-card').classList.toggle('hidden', s.readOnly);
+        const hideSessionTimers = s.readOnly || s.manualSession;
+        document.getElementById('wo-stopwatch-bar').classList.toggle('hidden', hideSessionTimers);
+        document.getElementById('rest-timer-box').classList.toggle('hidden', hideSessionTimers);
+        const stickyWrap = document.getElementById('wo-sticky-timers');
+        if (stickyWrap) stickyWrap.classList.toggle('hidden', !s.readOnly && hideSessionTimers);
+@@kx ios
+        if (typeof UIInteractionGuard !== 'undefined' && !hideSessionTimers) requestAnimationFrame(UIInteractionGuard.syncStickyTimerOffset);
+@@kx end
+        document.getElementById('btn-stopwatch-toggle').classList.toggle('hidden', hideSessionTimers);
+        document.getElementById('btn-finish-workout').textContent = s.manualSession
+          ? '✓ Simpan Latihan Manual ke Riwayat'
+          : '✓ Selesaikan Sesi & Simpan ke Riwayat';
+        const durationBanner = document.getElementById('wo-completed-duration');
+        if (durationBanner) durationBanner.textContent = s.readOnly
+@@kx android
+          ? `${s.manualSession ? (s.durationSec ? `Durasi manual: ${this.formatDuration(s.durationSec)}.` : 'Durasi tidak dicatat pada latihan lampau manual.') : `Durasi sesi: ${this.formatDuration(s.durationSec)}.`} ${s.xpNote || ''}`
+@@kx end
+@@kx ios
+          ? (State.settings.lang === 'en'
+            ? `${s.manualSession ? (s.durationSec ? `Manual duration: ${this.formatDuration(s.durationSec)}.` : 'Duration was not recorded for this past manual workout.') : `Session duration: ${this.formatDuration(s.durationSec)}.`} ${kxLocalizedXpNote(s.xpNote)}`
+            : `${s.manualSession ? (s.durationSec ? `Durasi manual: ${this.formatDuration(s.durationSec)}.` : 'Durasi tidak dicatat pada latihan lampau manual.') : `Durasi sesi: ${this.formatDuration(s.durationSec)}.`} ${s.xpNote || ''}`)
+@@kx end
+          : '';
+        this.updateStopwatchUI();
+
+        const sumCard = document.getElementById('wo-summary-card');
+        sumCard.classList.remove('hidden');
+        const currentSummary = this.calculateSessionSummary(s);
+@@kx ios
+        if (typeof ModernDaylight !== "undefined") ModernDaylight.workoutMetrics(s, currentSummary);
+@@kx end
+        const sessionNotes = this.getSessionEvaluation(s, currentSummary);
+        document.getElementById('wo-summary-content').innerHTML = `
+          <div><strong>⏱ Durasi sesi:</strong> <span id="wo-duration-total">${s.manualSession ? (s.durationSec ? `${this.formatDuration(currentSummary.durationSec)} (input manual)` : 'Belum dicatat (input manual)') : this.formatDuration(currentSummary.durationSec)}</span></div>
+          <div class="grid-3">
+            <div class="stat-box"><div class="stat-label">Volume Beban</div><div class="stat-val tabular">${currentSummary.totalVolumeKg ? `${UnitHelper.toDisplay(currentSummary.totalVolumeKg)} ${State.settings.unit}` : '—'}</div><div class="stat-note">Beban × repetisi</div></div>
+            <div class="stat-box"><div class="stat-label">Set Selesai</div><div class="stat-val tabular">${currentSummary.totalSetsDone}</div></div>
+            <div class="stat-box"><div class="stat-label">Rerata RIR</div><div class="stat-val tabular">${currentSummary.avgRir}</div></div>
+          </div>
+@@kx android
+          ${currentSummary.totalSetsDone > 0 ? `
+          <div><strong>Perbandingan progres:</strong><ul class="session-advice-list">${sessionNotes.notes.map(note => `<li>${note}</li>`).join('')}</ul></div>
+          <div><strong>Saran berikutnya:</strong><ul class="session-advice-list">${sessionNotes.suggestions.map(note => `<li>${note}</li>`).join('')}</ul></div>` : ''}`;
+@@kx end
+@@kx ios
+          <div data-no-i18n="1"><strong>${State.settings.lang === 'en' ? 'Progress comparison:' : 'Perbandingan progres:'}</strong><ul class="session-advice-list">${sessionNotes.notes.map(note => `<li>${note}</li>`).join('')}</ul></div>
+          <div data-no-i18n="1"><strong>${State.settings.lang === 'en' ? 'Next recommendations:' : 'Saran berikutnya:'}</strong><ul class="session-advice-list">${sessionNotes.suggestions.map(note => `<li>${note}</li>`).join('')}</ul></div>`;
+@@kx end
+
+        const container = document.getElementById('exercise-list-container');
+        container.innerHTML = '';
+
+        if (s.manualSession && !s.readOnly) {
+
+          container.innerHTML = `<div class="card manual-exercise-picker">
+            <strong>Tambah gerakan untuk tanggal ${s.dateStr}</strong>
+            <div class="card-sub">Pilih gerakan apa pun dari katalog. Kamu bisa menggabungkan beberapa variasi dalam satu sesi.</div>
+            <div class="input-group" style="margin-top:8px;">
+              <label class="input-label" for="manual-session-duration">Durasi latihan lampau (menit)</label>
+              <input id="manual-session-duration" type="number" min="0" max="600" step="1" class="input-field" value="${Math.floor((s.durationSec || 0) / 60)}" onchange="WorkoutEngine.updateManualDuration(this.value)" />
+              <div class="profile-note">Isi perkiraan durasi sebenarnya. XP latihan hanya diberikan jika durasi minimal 20 menit.</div>
+            </div>
+            ${s.exercises.length ? '' : '<div class="card-sub" style="margin-top:8px;">Belum ada gerakan. Tambahkan gerakan lalu catat set yang dilakukan.</div>'}
+          </div>`;
+        }
+
+@@kx ios
+        const currentExerciseIdx = s.exercises.findIndex(exercise => exercise.sets.some(set => !set.done));
+@@kx end
+        s.exercises.forEach((exItem, exIdx) => {
+          const exMeta = EXERCISE_MAP.get(exItem.exId) || EXERCISE_DB[0];
+
+          const prevExerciseDone = exIdx === 0 || s.exercises[exIdx - 1].sets.every(st => st.done);
+@@kx android
+          const card = document.createElement('div');
+          card.className = 'card';
+@@kx end
+@@kx ios
+          const card = document.createElement('details');
+          card.className = 'card md-exercise-card';
+          const exerciseComplete = exItem.sets.every(st => st.done) && exItem.sets.length > 0;
+          card.dataset.exerciseStatus = exerciseComplete ? 'complete' : exIdx === currentExerciseIdx ? 'current' : 'upcoming';
+          card.addEventListener('toggle', () => {
+            if (!card.open || State.settings.theme !== 'kinetix-daylight') return;
+            container.querySelectorAll('details.md-exercise-card[open]').forEach(other => { if (other !== card) other.open = false; });
+          });
+@@kx end
+
+          let warningHtml = '';
+          if (!s.readOnly && !this.available(exMeta)) {
+            warningHtml = `<p class="profile-note" role="alert">${State.settings.lang === 'en' ? 'Equipment or injury conflict. Replace this exercise before logging another set.' : 'Gerakan tidak sesuai dengan alat atau filter cedera. Ganti sebelum mencatat set berikutnya.'}</p>`;
+          } else if (exItem.unresolved || exItem.substitutionReason === 'unresolved') {
+            const injLabels = (exItem.matchedInjuries || []).map(id => INJURY_OPTIONS.find(o => o.id === id)?.label || id);
+            const reasonNotes = [];
+            if ((exItem.conflictReasons || []).includes('injury') || injLabels.length) {
+              reasonNotes.push(`konflik filter cedera (${escapeHTMLText(injLabels.join(', ') || 'aktif')})`);
+            }
+            if ((exItem.conflictReasons || []).includes('equipment')) {
+              reasonNotes.push('alat tidak tersedia pada profil saat ini');
+            }
+            warningHtml = `<div style="background:rgba(239,68,68,0.12); border:1px solid var(--danger,#ef4444); border-radius:8px; padding:8px 10px; font-size:11px; margin-bottom:8px;">
+              <strong>Perlu Penyesuaian Filter/Alat:</strong> Tidak ada variasi aman di katalog untuk slot ini karena ${reasonNotes.join(' dan ') || 'filter aktif'}. Gunakan <em>Cari pengganti gerakan</em> atau sesuaikan akses alat/cedera di Profil sebelum memulai set.
+            </div>`;
+          } else if (exItem.substitutionReason === 'injury' && exItem.substitutedFrom) {
+            warningHtml = `<div style="background:var(--warning-soft); border:1px solid var(--warning); border-radius:8px; padding:7px 10px; font-size:11px; margin-bottom:8px;">
+              <strong>Personalisasi Keamanan Cedera:</strong> ${escapeHTMLText(exItem.substitutedFrom)} diganti otomatis dengan gerakan yang sesuai dengan filter aktif.
+            </div>`;
+          }
+          let loadHistoryHtml = '';
+          const loadInsight = LoadIntelligence.getRecommendedNextLoadKg(exItem.exId, s.dateStr);
+          if (loadInsight && loadInsight.history) {
+            const h = loadInsight.history;
+            const prevDisp = UnitHelper.toDisplay(h.bestSet.w);
+            const recDisp = UnitHelper.toDisplay(loadInsight.kg);
+            const unit = State.settings.unit;
+            const refTag = h.matchType === 'exact'
+              ? `Terakhir (${h.dateStr}): <strong>${prevDisp} ${unit} • ${h.bestSet.r} rep @ RIR ${h.bestSet.rir}</strong>`
+              : `Gerakan mirip • ${escapeHTMLText(h.sourceMeta.name)} (${h.dateStr}): <strong>${prevDisp} ${unit} • ${h.bestSet.r} rep</strong>`;
+            const targetTag = loadInsight.kg > 0 ? ` • Saran beban sesi ini: <strong>${recDisp} ${unit}</strong>` : '';
+            loadHistoryHtml = `<div style="background:var(--bg-surface-2); border:1px solid var(--border-subtle); border-radius:8px; padding:7px 10px; font-size:11px; margin-bottom:8px; color:var(--text-secondary);">${refTag}${targetTag}</div>`;
+          }
+          const hasManualSwap = Boolean(exItem.recommendedExId && exItem.exId !== exItem.recommendedExId &&
+            (s.readOnly || this.available(EXERCISE_MAP.get(exItem.recommendedExId))));
+          const recName = exItem.recommendedExName || (EXERCISE_MAP.get(exItem.recommendedExId)?.name) || 'Rekomendasi Awal';
+          const variationHtml = `<div class="input-group exercise-variation-group" style="display:flex; flex-direction:column; gap:6px;">
+            <button type="button" class="btn btn-secondary" onclick="PhonePicker.exercise(${exIdx})">Cari pengganti gerakan</button>
+            ${hasManualSwap ? `<button type="button" class="btn btn-secondary btn-xs" style="border-color:var(--accent); color:var(--accent);" onclick="WorkoutEngine.restoreRecommendedExercise(${exIdx})">Kembali ke Rekomendasi (${escapeHTMLText(recName)})</button>` : ''}
+          </div>`;
+
+          let setsHtml = `
+            <div class="set-header-row">
+              <span>SET</span><span>BEBAN (${State.settings.unit})</span><span>REP</span><span>RIR</span><span>AKSI</span>
+            </div>`;
+
+          exItem.sets.forEach((st, setIdx) => {
+            const prevSetDone = setIdx === 0 || exItem.sets[setIdx - 1].done;
+            const blockedByTimer = !s.readOnly && !st.done && TimerEngine.isRunning;
+            const isLocked = !s.readOnly && !st.done && (!prevExerciseDone || !prevSetDone || blockedByTimer);
+            const dispW = UnitHelper.toDisplay(st.w);
+            const hasW = Boolean(st.entered?.w) || Number(st.w) > 0;
+            const hasR = Boolean(st.entered?.r) || Number(st.r) > 0;
+            const hasRir = Boolean(st.entered?.rir) || Number(st.rir) > 0;
+            const valW = hasW ? dispW : '';
+            const valR = hasR ? st.r : '';
+            const valRir = hasRir ? st.rir : '';
+            const btnSymbol = st.done ? '✓' : (blockedByTimer && prevExerciseDone && prevSetDone ? '⏳' : (isLocked ? '🔒' : '✓'));
+
+            setsHtml += `
+              <div class="set-row ${isLocked ? 'locked' : ''} ${st.done ? 'done-row' : ''}">
+                <div style="text-align:center; font-weight:800; font-size:12px;">${setIdx + 1}${st.isExtra ? '+' : ''}</div>
+@@kx android
+                <input type="number" min="0" step="0.5" inputmode="decimal" placeholder="${State?.settings?.lang === 'en' ? 'Empty' : 'Kosong'}" data-empty="${valW === '' ? '1' : '0'}" aria-label="Set ${setIdx + 1} Beban (${State.settings.unit})" class="set-input tabular" value="${valW}" ${isLocked || s.readOnly || st.done ? 'disabled' : ''}
+@@kx end
+@@kx ios
+                <input type="number" min="0" step="0.01" inputmode="decimal" placeholder="${State.settings.unit}" data-empty="${valW === '' ? '1' : '0'}" aria-label="Set ${setIdx + 1} ${State.settings.lang === 'en' ? 'Weight' : 'Beban'} (${State.settings.unit})" class="set-input tabular" value="${valW}" ${isLocked || s.readOnly || st.done ? 'disabled' : ''}
+@@kx end
+                  onfocus="WorkoutEngine.markSetInputTouched(${exIdx}, ${setIdx}, 'w', this)" oninput="WorkoutEngine.updateSetInput(${exIdx}, ${setIdx}, 'w', this.value)" />
+@@kx android
+                <input type="number" min="1" max="100" step="1" inputmode="numeric" placeholder="${State?.settings?.lang === 'en' ? 'Empty' : 'Kosong'}" data-empty="${valR === '' ? '1' : '0'}" aria-label="Set ${setIdx + 1} Repetisi" class="set-input tabular" value="${valR}" ${isLocked || s.readOnly || st.done ? 'disabled' : ''}
+@@kx end
+@@kx ios
+                <input type="number" min="1" max="100" step="1" inputmode="numeric" placeholder="${State.settings.lang === 'en' ? 'reps' : 'rep'}" data-empty="${valR === '' ? '1' : '0'}" aria-label="Set ${setIdx + 1} ${State.settings.lang === 'en' ? 'Reps' : 'Repetisi'}" class="set-input tabular" value="${valR}" ${isLocked || s.readOnly || st.done ? 'disabled' : ''}
+@@kx end
+                  onfocus="WorkoutEngine.markSetInputTouched(${exIdx}, ${setIdx}, 'r', this)" oninput="WorkoutEngine.updateSetInput(${exIdx}, ${setIdx}, 'r', this.value)" />
+@@kx android
+                <input type="number" min="0" max="10" step="1" inputmode="numeric" placeholder="${State?.settings?.lang === 'en' ? 'Empty' : 'Kosong'}" data-empty="${valRir === '' ? '1' : '0'}" aria-label="Set ${setIdx + 1} RIR" class="set-input tabular" value="${valRir}" ${isLocked || s.readOnly || st.done ? 'disabled' : ''}
+@@kx end
+@@kx ios
+                <input type="number" min="0" max="10" step="1" inputmode="numeric" placeholder="0–10" data-empty="${valRir === '' ? '1' : '0'}" aria-label="Set ${setIdx + 1} RIR" class="set-input tabular" value="${valRir}" ${isLocked || s.readOnly || st.done ? 'disabled' : ''}
+@@kx end
+                  onfocus="WorkoutEngine.markSetInputTouched(${exIdx}, ${setIdx}, 'rir', this)" oninput="WorkoutEngine.updateSetInput(${exIdx}, ${setIdx}, 'rir', this.value)" />
+                <button type="button" class="check-btn ${st.done ? 'checked' : ''}" aria-label="${st.done ? `Batalkan selesai Set ${setIdx + 1}` : `Tandai Set ${setIdx + 1} selesai`}" aria-pressed="${Boolean(st.done)}" ${isLocked || s.readOnly ? 'disabled' : ''}
+                  onclick="WorkoutEngine.toggleSet(${exIdx}, ${setIdx})">${btnSymbol}</button>
+              </div>`;
+
+            if (setIdx > 0 && !s.readOnly && !st.done && !isLocked) {
+              const prevSt = exItem.sets[setIdx - 1];
+              if (prevSt && prevSt.done && (Number(prevSt.w) > 0 || Number(prevSt.r) > 0)) {
+                const isEnSet = State?.settings?.lang === 'en';
+                const prevDispW = UnitHelper.toDisplay(prevSt.w);
+                const copyLabel = isEnSet
+                  ? `📋 Copy Set ${setIdx} (${prevDispW} ${State.settings.unit} × ${prevSt.r} reps @ RIR ${prevSt.rir ?? gp.targetRir})`
+                  : `📋 Salin Set ${setIdx} (${prevDispW} ${State.settings.unit} × ${prevSt.r} rep @ RIR ${prevSt.rir ?? gp.targetRir})`;
+                setsHtml += `
+                  <button type="button" class="btn btn-secondary btn-xs" style="width:100%; margin:2px 0 6px; font-size:11px; justify-content:center;"
+                    onclick="WorkoutEngine.copyPreviousSet(${exIdx}, ${setIdx})">${copyLabel}</button>`;
+              }
+            }
+
+            const nextSet = exItem.sets[setIdx + 1];
+            if (st.done && nextSet && !nextSet.done) {
+              const advice = this.evaluateSetScience(exMeta, st, gp);
+              const suggestion = advice.suggestedSet;
+              const showApply = Boolean(!s.readOnly && suggestion);
+              setsHtml += `
+                <div class="inline-advice">
+                  <div><strong>Saran untuk Set ${setIdx + 2}:</strong> ${escapeHTMLText(advice.msg)}${suggestion ? `<div class="profile-note">Beban ${UnitHelper.toDisplay(suggestion.w)} ${State.settings.unit} • ${suggestion.r} rep • target RIR ${suggestion.rir}</div>` : ''}</div>
+                  ${showApply ? `
+                    <button type="button" class="btn btn-primary btn-sm" style="margin-top:6px;"
+                      onclick="WorkoutEngine.applySuggestedSet(${exIdx}, ${setIdx})">
+@@kx android
+                      ${State?.settings?.lang === 'en' ? `Apply advice to Set ${setIdx + 2}` : `Terapkan saran ke Set ${setIdx + 2}`}
+@@kx end
+@@kx ios
+                      Terapkan saran ke Set ${setIdx + 2}
+@@kx end
+                    </button>` : ''}
+                </div>`;
+            }
+          });
+
+          const lastSetDone = Boolean(exItem.sets[exItem.sets.length - 1]?.done);
+          if ((s.readOnly || lastSetDone) && exItem.sets.some(set => set.done)) {
+@@kx android
+            const evaluation = this.evaluateExerciseSets(exItem, exMeta, gp);
+@@kx end
+@@kx ios
+            const evaluationLang = State.settings.lang === 'en' ? 'en' : 'id';
+            const evaluation = this.evaluateExerciseSets(exItem, exMeta, gp, evaluationLang);
+@@kx end
+            setsHtml += `
+@@kx android
+              <div class="inline-advice exercise-set-evaluation">
+@@kx end
+@@kx ios
+              <div class="inline-advice exercise-set-evaluation" data-no-i18n="1" lang="${evaluationLang}">
+@@kx end
+                <div>
+@@kx android
+                  <strong>Evaluasi seluruh set (${evaluation.completedCount}/${evaluation.plannedCount})</strong>
+@@kx end
+@@kx ios
+                  <strong>${kxWorkoutText('allSets', {done:evaluation.completedCount,total:evaluation.plannedCount}, evaluationLang)}</strong>
+@@kx end
+                  <div class="profile-note">Target: ${evaluation.targetRepRange[0]}–${evaluation.targetRepRange[1]} rep • RIR ${evaluation.targetRir}</div>
+                  <ul class="session-advice-list">${evaluation.setResults.map(result => `<li>Set ${result.setNumber}: ${UnitHelper.toDisplay(result.w)} ${State.settings.unit} × ${result.r} rep @ RIR ${result.rir}</li>`).join('')}</ul>
+                  <div style="margin-top:6px;">${escapeHTMLText(evaluation.recommendation)}</div>
+                </div>
+              </div>`;
+          }
+
+@@kx ios
+          const completedExerciseSets = exItem.sets.filter(set => set.done).length;
+          const setLabel = State.settings.lang === 'en' ? 'sets' : 'set';
+@@kx end
+          card.innerHTML = `
+@@kx android
+            <div class="card-header">
+              <div>
+                <span class="badge badge-info">${exMeta.muscle}</span>
+                <h3 style="font-size:16px; margin-top:4px;">${exMeta.name}</h3>
+                <div class="profile-note" data-no-i18n="1">${muscleSummary(exMeta.id)}</div>
+                <div class="card-sub">Target: ${exItem.sets.length} Set × ${gp.repRange[0]}–${gp.repRange[1]} Rep @ RIR ${gp.targetRir}</div>
+@@kx end
+@@kx ios
+            <summary class="md-exercise-summary modern-only" aria-label="${escapeHTMLText(exMeta.name)} — ${completedExerciseSets}/${exItem.sets.length} ${setLabel}">
+              <span class="md-exercise-summary-copy"><strong class="md-exercise-summary-title">${exMeta.name}</strong><span class="md-exercise-summary-meta">${exMeta.muscle} · ${exItem.sets.length} set × ${gp.repRange[0]}–${gp.repRange[1]} rep · RIR ${gp.targetRir}</span></span>
+              <span class="md-exercise-summary-progress">${completedExerciseSets}/${exItem.sets.length} ${setLabel}</span><span class="md-exercise-summary-chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="md-exercise-body">
+              <div class="card-header">
+                <div>
+                  <span class="badge badge-info">${exMeta.muscle}</span>
+                  <h3 style="font-size:16px; margin-top:4px;">${exMeta.name}</h3>
+                  <div class="card-sub">Target: ${exItem.sets.length} Set × ${gp.repRange[0]}–${gp.repRange[1]} Rep @ RIR ${gp.targetRir}</div>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="GuideModal.open('${exMeta.id}')">▶ Panduan</button>
+@@kx end
+              </div>
+@@kx android
+              <button type="button" class="btn btn-secondary btn-sm" onclick="GuideModal.open('${exMeta.id}')">▶ Panduan</button>
+            </div>
+            ${variationHtml}
+            ${exMeta.assisted ? '<p class="profile-note">Isi kolom beban dengan angka bantuan mesin.</p>' : ''}
+            ${warningHtml}${loadHistoryHtml}
+            
+            ${setsHtml}
+            <div class="exercise-card-actions">
+              <button type="button" class="btn btn-secondary btn-xs" onclick="WorkoutEngine.openExerciseEditor(${exIdx})">Edit Hasil</button>
+              ${!s.readOnly ? `<button type="button" class="btn btn-secondary btn-xs" onclick="WorkoutEngine.addExtraSet(${exIdx})">+ Tambah Set Ekstra</button>` : ''}
+@@kx end
+@@kx ios
+              <div class="profile-note" data-no-i18n="1">${muscleSummary(exMeta.id)}</div>
+              ${variationHtml}
+              ${exMeta.assisted ? '<p class="profile-note">Isi kolom beban dengan angka bantuan mesin.</p>' : ''}
+              ${warningHtml}${loadHistoryHtml}
+              ${setsHtml}
+              <div class="exercise-card-actions">
+                <button type="button" class="btn btn-secondary btn-xs" onclick="WorkoutEngine.openExerciseEditor(${exIdx})">Edit Hasil</button>
+                ${!s.readOnly ? `<button type="button" class="btn btn-secondary btn-xs" onclick="WorkoutEngine.addExtraSet(${exIdx})">+ Tambah Set Ekstra</button>` : ''}
+              </div>
+@@kx end
+            </div>`;
+          container.appendChild(card);
+@@kx ios
+          card.open = State.settings.theme !== 'kinetix-daylight' || exIdx === currentExerciseIdx;
+@@kx end
+        });
+        if (!s.readOnly) {
+          const add = document.createElement('button');
+          add.id='add-workout-exercise'; add.type='button'; add.className='btn btn-secondary btn-full';
+          add.textContent='+ Tambah gerakan manual'; add.onclick=()=>PhonePicker.exercise(null);
+          container.append(add);
+        }
+        PhoneStore.save();
+      }
+    };
+

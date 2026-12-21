@@ -1,0 +1,1635 @@
+/* ============================================================================
+   #MODULE: IOS_17_HIG_PRESENTATION_LAYER (iPhone 14 Pro • 393×852pt)
+   ============================================================================ */
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+  --ios-tap-min: 44px;
+  --ios-kb-offset: 0px;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* 1. Navigasi Topbar & Tab Bar ala iOS Translucent */
+.topbar {
+  background: var(--bg-glass) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 0.5px solid var(--border-subtle);
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px 16px !important;
+}
+
+.topbar .btn,
+.topbar button,
+.card-header .btn,
+.exercise-card-actions .btn {
+  min-height: var(--ios-tap-min);
+  min-width: var(--ios-tap-min);
+  padding-inline: 12px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.bottom-nav {
+  background: var(--bg-glass) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  backdrop-filter: saturate(180%) blur(22px);
+  border-top: 0.5px solid var(--border-subtle);
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)) 8px !important;
+  min-height: calc(56px + env(safe-area-inset-bottom, 0px));
+  z-index: 50;
+}
+
+.nav-btn {
+  min-height: 46px;
+  min-width: 44px;
+  border-radius: 12px;
+  position: relative;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.nav-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+html[data-theme="light"] .nav-btn.active {
+  background: rgba(24, 34, 50, 0.12);
+  color: #10151E;
+}
+
+@@kx android
+/* Indikator aktif non-warna (garis kapsul atas + teks tebal) untuk aksesibilitas */
+.nav-btn.active::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  width: 22px;
+  height: 3px;
+  border-radius: 999px;
+  background: currentColor;
+}
+@@kx end
+
+.app-shell {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px) + var(--ios-kb-offset)) !important;
+}
+
+.ai-fab {
+  min-height: 44px;
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  border-radius: 999px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34);
+}
+
+/* 2. Hierarki Visual & Grouped Inset Cards */
+.card, .profile-menu-group {
+  border-radius: 16px;
+  border: 0.5px solid var(--border-subtle);
+}
+
+.btn {
+  min-height: var(--ios-tap-min);
+  border-radius: 12px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  touch-action: manipulation;
+}
+
+.btn-primary {
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+
+/* Focus ring jelas untuk VoiceOver / Keyboard iOS */
+:is(button, input, select, textarea, a, [tabindex]):focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 3. Layar Latihan (Prioritas Utama iPhone 14 Pro) */
+#view-workout .card-header {
+  align-items: flex-start;
+  gap: 10px;
+}
+
+#view-workout .card-header > div {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+#view-workout .card-header h2,
+#view-workout .card-header h3 {
+  overflow-wrap: break-word;
+  word-break: normal;
+  white-space: normal;
+  line-height: 1.3;
+}
+
+.wo-sticky-timers {
+  top: calc(var(--topbar-height, 64px) + 4px);
+  background: var(--bg-glass) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+  border-radius: 16px !important;
+  border: 0.5px solid var(--border-subtle) !important;
+  padding: 10px 12px !important;
+  gap: 8px !important;
+}
+
+#wo-stopwatch-bar,
+#rest-timer-box {
+  min-height: 52px;
+  border-radius: 12px;
+}
+
+#rest-timer-box button {
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: 10px;
+}
+
+/* Baris Set: 16px font mencegah auto-zoom Safari/WKWebView iOS, min-height 44pt tap target */
+.set-header-row {
+  grid-template-columns: 32px repeat(3, minmax(0, 1fr)) 46px;
+  gap: 6px;
+  font-size:11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.set-row {
+  grid-template-columns: 32px repeat(3, minmax(0, 1fr)) 46px;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 14px;
+  scroll-margin-top: 190px;
+  scroll-margin-bottom: 140px;
+}
+
+.set-input {
+  min-height: 44px;
+  font-size: 16px !important;
+  font-weight: 700;
+  padding: 8px 3px;
+  border-radius: 10px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+/* Pembeda tegas nilai kosong vs angka 0 */
+.set-input:placeholder-shown {
+  border-style: dashed;
+  background: var(--bg-surface-2);
+  font-weight: 500;
+}
+
+.set-input:not(:placeholder-shown) {
+  border-style: solid;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.set-input::placeholder {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  opacity: 0.85;
+}
+
+.check-btn {
+  width: 46px;
+  height: 44px;
+  border-radius: 11px;
+  font-size: 16px;
+  font-weight: 800;
+  touch-action: manipulation;
+}
+
+#wo-finish-card {
+  position: sticky;
+  bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  background: var(--bg-glass) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.22);
+}
+
+/* 4. Form, Input Umum & Picker Sheet ala iOS */
+.input-field, .select-field {
+  min-height: 44px;
+  font-size: 16px !important;
+  border-radius: 12px;
+}
+
+.modal-backdrop {
+  align-items: center !important;
+  justify-content: center !important;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px)) 16px !important;
+}
+
+.modal-sheet {
+  border-radius: 22px !important;
+  max-height: 84dvh;
+  margin: auto;
+  padding: 18px 16px !important;
+  position: relative;
+}
+
+.modal-sheet::before {
+  display: none !important;
+}
+
+dialog.phone-picker {
+  width: min(100%, 430px);
+  max-width: 100%;
+  margin: auto auto 0 auto;
+  border: 0.5px solid var(--border-subtle);
+  border-radius: 22px 22px 0 0;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  padding: 12px 16px calc(18px + env(safe-area-inset-bottom, 0px)) 16px;
+  max-height: 86dvh;
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.48);
+}
+
+dialog.phone-picker::backdrop {
+  background: rgba(0, 0, 0, 0.58);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+dialog.phone-picker header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 0.5px solid var(--border-subtle);
+}
+
+dialog.phone-picker header strong {
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  flex: 1 1 auto;
+}
+
+dialog.phone-picker .picker-results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  max-height: 62dvh;
+  padding-top: 4px;
+}
+
+dialog.phone-picker .option {
+  min-height: 46px;
+  justify-content: space-between;
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: 12px;
+}
+
+@@kx android
+dialog.phone-picker .option[aria-current="true"] {
+@@kx end
+@@kx ios
+dialog.phone-picker .option[aria-selected="true"] {
+@@kx end
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+
+@@kx android
+dialog.phone-picker .option[aria-current="true"]::after {
+@@kx end
+@@kx ios
+dialog.phone-picker .option[aria-selected="true"]::after {
+@@kx end
+  content: "✓";
+  font-weight: 900;
+  color: var(--accent);
+  margin-left: 8px;
+}
+
+/* 5. Dynamic Type & Reduce Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .tab-view:not(.hidden), .modal-sheet, dialog.phone-picker {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* ============================================================================
+   #MODULE: IOS_FINAL_LAYOUT_COMPACTION_AND_CENTERING
+   ============================================================================ */
+html.kx-ios .card-header > div:first-child,
+.card-header > div:first-child {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+}
+
+html.kx-ios .card-pro .card-header,
+html.kx-ios #view-nutrition .card-header,
+html.kx-ios #pro-trend-history-card .card-header,
+@@kx android
+html.kx-ios .card-header:has(>#day-type-select),
+html.kx-ios .card-header:has(#btn-fill-sample-bia) {
+@@kx end
+@@kx ios
+html.kx-ios .card-header:has(>#day-type-select) {
+@@kx end
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  margin-bottom: 10px !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+html.kx-ios .card-pro .card-header > div,
+html.kx-ios #view-nutrition .card-header > div,
+html.kx-ios #pro-trend-history-card .card-header > div {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  height: auto !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+}
+
+@@kx android
+html.kx-ios #btn-fill-sample-bia,
+@@kx end
+html.kx-ios #view-nutrition #day-type-select,
+html.kx-ios #pro-trend-history-card #chart-metric-select {
+  width: 100% !important;
+  flex: 0 0 auto !important;
+}
+
+/* Rapatkan kotak Pro (Kalibrasi True TDEE & Proyeksi Target) */
+html.kx-ios .pro-blur-wrap {
+  min-height: 96px !important;
+  height: auto !important;
+  margin-top: 2px !important;
+}
+
+html.kx-ios .pro-blur-content {
+  min-height: 84px !important;
+  height: auto !important;
+}
+
+html.kx-ios .pro-overlay-cta {
+  position: relative !important;
+  inset: auto !important;
+  padding: 12px 14px !important;
+  gap: 8px !important;
+  border-radius: 12px !important;
+}
+
+html.kx-ios .pro-blur-wrap:has(.pro-overlay-cta) .pro-blur-content {
+  position: absolute !important;
+  inset: 0 !important;
+}
+
+/* Pusatkan semua modal & dialog tepat di tengah layar (center) */
+html.kx-ios .modal-backdrop,
+.modal-backdrop {
+  align-items: center !important;
+  justify-content: center !important;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px)) 16px !important;
+}
+
+html.kx-ios .modal-sheet,
+html.kx-ios .pr-celebration-sheet,
+html.kx-ios .pr-list-sheet {
+  margin: auto !important;
+  align-self: center !important;
+  height: auto !important;
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 32px) !important;
+}
+
+html.kx-ios dialog.phone-picker {
+  inset: 0 !important;
+  margin: auto !important;
+  height: fit-content !important;
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 32px) !important;
+}
+
+/* ============================================================================
+   #MODULE: IOS_VISUAL_POLISH_CENTER_MODALS_AND_COMPACT_CARDS
+   ============================================================================ */
+.modal-backdrop {
+  align-items: center !important;
+  justify-content: center !important;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px)) 16px !important;
+}
+
+.modal-sheet,
+.pr-celebration-sheet,
+.pr-list-sheet {
+  margin: auto !important;
+  align-self: center !important;
+}
+
+.pr-celebration-sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px);
+}
+
+dialog.phone-picker {
+  margin: auto !important;
+  border-radius: 20px !important;
+  width: min(calc(100vw - 32px), 410px) !important;
+  max-height: 78dvh !important;
+  padding: 14px 16px !important;
+}
+
+/* Hilangkan blank spot berlebih di dalam kartu Nutrisi, Biometrik, dan Kartu Pro */
+.card-header {
+  margin-bottom: 8px !important;
+  gap: 8px !important;
+}
+
+.card-pro .card-header {
+  margin-bottom: 6px !important;
+}
+
+.pro-blur-wrap {
+  min-height: 0 !important;
+  margin-top: 4px !important;
+}
+
+.pro-blur-content {
+  min-height: 0 !important;
+}
+
+.pro-overlay-cta {
+  padding: 12px !important;
+  gap: 6px !important;
+}
+
+#view-nutrition .card-header {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+#view-nutrition #day-type-select {
+  width: 100% !important;
+}
+
+#view-biometric .scale-import {
+  margin-top: 6px !important;
+  padding: 12px !important;
+  gap: 8px !important;
+}
+
+/* ============================================================================
+   #MODULE: IOS_TOPBAR_PILL_AND_BOTTOM_SPACE_FIX
+   ============================================================================ */
+html.kx-ios .topbar .tier-pill,
+.topbar button.tier-pill,
+.tier-pill {
+  min-height: 28px !important;
+  height: 28px !important;
+  min-width: 0 !important;
+  padding: 0 11px !important;
+  border-radius: 999px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+html.kx-ios .topbar .sync-pill,
+.sync-pill {
+  min-height: 28px !important;
+  height: 28px !important;
+  padding: 0 10px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+/* Pangkas blank spot berlebih di bagian bawah setiap menu tab */
+html.kx-ios .app-shell,
+.app-shell {
+  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px) + var(--ios-kb-offset, 0px)) !important;
+}
+
+html.kx-ios .main-content,
+.main-content {
+  padding-bottom: 10px !important;
+}
+
+html.kx-ios .tab-view:not(.hidden) {
+  padding-bottom: 4px !important;
+}
+
+html.kx-ios .ai-fab,
+.ai-fab {
+  bottom: calc(66px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* ============================================================================
+   #MODULE: IOS_FINAL_BOTTOM_AND_NUT_HEADER_FIX
+   ============================================================================ */
+html, body {
+  padding-bottom: 0 !important;
+}
+
+html.kx-ios .app-shell,
+.app-shell {
+  min-height: 100dvh !important;
+  padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px) + var(--ios-kb-offset, 0px)) !important;
+}
+
+html.kx-ios .main-content,
+.main-content {
+  padding-bottom: 6px !important;
+}
+
+html.kx-ios .tab-view:not(.hidden),
+.tab-view:not(.hidden) {
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+html.kx-ios .ai-fab,
+.ai-fab {
+  bottom: calc(60px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* Sejajarkan 0 LOG & + Log Tanggal Lain pada kartu Rekap Harian Makanan */
+html.kx-ios #view-nutrition .card-header:has(#nut-history-badge),
+#view-nutrition .card-header:has(#nut-history-badge) {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+}
+
+html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) > div:last-child,
+#view-nutrition .card-header:has(#nut-history-badge) > div:last-child {
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+}
+
+html.kx-ios #nut-history-badge,
+#nut-history-badge {
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+}
+
+html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
+#view-nutrition .card-header:has(#nut-history-badge) .btn {
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+}
+</style>
+    <style id="cal-manual-clickable">
+      .cal-cell[data-date] { cursor: pointer; pointer-events: auto !important; }
+      .cal-cell.planned { background: var(--warning-soft, rgba(234, 179, 8, 0.16)) !important; border-color: var(--warning, #eab308) !important; }
+      .cal-cell.planned .cal-tag { color: var(--warning, #eab308) !important; font-weight: 800; }
+    </style>
+    <style id="fix-freq-select-text">
+      #freq-select {
+        color: var(--text-primary, #f8fafc) !important;
+        -webkit-text-fill-color: var(--text-primary, #f8fafc) !important;
+        font-size: 13px !important;
+        font-weight: 700 !important;
+        line-height: 1.35 !important;
+        text-indent: 0 !important;
+        height: auto !important;
+        min-height: 38px !important;
+        padding: 7px 28px 7px 12px !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        overflow: visible !important;
+      }
+      html[data-theme^="winamp"] #freq-select {
+        color: #a6ff8f !important;
+        -webkit-text-fill-color: #a6ff8f !important;
+      }
+    </style>
+            <!-- =========================================================================
+         #STYLE_MODULE: UI_LAYOUT_AND_INTERACTION_GUARD
+         Mengatur:
+         1. Pencegahan overscroll & blank-spot pada tab Latihan (#view-workout)
+         2. Penguncian scroll latar belakang saat modal/dialog aktif
+         3. Respons sentuhan instan (0ms) pada dialog.phone-picker tanpa blur berat
+         ========================================================================= -->
+    <style id="kinetix-ui-runtime-guard-css">
+      /* 1. Pencegahan overscroll & celah kosong di atas sticky timer */
+      html, body, #main-app, #view-workout {
+        overscroll-behavior: none !important;
+        overscroll-behavior-y: none !important;
+      }
+      #main-app {
+        padding-top: 0 !important;
+      }
+      #view-workout {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start !important;
+        align-items: stretch !important;
+@@kx android
+        padding-top: 0 !important;
+@@kx end
+@@kx ios
+        padding-top: 8px !important;
+@@kx end
+        margin-top: 0 !important;
+        min-height: 0 !important;
+      }
+      #view-workout.hidden,
+      #wo-not-scheduled-lock.hidden,
+      #wo-manual-empty-box.hidden,
+      #wo-auto-rest-box.hidden,
+      #wo-active-wrapper.hidden {
+        display: none !important;
+      }
+      #wo-active-wrapper {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+      }
+      #wo-sticky-timers,
+      .wo-sticky-timers {
+        position: sticky !important;
+        top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
+        z-index: 25 !important;
+        margin-top: 2px !important;
+        margin-bottom: 12px !important;
+        padding: 12px !important;
+        border-radius: var(--radius-card, 16px) !important;
+        border: 1px solid var(--border-subtle) !important;
+        background: var(--bg-surface) !important;
+        color: var(--text-primary) !important;
+        box-shadow: var(--shadow-card) !important;
+      }
+      html[data-skin=winamp] #wo-sticky-timers,
+      html[data-skin=winamp] .wo-sticky-timers {
+        border-radius: 0 !important;
+        background: var(--amp-metal, var(--bg-surface)) !important;
+      }
+      #wo-locked-banner {
+        color: var(--text-primary) !important;
+      }
+/* 2. Penguncian scroll latar belakang saat popup/modal terbuka */
+      html.kinetix-modal-open,
+      body.kinetix-modal-open,
+      body.kinetix-modal-open #main-app,
+      body.kinetix-modal-open .tab-view {
+        overflow: hidden !important;
+        overscroll-behavior: none !important;
+      }
+      .modal-backdrop {
+        overscroll-behavior: contain !important;
+        touch-action: none;
+      }
+      .modal-sheet {
+        overscroll-behavior: contain !important;
+        touch-action: pan-y;
+      }
+      .modal-sheet ul,
+      #manual-ex-checklist,
+      .pr-list-scroll,
+      .picker-results,
+      .chat-log {
+        overscroll-behavior: contain !important;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+      }
+
+      /* 3. Optimasi respons ketukan instan pada PhonePicker (nonaktifkan blur GPU) */
+      dialog.phone-picker,
+      dialog.phone-picker *,
+      dialog.phone-picker header button,
+      dialog.phone-picker .option {
+        touch-action: manipulation !important;
+        -webkit-tap-highlight-color: transparent !important;
+        transition: none !important;
+        animation: none !important;
+      }
+      dialog.phone-picker::backdrop {
+        background: rgba(5, 7, 10, 0.72) !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+      }
+      dialog.phone-picker .option:active,
+      dialog.phone-picker header button:active {
+        transform: scale(0.985);
+        opacity: 0.85;
+      }
+    </style>
+    <style id="trim-bottom-blankspot-css">
+      /* Cegah ruang kosong berlebih di dasar tiap tab saat di-scroll penuh */
+      .tab-view > .card:last-child,
+      .tab-view > div:last-child > .card:last-child {
+        margin-bottom: 0 !important;
+      }
+      .main-content > *:last-child {
+        margin-bottom: 0 !important;
+      }
+    </style>
+
+<style id="kinetix-ui-polish-v2">
+  /* 1. Semua dropdown PhonePicker: teks rata kiri, centang di kanan dalam 1 baris */
+  dialog.phone-picker .option {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    text-align: left !important;
+    min-height: 46px !important;
+    padding: 10px 14px !important;
+    line-height: 1.3 !important;
+  }
+  dialog.phone-picker .option .picker-opt-body {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 2px !important;
+    text-align: left !important;
+  }
+  dialog.phone-picker .option .picker-opt-label {
+    display: block !important;
+    width: 100% !important;
+    text-align: left !important;
+    overflow-wrap: anywhere !important;
+  }
+@@kx android
+  dialog.phone-picker .option[aria-current="true"]::after {
+@@kx end
+@@kx ios
+  dialog.phone-picker .option[aria-selected="true"]::after {
+@@kx end
+    content: "\2713" !important;
+    flex: none !important;
+    margin-left: auto !important;
+    font-weight: 900 !important;
+    font-size: 15px !important;
+    line-height: 1 !important;
+    color: var(--accent) !important;
+  }
+
+  /* 2. Dropdown Filter Keamanan Cedera: seragam rata kiri + centang kanan, merah saat dipilih */
+  dialog.phone-picker .option.injury-multi-opt {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    text-align: left !important;
+  }
+  dialog.phone-picker .option.injury-multi-opt span {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    display: block !important;
+    text-align: left !important;
+    line-height: 1.3 !important;
+  }
+@@kx android
+  dialog.phone-picker .option.injury-multi-opt[aria-current="true"] {
+@@kx end
+@@kx ios
+  dialog.phone-picker .option.injury-multi-opt[aria-pressed="true"] {
+@@kx end
+    border-color: var(--danger) !important;
+    color: var(--danger) !important;
+    background: rgba(239, 68, 68, 0.10) !important;
+    font-weight: 700 !important;
+  }
+@@kx android
+  dialog.phone-picker .option.injury-multi-opt[aria-current="true"]::after {
+@@kx end
+@@kx ios
+  dialog.phone-picker .option.injury-multi-opt[aria-pressed="true"]::after {
+@@kx end
+    color: var(--danger) !important;
+  }
+
+  /* 3. Pro Card Overlay: tinggi otomatis mengikuti konten agar teks & tombol tidak terpotong */
+  .pro-blur-wrap {
+    position: relative !important;
+    overflow: hidden !important;
+    border-radius: 14px !important;
+    min-height: 104px !important;
+    height: auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin-top: 4px !important;
+  }
+  .pro-blur-wrap:has(.pro-overlay-cta) .pro-blur-content {
+    position: absolute !important;
+    inset: 0 !important;
+    min-height: 100% !important;
+    height: 100% !important;
+  }
+  .pro-overlay-cta {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    min-height: 104px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding: 14px 16px !important;
+    gap: 8px !important;
+    box-sizing: border-box !important;
+    line-height: 1.35 !important;
+  }
+</style>
+@@kx android
+<style id="kx-fix-gap-rest-card">
+/* === UNIFIED_10PX_GAP_AND_REST_CARD === */
+:root {
+  --kx-gap: 10px;
+@@kx end
+@@kx ios
+<style id="kinetix-wo008-polish">
+  #md-timer-dock:empty { display:none; }
+  /* Positioned FAB must not retain a competing bottom/right constraint. */
+  html #ai-fab-btn.kx-fab-positioned {
+    bottom: auto !important;
+    right: auto !important;
+    height: auto !important;
+  }
+  html:not([data-coach-access="pro"]) #main-app [data-pro-coach] { display: none !important; }
+  #ai-fab-btn { min-height: 44px; min-width: 44px; white-space: nowrap; }
+  html:not([data-skin="winamp"]) #wo-stopwatch-bar,
+  html:not([data-skin="winamp"]) #rest-timer-box {
+    border: 1px solid var(--border-subtle) !important;
+    border-radius: 12px;
+  }
+  .bottom-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .nav-btn { min-width: 0; min-height: 44px; }
+</style>
+<style id="kinetix-wo008-daylight">
+  /* Approved Daylight baseline; never overrides classic Winamp or dark skins. */
+  html[data-theme-choice="kinetix-daylight"][data-theme="light"]:not([data-skin="winamp"]) {
+    --bg-canvas: #F4F6FA;
+    --bg-surface: #FFFFFF;
+    --bg-surface-2: #EEF2F8;
+    --bg-glass: rgba(255,255,255,.95);
+    --border-subtle: #E2E8F0;
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --text-muted: #64748B;
+    --accent: #2563EB;
+    --accent-fg: #FFFFFF;
+    --accent-soft: #EAF1FF;
+    --info: #2563EB;
+    --success: #15803D;
+    --success-soft: #ECFDF3;
+    --radius-card: 20px;
+    --radius-input: 12px;
+    --shadow-card: 0 2px 10px rgba(15,23,42,.04);
+    --font-sans: -apple-system, BlinkMacSystemFont, Inter, "Segoe UI", sans-serif;
+    --font-display: var(--font-sans);
+    color-scheme: light;
+  }
+  html[data-theme-choice="kinetix-daylight"][data-theme="light"]:not([data-skin="winamp"]) .card {
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+  html[data-theme-choice="kinetix-daylight"][data-theme="light"]:not([data-skin="winamp"]) .btn-primary {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+    box-shadow: none;
+  }
+  html[data-theme-choice="kinetix-daylight"][data-theme="light"]:not([data-skin="winamp"]) #view-home .kx-home-overview {
+    padding: 16px;
+  }
+  html[data-theme-choice="kinetix-daylight"][data-theme="light"]:not([data-skin="winamp"]) #greeting-title {
+    font-size: clamp(22px, 6vw, 28px) !important;
+    line-height: 1.18;
+    letter-spacing: -.035em;
+  }
+  html[data-theme-choice="kinetix-daylight"][data-theme="light"]:not([data-skin="winamp"]) #view-home .kx-home-overview .stat-box {
+    min-width: 0;
+    background: var(--bg-surface-2);
+    border-radius: 14px;
+    border-color: transparent;
+  }
+  html[data-theme-choice="kinetix-daylight"][data-theme="light"]:not([data-skin="winamp"]) .kx-training-hero {
+    background: #19254D;
+    color: #FFFFFF;
+    padding: 14px;
+    border-radius: 18px;
+  }
+  html[data-theme-choice="kinetix-daylight"][data-theme="light"]:not([data-skin="winamp"]) .kx-training-hero #btn-start-today {
+    min-height: 44px;
+    border-radius: 12px;
+    white-space: normal;
+    line-height: 1.35;
+  }
+  html[data-theme-choice="kinetix-daylight"][data-theme="light"]:not([data-skin="winamp"]) .bottom-nav .nav-btn.active {
+    color: var(--accent);
+  }
+</style>
+<style id="kinetix-modern-layout">
+.modern-only{display:none!important}
+html[data-theme-choice="kinetix-daylight"] .modern-only{display:flex!important}
+html[data-theme-choice="kinetix-daylight"] #modern-home{flex-direction:column;gap:14px;min-width:0}
+html[data-theme-choice="kinetix-daylight"] .md-greeting{padding:4px 0}
+html[data-theme-choice="kinetix-daylight"] .md-greeting h1{font-size:clamp(25px,7vw,34px);line-height:1.15;letter-spacing:-.045em;margin:5px 0}
+html[data-theme-choice="kinetix-daylight"] .md-greeting p,html[data-theme-choice="kinetix-daylight"] .md-muted{font-size:14px;color:var(--text-secondary)}
+html[data-theme-choice="kinetix-daylight"] .md-card{background:white;border:1px solid var(--border-subtle);border-radius:20px;padding:16px;color:var(--text-primary);font:inherit;text-align:left;min-width:0}
+html[data-theme-choice="kinetix-daylight"] .md-level{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%}
+html[data-theme-choice="kinetix-daylight"] .md-level svg{color:var(--accent)}
+html[data-theme-choice="kinetix-daylight"] .md-level small{display:block;color:var(--text-secondary)}
+html[data-theme-choice="kinetix-daylight"] .md-level .md-track{grid-column:1/-1}
+html[data-theme-choice="kinetix-daylight"] .md-track{display:block;height:6px;border-radius:8px;background:#E2E8F0;overflow:hidden}
+html[data-theme-choice="kinetix-daylight"] .md-track>span{display:block;height:100%;background:#2563EB;border-radius:8px;width:0}
+html[data-theme-choice="kinetix-daylight"] .md-green>span{background:#15803D}
+html[data-theme-choice="kinetix-daylight"] .md-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+html[data-theme-choice="kinetix-daylight"] .md-icon{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border:0;background:transparent;color:var(--text-primary);border-radius:12px}
+html[data-theme-choice="kinetix-daylight"] .md-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0}
+html[data-theme-choice="kinetix-daylight"] .md-week button{border:0;background:transparent;color:var(--text-primary);font:inherit;min-height:60px;min-width:0;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:3px;padding:0}
+html[data-theme-choice="kinetix-daylight"] .md-week button small{font-size:12px;color:var(--text-secondary)}
+html[data-theme-choice="kinetix-daylight"] .md-week button b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-size:15px;background:#EEF2F8}
+html[data-theme-choice="kinetix-daylight"] .md-week button[aria-current="date"] b{background:#2563EB;color:white}
+html[data-theme-choice="kinetix-daylight"] .md-training{background:#19254D;color:white;border-radius:22px;padding:20px}
+html[data-theme-choice="kinetix-daylight"] .md-training small,html[data-theme-choice="kinetix-daylight"] .md-training p{color:#D5DFF0}
+html[data-theme-choice="kinetix-daylight"] .md-training h2{font-size:26px;line-height:1.2;margin:8px 0}
+html[data-theme-choice="kinetix-daylight"] .md-training .kx-training-hero{padding:0;background:transparent}
+html[data-theme-choice="kinetix-daylight"] .md-macros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+html[data-theme-choice="kinetix-daylight"] .md-macros .md-card{display:flex;flex-direction:column;gap:6px}
+html[data-theme-choice="kinetix-daylight"] .md-macros strong{font-size:24px;font-variant-numeric:tabular-nums}
+html[data-theme-choice="kinetix-daylight"] .md-macros small{font-size:13px;color:var(--text-secondary)}
+html[data-theme-choice="kinetix-daylight"] .md-insight{display:flex;flex-direction:column;gap:7px;text-align:left;background:#EAF3FF;border:0;border-radius:18px;padding:16px;color:#19254D;font:inherit}
+html[data-theme-choice="kinetix-daylight"] .md-section-heading h2{font-size:22px}
+html[data-theme-choice="kinetix-daylight"] .md-links button{display:flex;width:100%;min-height:48px;align-items:center;gap:8px;border:0;background:transparent;color:inherit;font:inherit;text-align:left}
+html[data-theme-choice="kinetix-daylight"] .md-links button+button{border-top:1px solid var(--border-subtle)}
+html[data-theme-choice="kinetix-daylight"] .md-links button span:first-child{flex:1}
+html[data-theme-choice="kinetix-daylight"] .topbar .brand-logo{order:-1}
+html[data-theme-choice="kinetix-daylight"] .topbar .brand-font{font-size:22px!important;letter-spacing:-.04em}
+html[data-theme-choice="kinetix-daylight"] .topbar .brand-badge{display:none}
+html[data-theme-choice="kinetix-daylight"] .nav-icon .amp-stock-icon,html[data-theme-choice="kinetix-daylight"] .nav-icon .amp-pixel{display:none!important}
+.modern-nav-svg{display:none}
+html[data-theme-choice="kinetix-daylight"] .modern-nav-svg{display:block}
+html[data-theme-choice="kinetix-daylight"] .bottom-nav .nav-btn{font-size:11px;min-height:48px}
+html[data-theme-choice="kinetix-daylight"] #modern-home ~ .kx-home-overview > .card-header{display:none}
+html[data-theme-choice="kinetix-daylight"] #modern-home ~ .kx-home-overview > .grid-3{display:grid}
+html[data-theme-choice="kinetix-daylight"] #md-calendar-details:not([hidden]){display:grid;gap:12px}
+html[data-theme-choice="kinetix-daylight"] #md-calendar-details[hidden]{display:none}
+html[data-theme-choice="kinetix-daylight"] #modern-home button:focus-visible{outline:2px solid #2563EB;outline-offset:2px}
+</style>
+<style id="kinetix-modern-workout">
+html[data-theme-choice="kinetix-daylight"] #view-workout #wo-active-wrapper{gap:14px!important}
+html[data-theme-choice="kinetix-daylight"] #view-workout .md-workout-heading{background:transparent;border:0;box-shadow:none;padding:4px 0!important}
+html[data-theme-choice="kinetix-daylight"] #wo-title{font-size:clamp(24px,6.5vw,30px)!important;line-height:1.16;letter-spacing:-.035em;overflow-wrap:anywhere}
+html[data-theme-choice="kinetix-daylight"] #wo-subtitle{font-size:14px;line-height:1.45;margin-top:6px}
+html[data-theme-choice="kinetix-daylight"] #md-workout-metrics{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;background:#fff;border:1px solid var(--border-subtle);border-radius:20px;padding:16px}
+html[data-theme-choice="kinetix-daylight"] .md-workout-stat{display:flex;flex-direction:column;gap:3px;min-width:0}
+html[data-theme-choice="kinetix-daylight"] .md-workout-stat small{font-size:13px;color:var(--text-secondary);overflow-wrap:anywhere}
+html[data-theme-choice="kinetix-daylight"] .md-workout-stat strong{font-size:clamp(17px,4.8vw,23px);line-height:1.2;letter-spacing:-.025em;overflow-wrap:anywhere}
+html[data-theme-choice="kinetix-daylight"] #md-workout-metrics .md-track{grid-column:1/-1}
+html[data-theme-choice="kinetix-daylight"] #wo-sticky-timers{border-radius:20px!important;box-shadow:0 3px 12px rgba(15,23,42,.08)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-theme-choice="kinetix-daylight"] #wo-stopwatch-bar,html[data-theme-choice="kinetix-daylight"] #rest-timer-box{background:#F4F6FA;border:1px solid var(--border-subtle)!important;padding:10px!important;gap:8px}
+html[data-theme-choice="kinetix-daylight"] #rest-timer-box.resting-active{background:#EAF1FF;border-color:#93B4F7!important}
+html[data-theme-choice="kinetix-daylight"] #timer-display,html[data-theme-choice="kinetix-daylight"] #session-stopwatch-display{font-size:24px!important;letter-spacing:-.02em}
+html[data-theme-choice="kinetix-daylight"] #view-workout .md-exercise-card{border-radius:20px!important;padding:14px!important}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-card .card-header h3{font-size:19px!important;line-height:1.25;letter-spacing:-.02em}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-card .card-header .card-sub{font-size:13px;line-height:1.4}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-card[data-exercise-status="complete"]{border-left:3px solid #15803D}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-card .set-row,html[data-theme-choice="kinetix-daylight"] .md-exercise-card .set-header-row{grid-template-columns:24px repeat(3,minmax(0,1fr)) 44px;gap:4px}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-card .set-row{padding:6px;background:#F4F6FA;border-color:transparent;border-radius:12px}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-card .set-row.done-row{background:#ECFDF3;border-color:#A7DFC1}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-card .set-input{font-size:16px!important;font-weight:500;min-height:44px;padding:4px 2px}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-card .check-btn{width:44px;min-height:44px;border-radius:11px}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-card .check-btn.checked{background:#15803D;color:white}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-card .set-row.locked{opacity:1;color:#64748B}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-card .set-row.locked input{background:#E9EDF3;color:#64748B}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-card .inline-advice{background:#EAF3FF;border:1px solid #D5E4FF;font-size:14px;line-height:1.5}
+html[data-theme-choice="kinetix-daylight"] #view-workout .btn{min-height:44px}
+html[data-theme-choice="kinetix-daylight"] #view-workout .exercise-card-actions{display:flex;flex-wrap:wrap;gap:8px}
+html[data-theme-choice="kinetix-daylight"] #wo-summary-card{order:2}
+html[data-theme-choice="kinetix-daylight"] #wo-finish-card{order:3}
+html[data-theme-choice="kinetix-daylight"] #wo-summary-content{font-size:14px!important;line-height:1.5}
+html[data-theme-choice="kinetix-daylight"] #wo-summary-card h3{font-size:18px!important}
+html[data-theme-choice="kinetix-daylight"] #view-workout button:focus-visible{outline:2px solid #2563EB;outline-offset:2px}
+@media(max-width:360px){html[data-theme-choice="kinetix-daylight"] #view-workout .md-exercise-card{padding:10px!important}html[data-theme-choice="kinetix-daylight"] #md-workout-metrics{padding:12px;gap:6px}}
+</style>
+<style id="kinetix-modern-nutrition">
+.md-meal-svg{display:none}
+html[data-theme-choice="kinetix-daylight"] #view-nutrition .md-nut-title{flex-direction:column;gap:4px;padding:4px 0}
+html[data-theme-choice="kinetix-daylight"] #view-nutrition .md-nut-title h1{font-size:34px;line-height:1.15;letter-spacing:-.04em}
+html[data-theme-choice="kinetix-daylight"] #md-nut-date{font-size:14px;color:var(--text-secondary)}
+html[data-theme-choice="kinetix-daylight"] #view-nutrition .md-nut-original-stats{display:none}
+html[data-theme-choice="kinetix-daylight"] #view-nutrition .md-nut-original-title{font-size:18px}
+html[data-theme-choice="kinetix-daylight"] #md-nut-dashboard{flex-direction:column;gap:15px;margin:16px 0}
+html[data-theme-choice="kinetix-daylight"] .md-nut-hero{display:grid;grid-template-columns:minmax(0,1fr) 108px;align-items:center;gap:10px}
+html[data-theme-choice="kinetix-daylight"] .md-nut-energy{display:flex;flex-direction:column;gap:4px;min-width:0}
+html[data-theme-choice="kinetix-daylight"] .md-nut-energy strong{font-size:clamp(28px,8vw,36px);line-height:1.15;letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+html[data-theme-choice="kinetix-daylight"] .md-nut-energy small,html[data-theme-choice="kinetix-daylight"] .md-nut-energy span{font-size:14px;color:var(--text-secondary)}
+html[data-theme-choice="kinetix-daylight"] .md-nut-ring{display:grid;place-items:center;width:108px;height:108px;position:relative}
+html[data-theme-choice="kinetix-daylight"] .md-nut-ring svg{width:100%;height:100%;position:absolute}
+html[data-theme-choice="kinetix-daylight"] .md-nut-ring strong{font-size:21px;position:relative;font-variant-numeric:tabular-nums}
+html[data-theme-choice="kinetix-daylight"] .md-nut-macro{display:flex;flex-direction:column;gap:7px;font-size:14px}
+html[data-theme-choice="kinetix-daylight"] .md-nut-protein>span{background:#15803D}
+html[data-theme-choice="kinetix-daylight"] .md-nut-carbs>span{background:#2563EB}
+html[data-theme-choice="kinetix-daylight"] .md-nut-fat>span{background:#B45309}
+html[data-theme-choice="kinetix-daylight"] .md-nut-section{font-size:22px;letter-spacing:-.025em;margin:4px 0 0}
+html[data-theme-choice="kinetix-daylight"] #view-nutrition .nutrition-meal-link{min-height:84px;gap:12px;border-radius:20px!important;padding:14px!important;text-align:left}
+html[data-theme-choice="kinetix-daylight"] .meal-link-icon{display:grid;place-items:center;flex-shrink:0;width:44px;height:44px;border-radius:13px;background:#EAF1FF;color:#2563EB}
+html[data-theme-choice="kinetix-daylight"] .md-meal-legacy-icon{display:none}
+html[data-theme-choice="kinetix-daylight"] .md-meal-svg{display:flex;align-items:center;justify-content:center}
+html[data-theme-choice="kinetix-daylight"] .meal-link-copy{min-width:0}
+html[data-theme-choice="kinetix-daylight"] .meal-link-title{font-size:17px!important;font-weight:600}
+html[data-theme-choice="kinetix-daylight"] .meal-link-name{font-size:14px!important;line-height:1.4;overflow-wrap:anywhere}
+html[data-theme-choice="kinetix-daylight"] .meal-link-meta{font-size:12px!important;flex-wrap:wrap}
+html[data-theme-choice="kinetix-daylight"] #view-nutrition .btn,html[data-theme-choice="kinetix-daylight"] #view-nutrition .filter-chip{min-height:44px}
+html[data-theme-choice="kinetix-daylight"] #view-nutrition .filter-row{display:flex;flex-wrap:wrap;gap:8px}
+html[data-theme-choice="kinetix-daylight"] #view-nutrition :is(.input-field,.select-field){min-height:44px;font-size:16px!important}
+html[data-theme-choice="kinetix-daylight"] #view-nutrition .ing-row{gap:8px;font-size:14px;line-height:1.45}
+html[data-theme-choice="kinetix-daylight"] #view-nutrition .ing-row .btn{min-width:44px}
+html[data-theme-choice="kinetix-daylight"] #view-nutrition .recipe-box{background:#F4F6FA;border-radius:14px;font-size:14px;line-height:1.5}
+html[data-theme-choice="kinetix-daylight"] #view-nutrition .md-nut-custom .card-title,html[data-theme-choice="kinetix-daylight"] #view-nutrition .md-nut-history .card-title{font-size:19px;letter-spacing:-.02em}
+html[data-theme-choice="kinetix-daylight"] #view-nutrition #custom-foods-list>div{flex-wrap:wrap;gap:8px}
+html[data-theme-choice="kinetix-daylight"] #view-nutrition #custom-foods-list>div>div:first-child{overflow-wrap:anywhere;min-width:0}
+html[data-theme-choice="kinetix-daylight"] #view-nutrition #nutrition-yesterday-screening{background:#EAF3FF!important;border-color:#D5E4FF!important;font-size:14px!important;line-height:1.5}
+html[data-theme-choice="kinetix-daylight"] #view-nutrition.meal-detail-open > :not(#meal-slots-container){display:none!important}
+html[data-theme-choice="kinetix-daylight"] #view-nutrition button:focus-visible{outline:2px solid #2563EB;outline-offset:2px}
+</style>
+<style id="kinetix-modern-biometric">
+html[data-theme-choice="kinetix-daylight"] #view-biometric .md-bio-title{flex-direction:column;gap:4px;padding:4px 0}
+html[data-theme-choice="kinetix-daylight"] #view-biometric .md-bio-title h1{font-size:34px;line-height:1.15;letter-spacing:-.04em}
+html[data-theme-choice="kinetix-daylight"] #view-biometric .md-bio-title small{font-size:14px;color:var(--text-secondary)}
+html[data-theme-choice="kinetix-daylight"] .md-bio-dashboard{flex-direction:column;gap:12px}
+html[data-theme-choice="kinetix-daylight"] .md-bio-weight{display:flex;flex-direction:column;gap:6px}
+html[data-theme-choice="kinetix-daylight"] .md-bio-weight strong{font-size:36px;line-height:1.15;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+html[data-theme-choice="kinetix-daylight"] .md-bio-weight small{font-size:14px;color:var(--text-secondary)}
+html[data-theme-choice="kinetix-daylight"] #md-bio-delta{font-size:16px;font-weight:600;color:#2563EB}
+html[data-theme-choice="kinetix-daylight"] #md-bio-goal{font-size:14px;color:var(--text-secondary)}
+html[data-theme-choice="kinetix-daylight"] .md-bio-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+html[data-theme-choice="kinetix-daylight"] .md-bio-grid .md-card{display:flex;flex-direction:column;gap:8px}
+html[data-theme-choice="kinetix-daylight"] .md-bio-grid small{font-size:13px;color:var(--text-secondary);overflow-wrap:anywhere}
+html[data-theme-choice="kinetix-daylight"] .md-bio-grid strong{font-size:23px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+html[data-theme-choice="kinetix-daylight"] .md-bio-shortcuts button{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;width:100%;border:0;background:transparent;font:inherit;color:var(--text-primary);text-align:left}
+html[data-theme-choice="kinetix-daylight"] .md-bio-shortcuts button+button{border-top:1px solid var(--border-subtle)}
+html[data-theme-choice="kinetix-daylight"] #biometric-profile-card[data-md-form-open="false"]{display:none!important}
+html[data-theme-choice="kinetix-daylight"] #view-biometric .card-title{font-size:19px;line-height:1.3;letter-spacing:-.02em}
+html[data-theme-choice="kinetix-daylight"] #view-biometric .card-header{flex-wrap:wrap;gap:10px}
+html[data-theme-choice="kinetix-daylight"] #view-biometric :is(.input-field,.select-field){font-size:16px!important;min-height:44px;max-width:100%}
+html[data-theme-choice="kinetix-daylight"] #view-biometric :is(.btn,.injury-dropdown-btn){min-height:44px}
+html[data-theme-choice="kinetix-daylight"] #view-biometric .card-sub{font-size:13px;line-height:1.45}
+html[data-theme-choice="kinetix-daylight"] #view-biometric #biometric-trend-canvas{max-width:100%}
+html[data-theme-choice="kinetix-daylight"] #view-biometric #free-bmi-goal-advice{font-size:14px!important;line-height:1.5;background:#EAF3FF!important;border-color:#D5E4FF!important}
+html[data-theme-choice="kinetix-daylight"] #view-biometric button:focus-visible{outline:2px solid #2563EB;outline-offset:2px}
+html[data-theme-choice="kinetix-daylight"] #view-biometric #pro-trend-history-card{order:-1}
+html[data-theme-choice="kinetix-daylight"] #view-biometric .md-bio-title{order:-3}
+html[data-theme-choice="kinetix-daylight"] #view-biometric .md-bio-dashboard{order:-2}
+</style>
+<style id="kinetix-modern-profile">
+html[data-theme-choice="kinetix-daylight"] #profile-home-page{gap:16px}
+html[data-theme-choice="kinetix-daylight"] .md-profile-title{align-items:center;justify-content:space-between;padding:4px 0}
+html[data-theme-choice="kinetix-daylight"] .md-profile-title h1{font-size:34px;letter-spacing:-.04em;line-height:1.15}
+html[data-theme-choice="kinetix-daylight"] #view-profile .profile-home-card{padding:18px!important;border-radius:22px!important}
+html[data-theme-choice="kinetix-daylight"] #profile-home-name{font-size:23px;line-height:1.2;overflow-wrap:anywhere}
+html[data-theme-choice="kinetix-daylight"] #profile-avatar-mark{width:64px;height:64px;flex-basis:64px;border:2px solid #D5E4FF}
+html[data-theme-choice="kinetix-daylight"] .md-profile-tier{display:inline-flex!important;align-self:flex-start;background:#EAF1FF;color:#1D4ED8;border-radius:8px;padding:3px 8px;font-size:12px;font-weight:600;margin-top:5px;width:fit-content}
+html[data-theme-choice="kinetix-daylight"] .profile-level-shortcut{min-height:56px;background:#F4F6FA;border-radius:14px;padding:12px;gap:8px}
+html[data-theme-choice="kinetix-daylight"] .profile-level-shortcut strong{font-size:17px}
+html[data-theme-choice="kinetix-daylight"] .profile-level-shortcut small{font-size:12px;line-height:1.4}
+html[data-theme-choice="kinetix-daylight"] .profile-mini-track{background:#E2E8F0}
+html[data-theme-choice="kinetix-daylight"] #profile-home-xp-fill{background:#2563EB}
+html[data-theme-choice="kinetix-daylight"] .md-profile-stats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-top:12px;border-top:1px solid var(--border-subtle)}
+html[data-theme-choice="kinetix-daylight"] .md-profile-stats>div{display:flex;flex-direction:column;gap:5px}
+html[data-theme-choice="kinetix-daylight"] .md-profile-stats small{font-size:13px;color:var(--text-secondary)}
+html[data-theme-choice="kinetix-daylight"] .md-profile-stats strong{font-size:23px;font-variant-numeric:tabular-nums}
+html[data-theme-choice="kinetix-daylight"] #view-profile .profile-menu-group{background:#fff;border-radius:20px!important;padding:12px!important;gap:0;margin-top:4px}
+html[data-theme-choice="kinetix-daylight"] .profile-menu-heading{font-size:13px;letter-spacing:.015em;font-weight:600;color:var(--text-secondary);padding:4px 4px 10px}
+html[data-theme-choice="kinetix-daylight"] #view-profile .profile-menu-row{min-height:62px;padding:10px 4px;gap:12px;background:transparent;border:0;border-radius:0}
+html[data-theme-choice="kinetix-daylight"] #view-profile .profile-menu-row+.profile-menu-row{border-top:1px solid var(--border-subtle)}
+html[data-theme-choice="kinetix-daylight"] .profile-menu-row strong{font-size:16px!important;line-height:1.3;font-weight:600}
+html[data-theme-choice="kinetix-daylight"] .profile-menu-row small{font-size:13px!important;line-height:1.35;overflow-wrap:anywhere}
+html[data-theme-choice="kinetix-daylight"] .profile-menu-row>span:nth-child(2){min-width:0;flex:1}
+html[data-theme-choice="kinetix-daylight"] .profile-menu-icon{width:40px;height:40px;flex-basis:40px;border-radius:12px;background:#EAF1FF;color:#2563EB}
+html[data-theme-choice="kinetix-daylight"] .profile-menu-icon .amp-stock-icon,html[data-theme-choice="kinetix-daylight"] .profile-menu-icon .amp-pixel{display:none!important}
+html[data-theme-choice="kinetix-daylight"] .profile-menu-icon .modern-nav-svg{display:grid;place-items:center}
+html[data-theme-choice="kinetix-daylight"] #view-profile .profile-detail-header{background:transparent;border:0;box-shadow:none;padding:4px 0!important}
+html[data-theme-choice="kinetix-daylight"] #profile-detail-title{font-size:22px;line-height:1.25;letter-spacing:-.025em;overflow-wrap:anywhere}
+html[data-theme-choice="kinetix-daylight"] #view-profile .profile-detail-content .card-title{font-size:19px;line-height:1.35}
+html[data-theme-choice="kinetix-daylight"] #view-profile .profile-detail-content .card-sub{font-size:14px;line-height:1.45}
+html[data-theme-choice="kinetix-daylight"] #view-profile :is(.btn,.filter-chip){min-height:44px}
+html[data-theme-choice="kinetix-daylight"] #view-profile :is(.input-field,.select-field){min-height:44px;font-size:16px!important;max-width:100%}
+html[data-theme-choice="kinetix-daylight"] .md-settings-form{grid-template-columns:minmax(0,1fr);gap:16px}
+html[data-theme-choice="kinetix-daylight"] .md-settings-unit{margin-bottom:12px}
+html[data-theme-choice="kinetix-daylight"] #view-profile .tier-table{table-layout:fixed;width:100%;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+html[data-theme-choice="kinetix-daylight"] #view-profile .tier-table :is(td,th){padding:8px 5px}
+html[data-theme-choice="kinetix-daylight"] #view-profile button:focus-visible{outline:2px solid #2563EB;outline-offset:2px}
+html[data-theme-choice="kinetix-daylight"] #view-profile :is(#profile-home-titles,#profile-preferences-titles){min-height:44px;cursor:pointer}
+html[data-theme-choice="kinetix-daylight"] #view-profile :is(#profile-home-titles,#profile-preferences-titles):focus-visible{outline:2px solid #2563EB;outline-offset:2px;border-radius:10px}
+html[data-theme-choice="kinetix-daylight"] #view-profile #backup-workout-notice{background:#EAF1FF;border-radius:10px;padding:10px}
+</style>
+<style id="kinetix-modern-gamification">
+html[data-theme-choice="kinetix-daylight"] .md-title-collection-button{align-items:center;gap:10px;width:100%;min-height:48px;background:#F4F6FA;color:#1D4ED8;border:0;border-radius:13px;padding:10px;font:inherit;text-align:left}
+html[data-theme-choice="kinetix-daylight"] .md-title-collection-button>span:first-of-type{flex:1;font-weight:600}
+html[data-theme-choice="kinetix-daylight"] #md-title-count{font-size:12px;color:#475569}
+html[data-theme-choice="kinetix-daylight"] .profile-title-picker{background:#F4F6FA;border:1px solid #E2E8F0;border-radius:18px;padding:12px;max-height:60vh;overscroll-behavior:contain}
+html[data-theme-choice="kinetix-daylight"] .profile-title-option{min-height:92px;padding:12px;border-radius:14px;line-height:1.45;font-size:15px}
+html[data-theme-choice="kinetix-daylight"] .profile-title-option small{font-size:13px;overflow-wrap:anywhere}
+html[data-theme-choice="kinetix-daylight"] .profile-title-option.is-locked{opacity:1}
+html[data-theme-choice="kinetix-daylight"] .profile-title-option.is-equipped{outline:2px solid #2563EB;outline-offset:-2px}
+html[data-theme-choice="kinetix-daylight"] .md-title-progress-track{background:#CBD5E1!important}
+html[data-theme-choice="kinetix-daylight"] .md-title-progress-label{white-space:normal!important;overflow-wrap:anywhere}
+html[data-theme-choice="kinetix-daylight"] .md-title-state{font-size:12px;font-weight:600}
+html[data-theme-choice="kinetix-daylight"] .profile-title-option.is-locked .md-title-state{color:#64748B}
+html[data-theme-choice="kinetix-daylight"] .profile-title-option.is-equipped .md-title-state{color:inherit}
+html[data-theme-choice="kinetix-daylight"] [data-profile-content="progress"] .profile-stat{background:#F4F6FA;border-radius:16px;padding:14px}
+html[data-theme-choice="kinetix-daylight"] [data-profile-content="progress"] .profile-stat strong{font-size:24px;font-variant-numeric:tabular-nums}
+html[data-theme-choice="kinetix-daylight"] #view-profile .profile-social-card{border-radius:16px;background:#F4F6FA;padding:14px;line-height:1.5}
+html[data-theme-choice="kinetix-daylight"] #view-profile .profile-note{font-size:13px;line-height:1.45}
+html[data-theme-choice="kinetix-daylight"] #profile-achievements .md-achievement-entry{padding:10px 0;font-size:14px;align-items:flex-start}
+html[data-theme-choice="kinetix-daylight"] .md-achievement-entry>span{flex:1;min-width:0}
+html[data-theme-choice="kinetix-daylight"] .md-achievement-entry>span>strong{color:#0F172A}
+html[data-theme-choice="kinetix-daylight"] .md-achievement-entry small{font-size:12px;margin:4px 0;overflow-wrap:anywhere}
+html[data-theme-choice="kinetix-daylight"] .md-achievement-entry progress,html[data-theme-choice="kinetix-daylight"] .quest-line progress{width:100%;height:7px;accent-color:#2563EB;border:0;border-radius:99px;overflow:hidden}
+html[data-theme-choice="kinetix-daylight"] .quest-tabs{background:#EEF2F8;padding:4px;border-radius:14px;gap:4px}
+html[data-theme-choice="kinetix-daylight"] .quest-tabs .btn{border:0;border-radius:10px;background:transparent;min-height:44px;color:#475569}
+html[data-theme-choice="kinetix-daylight"] .quest-tabs .btn[aria-pressed="true"]{background:#2563EB;color:white}
+html[data-theme-choice="kinetix-daylight"] .quest-line{background:#F4F6FA;border:1px solid #E2E8F0;border-radius:16px;padding:14px;margin-bottom:12px}
+html[data-theme-choice="kinetix-daylight"] .quest-line-head{gap:8px;flex-wrap:wrap}
+html[data-theme-choice="kinetix-daylight"] .quest-line-head strong{font-size:16px}
+html[data-theme-choice="kinetix-daylight"] .quest-line-head b{color:#1D4ED8;font-size:13px}
+html[data-theme-choice="kinetix-daylight"] .friend-main{min-height:56px}
+html[data-theme-choice="kinetix-daylight"] .friend-chat,html[data-theme-choice="kinetix-daylight"] .chat-send{min-width:44px;min-height:44px}
+html[data-theme-choice="kinetix-daylight"] .friend-privacy summary{min-height:44px;padding-block:12px}
+html[data-theme-choice="kinetix-daylight"] .profile-check{min-height:44px;align-items:center}
+html[data-theme-choice="kinetix-daylight"] .profile-check input{min-width:20px;min-height:20px;accent-color:#2563EB}
+html[data-theme-choice="kinetix-daylight"] .chat-row.me .chat-bubble{background:#2563EB;color:white}
+html[data-theme-choice="kinetix-daylight"] .chat-compose{gap:8px}
+html[data-theme-choice="kinetix-daylight"] #voucher-pro-status{border-radius:18px}
+html[data-theme-choice="kinetix-daylight"] #view-profile .profile-inline{flex-wrap:wrap;gap:8px}
+html[data-theme-choice="kinetix-daylight"] :is(#profile-title-picker,#quest-content,#profile-party-list,#profile-event-list,#voucher-list) .btn-xs{min-height:44px;padding-block:8px}
+</style>
+<style>
+#auth-screen [hidden] { display: none !important; }
+#auth-screen { overflow-y: auto; }
+#auth-screen > .card { margin-block: auto; flex-shrink: 0; }
+#ob-heading { font-size: 1.25rem; line-height: 1.3; margin: 16px 0 10px; }
+#ob-progress { margin: 6px 0 14px; font-weight: 700; }
+.ob-step-copy { margin: 0 0 14px; color: var(--text-secondary); font-size: 13px; line-height: 1.5; }
+.ob-step-fields { display: grid; gap: 12px; }
+.ob-step-hint { display: block; margin-top: 4px; color: var(--text-secondary); font-size: 12px; line-height: 1.45; }
+.ob-navigation { display: flex; gap: 8px; margin-top: 16px; }
+.ob-navigation button { min-height: 44px; }
+#ob-back { min-width: 104px; }
+#ob-next { flex: 1; }
+#ob-submit { flex: 1; min-height: 44px; }
+.ob-review-list { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.ob-review-list > div { display: flex; justify-content: space-between; align-items: start; gap: 12px; padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--bg-surface-2); }
+.ob-review-list dt { color: var(--text-secondary); font-size: 13px; }
+.ob-review-list dd { margin: 0; max-width: 62%; font-size: 13px; font-weight: 650; text-align: right; overflow-wrap: anywhere; }
+.ob-error { display: block; color: var(--danger); }
+#auth-screen .kx-launch-icon {flex:none;display:block}
+html[data-theme-choice="kinetix-daylight"] #auth-screen .brand-font { color: var(--text-primary); font: 750 22px/1.2 var(--font-display); letter-spacing: -.04em; }
+html[data-theme-choice="kinetix-daylight"] #auth-screen .card { padding: 20px; }
+html[data-theme-choice="kinetix-daylight"] #auth-screen .input-label { text-transform: none; letter-spacing: 0; font-size: 13px; }
+html[data-theme-choice="kinetix-daylight"] #auth-screen :is(.input-field, .select-field) { background: var(--bg-surface-2); color: var(--text-primary); min-width: 0; min-height: 44px; font: 400 16px var(--font-sans); }
+html[data-theme-choice="kinetix-daylight"] #auth-screen .ob-step-copy, html[data-theme-choice="kinetix-daylight"] #auth-screen .ob-step-hint { color: var(--text-secondary); }
+html[data-theme-choice="kinetix-daylight"] #auth-screen .ob-review-list > div { border-color: var(--border-subtle); border-radius: 12px; background: var(--bg-surface-2); }
+html[data-theme-choice="kinetix-daylight"] #auth-screen :is(#ob-back,#ob-next,#ob-submit) { border-radius: var(--radius-input); font: 650 16px var(--font-sans); }
+
+</style>
+<style id="kinetix-modern-density">
+html[data-theme-choice="kinetix-daylight"] .main-content,html[data-theme-choice="kinetix-daylight"] .main-content>.tab-view{min-width:0}
+html[data-theme-choice="kinetix-daylight"] .main-content .tab-view :is(.card,.profile-menu-group){margin-bottom:10px!important;padding:13px!important;border-radius:16px!important}
+html[data-theme-choice="kinetix-daylight"] .main-content .tab-view :is(.card-header,.profile-event-row,.profile-friend-row,.profile-quest-member,.profile-inline){min-width:0;gap:8px}
+html[data-theme-choice="kinetix-daylight"] .main-content .tab-view .card-header{align-items:center;flex-wrap:wrap}
+html[data-theme-choice="kinetix-daylight"] .main-content .tab-view .card-header>div:first-child{flex:1 1 150px;min-width:0}
+html[data-theme-choice="kinetix-daylight"] .main-content .tab-view :is(.card-header,.profile-event-row,.profile-friend-row,.profile-quest-member)>:last-child{max-width:100%;min-width:0}
+html[data-theme-choice="kinetix-daylight"] .main-content .tab-view :is(h1,h2,h3,.card-title,.card-sub,.profile-note,.profile-menu-row strong,.profile-menu-row small,.profile-event-row strong,.profile-event-row small){min-width:0;overflow-wrap:anywhere}
+html[data-theme-choice="kinetix-daylight"] .main-content .tab-view :is(.profile-event-row,.profile-friend-row,.profile-quest-member){flex-wrap:wrap;align-items:center}
+html[data-theme-choice="kinetix-daylight"] .main-content .tab-view :is(.profile-event-row,.profile-friend-row,.profile-quest-member)>span:first-child{flex:1 1 145px;min-width:0}
+html[data-theme-choice="kinetix-daylight"] #modern-home{gap:10px}
+html[data-theme-choice="kinetix-daylight"] .md-greeting{padding:0}
+html[data-theme-choice="kinetix-daylight"] .md-greeting h1{font-size:clamp(24px,6.5vw,30px);margin:2px 0}
+html[data-theme-choice="kinetix-daylight"] .md-greeting p{margin:2px 0;font-size:12px;line-height:1.35}
+html[data-theme-choice="kinetix-daylight"] #modern-home .md-card{padding:12px;border-radius:16px}
+html[data-theme-choice="kinetix-daylight"] #modern-home .md-level{gap:8px}
+html[data-theme-choice="kinetix-daylight"] #modern-home .md-week button{min-height:49px}
+html[data-theme-choice="kinetix-daylight"] #modern-home .md-week button b{width:28px;height:28px;font-size:14px}
+html[data-theme-choice="kinetix-daylight"] #modern-home .md-training{padding:15px;border-radius:18px}
+html[data-theme-choice="kinetix-daylight"] #modern-home .md-training h2{font-size:22px;margin:5px 0}
+html[data-theme-choice="kinetix-daylight"] #modern-home .md-training p{margin:3px 0 8px;font-size:12px;line-height:1.4}
+html[data-theme-choice="kinetix-daylight"] #modern-home .md-home-nutrition{gap:8px}
+html[data-theme-choice="kinetix-daylight"] #modern-home .md-home-nutrition .md-card{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;align-items:center;gap:2px 8px;text-align:left}
+html[data-theme-choice="kinetix-daylight"] #modern-home .md-home-nutrition .md-card>small:first-child{grid-column:1;grid-row:1;font-size:12px}
+html[data-theme-choice="kinetix-daylight"] #modern-home .md-home-nutrition .md-card>strong{grid-column:2;grid-row:1;font-size:19px;line-height:1.2;white-space:nowrap}
+html[data-theme-choice="kinetix-daylight"] #modern-home .md-home-nutrition .md-card>small:nth-of-type(2){grid-column:1/-1;grid-row:2;font-size:11px}
+html[data-theme-choice="kinetix-daylight"] #modern-home .md-home-nutrition .md-card>.md-track{grid-column:1/-1;grid-row:3;height:5px}
+html[data-theme-choice="kinetix-daylight"] #modern-home .md-home-activity{gap:0;border:1px solid var(--border-subtle);border-radius:16px;background:#fff;overflow:hidden}
+html[data-theme-choice="kinetix-daylight"] #modern-home .md-home-activity .md-card{gap:2px;padding:9px 12px;border:0;border-radius:0;background:transparent}
+html[data-theme-choice="kinetix-daylight"] #modern-home .md-home-activity .md-card+.md-card{border-left:1px solid var(--border-subtle)}
+html[data-theme-choice="kinetix-daylight"] #modern-home .md-home-activity small{font-size:11px;line-height:1.25}
+html[data-theme-choice="kinetix-daylight"] #modern-home .md-home-activity strong{font-size:18px;line-height:1.2}
+html[data-theme-choice="kinetix-daylight"] #modern-home .md-insight{gap:4px;padding:11px 13px;border-radius:15px;font-size:13px;line-height:1.4}
+html[data-theme-choice="kinetix-daylight"] #modern-home .md-section-heading h2{font-size:18px;margin:3px 0}
+html[data-theme-choice="kinetix-daylight"] #modern-home .md-links{padding:5px 12px!important}
+html[data-theme-choice="kinetix-daylight"] #modern-home .md-links button{min-height:40px;font-size:13px;line-height:1.25}
+html[data-theme-choice="kinetix-daylight"] #modern-home~.kx-home-overview{padding:12px!important}
+html[data-theme-choice="kinetix-daylight"] #modern-home~.kx-home-overview>.grid-3{grid-template-columns:minmax(0,1fr)!important;gap:6px}
+html[data-theme-choice="kinetix-daylight"] #modern-home~.kx-home-overview>.grid-3>.stat-box:nth-child(-n+2){display:none!important}
+html[data-theme-choice="kinetix-daylight"] #modern-home~.kx-home-overview>.grid-3>.stat-box:last-child{
+  display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 10px;
+  min-height:0; padding:0; border:0; background:transparent;
+}
+html[data-theme-choice="kinetix-daylight"] #modern-home~.kx-home-overview>.grid-3>.stat-box:last-child .stat-label{margin-right:auto}
+html[data-theme-choice="kinetix-daylight"] #modern-home~.kx-home-overview>.grid-3>.stat-box:last-child .stat-val, html[data-theme-choice="kinetix-daylight"] #modern-home~.kx-home-overview>.grid-3>.stat-box:last-child .stat-note{margin-top:0}
+html[data-theme-choice="kinetix-daylight"] #view-home>.card-pro{padding:12px!important}
+html[data-theme-choice="kinetix-daylight"] #view-workout #wo-active-wrapper{gap:10px!important}
+html[data-theme-choice="kinetix-daylight"] #md-workout-metrics{gap:8px;padding:12px;border-radius:16px}
+html[data-theme-choice="kinetix-daylight"] .md-workout-stat small{font-size:11px;line-height:1.25}
+html[data-theme-choice="kinetix-daylight"] .md-workout-stat strong{font-size:clamp(16px,4.5vw,21px)}
+html[data-theme-choice="kinetix-daylight"] #view-workout details.md-exercise-card{padding:0!important;overflow:hidden;border-radius:16px!important}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-summary{display:grid!important;grid-template-columns:minmax(0,1fr) auto 18px;align-items:center;gap:9px;min-height:66px;padding:11px 13px;list-style:none;cursor:pointer}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-summary::-webkit-details-marker{display:none}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-summary-copy{display:grid;gap:3px;min-width:0}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-summary-title{font-size:15px;line-height:1.25;font-weight:700;overflow-wrap:anywhere}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-summary-meta{font-size:11px;line-height:1.3;color:var(--text-secondary);overflow-wrap:anywhere}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-summary-progress{padding:4px 7px;border-radius:999px;background:#F1F5F9;color:#475569;font-size:11px;font-weight:700;white-space:nowrap}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-card[data-exercise-status="current"] .md-exercise-summary-progress{background:#EAF1FF;color:#1D4ED8}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-card[data-exercise-status="complete"] .md-exercise-summary-progress{background:#ECFDF3;color:#15803D}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-summary-chevron{width:16px;height:16px;border-right:2px solid #64748B;border-bottom:2px solid #64748B;transform:rotate(45deg) translateY(-3px);transition:transform .15s ease}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-card[open]>.md-exercise-summary .md-exercise-summary-chevron{transform:rotate(225deg) translate(-2px,-1px)}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-body{display:grid;gap:8px;padding:0 12px 12px}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-body>.card-header{justify-content:flex-end;margin:0}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-body>.card-header>div:first-child{display:none}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-body .btn{min-height:44px}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-body .card-header .btn{min-width:44px}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-body .set-header-row{font-size:10px;line-height:1.2}
+html[data-theme-choice="kinetix-daylight"] #view-nutrition .md-nut-title{flex-direction:row;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;padding:2px 0}
+html[data-theme-choice="kinetix-daylight"] #view-nutrition .md-nut-title h1,html[data-theme-choice="kinetix-daylight"] #view-biometric .md-bio-title h1{font-size:clamp(27px,7vw,31px);line-height:1.15}
+html[data-theme-choice="kinetix-daylight"] #md-nut-date,html[data-theme-choice="kinetix-daylight"] #view-biometric .md-bio-title small{font-size:12px;line-height:1.3}
+html[data-theme-choice="kinetix-daylight"] #md-nut-dashboard{gap:10px;margin:10px 0}
+html[data-theme-choice="kinetix-daylight"] .md-nut-hero{grid-template-columns:minmax(0,1fr) 88px;gap:8px}
+html[data-theme-choice="kinetix-daylight"] .md-nut-ring{width:88px;height:88px}
+html[data-theme-choice="kinetix-daylight"] .md-nut-energy strong{font-size:clamp(26px,7.5vw,32px)}
+html[data-theme-choice="kinetix-daylight"] .md-nut-macro{gap:5px;font-size:13px}
+html[data-theme-choice="kinetix-daylight"] .md-nut-macro .md-row{gap:8px}
+html[data-theme-choice="kinetix-daylight"] .md-nut-macro strong{font-size:12px;white-space:nowrap}
+html[data-theme-choice="kinetix-daylight"] #view-nutrition .nutrition-meal-link{min-height:68px;gap:9px;padding:10px!important;border-radius:16px!important}
+html[data-theme-choice="kinetix-daylight"] .meal-link-icon{width:38px;height:38px;flex-basis:38px;border-radius:11px}
+html[data-theme-choice="kinetix-daylight"] .meal-link-title{font-size:14px!important;line-height:1.2}
+html[data-theme-choice="kinetix-daylight"] .meal-link-name{font-size:12px!important;line-height:1.3}
+html[data-theme-choice="kinetix-daylight"] .meal-link-meta{gap:4px 8px;font-size:11px!important;line-height:1.25}
+html[data-theme-choice="kinetix-daylight"] #view-nutrition .filter-row{gap:6px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px;scrollbar-width:none}
+html[data-theme-choice="kinetix-daylight"] #view-nutrition .filter-row::-webkit-scrollbar{display:none}
+html[data-theme-choice="kinetix-daylight"] #view-nutrition .filter-chip{flex:0 0 auto;padding-inline:10px}
+html[data-theme-choice="kinetix-daylight"] #view-biometric .md-bio-title{flex-direction:row;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;padding:2px 0}
+html[data-theme-choice="kinetix-daylight"] .md-bio-dashboard{gap:8px}
+html[data-theme-choice="kinetix-daylight"] .md-bio-weight{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px}
+html[data-theme-choice="kinetix-daylight"] .md-bio-weight>small:first-child{grid-column:1/-1;font-size:12px}
+html[data-theme-choice="kinetix-daylight"] .md-bio-weight strong{grid-column:1;font-size:31px}
+html[data-theme-choice="kinetix-daylight"] #md-bio-delta{grid-column:2;grid-row:2;font-size:13px;text-align:right}
+html[data-theme-choice="kinetix-daylight"] #md-bio-period,html[data-theme-choice="kinetix-daylight"] #md-bio-goal{grid-column:1/-1;font-size:11px;line-height:1.3}
+html[data-theme-choice="kinetix-daylight"] .md-bio-grid{gap:8px}
+html[data-theme-choice="kinetix-daylight"] .md-bio-grid .md-card{gap:4px;padding:10px!important}
+html[data-theme-choice="kinetix-daylight"] .md-bio-grid strong{font-size:20px}
+html[data-theme-choice="kinetix-daylight"] .md-bio-shortcuts button{min-height:42px}
+html[data-theme-choice="kinetix-daylight"] #view-profile .profile-home-card{padding:13px!important;border-radius:18px!important}
+html[data-theme-choice="kinetix-daylight"] #profile-home-name{font-size:20px}
+html[data-theme-choice="kinetix-daylight"] #profile-avatar-mark{width:54px;height:54px;flex-basis:54px}
+html[data-theme-choice="kinetix-daylight"] .profile-level-shortcut{min-height:48px;padding:9px 10px}
+html[data-theme-choice="kinetix-daylight"] .md-profile-stats{gap:8px;padding-top:8px}
+html[data-theme-choice="kinetix-daylight"] .md-profile-stats strong{font-size:19px}
+html[data-theme-choice="kinetix-daylight"] #view-profile .profile-menu-group{padding:8px 12px!important;margin-top:0}
+html[data-theme-choice="kinetix-daylight"] .profile-menu-heading{padding:0!important}
+html[data-theme-choice="kinetix-daylight"] .md-profile-group-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:5px 0;border:0;background:transparent;color:var(--text-secondary);font-family:inherit;font-size:13px;font-weight:600;line-height:1.3;text-align:left;cursor:pointer}
+html[data-theme-choice="kinetix-daylight"] .md-profile-group-chevron{width:9px;height:9px;flex:0 0 9px;border-right:1.7px solid #64748B;border-bottom:1.7px solid #64748B;transform:rotate(45deg) translateY(-2px);transition:transform .15s ease}
+html[data-theme-choice="kinetix-daylight"] .md-profile-group-toggle[aria-expanded="true"] .md-profile-group-chevron{transform:rotate(225deg) translate(-2px,-1px)}
+html[data-theme-choice="kinetix-daylight"] .md-profile-group-items{display:grid;gap:0}
+html[data-theme-choice="kinetix-daylight"] .md-profile-group-items[hidden]{display:none!important}
+html[data-theme-choice="kinetix-daylight"] #view-profile .profile-menu-row{min-height:52px;padding:7px 0;gap:9px}
+html[data-theme-choice="kinetix-daylight"] .profile-menu-row strong{font-size:14px!important;line-height:1.25}
+html[data-theme-choice="kinetix-daylight"] .profile-menu-row small{font-size:11px!important;line-height:1.3}
+html[data-theme-choice="kinetix-daylight"] .profile-menu-icon{width:34px;height:34px;flex-basis:34px;border-radius:10px}
+html[data-theme-choice="kinetix-daylight"] #view-profile .profile-detail-header{flex-wrap:wrap;gap:8px}
+html[data-theme-choice="kinetix-daylight"] #view-profile .profile-detail-content>.card{margin-bottom:8px!important;padding:12px!important;border-radius:15px!important}
+html[data-theme-choice="kinetix-daylight"] .profile-title-option{min-height:76px;padding:10px}
+html[data-theme-choice="kinetix-daylight"] .quest-line{padding:11px;margin-bottom:8px;border-radius:14px}
+html[data-theme-choice="kinetix-daylight"] .quest-line-head{align-items:center}
+html[data-theme-choice="kinetix-daylight"] .profile-social-card{padding:11px!important}
+html[data-theme-choice="kinetix-daylight"] #view-profile .profile-inline{align-items:stretch}
+html[data-theme-choice="kinetix-daylight"] #view-profile .profile-inline>.input-field{min-width:min(100%,180px)}
+html[data-theme-choice="kinetix-daylight"] #view-profile .profile-inline>.btn,html[data-theme-choice="kinetix-daylight"] #view-profile .profile-inline>button{min-width:44px}
+html[data-theme-choice="kinetix-daylight"] :is(#profile-title-picker,#quest-content,#profile-party-list,#profile-event-list,#voucher-list) .btn{max-width:100%;white-space:normal;line-height:1.25}
+html[data-theme-choice="kinetix-daylight"] .md-profile-group-toggle:focus-visible,html[data-theme-choice="kinetix-daylight"] .md-exercise-summary:focus-visible{outline:2px solid #2563EB;outline-offset:2px;border-radius:8px}
+@media(max-width:360px){html[data-theme-choice="kinetix-daylight"] #modern-home .md-home-nutrition .md-card{padding:9px!important}html[data-theme-choice="kinetix-daylight"] .md-exercise-summary{gap:6px;padding-inline:10px}html[data-theme-choice="kinetix-daylight"] .md-bio-grid .md-card{padding:8px!important}}
+@media(max-width:360px){html[data-theme-choice="kinetix-daylight"] .app-shell{width:100%;max-width:100%;min-width:0;box-sizing:border-box}html[data-theme-choice="kinetix-daylight"] .topbar{width:100%;max-width:100%;min-width:0;box-sizing:border-box;flex-wrap:wrap;justify-content:flex-start;gap:6px 8px;padding-inline:8px!important}html[data-theme-choice="kinetix-daylight"] .topbar>.brand-logo{order:0;flex:0 1 auto;min-width:0}html[data-theme-choice="kinetix-daylight"] .topbar>div:last-child{order:2;flex:1 1 auto;min-width:0;box-sizing:border-box;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px}html[data-theme-choice="kinetix-daylight"] .topbar>div:last-child .sync-chip{max-width:100%;min-width:0}}
+
+html[data-theme-choice="kinetix-daylight"] .profile-home-head .md-settings {order:1;align-self:flex-start;flex:0 0 44px;min-height:44px}
+html[data-theme-choice="kinetix-daylight"] .faq-legacy-icon {display:none}
+html[data-theme-choice="kinetix-daylight"] .topbar:has(#md-timer-dock:not(:empty)) {flex-wrap:wrap}
+html[data-theme-choice="kinetix-daylight"] #md-timer-dock {order:10;flex:0 0 100%;min-width:0}
+html[data-theme-choice="kinetix-daylight"] #md-timer-dock>#wo-sticky-timers {position:static!important;width:100%;box-sizing:border-box;margin:0!important}
+html[data-theme-choice="kinetix-daylight"] #view-workout #wo-sticky-timers {position:-webkit-sticky!important;position:sticky!important;flex:none;align-self:stretch}
+html[data-theme-choice="kinetix-daylight"]:has(#view-workout:not(.hidden) #wo-active-wrapper:not(.hidden)) #ai-fab-btn {display:none!important}
+html[data-theme-choice="kinetix-daylight"] .md-workout-coach {justify-content:center}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-body>.card-header {display:contents}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-body {grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-body>.card-header>.btn {grid-column:2;grid-row:1}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-body>.card-header>.btn,
+html[data-theme-choice="kinetix-daylight"] .md-exercise-body>.exercise-variation-group>.btn:first-child {width:100%;min-height:48px;height:100%;padding:6px!important;line-height:1.2;font-size:13px!important}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-body>.exercise-variation-group {display:contents!important}
+html[data-theme-choice="kinetix-daylight"] .exercise-variation-group>.btn:first-child {grid-column:1;grid-row:1}
+html[data-theme-choice="kinetix-daylight"] .exercise-variation-group>.btn:not(:first-child) {grid-column:1/-1}
+html[data-theme-choice="kinetix-daylight"] #meal-slots-container, html[data-theme-choice="kinetix-daylight"] #exercise-list-container {gap:10px!important}
+html[data-theme-choice="kinetix-daylight"] #meal-slots-container>.card, html[data-theme-choice="kinetix-daylight"] #exercise-list-container>.card {margin-block:0!important}
+html[data-theme-choice="kinetix-daylight"] .nutrition-meal-link[aria-expanded="true"] .meal-link-arrow {transform:rotate(90deg)}
+
+html[data-theme-choice="kinetix-daylight"] .md-exercise-body>* {grid-column:1/-1}
+html[data-theme-choice="kinetix-daylight"] .md-exercise-body>.exercise-variation-group {grid-column:2}
+html[data-theme-choice="kinetix-daylight"] .md-target-field {flex-direction:column}
+html[data-theme-choice="kinetix-daylight"] .md-target-action {background:transparent;border:0;text-align:left;padding:0;min-height:44px;color:var(--accent);font:inherit;font-weight:700}
+@media(prefers-reduced-motion:reduce){html[data-theme-choice="kinetix-daylight"] .md-exercise-summary-chevron,html[data-theme-choice="kinetix-daylight"] .md-profile-group-chevron{transition:none}}
+</style>
+<style id="kx-card-spacing">
+.kx-svg-icon {
+  width: 1.12em;
+  height: 1.12em;
+  display: inline-block;
+  vertical-align: -0.18em;
+  flex-shrink: 0;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.kx-share-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.kx-share-chip {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: all .15s ease;
+}
+.kx-share-chip.active {
+  background: #10151E !important;
+  color: #C8FF00 !important;
+  border-color: #10151E !important;
+}
+html:not([data-theme="light"]) .kx-share-chip.active {
+  background: #C8FF00 !important;
+  color: #0B0D10 !important;
+  border-color: #C8FF00 !important;
+}
+#share-modal .modal-sheet {
+  max-height: 92vh;
+  overflow-y: auto;
+}
+.kx-share-preview-stage {
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 10px;
+  margin-bottom: 12px;
+  text-align: center;
+  background-color: #12161D;
+  background-image:
+    linear-gradient(45deg, #1A202B 25%, transparent 25%),
+    linear-gradient(-45deg, #1A202B 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #1A202B 75%),
+    linear-gradient(-45deg, transparent 75%, #1A202B 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
+#share-card-canvas {
+  width: auto !important;
+  max-width: 100% !important;
+  max-height: 48vh !important;
+  height: auto !important;
+  margin: 0 auto;
+  border-radius: 12px;
+  display: block;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+@@kx end
+}
+
+@@kx android
+.topbar {
+  margin-bottom: 0 !important;
+}
+
+.app-shell {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.main-content {
+  padding-top: var(--kx-gap) !important;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+  padding-bottom: var(--kx-exact-bottom-pad, 66px) !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: var(--kx-gap) !important;
+}
+
+.tab-view:not(.hidden),
+#profile-home-page:not(.hidden),
+#profile-detail-page:not(.hidden) {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: var(--kx-gap) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+#wo-active-wrapper:not(.hidden),
+#exercise-list-container {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: var(--kx-gap) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.tab-view > .card,
+.tab-view > .stack,
+.tab-view > details.card,
+.tab-view > .profile-menu-group,
+.tab-view > div:not(.hidden),
+#profile-home-page > .card,
+#profile-home-page > .profile-menu-group,
+#profile-detail-page > .card,
+#wo-active-wrapper > .card,
+#wo-sticky-timers,
+#wo-summary-card,
+#exercise-list-container > .card,
+#exercise-list-container > button {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+/* Posisikan #wo-finish-card tepat 10px di atas .bottom-nav */
+#wo-finish-card:not(.hidden) {
+  position: sticky !important;
+  bottom: calc(var(--kx-bottom-nav-h, 56px) + var(--kx-gap)) !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+/* Rapikan kartu Rest Day (#wo-not-scheduled-lock) agar tinggi pas dengan kontennya */
+#wo-not-scheduled-lock:not(.hidden) {
+  display: block !important;
+  flex: none !important;
+  align-self: stretch !important;
+  height: fit-content !important;
+  min-height: 0 !important;
+  padding: 14px !important;
+  margin: 0 !important;
+}
+
+#wo-auto-rest-box:not(.hidden),
+#wo-manual-empty-box:not(.hidden) {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 6px !important;
+  height: auto !important;
+}
+
+#wo-auto-rest-box h2,
+#wo-manual-empty-box h2 {
+  margin: 2px 0 0 0 !important;
+  font-size: 16px !important;
+  line-height: 1.3 !important;
+}
+
+#wo-auto-rest-box p.card-sub,
+#wo-manual-empty-box p.card-sub {
+  margin: 0 !important;
+  line-height: 1.4 !important;
+}
+
+#wo-auto-rest-box > div,
+#wo-manual-empty-box > div {
+  width: 100% !important;
+  margin-top: 6px !important;
+  gap: 8px !important;
+}
+</style>
+<style id="kx-hide-nav-top-line">
+/* === HIDE_ACTIVE_NAV_TOP_LINE === */
+.bottom-nav .nav-btn.active::before,
+.bottom-nav .nav-btn.active:before,
+.bottom-nav .nav-btn.active::after,
+.bottom-nav .nav-btn.active:after {
+  content: none !important;
+  display: none !important;
+}
+.bottom-nav .nav-btn.active {
+  border-top: none !important;
+}
+@@kx end
+@@kx ios
+:root { --kx-card-gap: 10px; }
+html body .tab-view,
+html body #profile-home-page:not(.hidden),
+html body #view-profile .profile-detail-content:not(.hidden),
+html body #view-home #modern-home,
+html body #view-home #modern-home .md-home-nutrition,
+html body #view-workout #wo-active-wrapper,
+html body #view-workout #exercise-list-container,
+html body #view-nutrition #meal-slots-container,
+html body #view-biometric .md-bio-dashboard,
+html body #view-biometric .md-bio-grid {gap:var(--kx-card-gap)!important}
+html body #profile-home-page:not(.hidden),
+html body #view-profile .profile-detail-content:not(.hidden) {display:flex;flex-direction:column}
+html body :is(#view-home,#view-workout,#view-nutrition,#view-biometric,#view-profile)>:is(.card,.md-nut-section,[role="note"]),
+html[data-theme-choice] body #view-profile #profile-home-page>:is(.card,.profile-menu-group),
+html[data-theme-choice] body #view-profile .profile-detail-content>.card,
+html body #view-nutrition #meal-slots-container>.card,
+html body #view-workout #exercise-list-container>.card,
+html body #view-workout #wo-active-wrapper>:is(.card,#md-workout-metrics,#wo-sticky-timers) {margin-block:0!important}
+html[data-theme-choice="kinetix-daylight"] #md-timer-dock:not(:empty) {display:block;min-width:0}
+html[data-theme-choice="kinetix-daylight"] #md-timer-dock>#wo-sticky-timers {inset:auto!important;transform:none!important;visibility:visible;opacity:1}
+html body .kx-footnote {order:99;padding:4px;font-size:11px!important;line-height:1.45;color:var(--text-secondary)}
+#week-strip-container,#calendar-grid {grid-template-columns:repeat(7,minmax(0,1fr))}
+#week-strip-container .day-chip,#calendar-grid .cal-cell {min-width:0;padding-inline:0!important;font-family:inherit;min-height:44px}
+#week-strip-container .d-code,#calendar-grid .cal-tag {white-space:nowrap!important;word-break:normal;letter-spacing:-.3px;font-size:clamp(8px,2.5vw,11px)!important}
+@media(max-width:360px){#week-strip-container,#calendar-grid {gap:2px}}
+#share-modal .modal-sheet {overflow-y:auto;max-height:90vh;max-height:90dvh}
+#share-modal .kx-share-chip {min-height:44px}
+@@kx end
+</style>
+</head>

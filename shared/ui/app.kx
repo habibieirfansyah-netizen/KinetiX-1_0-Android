@@ -1,0 +1,1434 @@
+    /* =========================================================================
+       #MODULE: APP_CONTROLLER
+       ========================================================================= */
+    const App = {
+      historyPageSize: 50,
+      workoutHistoryLimit: 50,
+      _tabDirty: { home: true, workout: true, nutrition: true, biometric: true, profile: true },
+@@kx ios
+      handleTabKey(event) {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        const tabs = [...document.querySelectorAll('.bottom-nav [role="tab"]')];
+        const index = tabs.indexOf(event.target.closest('[role="tab"]'));
+        if (index < 0 || !tabs.length) return;
+        event.preventDefault();
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1
+          : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+        tabs[next].focus();
+        this.switchTab(tabs[next].dataset.tab);
+      },
+@@kx end
+      markAllTabsDirty() {
+        this._tabDirty.home = true;
+        this._tabDirty.workout = true;
+        this._tabDirty.nutrition = true;
+        this._tabDirty.biometric = true;
+        this._tabDirty.profile = true;
+        if (typeof SocialEngine !== 'undefined') SocialEngine._dirty = true;
+        if (typeof VoucherEngine !== 'undefined') VoucherEngine._dirty = true;
+      },
+      switchTab(tabName, { showWorkoutHistory = false } = {}) {
+        const hadTransientWorkout = Boolean(WorkoutEngine.historySession || WorkoutEngine.activeSession?.readOnly);
+        if (!showWorkoutHistory) {
+          WorkoutEngine.historySession = null;
+@@kx android
+          if (WorkoutEngine.activeSession?.readOnly) if (!WorkoutEngine.isSessionStarted()) WorkoutEngine.activeSession = null;
+@@kx end
+@@kx ios
+          if (WorkoutEngine.activeSession?.readOnly) WorkoutEngine.activeSession = null;
+@@kx end
+        }
+        if (tabName !== 'biometric' && (ReceiptImport.job || ReceiptImport.draft)) ReceiptImport.cancel();
+@@kx ios
+        if (State.activeTab === 'nutrition' && tabName !== 'nutrition' && NutritionEngine.activeMealDetail) {
+          NutritionEngine.closeMeal({restoreScroll:false,render:false});
+          this._tabDirty.nutrition = true;
+        }
+@@kx end
+        State.activeTab = tabName;
+@@kx android
+        document.querySelectorAll('.tab-view').forEach(sec => sec.classList.add('hidden'));
+        document.getElementById(`view-${tabName}`).classList.remove('hidden');
+@@kx end
+@@kx ios
+        if (typeof ModernDaylight !== 'undefined') ModernDaylight.syncTimerDock(WorkoutEngine.displayedSession);
+        const navigationRevision = this._navigationRevision = (this._navigationRevision || 0) + 1;
+        document.querySelectorAll('.tab-view').forEach(sec => sec.classList.toggle('hidden', sec.id !== `view-${tabName}`));
+@@kx end
+
+@@kx android
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+          if (btn.dataset.tab === tabName) btn.setAttribute('aria-current', 'page');
+          else btn.removeAttribute('aria-current');
+@@kx end
+@@kx ios
+        document.querySelectorAll('.nav-btn[role="tab"]').forEach(btn => {
+          const selected = btn.dataset.tab === tabName;
+          btn.classList.toggle('active', selected);
+          btn.setAttribute('aria-selected', String(selected));
+          btn.tabIndex = selected ? 0 : -1;
+@@kx end
+        });
+
+        requestAnimationFrame(() => {
+@@kx android
+          if (State.activeTab !== tabName) return;
+@@kx end
+@@kx ios
+          if (State.activeTab !== tabName || this._navigationRevision !== navigationRevision) return;
+@@kx end
+          const wasDirty = Boolean(this._tabDirty[tabName]);
+          this._tabDirty[tabName] = false;
+          if (tabName === 'home') {
+            if (wasDirty) {
+              this.renderHomeSection();
+              if (State.settings.lang === 'en') LocalizationEngine.apply(document.getElementById('view-home'));
+            } else {
+              ScheduleEngine.renderCalendar();
+              ProAnalyticsEngine.renderWidgets();
+            }
+          }
+          else if (tabName === 'profile') {
+            ProfileNavEngine.home();
+            if (wasDirty) {
+              this.renderProfileSection();
+              if (State.settings.lang === 'en') LocalizationEngine.apply(document.getElementById('view-profile'));
+            } else {
+              GamificationEngine.render();
+            }
+          }
+          else if (tabName === 'workout') {
+            if (wasDirty || showWorkoutHistory || hadTransientWorkout || !WorkoutEngine._rendered) {
+              WorkoutEngine.render();
+              WorkoutEngine._rendered = true;
+              if (State.settings.lang === 'en') LocalizationEngine.apply(document.getElementById('view-workout'));
+            }
+          }
+          else if (tabName === 'nutrition') {
+            if (wasDirty || !NutritionEngine._rendered) {
+              NutritionEngine.render();
+              NutritionEngine._rendered = true;
+              ProAnalyticsEngine.renderWidgets();
+              if (State.settings.lang === 'en') LocalizationEngine.apply(document.getElementById('view-nutrition'));
+            } else {
+              ProAnalyticsEngine.renderWidgets();
+            }
+          }
+          else if (tabName === 'biometric') {
+            if (wasDirty) {
+              this.renderBiometricSection(true);
+              if (State.settings.lang === 'en') LocalizationEngine.apply(document.getElementById('view-biometric'));
+            } else {
+              BiometricEngine.renderHistoryAndChart();
+              ProAnalyticsEngine.renderWidgets();
+            }
+          }
+        });
+      },
+
+      renderWorkoutHistory(startIndex = 0) {
+        const list = document.getElementById('workout-history-list');
+        const pagination = document.getElementById('workout-history-pagination');
+        const rawCompleted = State.schedule.completedDates || {};
+        const cKeys = Object.keys(rawCompleted);
+@@kx android
+        const histKey = cKeys.length + '|' + (cKeys[0] || '') + '|' + (cKeys[cKeys.length - 1] || '');
+        if (this._sortedSessionsKey !== histKey) {
+@@kx end
+@@kx ios
+        const histKey = cKeys.join('|');
+        if (this._sortedSessionsKey !== histKey || cKeys.some(key => this._sessionRefs?.[key] !== rawCompleted[key])) {
+          this._sessionRefs = {...rawCompleted};
+@@kx end
+          this._sortedSessionsKey = histKey;
+          this._sortedSessionsCache = Object.entries(rawCompleted)
+            .filter(([, s]) => s && typeof s === 'object')
+            .map(([k, s]) => ({ ...s, dateStr: s.dateStr || k }))
+            .sort((a, b) => (b.dateStr || '').localeCompare(a.dateStr || ''));
+        }
+        const sessions = this._sortedSessionsCache;
+        const endIndex = Math.min(this.workoutHistoryLimit, sessions.length);
+        const rows = sessions.slice(startIndex, endIndex).map(sess => {
+          const safeDate = sess.dateStr || '';
+          const safeTitle = sess.splitTitle || sess.splitCode || (State.settings?.lang === 'en' ? 'Workout Session' : 'Sesi Latihan');
+          const vol = sess.summary?.totalVolumeKg
+            ? `${UnitHelper.toDisplay(sess.summary.totalVolumeKg)} ${State.settings.unit}`
+            : `${sess.exercises?.length || 0} gerakan`;
+          const durationLabel = sess.manualSession && !sess.durationSec ? 'Durasi tidak dicatat' : `Durasi ${WorkoutEngine.formatDuration(sess.durationSec || 0)}`;
+          return `
+            <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-surface-2); border:1px solid var(--border-subtle); padding:8px 10px; border-radius:10px; font-size:11px; cursor:pointer;"
+              onclick="WorkoutEngine.openCompletedHistory('${safeDate}')">
+              <div>
+                <strong>🏋️ ${escapeHTMLText(safeTitle)}</strong>
+                <div style="color:var(--text-secondary);">${safeDate} • Vol: ${vol} • ${escapeHTMLText(durationLabel)}</div>
+              </div>
+              <span class="badge badge-success">Lihat / Edit</span>
+            </div>`;
+        }).join('');
+
+        if (startIndex === 0) {
+          list.innerHTML = rows || (sessions.length
+            ? ''
+            : '<div class="card-sub">Belum ada sesi. Selesaikan sesi di tab Latihan untuk mencatat riwayat.</div>');
+        } else if (rows) {
+          list.insertAdjacentHTML('beforeend', rows);
+        }
+
+        pagination.innerHTML = sessions.length
+          ? `<small>Menampilkan ${endIndex} dari ${sessions.length} sesi</small>${endIndex < sessions.length
+            ? `<button type="button" class="btn btn-secondary btn-xs" onclick="App.loadMoreWorkoutHistory()">Muat ${Math.min(this.historyPageSize, sessions.length - endIndex)} sesi lainnya</button>`
+            : ''}`
+          : '';
+        LocalizationEngine.apply(list);
+        LocalizationEngine.apply(pagination);
+      },
+
+      loadMoreWorkoutHistory() {
+        const startIndex = this.workoutHistoryLimit;
+        this.workoutHistoryLimit += this.historyPageSize;
+        this.renderWorkoutHistory(startIndex);
+      },
+
+      _refreshScheduleFast() {
+        const targets = BiometricEngine.getTargets();
+        const kcalEl = document.getElementById('home-kcal');
+        const _hasMetrics = targets.validProfile; if (kcalEl) kcalEl.textContent = _hasMetrics ? targets.kcal.toLocaleString(State.settings.lang === 'en' ? 'en-US' : 'id-ID') : '—';
+        const noteEl = document.getElementById('home-day-type-note');
+@@kx android
+        if (noteEl) noteEl.textContent = State.nutrition.dayType === 'training' ? 'Hari Latihan (+8%)' : 'Hari Istirahat (-8%)';
+@@kx end
+@@kx ios
+        if (noteEl) noteEl.textContent = State.nutrition.dayType === 'training' ? 'Hari Latihan' : 'Hari Istirahat';
+@@kx end
+        this._tabDirty.workout = true;
+        this._tabDirty.nutrition = true;
+        this._tabDirty.profile = true;
+        ScheduleEngine.render();
+@@kx ios
+        if (typeof ModernDaylight !== "undefined") ModernDaylight.refresh();
+@@kx end
+      },
+
+      renderHomeSection() {
+        const gp = BiometricEngine.getGoalProfile();
+        const targets = BiometricEngine.getTargets();
+        const bmiInfo = BiometricEngine.getBmiAnalysis();
+
+        document.getElementById('greeting-title').textContent = `Halo, ${State.user.name}`;
+        document.getElementById('home-goal-badge').textContent = gp.label.toUpperCase();
+        document.getElementById('home-kcal').textContent = targets.validProfile ? targets.kcal.toLocaleString(State.settings.lang === 'en' ? 'en-US' : 'id-ID') : '—';
+@@kx android
+        document.getElementById('home-day-type-note').textContent = State.nutrition.dayType === 'training' ? 'Hari Latihan (+8%)' : 'Hari Istirahat (-8%)';
+@@kx end
+@@kx ios
+        document.getElementById('home-day-type-note').textContent = State.nutrition.dayType === 'training' ? 'Hari Latihan' : 'Hari Istirahat';
+@@kx end
+        document.getElementById('home-prot').textContent = targets.validProfile ? `${targets.protein}g` : '—';
+        document.getElementById('home-prot-ratio').textContent = targets.validProfile ? `${targets.protPerKg} g/kg BB` : '—';
+        document.getElementById('home-weight').textContent = `${UnitHelper.toDisplay(State.user.weightKg)} ${State.settings.unit}`;
+        document.getElementById('home-bmi-short').textContent = `BMI ${bmiInfo.bmi} • ${bmiInfo.category.split(' ')[0]}`;
+
+        document.getElementById('overreach-warning-banner').classList.toggle('hidden', !State.schedule.restDayPenaltyFlag);
+
+        const prBox = document.getElementById('pr-achievements-box');
+        const prEntries = PRCelebration.getEntries();
+        document.getElementById('pr-count-badge').textContent = `${prEntries.length} PR`;
+        if (prBox) {
+          prBox.innerHTML = prEntries.length
+            ? `<button type="button" class="pr-list-launch" onclick="PRCelebration.openList()" aria-label="Buka daftar semua ${prEntries.length} Personal Record">
+                <span aria-hidden="true" style="font-size:20px;">🏆</span>
+                <span class="pr-list-launch-copy"><strong>Lihat daftar semua PR</strong><small>${prEntries.length} rekor tersimpan • pilih untuk membuka sertifikat</small></span>
+                <span class="pr-list-launch-arrow" aria-hidden="true">›</span>
+              </button>`
+            : '<div class="card-sub">Belum ada PR. Rekor akan muncul di sini.</div>';
+        }
+
+        this.renderWorkoutHistory();
+        ScheduleEngine.render();
+        ProAnalyticsEngine.renderWidgets();
+@@kx ios
+        if (typeof ModernDaylight !== "undefined") ModernDaylight.refresh();
+@@kx end
+      },
+
+      renderBiometricSection(refreshChart = true) {
+        const isPro = State.isPro;
+        const evaluationCard = document.getElementById('biometric-evaluation-card');
+        if (evaluationCard) evaluationCard.classList.toggle('hidden', isPro);
+        const projCard = document.getElementById('pro-projection-card');
+        const trendHistCard = document.getElementById('pro-trend-history-card');
+        if (projCard) projCard.classList.toggle('hidden', !isPro);
+        if (trendHistCard) trendHistCard.classList.toggle('hidden', !isPro);
+
+        document.getElementById('bio-goal').value = State.user.goal;
+        document.getElementById('bio-equip').value = State.user.equipment;
+@@kx ios
+        document.getElementById('bio-height').value = State.user.heightCm;
+        document.getElementById('bio-weight').value = UnitHelper.toDisplay(State.user.weightKg);
+@@kx end
+        const targetInput = document.getElementById('bio-personal-target');
+        targetInput.min = UnitHelper.toDisplay(20);
+        targetInput.max = UnitHelper.toDisplay(500);
+        const effectiveTarget = State.user.personalTargetKg || BiometricEngine.referenceTargetKg();
+        if (document.activeElement !== targetInput) targetInput.value = effectiveTarget ? UnitHelper.toDisplay(effectiveTarget) : '';
+@@kx android
+        document.getElementById('bio-height').value = State.user.heightCm;
+        document.getElementById('bio-weight').value = UnitHelper.toDisplay(State.user.weightKg);
+@@kx end
+
+        const injContainer = document.getElementById('injury-pills-container');
+        injContainer.innerHTML = '';
+        const selectedInj = State.user.injuries || [];
+        const dropBtn = document.createElement('button');
+        dropBtn.type = 'button';
+        dropBtn.className = 'injury-dropdown-btn' + (selectedInj.length ? ' has-active' : '');
+@@kx android
+        dropBtn.innerHTML = `<span>${selectedInj.length ? `${selectedInj.length} Cedera Dipilih` : 'Pilih Cedera...'}</span><span aria-hidden="true">▾</span>`;
+@@kx end
+@@kx ios
+        dropBtn.innerHTML = `<span>${selectedInj.length ? `${selectedInj.length} Cedera Dipilih` : 'Pilih Kondisi Cedera (Bisa > 1)...'}</span><span aria-hidden="true">▾</span>`;
+@@kx end
+        dropBtn.onclick = () => PhonePicker.injuryMulti();
+        injContainer.appendChild(dropBtn);
+        if (selectedInj.length) {
+          const tagsWrap = document.createElement('div');
+          tagsWrap.className = 'injury-active-tags';
+          selectedInj.forEach(id => {
+            const lbl = INJURY_OPTIONS.find(o => o.id === id)?.label || id;
+            const tag = document.createElement('button');
+            tag.type = 'button';
+            tag.className = 'injury-red-tag';
+            tag.style.cursor = 'pointer';
+            tag.textContent = '✕ ' + lbl;
+            tag.onclick = () => BiometricEngine.toggleInjury(id);
+            tagsWrap.appendChild(tag);
+          });
+          injContainer.appendChild(tagsWrap);
+        }
+
+        BiometricEngine.renderEvaluations();
+@@kx ios
+        if (typeof ModernDaylight !== "undefined") ModernDaylight.biometricMetrics();
+@@kx end
+        ProAnalyticsEngine.renderWidgets();
+        if (refreshChart) {
+          BiometricEngine.renderHistoryAndChart();
+        } else {
+          BiometricEngine._bioDirty = true;
+        }
+      },
+
+      renderProfileSection() {
+@@kx android
+        const profCta = document.getElementById('profile-pro-cta-text');
+@@kx end
+        const transparencyCard = document.getElementById('profile-transparency-card');
+        if (transparencyCard) transparencyCard.classList.toggle('hidden', State.isPro);
+@@kx android
+        if (profCta) {
+          profCta.textContent = State.isPro
+            ? 'KinetiX Pro v1.0.0 Aktif ★ (Akses Penuh)'
+            : 'KinetiX Free';
+        }
+@@kx end
+
+        document.getElementById('set-theme').value = State.settings.theme;
+        document.getElementById('set-lang').value = State.settings.lang;
+        document.getElementById('set-unit').value = State.settings.unit;
+        SettingsEngine.renderIncrements();
+
+        GamificationEngine.render();
+        VoucherEngine.render();
+        SocialEngine.render();
+@@kx ios
+        if (typeof ModernDaylight !== "undefined") ModernDaylight.profileMetrics();
+@@kx end
+      },
+
+      renderAll() {
+        if (State.proTrialUntil && Date.parse(State.proTrialUntil) <= Date.now()) {
+          State.isPro = false;
+          State.proTrialUntil = null;
+          SyncEngine.markDirty();
+        }
+@@kx ios
+        const coachAvailable = State.isLoggedIn && State.isPro;
+        document.documentElement.dataset.coachAccess = coachAvailable ? 'pro' : 'free';
+        if (!coachAvailable && document.getElementById('ai-modal').classList.contains('open')) AiCoach.close();
+@@kx end
+        SettingsEngine.applyTheme();
+        if (State.settings.lang === 'en' || this._lastAppliedLang !== State.settings.lang) {
+          this._lastAppliedLang = State.settings.lang;
+          LocalizationEngine.apply();
+        }
+
+        if (!State.isLoggedIn) {
+@@kx ios
+          AuthEngine.renderGate();
+@@kx end
+          document.getElementById('auth-screen').classList.remove('hidden');
+          document.getElementById('main-app').classList.add('hidden');
+          return;
+        }
+        document.getElementById('auth-screen').classList.add('hidden');
+        document.getElementById('main-app').classList.remove('hidden');
+
+        // Sinkronisasi global topbar & jadwal nutrisi
+        const tierBtn = document.getElementById('topbar-tier-btn');
+        const tierLbl = document.getElementById('topbar-tier-label');
+        if (State.isPro) {
+          tierBtn.classList.add('is-pro');
+          tierLbl.textContent = 'PRO ★';
+        } else {
+          tierBtn.classList.remove('is-pro');
+          tierLbl.textContent = 'FREE';
+        }
+
+        NutritionEngine.syncWithSchedule(false);
+        const gp = BiometricEngine.getGoalProfile();
+        document.getElementById('topbar-goal-label').textContent = `${gp.label}`;
+        deviceClock();
+        if (this._lastUnit !== State.settings.unit) {
+          this._lastUnit = State.settings.unit;
+          document.querySelectorAll('.unit-label').forEach(el => el.textContent = State.settings.unit);
+        }
+
+        // Render hanya tab yang sedang aktif; tandai tab lain dirty untuk disinkronkan saat dibuka
+        this.markAllTabsDirty();
+        const activeTab = State.activeTab || 'home';
+        if (activeTab === 'home') {
+          this.renderHomeSection();
+        } else if (activeTab === 'workout') {
+          WorkoutEngine.render();
+          WorkoutEngine._rendered = true;
+        } else if (activeTab === 'nutrition') {
+          NutritionEngine.render();
+          NutritionEngine._rendered = true;
+          ProAnalyticsEngine.renderWidgets();
+        } else if (activeTab === 'biometric') {
+          this.renderBiometricSection(true);
+        } else if (activeTab === 'profile') {
+          this.renderProfileSection();
+        }
+        this._tabDirty[activeTab] = false;
+        if (activeTab !== 'biometric') BiometricEngine._bioDirty = true;
+
+        SyncEngine.markDirty();
+        const activeView = document.getElementById(`view-${activeTab}`);
+        if (activeView) LocalizationEngine.apply(activeView);
+      }
+    };
+
+/**
+ * Komponen dialog pemilih native-style (`<dialog class="phone-picker">`) pengganti `<select>`
+ * standar agar responsif di layar sentuh Android, termasuk mode multi-pilih cedera.
+ */
+const PhonePicker = {
+@@kx android
+  dialog:null, trigger:null,
+@@kx end
+@@kx ios
+  dialog:null, trigger:null, sequence:0, restoreFocusSelector:null,
+@@kx end
+  close() {this.dialog?.close();},
+@@kx ios
+  openDialog(dialog, initialFocus) {
+    const trigger=this.trigger;
+    const restoreFocusSelector=this.restoreFocusSelector;
+    this.restoreFocusSelector=null;
+    dialog.id=`kx-phone-picker-${++this.sequence}`;
+    const triggerAttrs=['aria-haspopup','aria-expanded','aria-controls'];
+    const previousAttrs=trigger?Object.fromEntries(triggerAttrs.map(attr=>[attr,trigger.getAttribute(attr)])):{};
+    if(trigger?.isConnected){trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-expanded','true');trigger.setAttribute('aria-controls',dialog.id);}
+    dialog.addEventListener('close',()=>{
+      dialog.remove();
+      if(this.dialog===dialog)this.dialog=null;
+      if(trigger?.isConnected){
+        for(const attr of triggerAttrs){const value=previousAttrs[attr];if(value==null)trigger.removeAttribute(attr);else trigger.setAttribute(attr,value);}
+        trigger.focus({preventScroll:true});
+      } else if(restoreFocusSelector) document.querySelector(restoreFocusSelector)?.focus({preventScroll:true});
+    },{once:true});
+    document.body.append(dialog);
+    dialog.showModal();
+    const target=(typeof initialFocus==='string'?dialog.querySelector(initialFocus):initialFocus)||
+      dialog.querySelector('input')||dialog.querySelector('[role="option"][aria-selected="true"]:not(:disabled)')||
+      dialog.querySelector('[role="option"]:not(:disabled)')||dialog.querySelector('header .btn-secondary')||dialog.querySelector('button');
+    if(target)target.focus({preventScroll:true});
+    else {dialog.tabIndex=-1;dialog.focus({preventScroll:true});}
+  },
+@@kx end
+  show(title, search, items, choose) {
+    this.close();
+@@kx ios
+    this.restoreFocusSelector=null;
+    const en=State.settings.lang==='en';
+@@kx end
+    const d=document.createElement('dialog');d.className='phone-picker'+(search?' picker-search':'');
+    this.dialog=d;this.trigger=document.activeElement;
+@@kx android
+    d.innerHTML='<header><strong id="picker-heading"></strong><button type="button" class="btn btn-secondary btn-sm" aria-label="Batal">Batal</button></header><div class="picker-results" aria-live="polite"></div>';
+@@kx end
+@@kx ios
+    d.innerHTML='<header><strong id="picker-heading"></strong><button type="button" class="btn btn-secondary btn-sm"></button></header><div class="picker-results" role="listbox" aria-labelledby="picker-heading"></div>';
+@@kx end
+    d.setAttribute('aria-labelledby','picker-heading');
+@@kx android
+    d.querySelector('strong').textContent=title;d.querySelector('button').onclick=()=>d.close();
+@@kx end
+@@kx ios
+    d.querySelector('strong').textContent=title;
+    const cancel=d.querySelector('header button');cancel.textContent=en?'Cancel':'Batal';cancel.setAttribute('aria-label',cancel.textContent);cancel.onclick=()=>d.close();
+@@kx end
+    const results=d.lastElementChild;
+    const render=(query='')=>{
+      results.replaceChildren();
+@@kx android
+      const terms=query.trim().toLocaleLowerCase('id').split(/\s+/).filter(Boolean);
+@@kx end
+@@kx ios
+      const terms=query.trim().toLocaleLowerCase(en?'en':'id').split(/\s+/).filter(Boolean);
+@@kx end
+      const matches=items.filter(i=>!search || terms.every(t=>i.find.includes(t))).sort((a,b)=>search?(Number(terms.every(t=>b.label.toLowerCase().includes(t)))-Number(terms.every(t=>a.label.toLowerCase().includes(t)))):0);
+@@kx android
+      if(!matches.length){const m=document.createElement('div');m.className='picker-hint';m.textContent='Gerakan tidak ditemukan.';results.append(m);return;}
+      for(const item of (search?matches.slice(0,25):matches)){
+@@kx end
+@@kx ios
+      if(!matches.length){const m=document.createElement('div');m.className='picker-hint';m.setAttribute('role','status');m.textContent=en?'No exercises found.':'Gerakan tidak ditemukan.';results.append(m);return;}
+      const visible=search?matches.slice(0,25):matches;
+      const hasSelected=visible.some(item=>item.selected&&!item.disabled);
+      for(const [index,item] of visible.entries()){
+@@kx end
+        const b=document.createElement('button');b.type='button';b.className='btn btn-secondary option';
+@@kx android
+        b.disabled=Boolean(item.disabled);b.setAttribute('aria-current',String(Boolean(item.selected)));
+@@kx end
+@@kx ios
+        b.disabled=Boolean(item.disabled);b.setAttribute('role','option');b.setAttribute('aria-selected',String(Boolean(item.selected)));
+        b.tabIndex=!b.disabled&&(item.selected||(!hasSelected&&index===visible.findIndex(option=>!option.disabled)))?0:-1;
+@@kx end
+        const body=document.createElement('span');body.className='picker-opt-body';
+        const main=document.createElement('span');main.className='picker-opt-label';main.textContent=item.label;
+        body.append(main);
+        if(item.detail){const sub=document.createElement('small');sub.textContent=item.detail;body.append(sub);}
+        b.append(body);
+        b.onclick=()=>{d.close();requestAnimationFrame(()=>choose(item.value));};results.append(b);
+      }
+@@kx android
+      if(search && matches.length>25){const m=document.createElement('div');m.className='picker-hint';m.textContent='Perjelas kata pencarian untuk hasil lainnya.';results.append(m);}
+@@kx end
+@@kx ios
+      if(search && matches.length>25){const m=document.createElement('div');m.className='picker-hint';m.setAttribute('role','status');m.textContent=en?'Refine your search to see more results.':'Perjelas kata pencarian untuk hasil lainnya.';results.append(m);}
+@@kx end
+    };
+@@kx ios
+    results.addEventListener('keydown',event=>{
+      if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;
+      const options=[...results.querySelectorAll('[role="option"]:not(:disabled)')];
+      if(!options.length)return;
+      event.preventDefault();
+      const current=options.indexOf(document.activeElement);
+      const next=event.key==='Home'?0:event.key==='End'?options.length-1:(current+(event.key==='ArrowDown'?1:-1)+options.length)%options.length;
+      options[next].focus();
+    });
+@@kx end
+    if(search){
+@@kx android
+      const input=document.createElement('input');input.type='search';input.className='input-field';input.placeholder='Cari gerakan atau otot';input.setAttribute('aria-label',input.placeholder);
+@@kx end
+@@kx ios
+      const input=document.createElement('input');input.type='search';input.className='input-field';input.placeholder=en?'Search exercises or muscles':'Cari gerakan atau otot';input.setAttribute('aria-label',input.placeholder);
+@@kx end
+      input.oninput=()=>render(input.value);results.before(input);
+@@kx ios
+      input.addEventListener('keydown',event=>{if(event.key==='ArrowDown'){const first=results.querySelector('[role="option"]:not(:disabled)');if(first){event.preventDefault();first.focus();}}});
+@@kx end
+    }
+@@kx android
+    const trigger=this.trigger;
+    d.addEventListener('close',()=>{d.remove();if(this.dialog===d)this.dialog=null;if(trigger?.isConnected)trigger.focus({preventScroll:true});},{once:true});
+@@kx end
+    const openedAt=performance.now();d.onclick=e=>{if(e.target===d&&performance.now()-openedAt>120){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}};
+@@kx android
+    document.body.append(d);render();d.showModal();
+    (d.querySelector('input')||d.querySelector('[aria-current=true]')||d.querySelector('button')).focus();
+@@kx end
+@@kx ios
+    render();this.openDialog(d,search?'input':null);
+@@kx end
+  },
+  /**
+   * Membuka dialog multi-pilih Filter Keamanan Cedera.
+   * Performa: toggle opsi diperbarui langsung pada DOM tombol (0ms) dan menyimpan
+   * `App.renderAll()` hingga event `close` agar tidak terjadi lag saat memilih banyak opsi.
+   */
+  injuryMulti() {
+    this.close();
+    const d = document.createElement('dialog');
+    d.className = 'phone-picker';
+    this.dialog = d;
+    this.trigger = document.activeElement;
+@@kx android
+    d.innerHTML = '<header><strong id="picker-heading">Kondisi Cedera</strong><button type="button" class="btn btn-primary btn-sm">Selesai</button></header><div class="picker-results" aria-live="polite"></div>';
+@@kx end
+@@kx ios
+    this.restoreFocusSelector='#injury-pills-container .injury-dropdown-btn';
+    const en = State.settings.lang === 'en';
+    d.innerHTML = '<header><strong id="picker-heading"></strong><button type="button" class="btn btn-primary btn-sm"></button></header><div class="picker-results" role="group"></div>';
+@@kx end
+    d.setAttribute('aria-labelledby', 'picker-heading');
+@@kx ios
+    d.querySelector('#picker-heading').textContent = en ? 'Injury safety filters' : 'Filter Keamanan Cedera';
+    d.querySelector('header .btn-primary').textContent = en ? 'Done' : 'Selesai';
+@@kx end
+    const results = d.lastElementChild;
+@@kx ios
+    results.setAttribute('aria-label', d.querySelector('#picker-heading').textContent);
+@@kx end
+    const initialInjuries = [...(State.user.injuries || [])];
+    let committed = false;
+    const hdr = d.querySelector('header');
+    if (hdr) {
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'btn btn-secondary btn-sm';
+@@kx android
+      cancelBtn.textContent = 'Batal';
+@@kx end
+@@kx ios
+      cancelBtn.textContent = en ? 'Cancel' : 'Batal';
+@@kx end
+      cancelBtn.onclick = () => { committed = false; d.close(); };
+      hdr.insertBefore(cancelBtn, hdr.firstChild);
+      const doneBtn = hdr.querySelector('button.btn-primary');
+      if (doneBtn) doneBtn.onclick = () => { committed = true; d.close(); };
+    }
+
+@@kx ios
+    const injuryLabelsEn = { shoulder: 'Shoulder pain', lower_back: 'Lower back', knee: 'Knee', wrist: 'Wrist', elbow: 'Elbow', neck: 'Neck', ankle: 'Ankle' };
+@@kx end
+    const applyBtnState = (btn, label, isChecked) => {
+@@kx android
+      btn.setAttribute('aria-current', String(isChecked));
+@@kx end
+      btn.setAttribute('aria-pressed', String(isChecked));
+      btn.style.borderColor = isChecked ? 'var(--danger)' : '';
+      btn.style.color = isChecked ? 'var(--danger)' : '';
+      btn.firstElementChild.textContent = label;
+    };
+
+    const activeSet = new Set(initialInjuries);
+    INJURY_OPTIONS.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-secondary option injury-multi-opt';
+      btn.style.display = 'flex';
+      btn.style.justifyContent = 'space-between';
+      btn.style.alignItems = 'center';
+      btn.style.touchAction = 'manipulation';
+      const span = document.createElement('span');
+      btn.appendChild(span);
+@@kx android
+      applyBtnState(btn, opt.label, activeSet.has(opt.id));
+@@kx end
+@@kx ios
+      const label = en ? (injuryLabelsEn[opt.id] || opt.label) : opt.label;
+      applyBtnState(btn, label, activeSet.has(opt.id));
+@@kx end
+
+      btn.onclick = () => {
+        if (activeSet.has(opt.id)) activeSet.delete(opt.id);
+        else activeSet.add(opt.id);
+@@kx android
+        applyBtnState(btn, opt.label, activeSet.has(opt.id));
+@@kx end
+@@kx ios
+        applyBtnState(btn, label, activeSet.has(opt.id));
+@@kx end
+      };
+      results.append(btn);
+    });
+
+@@kx android
+    const trigger = this.trigger;
+@@kx end
+    d.addEventListener('close', () => {
+      d.remove();
+      if (this.dialog === d) this.dialog = null;
+      if (committed) {
+        const nextArr = Array.from(activeSet);
+        const changed = nextArr.length !== initialInjuries.length || nextArr.some((v, i) => v !== initialInjuries[i]);
+        if (changed) {
+          State.user.injuries = nextArr;
+          if (!WorkoutEngine.isSessionStarted()) WorkoutEngine.activeSession = null;
+          SyncEngine.markDirty();
+          App.renderAll();
+        }
+      } else {
+        State.user.injuries = initialInjuries;
+      }
+@@kx android
+      if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+@@kx end
+    }, { once: true });
+
+    const openedAt = performance.now();
+    d.onclick = e => {
+      if (e.target === d && performance.now() - openedAt > 450) {
+        const r = d.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+      }
+    };
+@@kx android
+    document.body.append(d);
+    d.showModal();
+@@kx end
+@@kx ios
+    this.openDialog(d,'header .btn-secondary');
+@@kx end
+  },
+  exercise(idx) {
+    const session=WorkoutEngine.displayedSession;if(!session || (idx===null && session.readOnly))return;
+    const old=session.exercises[idx], current=EXERCISE_MAP.get(old?.exId);
+    const catalog=idx===null?WorkoutEngine.getExerciseCatalogSorted():WorkoutEngine.getExerciseChoices(old.exId);
+    const userInj=State.user.injuries || [];
+    const currentCorrelatedWithInjury = Boolean(current && userInj.length && (current.contraindications || []).some(c => userInj.includes(c)));
+@@kx android
+    const activeInjNames = userInj.map(id => INJURY_OPTIONS.find(o => o.id === id)?.label || id).join(', ');
+@@kx end
+@@kx ios
+    const en = State.settings.lang === 'en';
+    const injuryLabelsEn = { shoulder: 'Shoulder pain', lower_back: 'Lower back', knee: 'Knee', wrist: 'Wrist', elbow: 'Elbow', neck: 'Neck', ankle: 'Ankle' };
+    const activeInjNames = userInj.map(id => en ? (injuryLabelsEn[id] || id) : (INJURY_OPTIONS.find(o => o.id === id)?.label || id)).join(', ');
+@@kx end
+    const terms={chest:'dada',shoulder:'bahu',delt:'bahu',tricep:'trisep',bicep:'bisep',back:'punggung',quad:'paha depan',hamstring:'paha belakang',glute:'bokong',calves:'betis',core:'perut inti',abs:'perut',lats:'punggung',trap:'trapesius'};
+    const safeCatalog = catalog.filter(ex=>!session.exercises.some(item => item.exId === ex.id) && !(ex.contraindications || []).some(c=>userInj.includes(c)));
+    const orderedCatalog = currentCorrelatedWithInjury
+      ? [...safeCatalog].sort((a, b) => Number(Boolean(b.sameMuscle || b.muscle === current?.muscle)) - Number(Boolean(a.sameMuscle || a.muscle === current?.muscle)))
+      : safeCatalog;
+    const items=orderedCatalog.map(ex=>{
+      const text=[ex.name,muscleSummary(ex.id),...MUSCLE_MAP[ex.id].primary,...MUSCLE_MAP[ex.id].supporting,EXERCISE_ALIASES[ex.id]||'',ex.id.replaceAll('_',' '),ex.muscle,ex.pattern].join(' ').toLowerCase();
+      const synonyms=Object.entries(terms).filter(([k])=>text.includes(k)).map(([,v])=>v).join(' ');
+      const detailText = currentCorrelatedWithInjury
+@@kx android
+        ? `✓ Rekomendasi Lebih Aman (Bebas ${activeInjNames}) • ${ex.muscle}`
+@@kx end
+@@kx ios
+        ? (en ? `✓ Safer option (avoids ${activeInjNames}) • ${ex.muscle}` : `✓ Rekomendasi Lebih Aman (Bebas ${activeInjNames}) • ${ex.muscle}`)
+@@kx end
+        : muscleSummary(ex.id);
+      return {label:ex.name,detail:detailText,find:text+' '+synonyms,value:ex.id};
+    });
+@@kx android
+    this.show(idx===null?'Tambahkan gerakan':'Ganti '+current.name,true,items,id=>{
+@@kx end
+@@kx ios
+    this.show(idx===null?(en?'Add exercise':'Tambahkan gerakan'):(en?'Replace ':'Ganti ')+current.name,true,items,id=>{
+@@kx end
+      if(session!==WorkoutEngine.displayedSession)return;
+      if(idx===null){WorkoutEngine.addManualExercise(id);document.querySelector('#exercise-list-container>.card:last-of-type')?.scrollIntoView({block:'start'});}
+      else WorkoutEngine.requestExerciseChange(idx,id);
+    });
+  },
+  select(el) {
+@@kx ios
+    // The capture-phase pointer handler prevents the native focus default, so
+    // focus the select explicitly before the dialog records its return target.
+    el.focus({preventScroll:true});
+@@kx end
+    if (el.id === 'set-increment' && typeof SettingsEngine !== 'undefined') SettingsEngine.renderIncrements();
+    const label=el.getAttribute('aria-label')||el.labels?.[0]?.textContent||el.closest('.input-group')?.querySelector('label')?.textContent||'Pilih opsi';
+    const items=[...el.options].map((o,i)=>({label:o.text,detail:o.parentElement.tagName==='OPTGROUP'?o.parentElement.label:'',value:i,selected:o.selected,disabled:o.disabled||o.parentElement.disabled}));
+    this.show(label.trim(),false,items,i=>{
+      if(el.selectedIndex===i)return;
+      el.selectedIndex=i;el.value=el.options[i]?.value??'';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));
+    });
+  }
+};
+
+// A single picker handles both static and dynamically rendered form controls.
+for(const type of ['pointerdown','mousedown','click','keydown']) document.addEventListener(type,e=>{
+  const el=e.target;
+  if(!(el instanceof HTMLSelectElement)||el.disabled||el.multiple)return;
+  if(type==='keydown' && !['Enter',' ','ArrowDown','ArrowUp','F4'].includes(e.key))return;
+  e.preventDefault();e.stopPropagation();
+  if(type==='keydown'||(type==='click'&&!PhonePicker.dialog))PhonePicker.select(el);
+},true);
+
+// Teks tidak boleh disalin: blokir menu tekan-lama dan seleksi di luar kolom input.
+document.addEventListener('contextmenu',e=>{if(!e.target.closest?.('input,textarea'))e.preventDefault();});
+document.addEventListener('selectstart',e=>{if(!e.target.closest?.('input,textarea'))e.preventDefault();});
+document.addEventListener('copy',e=>{if(!document.activeElement?.matches?.('input,textarea'))e.preventDefault();});
+
+const PhoneStore={
+@@kx android
+  ready:false,last:'',revision:0,native:null,queue:Promise.resolve(),missing:false,timer:null,dirty:false,firstEditAt:0,writeId:0,persistedStatus:"Tersimpan",
+  setStatus(message) {
+    const el=document.getElementById("sync-text");
+    if(el && el.textContent!==message) el.textContent=message;
+@@kx end
+@@kx ios
+  ready:false,last:'',revision:0,native:null,queue:Promise.resolve(),missing:false,timer:null,dirty:false,retryTimer:null,retryCount:0,erasing:false,
+  cancelRetry(reset=true) {
+    if(this.retryTimer!==null){clearTimeout(this.retryTimer);this.retryTimer=null;}
+    if(reset)this.retryCount=0;
+  },
+  retryFailedWrite(revision) {
+    if(!this.ready || this.erasing || this.revision!==revision || this.dirty || this.retryTimer!==null || this.retryCount>=3)return;
+    const delay=1000*2**this.retryCount++;
+    this.retryTimer=setTimeout(()=>{
+      this.retryTimer=null;
+      if(this.ready && !this.erasing && this.revision===revision && !this.dirty)this.flush(true);
+    },delay);
+@@kx end
+  },
+  async load() {
+    this.native=window.Capacitor?.Plugins?.KinetixDisk;
+    const candidates=[];
+    let local=null;
+    try {local=localStorage.getItem(StorageVault.KEY);} catch(_){this.missing=true;}
+    if(local)candidates.push(local);
+    if(this.native) {
+      try {const {data}=await this.native.read();if(data && data!==local)candidates.push(data);}
+      catch(e){this.missing=true;}
+    }
+    let best=null,deletedRevision=-1;
+    for(const data of candidates){
+      try {
+        const raw=JSON.parse(data);
+@@kx android
+        if(raw?.deleted===true && /^\d{1,15}$/.test(raw.storageRevision)){
+          deletedRevision=Math.max(deletedRevision,Number(raw.storageRevision));continue;
+@@kx end
+@@kx ios
+        if(raw?.deleted===true){
+          if(raw.storageRevision===undefined || raw.storageRevision===null)continue;
+          deletedRevision=Math.max(deletedRevision,parseStorageRevision(raw.storageRevision));continue;
+@@kx end
+        }
+        if(!raw?.user || !raw?.schedule)continue;
+        const value=normalizeState(raw,createDefaultState(),true);
+        if(!best||Number(value.storageRevision||0)>Number(best.storageRevision||0))best=value;
+      }catch(error){console.warn('Salinan penyimpanan gagal dibaca',error.message);}
+    }
+    if(deletedRevision>=0 && (!best || deletedRevision>=Number(best.storageRevision||0))){
+      best=createDefaultState();best.storageRevision=String(deletedRevision);
+      try{localStorage.removeItem(StorageVault.KEY);}catch(_){}
+    }
+    if(!best && (candidates.length || this.missing))throw Error('Penyimpanan sebelumnya belum bisa dibaca.');
+    State=best||createDefaultState();if(State.isLoggedIn)State.accountCreated=true;
+    this.revision=Number(State.storageRevision)||0;
+    this.ready=true;
+  },
+  save(immediate=false) {
+@@kx android
+    if(!this.ready)return;
+@@kx end
+@@kx ios
+    if(!this.ready||this.erasing)return;
+    this.cancelRetry();
+@@kx end
+    if(immediate===true){this.flush();return;}
+@@kx android
+    if(!this.dirty)this.setStatus('Menyimpan…');
+@@kx end
+    this.dirty=true;
+@@kx android
+    const now=performance.now();
+    if(this.timer===null)this.firstEditAt=now;
+    else clearTimeout(this.timer);
+    this.timer=setTimeout(()=>this.flush(),Math.max(0,Math.min(220,900-(now-this.firstEditAt))));
+@@kx end
+@@kx ios
+    const status=document.getElementById('sync-text');
+    if(status)status.textContent='Menyimpan…';
+    if(this.timer)return;
+    this.timer=setTimeout(()=>{this.timer=null;this.flush();},220);
+@@kx end
+  },
+@@kx android
+  flush() {
+@@kx end
+@@kx ios
+  flush(isRetry=false) {
+@@kx end
+    if(this.timer){clearTimeout(this.timer);this.timer=null;}
+@@kx android
+    if(!this.ready)return;
+@@kx end
+@@kx ios
+    if(!this.ready||this.erasing)return;
+    this.cancelRetry(!isRetry);
+@@kx end
+    const session=WorkoutEngine.activeSession;
+    State.workoutDraft=session && !session.readOnly ? {session, clock:WorkoutEngine.stopwatchRunning?WorkoutEngine.clockOrigin:null,
+@@kx android
+      rest:{end:TimerEngine.isRunning?TimerEngine.deadline:null,remaining:TimerEngine.remaining,label:TimerEngine.label}} : null;
+@@kx end
+@@kx ios
+      rest:{paused:TimerEngine.restPaused,end:TimerEngine.isRunning?TimerEngine.deadline:null,remaining:TimerEngine.remaining,label:TimerEngine.label}} : null;
+@@kx end
+    const prevRev=String(this.revision);
+    const nextRev=String(this.revision+1);
+    State.storageRevision=nextRev;
+    const data=JSON.stringify(State);
+    if(this.last && data.replace('"storageRevision":"'+nextRev+'"','"storageRevision":"'+prevRev+'"')===this.last){
+      State.storageRevision=prevRev;
+      this.dirty=false;
+@@kx android
+      this.setStatus(this.persistedStatus);
+@@kx end
+      return;
+    }
+    this.revision+=1;
+@@kx android
+    this.last=data;
+@@kx end
+@@kx ios
+    const writeRevision=this.revision;
+    this.last='';
+@@kx end
+    this.dirty=false;
+@@kx android
+    const id=++this.writeId;
+@@kx end
+    let localOK=true;
+@@kx android
+    try {localStorage.setItem(StorageVault.KEY,data);} catch(_){localOK=false;}
+    this.persistedStatus=localOK?'Tersimpan':(this.native?'Menyimpan…':'Gagal menyimpan');
+    if(!localOK && !this.native)this.last='';
+    this.setStatus(this.persistedStatus);
+@@kx end
+@@kx ios
+    try{localStorage.setItem(StorageVault.KEY,data);}catch(_){localOK=false;}
+    const status=document.getElementById('sync-text');
+    if(status)status.textContent=this.native?'Menyimpan…':(localOK?'Tersimpan':'Gagal menyimpan');
+@@kx end
+    if(this.native){
+@@kx android
+      const complete=(nativeOK)=>{
+        if(id!==this.writeId)return;
+        if(!nativeOK)this.last='';
+        this.persistedStatus=nativeOK?(localOK?'Tersimpan':'Tersimpan di perangkat'):(localOK?'Tersimpan di WebView':'Gagal menyimpan');
+        if(!this.dirty)this.setStatus(this.persistedStatus);
+      };
+      this.queue=this.queue.catch(()=>{}).then(()=>this.native.write({data})).then(()=>complete(true),()=>complete(false));
+@@kx end
+@@kx ios
+      const native=this.native;
+      this.queue=this.queue.catch(()=>{}).then(()=>native.write({data})).then(()=>{
+        if(this.revision!==writeRevision)return;
+        this.last=localOK?data:'';
+        if(localOK)this.cancelRetry();else this.retryFailedWrite(writeRevision);
+        if(status && !this.dirty)status.textContent=localOK?'Tersimpan':'Tersimpan di perangkat';
+      }).catch(()=>{
+        if(this.revision!==writeRevision)return;
+        this.last='';
+        this.retryFailedWrite(writeRevision);
+        if(status && !this.dirty)status.textContent=localOK?'Tersimpan di WebView':'Gagal menyimpan';
+      });
+    } else {
+      this.last=localOK?data:'';
+      if(localOK)this.cancelRetry();else this.retryFailedWrite(writeRevision);
+@@kx end
+    }
+  },
+  restoreWorkout(){
+    const draft=State.workoutDraft;
+    if(!draft?.session || draft.session.readOnly || State.schedule.completedDates[draft.session.dateStr])return;
+    WorkoutEngine.activeSession=draft.session;
+    if(draft.clock && !draft.session.manualSession)WorkoutEngine.resumeClock(draft.clock);
+    const rest=draft.rest;
+    if(rest){
+      const left=rest.end ? Math.max(0,Math.ceil((Date.parse(rest.end)-Date.now())/1000)) : rest.remaining;
+      if(rest.end && left>0)TimerEngine.start(left,rest.label);
+@@kx android
+      else {TimerEngine.setIdle(left||0);if(!rest.end)TimerEngine.label=rest.label;TimerEngine.updateUI();}
+@@kx end
+@@kx ios
+      else {TimerEngine.setIdle(left||0);TimerEngine.restPaused=!!rest.paused;if(!rest.end)TimerEngine.label=rest.label;TimerEngine.updateUI();}
+@@kx end
+    }
+  }
+};
+
+WorkoutEngine.resumeClock=function(origin) {
+  clearInterval(this.stopwatchInterval);
+  this.clockOrigin=origin;this.stopwatchRunning=true;
+  const update=()=>{if(!this.activeSession)return;this.activeSession.durationSec=Math.max(0,Math.floor((Date.now()-Date.parse(origin))/1000));this.updateStopwatchUI();};
+  update();this.stopwatchInterval=setInterval(update,1000);
+};
+WorkoutEngine.toggleStopwatchManual=function() {
+  const s=this.activeSession;if(!s||s.manualSession||s.readOnly)return;
+  if(this.stopwatchRunning){
+    s.durationSec=Math.max(0,Math.floor((Date.now()-Date.parse(this.clockOrigin))/1000));this.resetStopwatchManual();
+@@kx android
+  }else this.resumeClock(new Date(Date.now()-1000*(s.durationSec||0)).toISOString());
+@@kx end
+@@kx ios
+  }else {s.started=true;this.resumeClock(new Date(Date.now()-1000*(s.durationSec||0)).toISOString());}
+@@kx end
+  PhoneStore.save();
+};
+function updateLocalDay(){
+  const today=TimeEngine.getTodayStr(),n=State.nutrition;
+  if(n.currentDate && n.currentDate!==today) {
+    if(!n.dailyHistory.some(i=>i.date===n.currentDate)){
+      const meals=NutritionEngine.getDailyFoodSnapshot();
+      if(meals.length){
+        const totals=NutritionEngine.getTotals(),targets=BiometricEngine.getTargets();
+        n.dailyHistory.push({date:n.currentDate,dayType:n.dayType,kcal:totals.kcal,protein:totals.protein,
+          carbs:totals.carbs,fat:totals.fat,targetKcal:targets.kcal,targetProtein:targets.protein,meals,evaluation:'Catatan makanan sebelum pergantian hari.'});
+      }
+    }
+    n.dayCompleted=false;n.manualOverride=false;n.eaten={breakfast:false,lunch:false,dinner:false,snack:false};n.consumedMeals={};n.customFoods=[];
+    const saved=n.dailyHistory.find(i=>i.date===today);
+    if(saved){NutritionEngine.applyDailyLogToToday(saved);n.dayCompleted=true;}
+    else NutritionEngine.syncWithSchedule(true);
+    const s=WorkoutEngine.activeSession;
+    if(s && !s.manualSession && s.dateStr!==today && !WorkoutEngine.stopwatchRunning && !s.durationSec && !s.exercises.some(e=>e.sets.some(st=>st.done||Object.values(st.entered||{}).some(Boolean))))WorkoutEngine.activeSession=null;
+    ScheduleEngine.calMonth=TimeEngine.now.getMonth();ScheduleEngine.calYear=TimeEngine.now.getFullYear();
+  }
+  n.currentDate=today;
+}
+function deviceClock() {
+  const now=new Date(), label=document.getElementById('greeting-date');
+@@kx android
+  if(label)label.textContent=TimeEngine.formatDisplayDate()+' · '+now.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+@@kx end
+@@kx ios
+  if(label){const value=TimeEngine.formatDisplayDate()+' · '+now.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});if(label.textContent!==value)label.textContent=value;}
+@@kx end
+}
+function androidBack(){
+  if(PhonePicker.dialog){PhonePicker.close();return true;}
+@@kx ios
+  const nativeDialog=[...document.querySelectorAll('dialog[open]')].at(-1);
+  if(nativeDialog){nativeDialog.close();return true;}
+  if(typeof ModalInteraction!=='undefined'&&ModalInteraction.closeTop())return true;
+@@kx end
+  const theme=document.querySelector('.amp-theme-trigger[aria-expanded=true]');if(theme){theme.click();return true;}
+  const modal=[...document.querySelectorAll('.modal-backdrop.open')].pop();
+  if(modal){
+    const map={'guide-modal':()=>GuideModal.close(),'decision-modal':()=>DecisionModal.close(),'pr-modal':()=>PRCelebration.close(),'pr-list-modal':()=>PRCelebration.closeList(),'ai-modal':()=>AiCoach.close(),'share-modal':()=>ShareCardModal.close()};
+    map[modal.id]?.();return true;
+  }
+@@kx ios
+  if(State.activeTab==='nutrition'&&NutritionEngine.activeMealDetail){NutritionEngine.closeMeal();return true;}
+@@kx end
+  if(State.activeTab==='profile'&&!document.getElementById('profile-detail-page').classList.contains('hidden')){ProfileNavEngine.back();return true;}
+  if(State.activeTab!=='home'){App.switchTab('home');return true;}
+  return false;
+}
+window.addEventListener('DOMContentLoaded',async()=>{
+  try {await PhoneStore.load();}
+  catch(error){
+    const gate=document.getElementById('auth-screen');gate.classList.remove('hidden');document.getElementById('main-app').classList.add('hidden');
+    const box=document.createElement('div');box.className='card';box.textContent='Data belum bisa dibaca. Salinan sebelumnya tetap tersimpan. ';
+    const retry=document.createElement('button');retry.className='btn btn-secondary';retry.textContent='Coba lagi';retry.onclick=()=>location.reload();box.append(retry);
+    let raw=null;try{raw=localStorage.getItem(StorageVault.KEY);}catch(_){}
+    if(raw){const b=retry.cloneNode();b.textContent='Ekspor salinan untuk pemulihan';b.onclick=()=>saveOrShareAndroidFile(new Blob([raw],{type:'application/json'}),'KinetiX-Recovery.json','Salinan pemulihan');box.append(b);}
+    gate.replaceChildren(box);return;
+  }
+  TimeEngine.syncDeviceTime();PhoneStore.restoreWorkout();updateLocalDay();GamificationEngine.recordDailyPresence();GamificationEngine.syncNativeReminder();AiCoach.initFloatingSnap();App.renderAll();State.activeTab = 'home'; App.switchTab('home');deviceClock();
+@@kx ios
+  TimerEngine.syncActivity(true);
+@@kx end
+  document.dispatchEvent(new Event('kinetix-theme-change'));
+@@kx android
+  function refresh(){if(!PhoneStore.ready||document.hidden)return;DataPortability.syncImportControl();if(TimeEngine.getTodayStr()!==State.nutrition.currentDate){updateLocalDay();GamificationEngine.recordDailyPresence();App.renderAll();}deviceClock();}
+@@kx end
+@@kx ios
+  function refresh(){if(!PhoneStore.ready||document.hidden)return;if(TimeEngine.getTodayStr()!==State.nutrition.currentDate){updateLocalDay();GamificationEngine.recordDailyPresence();App.renderAll();}deviceClock();if(State.activeTab==='profile' && ProfileNavEngine.current==='data')DataPortability.syncImportControl();}
+@@kx end
+  setInterval(refresh,5000);
+@@kx android
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)PhoneStore.flush();else refresh();});
+@@kx end
+@@kx ios
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)PhoneStore.flush();else {refresh();TimerEngine.syncActivity(true);}});
+@@kx end
+  window.addEventListener('pagehide',()=>PhoneStore.flush());
+});
+
+  </script>
+
+
+<script>
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const isClassic = () => document.documentElement.dataset.skin === 'winamp';
+  function element(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+  function key(label, title, action) {
+    const b = element('button','amp-key',label);
+    b.type='button'; b.title=title; b.setAttribute('aria-label',title); b.onclick=action;
+    return b;
+  }
+  function windowFrame(panel,title,foldable=true) {
+    if (panel.classList.contains('amp-window')) return;
+    panel.classList.add('amp-window');
+    if (foldable) for (const node of [...panel.childNodes]) {
+      if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
+        const span = document.createElement('span'); node.replaceWith(span); span.append(node);
+      }
+    }
+    const bar=element('div','amp-title');
+    const bolt=element('i','amp-bolt');
+    bolt.setAttribute('aria-hidden','true');
+    bar.append(bolt,element('i','amp-lines'),element('b','',title),element('i','amp-lines'));
+    if (foldable) {
+      const toggle=key('','Ringkas panel '+title,()=>{
+        const folded=panel.classList.toggle('amp-folded');
+        toggle.setAttribute('aria-expanded',String(!folded));
+        toggle.setAttribute('aria-label',(folded?'Buka panel ':'Ringkas panel ')+title);
+        toggle.title=toggle.getAttribute('aria-label');
+      });
+      toggle.className='amp-mini'; toggle.setAttribute('aria-expanded','true'); bar.append(toggle);
+    }
+    panel.prepend(bar);
+  }
+  function scrollFrame(list) {
+    if (list.parentElement?.classList.contains('amp-scroll')) return;
+    const wrap=element('div','amp-scroll'), rail=element('div','amp-rail'),thumb=element('div','amp-thumb');
+    list.before(wrap);wrap.append(list,rail);rail.append(thumb);
+    rail.tabIndex=0;rail.setAttribute('role','scrollbar');rail.setAttribute('aria-orientation','vertical');
+    rail.setAttribute('aria-controls',list.id);rail.setAttribute('aria-label','Gulir daftar');rail.setAttribute('aria-valuemin','0');
+    let offset=0,pointer=null,pending=0;
+    function update() {
+      pending=0;
+      const max=Math.max(0,list.scrollHeight-list.clientHeight);
+      wrap.classList.toggle('amp-no-scroll',max<=1);
+      rail.setAttribute('aria-valuemax',String(max));rail.setAttribute('aria-valuenow',String(Math.round(list.scrollTop)));
+      if (!max || !list.clientHeight) return;
+      const h=rail.clientHeight, size=Math.min(h,Math.max(22,h*list.clientHeight/list.scrollHeight));
+      thumb.style.height=size+'px';thumb.style.top=(h-size)*list.scrollTop/max+'px';
+    }
+    function schedule() {if (!pending) pending=requestAnimationFrame(update);}
+    function move(e) {
+      const travel=rail.clientHeight-thumb.offsetHeight;
+      if (travel>0) list.scrollTop=(e.clientY-rail.getBoundingClientRect().top-offset)/travel*(list.scrollHeight-list.clientHeight);
+    }
+    rail.onpointerdown=e=>{
+      if (e.button!==0 || pointer!==null) return;
+      offset=e.target===thumb ? e.clientY-thumb.getBoundingClientRect().top : thumb.offsetHeight/2;
+      pointer=e.pointerId;rail.setPointerCapture(pointer);rail.focus({preventScroll:true});move(e);e.preventDefault();
+    };
+    rail.onpointermove=e=>{if (e.pointerId===pointer) move(e);};
+    rail.onlostpointercapture=()=>{pointer=null;};
+    rail.onkeydown=e=>{
+      const steps={ArrowDown:28,ArrowUp:-28,PageDown:list.clientHeight,PageUp:-list.clientHeight,End:list.scrollHeight,Home:-list.scrollHeight};
+      if (Object.hasOwn(steps,e.key)) {e.preventDefault();list.scrollTop+=steps[e.key];}
+    };
+    list.addEventListener('scroll',schedule,{passive:true});
+    new ResizeObserver(schedule).observe(list);
+    new MutationObserver(schedule).observe(list,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
+    schedule();
+  }
+  const segments=['abcefg','cf','acdeg','acdfg','bcdf','abdfg','abdefg','acf','abcdefg','abcdfg'];
+  function lcd(canvas,text) {
+    // a/g are the outer horizontal bars, d is the middle bar.
+    const points={a:[[2,0],[12,0],[10,2],[4,2]],d:[[2,10],[4,9],[10,9],[12,10],[10,11],[4,11]],
+      g:[[2,20],[4,18],[10,18],[12,20]],b:[[1,1],[3,3],[3,8],[1,10]],c:[[13,1],[13,9],[11,8],[11,3]],
+      e:[[1,11],[3,12],[3,17],[1,19]],f:[[13,11],[13,19],[11,17],[11,12]]};
+    const width=[...text].reduce((n,c)=>n+(c===':'?6:16),0);
+    canvas.width=width*2;canvas.height=42;const ctx=canvas.getContext('2d');ctx.scale(2,2);
+    for(const char of text){
+      if(char===':'){ctx.fillStyle='#61ff31';ctx.fillRect(1,6,2,2);ctx.fillRect(1,13,2,2);ctx.translate(6,0);continue;}
+      for(const [name,coords] of Object.entries(points)){
+        ctx.fillStyle=segments[Number(char)]?.includes(name)?'#63ff33':'#14240f';
+        ctx.beginPath();coords.forEach(([x,y],i)=>{if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);});ctx.closePath();ctx.fill();
+      }ctx.translate(16,0);
+    }
+    canvas.setAttribute('aria-label',text+' menit dan detik');
+  }
+  function visualizer(canvas,panel,channelBox) {
+    const bank=[['Classic',[3,9,5,-1,-5,-3,1,5,7,3]],['Flat',Array(10).fill(0)],['Bass',[15,12,8,3,0,-2,-3,-4,-3,-1]],['Treble',[-6,-5,-3,-2,0,2,6,9,12,15]]];
+    const labels=['60','170','310','600','1K','3K','6K','12K','14K','16K'];
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    let enabled=true,auto=!reduced.matches,stereo=true,visible=false,timer=null,phase=0;
+    const controls=element('div','amp-eq-head'),bands=element('div','amp-bands'),pre=element('label','amp-preamp');
+    const sliders=[], trim=element('input'),gain=element('output'),preset=element('select','amp-preset');
+    const manual=element('option','','Manual');manual.value='manual';manual.disabled=true;
+    bank.forEach(([name])=>{const option=element('option','',name);option.value=name;preset.append(option);});preset.append(manual);
+    preset.id='amp-preset';
+    const selectLabel=element('label','','PRESET');selectLabel.htmlFor=preset.id;
+    const on=key('ON','Aktifkan atau matikan spektrum visual',()=>{enabled=!enabled;refresh();});
+    const anim=key('AUTO','Gerakkan spektrum visual otomatis',()=>{auto=!auto;refresh();});
+    controls.append(on,anim,selectLabel,preset);
+    const scale=element('div','amp-scale');['+20 dB','0 dB','−20 dB'].forEach(v=>scale.append(element('span','',v)));bands.append(scale);
+    function range(input,label) {
+      input.type='range';input.min='-20';input.max='20';input.step='1';input.value='0';
+      input.setAttribute('aria-label',label+' visual');input.title=label+' visual';
+    }
+    labels.forEach((name,i)=>{
+      const group=element('label','amp-band'),slider=element('input');range(slider,name+' Hz');slider.value=bank[0][1][i];
+      slider.setAttribute('aria-orientation','vertical');
+      slider.oninput=()=>{preset.value='manual';draw();};
+      group.append(slider,element('span','',name));bands.append(group);sliders.push(slider);
+    });
+    range(trim,'Preamp');trim.oninput=()=>{showGain();draw();};
+    function showGain(){
+      trim.style.setProperty('--amp-level',(Number(trim.value)+20)*2.5+'%');
+      gain.textContent=(+trim.value>0?'+':'')+trim.value+' dB';
+    }
+    pre.append(element('span','','PREAMP'),trim,gain);showGain();
+    preset.onchange=()=>{const entry=bank.find(([name])=>name===preset.value);if(entry)sliders.forEach((s,i)=>s.value=entry[1][i]);draw();};
+    panel.append(controls,bands,pre);
+    const channel=key('','Ganti tampilan spektrum mono atau stereo',()=>{stereo=!stereo;refresh();});
+    channel.style.cssText='display:flex;gap:5px;background:#080d08;border:0;box-shadow:none;text-shadow:none;padding:2px 3px;min-height:20px;font-size:9px';
+    const monoLabel=element('span','','MONO'),stereoLabel=element('span','','STEREO');channel.append(monoLabel,stereoLabel);channelBox.append(channel);
+    const ctx=canvas.getContext('2d');canvas.width=172;canvas.height=33;
+    function draw(){
+      ctx.clearRect(0,0,172,33);const columns=43;
+      for(let i=0;i<columns;i++){
+        const band=Math.min(9,Math.floor(i*10/columns)),wave=stereo?Math.sin(i*.75+phase)*2.1+Math.cos(i*.28-phase)*1.8:Math.sin(i*.5+phase)*2;
+        const level=Math.max(1,Math.min(11,Math.round(4.7+Number(sliders[band].value)*.24+Number(trim.value)*.12+wave)));
+        for(let n=0;n<11;n++){
+          ctx.fillStyle=!enabled||n>=level?'#111e10':n<4?'#42cb3b':n<7?'#b5cf36':n<9?'#e8ad2a':'#ed6228';ctx.fillRect(i*4,31-n*3,3,2);
+        }
+      }
+    }
+    function refresh() {
+      on.setAttribute('aria-pressed',String(enabled));anim.setAttribute('aria-pressed',String(auto));anim.disabled=!enabled;
+      for(const input of [...sliders,trim,preset])input.disabled=!enabled;
+      monoLabel.style.color=stereo?'#81917c':'#55ff35';stereoLabel.style.color=stereo?'#55ff35':'#81917c';
+      channel.setAttribute('aria-label','Spektrum '+(stereo?'stereo':'mono')+' · ketuk untuk mengganti');
+      clearInterval(timer);draw();
+      if(isClassic()&&enabled&&auto&&visible&&!document.hidden)timer=setInterval(()=>{phase+=.31;draw();},160);
+    }
+    new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;refresh();}).observe(canvas);
+    document.addEventListener('visibilitychange',refresh);
+    document.addEventListener('kinetix-theme-change',refresh);
+    reduced.addEventListener('change',()=>{if(reduced.matches){auto=false;refresh();}});
+    refresh();
+  }
+  function home() {
+    const hero=byId('greeting-title').closest('.card'),history=byId('workout-history-list'),playlist=history.closest('.card');
+    hero.classList.add('amp-monitor');playlist.classList.add('amp-playlist');
+    const deck=element('div','amp-display'),screen=element('div','amp-lcd'),axis=element('span','amp-axis','O\nA\nI\nD\nU');
+    axis.setAttribute('aria-hidden','true');
+    const digits=element('canvas','amp-digits'),meter=element('canvas','amp-spectrum'),left=element('div'),right=element('div','amp-track');
+    digits.setAttribute('role','img');meter.setAttribute('aria-hidden','true');
+    left.append(element('span','amp-lcd-caption','DURASI TERAKHIR'),digits,meter);screen.append(axis,left);
+    const title=element('strong'),meta=element('span','amp-track-meta'),leds=element('div','amp-track-leds');
+    right.append(element('small','','SESI TERAKHIR'),title,meta,leds);deck.append(screen,right);
+    hero.querySelector('.grid-3').before(deck);
+    const eq=element('section','card amp-equalizer');eq.id='amp-equalizer';playlist.id='amp-playlist';
+    hero.after(eq);
+    windowFrame(hero,'KinetiX');windowFrame(eq,'KINETIX EQUALIZER');windowFrame(playlist,'KINETIX PLAYLIST');
+    visualizer(meter,eq,leds);
+    const transport=byId('btn-start-today').parentElement;transport.classList.add('amp-transport');
+    function panelButton(name,label,panel){
+      const button=key(name,label,()=>{
+        const closed=panel.classList.toggle('amp-panel-off');
+        button.setAttribute('aria-expanded',String(!closed));
+      });
+      button.setAttribute('aria-controls',panel.id);button.setAttribute('aria-expanded','true');transport.append(button);
+    }
+    panelButton('EQ','Tampilkan atau sembunyikan equalizer',eq);panelButton('PL','Tampilkan atau sembunyikan daftar sesi',playlist);
+    const historyHeader=playlist.querySelector('.card-header .card-sub');
+    const originalHeader=historyHeader?.textContent;
+    const originalRows=new WeakMap();
+    let selectedDate='';
+    function sync() {
+      const rows=[...history.children].filter(n=>n.hasAttribute('onclick'));
+      if(historyHeader)historyHeader.textContent=isClassic()?'Pilih sesi untuk membuka log latihan.':originalHeader;
+      if(!isClassic()){
+        for(const row of rows){
+          const saved=originalRows.get(row);
+          if(!saved)continue;
+          row.querySelector('strong').textContent=saved.name;
+          row.querySelector('strong').nextElementSibling.textContent=saved.description;
+          row.lastElementChild.textContent=saved.time;
+          row.lastElementChild.classList.remove('amp-track-time');
+          for(const attr of ['role','tabindex','aria-current','aria-label','data-date'])row.removeAttribute(attr);
+          originalRows.delete(row);
+        }
+        return;
+      }
+      const rawCompleted=State.schedule.completedDates||{};
+      const compKeys=Object.keys(rawCompleted);
+      const recSig=compKeys.length+':'+(compKeys[compKeys.length-1]||"");
+      if(sync._sig!==recSig){sync._sig=recSig;sync._records=Object.values(rawCompleted).sort((a,b)=>String(b.dateStr).localeCompare(String(a.dateStr)));}
+      const records=sync._records;
+      const last=records[0],sec=Number(last?.durationSec)||0;
+      if(!records.some(record=>record.dateStr===selectedDate))selectedDate=last?.dateStr||'';
+      const display=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+      lcd(digits,display);title.textContent=last?.splitTitle||last?.splitCode||'Belum ada sesi';
+      meta.textContent=last?.dateStr ? new Intl.DateTimeFormat(State.settings.lang === 'en' ? 'en-US' : 'id-ID',{day:'numeric',month:'short',year:'numeric'}).format(new Date(last.dateStr+'T12:00:00')) : 'Riwayat kosong';
+      rows.forEach((row,i)=>{
+        row.tabIndex=0;row.setAttribute('role','button');
+        const record=records[i];
+        const name=row.querySelector('strong'),detail=name?.nextElementSibling,time=row.lastElementChild;
+        if(!record||!name||!detail||!time)return;
+        if(!originalRows.has(row))originalRows.set(row,{name:name.textContent,description:detail.textContent,time:time.textContent});
+        row.dataset.date=record.dateStr;row.setAttribute('aria-current',String(record.dateStr===selectedDate));
+        name.textContent=record.splitTitle||record.splitCode;
+        detail.textContent=detail.textContent.split(' • Durasi')[0];
+        const seconds=Number(record.durationSec)||0;
+        time.classList.add('amp-track-time');
+        time.textContent=record.manualSession&&!seconds?'—':Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+        row.setAttribute('aria-label','Lihat atau edit '+name.textContent+', '+record.dateStr+', '+(time.textContent==='—'?'durasi belum dicatat':time.textContent+' menit dan detik'));
+      });
+    }
+    history.addEventListener('keydown',event=>{
+      if(isClassic()&&(event.key==='Enter'||event.key===' ') && event.target.parentElement===history){event.preventDefault();event.target.click();}
+    });
+    history.addEventListener('click',event=>{
+      const row=event.target.closest('[role=button]');
+      if(row){selectedDate=row.dataset.date;for(const item of history.children)item.setAttribute('aria-current',String(item===row));}
+    });
+    new MutationObserver(sync).observe(history,{childList:true});document.addEventListener('kinetix-theme-change',sync);sync();
+  }
+  function pixelIcon(host,pattern){
+    const stock=element('span','amp-stock-icon',host.textContent), icon=element('canvas','amp-pixel');
+    icon.width=pattern[0].length;icon.height=pattern.length;
+    const ctx=icon.getContext('2d');ctx.fillStyle='#262b34';
+    pattern.forEach((row,y)=>[...row].forEach((cell,x)=>{if(cell==='1')ctx.fillRect(x,y,1,1);}));
+    host.setAttribute('aria-hidden','true');host.replaceChildren(stock,icon);
+  }
+  function themePicker(){
+@@kx android
+    const select=byId('set-theme'), field=select.parentElement;
+    field.classList.add('amp-theme-field');
+    const picker=element('div','amp-theme-picker'),trigger=element('button','amp-theme-trigger');
+    const value=element('span'),arrow=element('span','','▾'),list=element('div','amp-theme-list');
+    value.id='amp-theme-value';arrow.setAttribute('aria-hidden','true');trigger.type='button';
+    trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-labelledby','appearance-label amp-theme-value');
+    list.id='amp-theme-options';list.setAttribute('role','listbox');list.setAttribute('aria-labelledby','appearance-label');
+    trigger.setAttribute('aria-controls',list.id);trigger.append(value,arrow);picker.append(trigger,list);select.after(picker);
+    const items=[];
+    function close(){list.hidden=true;trigger.setAttribute('aria-expanded','false');}
+    function sync(){
+      const current=State.settings.theme;
+      for(const item of items)item.setAttribute('aria-selected',String(item.dataset.value===current));
+      value.textContent=[...select.options].find(option=>option.value===current)?.textContent||'';
+      close();
+    }
+    function open(){
+      list.hidden=false;trigger.setAttribute('aria-expanded','true');
+      (items.find(item=>item.dataset.value===State.settings.theme)||items[0]).focus();
+    }
+    for(const group of select.children){
+      const section=element('div','amp-theme-group'),heading=element('div','amp-theme-heading',group.label);
+      section.setAttribute('role','group');section.setAttribute('aria-label',group.label);
+      heading.setAttribute('aria-hidden','true');section.append(heading);
+      for(const option of group.children){
+        const item=element('button','amp-theme-option',option.textContent);
+        item.type='button';item.tabIndex=-1;item.dataset.value=option.value;item.setAttribute('role','option');
+        item.onclick=()=>{
+          select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));close();
+          (isClassic()?trigger:select).focus({preventScroll:true});
+        };
+        section.append(item);items.push(item);
+      }
+      list.append(section);
+    }
+    trigger.onclick=()=>list.hidden?open():close();
+    picker.onkeydown=event=>{
+      if(event.key==='Escape'&&!list.hidden){event.preventDefault();close();trigger.focus();return;}
+      if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;
+      event.preventDefault();
+      if(list.hidden){open();return;}
+      const current=items.indexOf(document.activeElement);
+      const index=event.key==='Home'?0:event.key==='End'?items.length-1:Math.max(0,Math.min(items.length-1,current+(event.key==='ArrowDown'?1:-1)));
+      items[index].focus();
+    };
+    picker.onfocusout=event=>{if(!picker.contains(event.relatedTarget))close();};
+    document.addEventListener('pointerdown',event=>{if(!list.hidden&&!picker.contains(event.target))close();});
+    document.addEventListener('kinetix-theme-change',sync);
+@@kx end
+@@kx ios
+    const select=byId('set-theme');
+    if (!select) return;
+    select.parentElement.classList.add('amp-theme-field');
+    // Use the native select in every skin; no focus-driven popup on iOS.
+@@kx end
+    matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{
+      if(State.settings.theme.endsWith('system'))SettingsEngine.applyTheme();
+    });
+@@kx android
+    sync();
+@@kx end
+  }
+  function boot() {
+@@kx android
+    const sim=document.querySelector('.sim-banner>div');
+    if(sim){const details=element('details','amp-sim'),summary=element('summary','','Mode simulasi');sim.before(details);details.append(summary,sim.cloneNode(true));}
+@@kx end
+    const navGlyphs={
+      home:['0001000','0011100','0111110','1111111','0100010','0101010','0111110'],
+      workout:['0000000','0100010','1100011','1111111','1100011','0100010','0000000'],
+      nutrition:['1010011','1010011','1110011','0100011','0100001','0100001','0100001'],
+      biometric:['0000011','0000011','0000011','0001011','0001011','0101011','1101011'],
+      profile:['0011100','0111110','0111110','0011100','0000000','0111110','1111111']
+    };
+    for(const btn of document.querySelectorAll('.nav-btn')){
+@@kx android
+      const iconEl = btn.querySelector('.nav-icon');
+      pixelIcon(iconEl, navGlyphs[btn.dataset.tab]);
+      if (document.documentElement.dataset.skin !== 'winamp' && iconEl && iconEl.dataset.kxNavIcon && !iconEl.querySelector('svg')) {
+        iconEl.innerHTML = `<svg class="kx-svg-icon"><use href="#ico-${iconEl.dataset.kxNavIcon}"></use></svg>`;
+      }
+@@kx end
+@@kx ios
+      pixelIcon(btn.querySelector('.nav-icon'),navGlyphs[btn.dataset.tab]);
+@@kx end
+    }
+    const menuGlyphs={
+      progress:['1111111','1011101','1011101','0111110','0011100','0001000','0011100'],
+      preferences:navGlyphs.workout, vouchers:['1111111','1000101','0100001','1000101','1111111'],
+      friends:['0110010','0110010','0000000','1110011','1111011'],
+      party:['0011100','0100010','1001001','1011101','1001001','0100010','0011100'],
+      calendar:['0100010','1111111','1000001','1010101','1000001','1010101','1111111'],
+      data:['0111110','1100011','1111111','1000001','1011101','1000001','1111111'],
+      settings:['0010100','0111110','1100011','0101010','1100011','0111110','0010100']
+    };
+    for(const button of document.querySelectorAll('.profile-menu-row')){
+      const page=button.getAttribute('onclick')?.match(/open\('(\w+)'\)/)?.[1];
+      if(menuGlyphs[page])pixelIcon(button.querySelector('.profile-menu-icon'),menuGlyphs[page]);
+    }
+    themePicker();
+    home();
+    const special=new Map([['calendar-grid','KINETIX KALENDER'],['week-strip-container','KINETIX JADWAL'],['pro-home-readiness-box','KINETIX RECOVERY'],
+      ['wo-title','KINETIX SESSION'],['wo-summary-content','KINETIX EVALUASI'],['biometric-scale-import','KINETIX SCANNER'],['biometric-trend-canvas','KINETIX TREN'],
+      ['biometric-evaluation-list','KINETIX LOG'],['profile-avatar-mark','KINETIX PROFIL']]);
+    for(const [id,label] of special){const card=byId(id)?.closest('.card');if(card)windowFrame(card,label);}
+    const names={home:'BERANDA',workout:'LATIHAN',nutrition:'NUTRISI',biometric:'BIOMETRIK',profile:'PROFIL'};
+    function decorate(card) {
+@@kx android
+      if (card.matches('details,.amp-window,.profile-detail-header'))return;
+@@kx end
+@@kx ios
+      if (card.matches('button,details,.amp-window,.profile-detail-header'))return;
+@@kx end
+      const view=card.closest('.tab-view')?.id.slice(5);
+      windowFrame(card,'KINETIX '+(names[view]||'AKUN'));
+    }
+    const main=byId('main-app');
+    main.querySelectorAll('.card').forEach(decorate);
+    const lists='.history-scroll-box[id],.pr-list-scroll[id]';
+    document.querySelectorAll(lists).forEach(scrollFrame);
+    new MutationObserver(changes=>{
+      for(const change of changes)for(const node of change.addedNodes){
+        if(node.nodeType!==1 || node.matches('.amp-title,.amp-scroll,.amp-rail,.day-chip,.cal-cell,.cal-head,span,small,option'))continue;
+        if(node.matches('.card'))decorate(node);
+        node.querySelectorAll('.card').forEach(decorate);
+        if(node.matches(lists))scrollFrame(node);
+        node.querySelectorAll(lists).forEach(scrollFrame);
+      }
+    }).observe(main,{subtree:true,childList:true});
+    const dialogs={'guide-modal':'PANDUAN','decision-modal':'DIALOG','pr-list-modal':'REKOR','pr-modal':'ACHIEVEMENT','ai-modal':'COACH','share-modal':'BAGIKAN'};
+    for(const [id,title] of Object.entries(dialogs)){const sheet=byId(id)?.querySelector('.modal-sheet');if(sheet)windowFrame(sheet,'KINETIX '+title,false);}
+  }
+  window.addEventListener('DOMContentLoaded',boot,{once:true});
+})();
+
+

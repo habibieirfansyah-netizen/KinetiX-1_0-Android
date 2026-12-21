@@ -1,0 +1,169 @@
+    /* =========================================================================
+       #MODULE: DECISION_MODAL
+       ========================================================================= */
+@@kx ios
+    const ModalInteraction = {
+      stack: [],
+      pendingReturnFocus: null,
+      top() { return this.stack[this.stack.length - 1] || null; },
+      focusables(entry) {
+        if (!entry?.panel) return [];
+        return [...entry.panel.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
+          .filter(node => this.isUsable(node));
+      },
+      isUsable(node) {
+        if (!node?.isConnected || node.closest('[hidden],[inert],[aria-hidden="true"]')) return false;
+        const style = getComputedStyle(node);
+        return style.display !== 'none' && style.visibility !== 'hidden' && node.getClientRects().length > 0;
+      },
+      focus(entry, preferred = entry?.initialFocus) {
+        if (!entry?.panel) return;
+        let target = preferred instanceof Element
+          ? preferred
+          : (typeof preferred === 'string' ? entry.panel.querySelector(preferred) : null);
+        if (!this.isUsable(target)) target = this.focusables(entry)[0] || entry.panel;
+        target.focus({ preventScroll: true });
+      },
+      syncStack() {
+        this.stack.forEach((entry, index) => {
+          entry.overlay.style.zIndex = String(1000 + index);
+          entry.panel.setAttribute('aria-hidden', String(index !== this.stack.length - 1));
+        });
+      },
+      open(id, { onEscape, initialFocus } = {}) {
+        const overlay = document.getElementById(id);
+        const panel = overlay?.querySelector('.modal-sheet');
+        if (!overlay || !panel) return false;
+        let entry = this.stack.find(item => item.id === id);
+        if (entry) this.stack.splice(this.stack.indexOf(entry), 1);
+        else {
+          const active = document.activeElement;
+          const inheritedTrigger = this.pendingReturnFocus;
+          entry = { id, overlay, panel, trigger: !this.isUsable(active) && this.isUsable(inheritedTrigger) ? inheritedTrigger : active };
+          if (entry.trigger === inheritedTrigger) this.pendingReturnFocus = null;
+        }
+        entry.onEscape = onEscape || entry.onEscape;
+        entry.initialFocus = initialFocus || entry.initialFocus;
+        panel.setAttribute('role', 'dialog');
+        panel.setAttribute('aria-modal', 'true');
+        if (!panel.hasAttribute('aria-labelledby')) {
+          const label = panel.querySelector('h1,h2,h3,[data-dialog-title]');
+          if (label) {
+            if (!label.id) label.id = `${id}-dialog-title`;
+            panel.setAttribute('aria-labelledby', label.id);
+          } else panel.setAttribute('aria-label', id.replaceAll('-', ' '));
+        }
+        if (!panel.hasAttribute('tabindex')) panel.tabIndex = -1;
+        overlay.classList.add('open');
+        this.stack.push(entry);
+        this.syncStack();
+        requestAnimationFrame(() => { if (this.top() === entry) this.focus(entry); });
+        return true;
+      },
+      close(id) {
+        const overlay = document.getElementById(id);
+        const index = this.stack.findIndex(item => item.id === id);
+        const entry = index >= 0 ? this.stack[index] : null;
+        const wasTop = index >= 0 && index === this.stack.length - 1;
+        overlay?.classList.remove('open');
+        if (overlay) overlay.style.zIndex = '';
+        if (entry) this.stack.splice(index, 1);
+        if (!entry) return false;
+        entry.panel.removeAttribute('aria-modal');
+        entry.panel.removeAttribute('aria-hidden');
+        this.syncStack();
+        if (wasTop) {
+          this.pendingReturnFocus = entry.trigger;
+          requestAnimationFrame(() => {
+            if (this.pendingReturnFocus !== entry.trigger) return;
+            const next = this.top();
+            if (next) this.focus(next, next.panel.contains(entry.trigger) ? entry.trigger : next.initialFocus);
+            else if (this.isUsable(entry.trigger)) entry.trigger.focus({ preventScroll: true });
+            this.pendingReturnFocus = null;
+          });
+        }
+        return true;
+      },
+      closeTop() {
+        const entry = this.top();
+        if (!entry) return false;
+        if (typeof entry.onEscape === 'function') entry.onEscape();
+        else this.close(entry.id);
+        return true;
+      }
+    };
+    document.addEventListener('keydown', event => {
+      if (document.querySelector('dialog[open]')) return;
+      const entry = ModalInteraction.top();
+      if (!entry || !entry.overlay.classList.contains('open')) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        ModalInteraction.closeTop();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = ModalInteraction.focusables(entry);
+      if (!items.length) {
+        event.preventDefault();
+        entry.panel.focus({ preventScroll: true });
+        return;
+      }
+      const first = items[0], last = items[items.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !entry.panel.contains(document.activeElement))) {
+        event.preventDefault(); last.focus({ preventScroll: true });
+      } else if (!event.shiftKey && (document.activeElement === last || !entry.panel.contains(document.activeElement))) {
+        event.preventDefault(); first.focus({ preventScroll: true });
+      }
+    }, true);
+    document.addEventListener('focusin', event => {
+      if (document.querySelector('dialog[open]')) return;
+      const entry = ModalInteraction.top();
+      if (entry && !entry.panel.contains(event.target)) ModalInteraction.focus(entry);
+    }, true);
+
+@@kx end
+    // decision-backdrop-guard
+    document.addEventListener('click', (e) => {
+      const modal = document.getElementById('decision-modal');
+      if (modal && modal.classList.contains('open') && e.target === modal) {
+        DecisionModal.close();
+      }
+    });
+    const DecisionModal = {
+      open(title, bodyHtml, buttons) {
+        document.getElementById('decision-title').textContent = title;
+        document.getElementById('decision-body').innerHTML = bodyHtml;
+        const actEl = document.getElementById('decision-actions');
+        actEl.innerHTML = '';
+        buttons.forEach(b => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `btn ${b.cls || 'btn-secondary'} btn-full`;
+          btn.textContent = b.label;
+          btn.onclick = () => {
+            this.close();
+            if (b.onClick) b.onClick();
+          };
+          actEl.appendChild(btn);
+        });
+@@kx android
+        document.getElementById('decision-modal').classList.add('open');
+@@kx end
+@@kx ios
+        ModalInteraction.open('decision-modal', {
+          onEscape: () => this.close(),
+          initialFocus: '#decision-actions .btn-secondary'
+        });
+@@kx end
+      },
+      close() {
+@@kx android
+        document.getElementById('decision-modal').classList.remove('open');
+@@kx end
+@@kx ios
+        ModalInteraction.close('decision-modal');
+@@kx end
+      }
+    };
+

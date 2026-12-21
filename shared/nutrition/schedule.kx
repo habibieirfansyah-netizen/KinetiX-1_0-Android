@@ -1,0 +1,35 @@
+      syncWithSchedule(force = false) {
+        if (!force && State.nutrition.manualOverride) return;
+        const todayDow = TimeEngine.now.getDay();
+        const today = TimeEngine.getTodayStr();
+        const isTrain = State.schedule.isManualMode
+          ? Boolean(State.schedule.manualDates?.[today] || State.schedule.completedDates?.[today])
+          : State.schedule.activeDays.includes(todayDow);
+        const previousDayType = State.nutrition.dayType;
+        State.nutrition.dayType = isTrain ? 'training' : 'rest';
+        State.nutrition.manualOverride = false;
+        if (previousDayType !== State.nutrition.dayType) this.syncTodayHistory();
+      },
+
+      setDayType(val) {
+        State.nutrition.dayType = val;
+        State.nutrition.manualOverride = true;
+        this.syncTodayHistory();
+        SyncEngine.markDirty();
+        requestAnimationFrame(() => App.renderAll());
+      },
+
+      followSchedule() {
+        State.nutrition.manualOverride = false;
+        this.syncWithSchedule(true);
+        this.syncTodayHistory();
+        SyncEngine.markDirty();
+        App.renderAll();
+      },
+
+      getDayPortionFactor() {
+        const baseTarget = BiometricEngine.getTargets(false, false).kcal;
+        const adjustedTarget = BiometricEngine.getTargets(true).kcal;
+        return baseTarget > 0 && adjustedTarget > 0 ? adjustedTarget / baseTarget : 1;
+      },
+

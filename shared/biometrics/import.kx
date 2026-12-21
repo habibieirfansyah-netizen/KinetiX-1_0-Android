@@ -1,0 +1,509 @@
+    /* =========================================================================
+       #MODULE: BIOMETRIC_ENGINE
+       ========================================================================= */
+/* scale & quest features */
+// Only code and language weights come from the templates. A file is never converted into markup.
+function readScaleFile(file, pageNumber, onProgress, signal, onPreview) {
+  return new Promise(async (resolve, reject) => {
+    if (signal.aborted) { reject(Error('Dibatalkan.')); return; }
+    const loadAsset = async (key) => {
+      const tpl = document.getElementById('receipt-lib-' + key);
+      if (tpl) return Uint8Array.from(atob(tpl.content.textContent.trim()), c => c.charCodeAt(0));
+      const res = await fetch('assets/ocr/' + key + '.bin');
+      if (!res.ok) throw Error('Gagal memuat modul OCR: ' + key);
+      return new Uint8Array(await res.arrayBuffer());
+    };
+    let script;
+    try {
+      script = new TextDecoder().decode(await loadAsset('reader'));
+    } catch (e) {
+      reject(e);
+      return;
+    }
+    if (signal.aborted) { reject(Error('Dibatalkan.')); return; }
+    const frame = document.createElement('iframe');
+    frame.hidden = true;
+    frame.setAttribute('sandbox','allow-scripts');
+    frame.srcdoc = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' \'wasm-unsafe-eval\' blob:; worker-src blob:; connect-src blob: data:; img-src blob: data:;"><script>'+script+'<\/script>';
+    let timer;
+    function finish(value,error) {
+      clearTimeout(timer);
+      window.removeEventListener('message', receive);
+      signal.removeEventListener('abort', abort);
+      frame.onload = null;
+      frame.remove();
+      onPreview?.(null);
+      if (error) reject(error); else resolve(value);
+    }
+    function abort() {finish(null,Error('Dibatalkan.'));}
+    function receive(event) {
+      if (event.source !== frame.contentWindow || !event.data) return;
+      if (event.data.preview instanceof ImageBitmap) {
+        try {onPreview?.(event.data.preview);} finally {event.data.preview.close();}
+      } else if (typeof event.data.progress === 'number') onProgress(event.data.progress);
+      else if (typeof event.data.text === 'string') finish(event.data.text);
+      else if (event.data.error) finish(null,Error(event.data.error));
+    }
+    frame.onload = async () => {
+      try {
+        const keys = ['tess','worker','core','lang'];
+        if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) keys.push('pdf','pdfworker');
+        const entries = await Promise.all(keys.map(async k => [k, await loadAsset(k)]));
+        const assets = Object.fromEntries(entries);
+        frame.contentWindow.postMessage({assets,file,pageNumber},'*',Object.values(assets).map(v=>v.buffer));
+        file = null;
+      } catch (e) { finish(null,e); }
+    };
+    window.addEventListener('message',receive);
+    signal.addEventListener('abort',abort,{once:true});
+    timer = setTimeout(()=>finish(null,Error('Pembacaan melebihi batas waktu. Coba foto yang lebih dekat.')),120000);
+    document.body.append(frame);
+  });
+}
+
+// Stored masses use kg. Percentage fields keep their own keys even when a scale uses the same label.
+const scaleFields = [
+  ['weightKg','Berat badan','kg',20,500,/^(?:body weight|weight|berat(?: badan)?|berat tubuh|bb)\b/],
+  ['bodyFatPct','Lemak tubuh','%',0,100,/^(?:percentage of body fat|percent body fat|body fat(?: percentage| percent| rate)?|fat (?:percentage|rate)|persentase lemak|lemak tubuh|pbf)\b/],
+  ['fatMassKg','Massa lemak','kg',0,500,/^(?:(?:body )?fat(?: mass)?|massa lemak|lemak tubuh)\b/],
+  ['leanBodyMassKg','Massa bebas lemak','kg',0,500,/^(?:remove fat w(?:eight)?|fat[- ]free (?:mass|weight)|lean (?:body )?(?:mass|weight)|massa (?:bebas|tanpa) lemak|ffm)\b/],
+  ['skeletalMuscleKg','Otot rangka','kg',0,500,/^(?:skeletal muscle(?: mass)?|massa otot rangka|otot rangka|smm)\b/],
+  ['skeletalMusclePct','Otot rangka','%',0,100,/^(?:skeletal muscle(?: rate| percentage)?|otot rangka)\b/],
+  ['muscleMassKg','Massa otot','kg',0,500,/^(?:muscle(?: mass| weight)?|massa otot)\b/],
+  ['bodyWaterKg','Air tubuh','kg',0,500,/^(?:(?:total )?body water|water (?:content|mass|weight)|air tubuh|cairan tubuh|tbw)\b/],
+  ['bodyWaterPct','Air tubuh','%',0,100,/^(?:(?:total )?body water|water (?:rate|content|percentage|ratio)|kadar air|air tubuh|tbw)\b/],
+  ['bmiReported','BMI pada laporan','kg/m²',5,150,/^(?:bmi|imt|body mass index|indeks massa tubuh)\b/],
+  ['whrReported','Rasio pinggang–pinggul','rasio',0.2,3,/^(?:waist[- /]*(?:to[- ]*)?hip(?: fat)?(?: rate| ratio)?|whr|rasio pinggang[- /]+pinggul)\b/],
+  ['waist','Lingkar pinggang','cm',1,300,/^(?:waist(?: circumference)?|lingkar pinggang)\b(?![- /]*(?:to[- ]*)?hip)/],
+  ['hip','Lingkar pinggul','cm',1,300,/^(?:hip(?: circumference)?|lingkar pinggul)\b/],
+  ['bmrKcal','Metabolisme basal','kkal',100,20000,/^(?:basal metabolic(?: rate| metabolism)?|basal metabolism|bmr|metabolisme basal)\b/],
+  ['visceralFat','Tingkat lemak viseral','level',0,100,/^(?:visceral fat(?: level| rating| index)?|lemak vise?ral|lemak vis[ck]eral)\b/],
+  ['physicalAge','Usia fisik menurut alat','th',1,150,/^(?:physical age|body age|usia (?:fisik|tubuh))\b/],
+  ['metabolicAge','Usia metabolik menurut alat','th',1,150,/^(?:metabolic age|usia metabolik)\b/],
+  ['targetWeightKg','Target berat dari laporan','kg',20,500,/^(?:target (?:body )?weight|standard weight|berat target|target berat(?: badan)?)\b/],
+  ['boneMassKg','Massa tulang','kg',0,100,/^(?:bone mass|massa tulang)\b/],
+  ['proteinPct','Protein tubuh','%',0,100,/^(?:protein(?: rate| percentage)?|protein tubuh)\b/],
+  ['subFatPct','Lemak subkutan','%',0,100,/^(?:subcutaneous fat|lemak subkutan)\b/],
+  ...[['neck','Leher','neck'],['shoulder','Bahu','shoulder'],['chest','Dada','chest'],['bicep','Bisep','biceps?'],['thigh','Paha','thigh'],['calf','Betis','calf']].map(([key,label,en])=>[key,'Lingkar '+label.toLowerCase(),'cm',1,300,new RegExp('^(?:'+en+' circumference|lingkar '+label.toLowerCase()+')\\b')])
+];
+/**
+ * Parser deterministik untuk mengekstrak metrik komposisi tubuh (BIA) dan lingkar tubuh
+ * dari teks mentah hasil ekstraksi PDF maupun OCR gambar timbangan pintar.
+ */
+const ScaleData = {
+  isLength(key) { return ['neck','shoulder','chest','waist','hip','bicep','thigh','calf'].includes(key); },
+  container(item,key) { return key==='weightKg' ? item : this.isLength(key) ? item.measurements : item.bia; },
+  get(item,key) {
+    const value = item && this.container(item,key)?.[key];
+    return Number.isFinite(value) ? value : null;
+  },
+  parse(text) {
+    const values={}, units={}, ambiguous=new Set();
+    let date='',time='';
+    for (const raw of text.split(/\r?\n/)) {
+      const line=raw.toLowerCase().normalize('NFKC').replace(/[‐‑–—]/g,'-').replace(/^[\s|!:*.•]+/,'').trim();
+      const stamp=line.match(/(?:^|date|tanggal|time|waktu)\s*[:=]?\s*(20\d\d)[-/.](\d{1,2})[-/.](\d{1,2})\b/);
+      if (stamp) date=stamp[1]+'-'+stamp[2].padStart(2,'0')+'-'+stamp[3].padStart(2,'0');
+      const clock=line.match(/(?:time|waktu|\d{4}[-/.]\d{1,2}[-/.]\d{1,2})[\s:]+([01]?\d|2[0-3]):([0-5]\d)\b/);
+      if (clock) time=clock[1].padStart(2,'0')+':'+clock[2];
+      for (const [key,,unit,min,max,label] of scaleFields) {
+        const prefix=line.match(label);
+        if (!prefix) continue;
+        // Ignore printed ranges and instructions, including the target/control section of many reports.
+        const tail=line.slice(prefix[0].length).replace(/\((?:normal|ref|std|referensi)[^)]*\).*$/,'').split(/\b(?:normal|range|reference|referensi)\b/)[0];
+        if (/\d\s*(?:-|~|s\/d)\s*\d|%[a-z]|@/.test(tail) || /\b(?:control|kontrol|recommended|score|ideal range)\b/.test(tail)) continue;
+        const cleaned=tail.replace(/kg\s*\/\s*m(?:\^?2)?/g,' ').replace(/\b(?:percentage|percent|pct)\b/g,'%');
+        const beforeNumber=cleaned.split(/[+-]?\d/,1)[0].replace(/\b(?:kg|lb|lbs|cm|kcal|kkal|years?|tahun|level|mass|index)\b/g,'');
+        if (/[a-z]/.test(beforeNumber)) continue;
+        const nums=[...cleaned.matchAll(/[+-]?\d+(?:[.,]\d+)?/g)];
+        if (nums.length!==1 || ambiguous.has(key)) continue;
+        const token=nums[0][0];
+        let n=Number(key==='bmrKcal' && /^\d[.,]\d{3}$/.test(token) ? token.replace(/[.,]/,'') : token.replace(',','.')), sourceUnit=unit;
+        const mass=cleaned.match(/(?:\b|\d)\s*(kg|lbs?|kilos?|kilograms?)\b/);
+        const percent=cleaned.includes('%') || /(?:percent|rate|persentase)\b/.test(prefix[0]);
+        if (unit==='kg') {
+          if (!mass || percent) continue;
+          if (mass[1].startsWith('lb')) {sourceUnit='lb';n*=0.45359237;}
+        } else if (unit==='%') {
+          if (mass || !percent) continue;
+        } else if (unit==='cm') {
+          if (!/cm\b/.test(cleaned)) continue;
+        } else if (mass || cleaned.includes('%') || (unit==='level' && /cm|area|luas/.test(cleaned))) continue;
+        if (!Number.isFinite(n) || n<min || n>max) continue;
+        n=Math.round(n*1000)/1000;
+        if (values[key]!=null && values[key]!==n) {delete values[key];delete units[key];ambiguous.add(key);continue;}
+        values[key]=n;units[key]=sourceUnit;
+      }
+    }
+    return {values,units,date,time};
+  },
+  checks(v) {
+    const notes=[], w=v.weightKg;
+    if (w>0) {
+      if (v.leanBodyMassKg!=null && v.fatMassKg!=null && Math.abs(v.leanBodyMassKg+v.fatMassKg-w)>Math.max(.3,w*.01))
+        notes.push('Massa lemak dan massa bebas lemak jika dijumlahkan berbeda dari berat badan. Periksa ketiga angka.');
+      for (const [mass,pct,label] of [['fatMassKg','bodyFatPct','lemak'],['bodyWaterKg','bodyWaterPct','air tubuh']]) {
+        if (v[mass]!=null && v[pct]!=null && Math.abs(v[mass]/w*100-v[pct])>1)
+          notes.push('Angka kg dan persentase '+label+' kurang selaras. Periksa satuannya.');
+      }
+    }
+    return notes;
+  },
+  validDate(d) {return /^\d{4}-\d\d-\d\d$/.test(d) && Number.isFinite(Date.parse(d+'T00:00:00Z')) && new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;},
+  prior(date, history, exclude) {return history.filter(item=>item!==exclude && item.date<date).sort((a,b)=>b.date.localeCompare(a.date))[0];},
+  display(v) {return Number.isFinite(v) ? v.toLocaleString(State.settings.lang === 'en' ? 'en-US' : 'id-ID',{maximumFractionDigits:2}) : '—';},
+  delta(v,p,unit) {
+    if (v==null || p==null) return '—';
+    const d=Math.round((v-p)*100)/100;
+    return (d>0?'+':'')+this.display(d)+(unit==='%'?' pp':'');
+  }
+};
+
+/**
+ * Pengendali alur impor laporan timbangan pintar (foto JPG/PNG/WebP atau PDF multi-halaman).
+ * Memproses seluruh halaman secara otomatis di sandbox terisolasi via `readScaleFile()`.
+ */
+const ReceiptImport = {
+  job:null, draft:null, editing:null,
+  get available() {
+    return State.isPro && (!State.proTrialUntil || Date.parse(State.proTrialUntil) > Date.now());
+  },
+  el(id) {return document.getElementById('receipt-'+id);},
+  status(message) {this.el('status').textContent=message;},
+  cancel(message='') {
+    if (this.job) this.job.abort();
+    this.job=null; this.draft=null; this.editing=null;
+    this.el('file').value=''; this.el('review').replaceChildren(); this.el('cancel').hidden=true;
+    this.status(message);
+  },
+  async select(input) {
+    let file=input.files?.[0]; input.value='';
+    if (!this.available || !file) return;
+    this.cancel();
+    if (file.size>24*1024*1024 || !(/^(image\/(jpeg|png|webp)|application\/pdf)$/i.test(file.type) || (!file.type && /\.(png|jpe?g|webp|pdf)$/i.test(file.name)))) {
+      this.status('Pilih foto JPG, PNG, WebP, atau PDF hingga 24 MB.');return;
+    }
+    const job=new AbortController(); this.job=job; this.el('cancel').hidden=false;
+    this.status('Membaca laporan di perangkat…');
+    try {
+      const processing=readScaleFile(file,0,p=>{
+        if (this.job===job) this.status('Membaca tulisan di perangkat · '+p+'%');
+      },job.signal, bitmap=>{
+        const canvas=this.el('preview');
+        canvas.width=bitmap?.width||0;canvas.height=bitmap?.height||0;canvas.hidden=!bitmap;
+        if(bitmap) canvas.getContext('2d').drawImage(bitmap,0,0);
+      });
+      file=null;
+      const result=ScaleData.parse(await processing);
+      if (this.job!==job || !this.available) return;
+      this.start(result);
+      const n=Object.keys(result.values).length;
+      this.status(n ? n+' variabel terbaca. Periksa angka dan tanggal pengukuran sebelum menyimpan.' : 'Belum ada angka yang terbaca dengan pasti. Isi manual atau pilih foto yang lebih jelas.');
+    } catch(e) {
+      if (this.job===job && this.available) {
+        this.start({values:{},units:{}});
+        this.status('Laporan belum bisa dibaca. '+(/Halaman PDF|batas waktu/.test(e.message)?e.message:'Coba foto lebih dekat atau isi angka di bawah.'));
+      }
+    } finally {if(this.job===job) this.job=null;}
+  },
+  edit(index) {
+    if (!this.available) return;
+    const item=State.user.progressHistory[index]; if (!item) return;
+    this.cancel(); this.editing=item;
+    const values={};
+    for (const [key] of scaleFields) {const v=ScaleData.get(item,key);if(v!=null) values[key]=v;}
+    this.start({values,units:item.scaleReport?.units||{},date:item.date,time:item.scaleReport?.time||'',source:item.scaleReport?.source||''});
+    this.el('review').scrollIntoView({block:'start'});
+    this.status('Edit hasil pengukuran lalu simpan perubahan.');
+  },
+  start(data) {
+    if (!this.available) return;
+    this.draft=data;
+    const hasDate=ScaleData.validDate(data.date);
+    if (!hasDate) data.date=TimeEngine.getTodayStr();
+    const box=this.el('review'), escape=escapeHTMLText, today=TimeEngine.getTodayStr();
+    const heads='<div class="scale-grid scale-head"><span>Variabel</span><span>Sebelum</span><span>Sekarang</span><span>Selisih</span></div>';
+    const row=([key,label,unit,min,max])=>{
+      const value=data.values[key];
+      return '<div class="scale-grid"><label for="scale-v-'+key+'">'+label+'<small>'+unit+(data.units[key]==='lb'?' · dari lb':'')+'</small></label><span id="scale-p-'+key+'">—</span><input class="input-field" type="number" inputmode="decimal" step="any" min="'+min+'" max="'+max+'" id="scale-v-'+key+'" value="'+(Number.isFinite(value)?value:'')+'" oninput="ReceiptImport.changed(\''+key+'\')" /><span id="scale-d-'+key+'">—</span></div>';
+    };
+    const filled=scaleFields.filter(([k])=>data.values[k]!=null), blank=scaleFields.filter(([k])=>data.values[k]==null);
+    box.innerHTML='<h3>Bandingkan pengukuran</h3><div class="profile-form-grid">'+
+      '<label class="input-group">Tanggal ukur'+(hasDate?'':' · cek tanggal hari ini')+'<input class="input-field" type="date" id="receipt-date" value="'+data.date+'" max="'+today+'" onchange="ReceiptImport.refresh()"></label>'+
+      '<label class="input-group">Jam ukur (opsional)<input class="input-field" type="time" id="receipt-time" value="'+escape(data.time||'')+'"></label></div>'+
+      '<label class="input-group">Penanda timbangan (opsional)<input class="input-field" id="receipt-source" maxlength="40" placeholder="Mis. rumah atau gym" value="'+escape(data.source||'')+'" oninput="ReceiptImport.refresh()"></label>'+
+      '<p class="card-sub" id="receipt-reference"></p>'+heads+filled.map(row).join('')+
+      (blank.length?'<details '+(!filled.length?'open':'')+'><summary>Variabel kosong ('+blank.length+')</summary>'+blank.map(row).join('')+'</details>':'')+
+      '<p class="profile-note">Selisih persentase ditulis dalam poin persentase (pp).</p><p id="receipt-warnings" class="scale-warning" role="status"></p>'+
+      '<label class="profile-check" id="receipt-goal-option"><input type="checkbox" id="receipt-use-goal">Jadikan target berat dari laporan sebagai target pribadi</label>'+
+      '<button type="button" class="btn btn-primary btn-full" onclick="ReceiptImport.save()">Simpan hasil pengukuran</button>';
+    this.el('cancel').hidden=false;
+    this.refresh();
+  },
+  changed(key) {
+    const input=document.getElementById('scale-v-'+key);
+    if (input.value==='' || !Number.isFinite(input.valueAsNumber)) delete this.draft.values[key];
+    else this.draft.values[key]=input.valueAsNumber;
+    delete this.draft.units[key];
+    this.refresh();
+  },
+  refresh() {
+    if (!this.draft) return;
+    const date=this.el('date').value, source=this.el('source').value.trim(), v=this.draft.values;
+    const before=ScaleData.prior(date,State.user.progressHistory,this.editing);
+    this.el('reference').textContent=before ? 'Pembanding · '+before.date : 'Belum ada pengukuran sebelum tanggal ini.';
+    for (const [key,,unit] of scaleFields) {
+      const p=ScaleData.get(before,key);
+      document.getElementById('scale-p-'+key).textContent=ScaleData.display(p);
+      document.getElementById('scale-d-'+key).textContent=ScaleData.delta(v[key],p,unit);
+    }
+    const notes=ScaleData.checks(v);
+    if (source && before?.scaleReport?.source && source.toLowerCase()!==before.scaleReport.source.toLowerCase()) notes.push('Pengukuran memakai timbangan berbeda. Pertimbangkan ini saat membaca selisih.');
+    this.el('warnings').textContent=notes.join(' ');
+    this.el('goal-option').hidden=!v.targetWeightKg;
+    if (!v.targetWeightKg) this.el('use-goal').checked=false;
+  },
+  save() {
+    if (!this.available || !this.draft) return;
+    const v=this.draft.values,date=this.el('date').value,h=State.user.progressHistory;
+    if (!ScaleData.validDate(date) || date>TimeEngine.getTodayStr()) {this.status('Pilih tanggal pengukuran yang sudah berlangsung.');this.el('date').focus();return;}
+    for (const [key,label,,min,max] of scaleFields) {
+      const input=document.getElementById('scale-v-'+key);
+      if (input.validity.badInput || (v[key]!=null && (v[key]<min || v[key]>max))) {
+        input.closest('details')?.setAttribute('open','');input.focus();this.status('Periksa angka untuk '+label+'.');return;
+      }
+    }
+    if (!Object.keys(v).length) {this.status('Isi sedikitnya satu variabel sebelum menyimpan.');return;}
+    const conflict=h.find(item=>item!==this.editing && item.date===date);
+    if (conflict) {
+      if (this.editing) {this.status('Tanggal ini sudah memiliki evaluasi lain. Pilih tanggal lain atau edit evaluasi tersebut.');return;}
+      DecisionModal.open('Gabungkan dengan evaluasi '+date+'?', '<p>Tanggal ini sudah memiliki evaluasi. Angka yang terisi di sini akan memperbarui variabel yang sama. Variabel lain dalam evaluasi lama tetap tersimpan.</p>',[
+        {label:'Gabungkan',cls:'btn-primary',onClick:()=>this.commit(conflict,true)},{label:'Kembali',cls:'btn-secondary'}]);return;
+    }
+    this.commit(this.editing,false);
+  },
+  commit(existing,merge) {
+    if (!this.available || !this.draft) return;
+    const values=this.draft.values, history=State.user.progressHistory, date=this.el('date').value;
+    if (existing && !history.includes(existing)) {this.status('Evaluasi telah berubah. Buka ulang hasilnya.');return;}
+    const item=existing||{date,weightKg:null,bia:{},measurements:{}};
+    item.date=date;item.bia||={};item.measurements||={};
+    const units=merge ? {...item.scaleReport?.units} : {};
+    for (const [key,,unit] of scaleFields) {
+      if (merge && values[key]==null) continue;
+      this.setValue(item,key,values[key]??null);
+      if (values[key]!=null) units[key]=this.draft.units[key]||unit;
+    }
+    item.scaleReport={time:this.el('time').value || (merge?item.scaleReport?.time:'') || '',
+      source:this.el('source').value.trim().slice(0,40) || (merge?item.scaleReport?.source:'') || '',units};
+    if (this.el('use-goal').checked && values.targetWeightKg) State.user.personalTargetKg=values.targetWeightKg;
+    if (!existing) history.push(item);
+    history.sort((a,b)=>a.date.localeCompare(b.date));
+    if (item===history.at(-1) || existing) this.syncLatest();
+    SyncEngine.markDirty();this.cancel('Hasil '+date+' tersimpan di riwayat evaluasi.');App.renderAll();
+  },
+  setValue(item,key,value) {ScaleData.container(item,key)[key]=value;},
+  syncLatest() {
+    const h=State.user.progressHistory,last=h.at(-1);
+    if (!last) return;
+    const w=[...h].reverse().find(x=>Number.isFinite(x.weightKg));
+    if(w) State.user.weightKg=w.weightKg;
+    State.user.bia={...last.bia};State.user.measurements={...last.measurements};
+  },
+  history(item,history) {
+    if (!this.available) return '';
+    const previous=ScaleData.prior(item.date,history,item);
+    const rows=scaleFields.filter(([key])=>ScaleData.get(item,key)!=null).map(([key,label,unit])=>{
+      const value=ScaleData.get(item,key),p=ScaleData.get(previous,key);
+      return '<div class="scale-grid"><span>'+label+'<small>'+unit+(item.scaleReport.units?.[key]==='lb'?' · dari lb':'')+'</small></span><span>'+ScaleData.display(p)+'</span><strong>'+ScaleData.display(value)+'</strong><span>'+ScaleData.delta(value,p,unit)+'</span></div>';
+    }).join('');
+    const meta=[item.scaleReport.time,item.scaleReport.source].filter(Boolean).map(escapeHTMLText).join(' · ');
+    return '<div class="detail-section-title">Pengukuran timbangan</div><div class="card-sub">'+meta+(meta?' · ':'')+
+      (previous?'Dibandingkan dengan '+escapeHTMLText(previous.date):'Pengukuran pertama')+'</div><div class="scale-grid scale-head"><span>Variabel</span><span>Sebelum</span><span>Sekarang</span><span>Selisih</span></div>'+rows;
+  },
+  renderAccess() {
+    const enabled=this.available;
+    document.getElementById('biometric-scale-import')?.classList.toggle('hidden',!enabled);
+    for (const name of ['file','camera']) {
+      const input=this.el(name);
+      if (input) input.disabled=!enabled;
+    }
+    if (!enabled && (this.job || this.draft)) this.cancel();
+    const box=this.el('goal');if(!box)return;
+    const target=State.user.personalTargetKg;
+    box.hidden=!enabled || !Number.isFinite(target);
+    if (box.hidden) box.textContent='';
+    if (!box.hidden) box.innerHTML='Target pribadi <strong>'+ScaleData.display(target)+' kg</strong> <button class="btn btn-secondary btn-xs" type="button" onclick="ReceiptImport.clearGoal()">Lepaskan target</button>';
+  },
+  clearGoal() {if (!this.available) return;delete State.user.personalTargetKg;SyncEngine.markDirty();App.renderAll();}
+};
+
+function kxDrawTrend(canvas, hist, mode) {
+  const root = document.documentElement, cs = getComputedStyle(root);
+  const css = (n, f) => cs.getPropertyValue(n).trim() || f;
+  const amp = root.dataset.skin === 'winamp';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  const W = Math.max(240, Math.round(canvas.clientWidth || 340)), H = 190;
+  canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+  const ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const lcd = ['#7CFF6B', '#6FD3FF', '#FFD84D', '#FF8A7A'];
+  const defs = [
+    { key: 'weightKg', name: 'Berat Badan', color: amp ? lcd[0] : css('--success', '#22C55E'), get: d => Number.isFinite(d.weightKg) ? UnitHelper.toDisplay(d.weightKg) : null },
+    { key: 'muscleMassKg', name: 'Muscle Mass', color: amp ? lcd[1] : css('--info', '#38BDF8'), get: d => State.isPro && d.bia?.muscleMassKg ? UnitHelper.toDisplay(d.bia.muscleMassKg) : null },
+    { key: 'bodyFatPct', name: 'Body Fat %', color: amp ? lcd[2] : css('--warning', '#F59E0B'), get: d => State.isPro && d.bia?.bodyFatPct ? d.bia.bodyFatPct : null },
+    { key: 'waist', name: 'Lingkar Pinggang', color: amp ? lcd[3] : css('--danger', '#EF4444'), get: d => State.isPro && d.measurements?.waist ? d.measurements.waist : null }
+  ].filter(s => mode === 'all' || s.key === mode);
+  const al = (c, a) => { ctx.fillStyle = c; const v = String(ctx.fillStyle); if (v[0] === '#') return 'rgba(' + parseInt(v.slice(1, 3), 16) + ',' + parseInt(v.slice(3, 5), 16) + ',' + parseInt(v.slice(5, 7), 16) + ',' + a + ')'; return v.replace(/rgba?\(([^)]+)\)/, (m, i) => 'rgba(' + i.split(',').slice(0, 3).join(',') + ',' + a + ')'); };
+  const single = mode !== 'all';
+  const padL = single ? 38 : 14, padR = 16, padT = 18, padB = 26;
+  const w = W - padL - padR, h = H - padT - padB, n = hist.length;
+  const X = i => n === 1 ? padL + w / 2 : padL + (i / (n - 1)) * w;
+  const series = defs.map(d => {
+    const pts = hist.map((r, idx) => ({ idx, val: parseFloat(d.get(r)) })).filter(p => !isNaN(p.val));
+    if (!pts.length) return null;
+    const lo = Math.min(...pts.map(p => p.val)) - 1.5, hi = Math.max(...pts.map(p => p.val)) + 1.5, span = Math.max(1, hi - lo);
+    pts.forEach(p => { p.x = X(p.idx); p.y = padT + h - ((p.val - lo) / span) * h; });
+    return { ...d, pts, lo, hi };
+  }).filter(Boolean);
+  const legend = document.getElementById('biometric-trend-legend');
+  if (legend) legend.innerHTML = series.map(s => '<span class="trend-key"><i style="background:' + s.color + (amp ? '' : ';border-radius:50%') + '"></i>' + s.name + '</span>').join('');
+  const surface = css('--bg-canvas', '#0B0D10'), grid = css('--border-subtle', '#272F3D'), muted = css('--text-muted', '#9AA4B2');
+  const font = amp ? 'bold 10px "Courier New",monospace' : '600 10px system-ui,-apple-system,"Segoe UI",sans-serif';
+
+  function path(pts, smooth) {
+    ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+    if (!smooth || pts.length < 3) { pts.slice(1).forEach(p => ctx.lineTo(p.x, p.y)); return; }
+    const m = [], dx = [], dy = [];
+    for (let i = 0; i < pts.length - 1; i++) { dx[i] = pts[i + 1].x - pts[i].x; dy[i] = pts[i + 1].y - pts[i].y; m[i] = dy[i] / (dx[i] || 1); }
+    const t = [m[0]];
+    for (let i = 1; i < pts.length - 1; i++) t[i] = m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2;
+    t[pts.length - 1] = m[m.length - 1];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const c = dx[i] / 3;
+      ctx.bezierCurveTo(pts[i].x + c, pts[i].y + t[i] * c, pts[i + 1].x - c, pts[i + 1].y - t[i + 1] * c, pts[i + 1].x, pts[i + 1].y);
+    }
+  }
+  function frame(e) {
+    ctx.clearRect(0, 0, W, H);
+    if (amp) { ctx.fillStyle = '#060a06'; ctx.fillRect(0, 0, W, H); }
+    ctx.lineWidth = 1; ctx.strokeStyle = amp ? 'rgba(124,255,107,.22)' : grid;
+    ctx.setLineDash(amp ? [1, 3] : [3, 5]);
+    for (let i = 0; i <= 4; i++) { const y = Math.round(padT + (h / 4) * i) + .5; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + w, y); ctx.stroke(); }
+    ctx.setLineDash([]);
+    markScaleChanges(hist, ctx, padL, w, padT, h);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, padL + e * (w + padR + 2), H); ctx.clip();
+    series.forEach(s => {
+      if (!amp && s.pts.length > 1) {
+        const g = ctx.createLinearGradient(0, padT, 0, padT + h);
+        g.addColorStop(0, al(s.color, single ? .33 : .15)); g.addColorStop(1, al(s.color, 0));
+        path(s.pts, true); ctx.lineTo(s.pts.at(-1).x, padT + h); ctx.lineTo(s.pts[0].x, padT + h); ctx.closePath(); ctx.fillStyle = g; ctx.fill();
+      }
+      ctx.strokeStyle = s.color; ctx.lineWidth = amp ? 2 : 2.5; ctx.lineCap = 'round'; ctx.lineJoin = amp ? 'miter' : 'round';
+      if (amp) ctx.shadowColor = s.color, ctx.shadowBlur = 4;
+      path(s.pts, !amp); ctx.stroke(); ctx.shadowBlur = 0;
+      s.pts.forEach((p, i) => {
+        const last = i === s.pts.length - 1;
+        if (amp) { ctx.fillStyle = s.color; const r = last ? 3 : 2; ctx.fillRect(Math.round(p.x) - r, Math.round(p.y) - r, r * 2 + 1, r * 2 + 1); return; }
+        if (last) { ctx.fillStyle = al(s.color, .2); ctx.beginPath(); ctx.arc(p.x, p.y, 9, 0, 7); ctx.fill(); }
+        ctx.fillStyle = s.color; ctx.strokeStyle = surface; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(p.x, p.y, last ? 4.5 : 3.2, 0, 7); ctx.fill(); ctx.stroke();
+      });
+    });
+    ctx.restore();
+    ctx.font = font; ctx.textBaseline = 'alphabetic';
+    if (single && series[0]) {
+      ctx.fillStyle = amp ? 'rgba(124,255,107,.8)' : muted; ctx.textAlign = 'right';
+      const s = series[0]; ctx.fillText(s.hi.toFixed(1), padL - 6, padT + 8); ctx.fillText(s.lo.toFixed(1), padL - 6, padT + h);
+    }
+    if (e >= 1 && single) series.forEach(s => {
+      const p = s.pts.at(-1); ctx.fillStyle = s.color; ctx.textAlign = p.x > W - 44 ? 'right' : 'center';
+      ctx.fillText(Number(s.pts.at(-1).val).toFixed(1), p.x, Math.max(11, p.y - 12));
+    });
+    ctx.fillStyle = amp ? 'rgba(124,255,107,.8)' : muted; ctx.textAlign = 'center';
+    hist.forEach((d, idx) => {
+      if (n > 6 && idx % 2 !== 0 && idx !== n - 1) return;
+      const x = Math.min(W - 18, Math.max(padL + 14, X(idx)));
+      ctx.fillText(String(d.date).slice(5), x, H - 8);
+    });
+  }
+  const token = canvas.__kx = (canvas.__kx || 0) + 1, t0 = performance.now();
+  const tick = now => {
+    if (canvas.__kx !== token) return;
+    const p = reduce ? 1 : Math.min(1, (now - t0) / 650);
+    frame(1 - Math.pow(1 - p, 3));
+    if (p < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+document.addEventListener('kinetix-theme-change', () => { try { BiometricEngine.renderHistoryAndChart(); } catch (_) {} });
+
+function markScaleChanges(history,ctx,left,width,top,height) {
+  const caption=document.getElementById('scale-chart-notes');
+  if (!caption) return;
+  const labels=[],positions=[];
+  let previous='';
+  history.forEach((item,index)=>{
+    const source=item.scaleReport?.source;
+    if (typeof source!=='string' || !source.trim()) return;
+    if (previous && source.trim().toLowerCase()!==previous.toLowerCase()) {
+      positions.push(left+index/(history.length-1)*width);
+      labels.push(item.date+' · '+previous+' → '+source);
+    }
+    previous=source.trim();
+  });
+  if (positions.length) {
+    ctx.save();ctx.strokeStyle='#B98942';ctx.lineWidth=1;ctx.setLineDash([4,3]);
+    for (const x of positions) {ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,top+height);ctx.stroke();}
+    ctx.restore();
+  }
+  caption.hidden=!labels.length;
+  caption.textContent=labels.length?'Garis putus-putus menandai pergantian timbangan. '+labels.join(' / '):'';
+}
+
+// Developer-published quests. Each entry supplies title, start, end (YYYY-MM-DD),
+// kind (nutrition, checkin, or workout) and target (number of distinct days).
+const publishedQuestEvents = Object.freeze([]);
+/**
+ * Mengelola misi harian/mingguan dan progres pencapaian pengguna untuk sistem gamifikasi.
+ */
+const QuestEngine = {
+  page:'daily',
+  open(page) {
+    if (!['daily','weekly','event'].includes(page)) return;
+    this.page=page;this.render();
+  },
+  count(kind,start,end) {
+    const dates=kind==='checkin' ? Object.keys(State.gamification.dailyCheckins||{}) :
+      kind==='workout' ? (State.gamification.workoutAwards||[]).map(x=>x.date) :
+      (State.nutrition.dailyHistory||[]).filter(x=>x.kcal>0 || x.meals?.length).map(x=>x.date);
+    return new Set(dates.filter(d=>d>=start && d<=end)).size;
+  },
+  row(title,count,goal,description,action='') {
+    const done=count>=goal;
+    return '<div class="quest-line"><div class="quest-line-head"><strong>'+escapeHTMLText(title)+'</strong><b>'+ (done?'✓ Selesai':Math.min(count,goal)+' / '+goal)+'</b></div><progress aria-label="'+escapeHTMLText(title)+'" max="'+goal+'" value="'+Math.min(goal,count)+'"></progress><p class="card-sub">'+escapeHTMLText(description)+'</p>'+(!done?action:'')+'</div>';
+  },
+  render() {
+    const box=document.getElementById('quest-content');
+    if (!box) return;
+    const today=TimeEngine.getTodayStr(), week=GamificationEngine.weekKey(today);
+    document.querySelectorAll('[data-quest-page]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.questPage===this.page)));
+    const party=document.getElementById('quest-weekly-party');
+    if(party) party.classList.toggle('hidden',this.page!=='weekly');
+    if(this.page==='daily') {
+      box.innerHTML=this.row('Check-in hari ini',this.count('checkin',today,today),1,'Membuka aplikasi otomatis dihitung sebagai check-in dan memberi '+GamificationEngine.CHECKIN_XP+' XP.',
+        '<button class="btn btn-secondary btn-xs" onclick="ProfileNavEngine.open(\'progress\')">Buka check-in</button>')+
+        this.row('Catat makanan hari ini',this.count('nutrition',today,today),1,'Simpan log makan hari ini di Nutrisi.',
+        '<button class="btn btn-secondary btn-xs" onclick="App.switchTab(\'nutrition\')">Buka nutrisi</button>');
+    } else if(this.page==='weekly') {
+      box.innerHTML=this.row('Empat hari check-in',this.count('checkin',week,today),4,'Mulai Senin. Hari istirahat juga dihitung.')+
+        this.row('Jurnal makan mingguan',this.count('nutrition',week,today),3,'Catat makanan pada tiga hari pilihanmu.');
+    } else {
+      const active=publishedQuestEvents.filter(event=>ScaleData.validDate(event.start) && ScaleData.validDate(event.end) && event.start<=today && today<=event.end && ['checkin','nutrition','workout'].includes(event.kind) && Number.isInteger(event.target) && event.target>0);
+      box.innerHTML=active.map(e=>this.row(e.title,this.count(e.kind,e.start,today),e.target,'Periode '+e.start+' – '+e.end)).join('') ||
+        '<p class="profile-empty">Belum ada quest event aktif.</p>';
+    }
+  }
+};
+
+/* end scale & quest features */

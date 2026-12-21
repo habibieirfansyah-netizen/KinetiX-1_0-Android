@@ -1,0 +1,81 @@
+@@kx android
+      <section id="view-workout" class="tab-view hidden">
+@@kx end
+@@kx ios
+      <section id="view-workout" class="tab-view hidden" role="tabpanel" aria-labelledby="nav-tab-workout" tabindex="0">
+@@kx end
+                <div class="card hidden" id="wo-not-scheduled-lock">
+          <div id="wo-manual-empty-box" class="hidden">
+            <span class="badge badge-info">📋 MODE JADWAL MANUAL</span>
+            <h2 style="font-size:18px; margin-top:8px;">Belum Ada Jadwal Latihan Hari Ini</h2>
+            <p class="card-sub" style="margin-top:6px;">
+              Anda belum memilih paket latihan untuk hari ini. Pilih paket dan gerakan terlebih dahulu untuk memulai sesi latihan.
+            </p>
+            <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+              <button type="button" class="btn btn-primary btn-full" onclick="ManualScheduleController.openStartTodayModal()">
+                ▶ Mulai Latihan Hari Ini
+              </button>
+              <button type="button" class="btn btn-secondary btn-full" onclick="App.switchTab('home')">
+                📅 Buka Kalender di Beranda
+              </button>
+            </div>
+          </div>
+          <div id="wo-auto-rest-box">
+            <span class="badge badge-warn">🔒 HARI ISTIRAHAT (REST DAY)</span>
+            <h2 style="font-size:18px; margin-top:8px;">Hari Ini Bukan Jadwal Latihan Terprogram</h2>
+            <p class="card-sub" style="margin-top:6px;">
+              Input set dikunci di hari istirahat agar sistem saraf dan otot pulih.
+            </p>
+            <p class="card-sub" style="margin-top:6px;">
+              Untuk membatalkan latihan hari ini dan menghapus peringatan, tekan <strong>Tidak Jadi Latihan</strong>:
+            </p>
+            <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+              <button type="button" class="btn btn-danger btn-full" onclick="WorkoutEngine.cancelRestDayWorkout()">
+                ✕ Tidak Jadi Latihan (Kembali ke Rest Day)
+              </button>
+              <button type="button" class="btn btn-secondary btn-full" onclick="App.switchTab('home')">
+                📅 Buka Kalender di Beranda
+              </button>
+              <button type="button" class="btn btn-secondary btn-full" onclick="ScheduleEngine.startExtraSession('push')">
+                Tetap Latihan: Sesi Push (Dada, Bahu & Tricep)
+              </button>
+              <button type="button" class="btn btn-secondary btn-full" onclick="ScheduleEngine.startExtraSession('pull')">
+                Tetap Latihan: Sesi Pull (Punggung & Bicep)
+              </button>
+              <button type="button" class="btn btn-secondary btn-full" onclick="ScheduleEngine.startExtraSession('legs')">
+                Tetap Latihan: Sesi Legs (Quad, Hamstring & Calf)
+              </button>
+            </div>
+          </div>
+        </div>
+
+@@kx android
+        <div id="wo-active-wrapper">
+          <div class="card">
+@@kx end
+@@kx ios
+        <div id="wo-active-wrapper" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="card md-workout-heading">
+@@kx end
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+              <button type="button" class="btn btn-secondary btn-xs" onclick="App.switchTab('home')">Kembali</button>
+              <button type="button" class="btn btn-danger btn-xs" id="btn-cancel-rest-session" onclick="WorkoutEngine.cancelRestDayWorkout()">
+                Tidak Jadi Latihan
+              </button>
+            </div>
+            <div>
+              <span class="badge badge-accent" id="wo-split-badge">UPPER BODY A</span>
+              <h2 style="font-size:18px; margin-top:4px;" id="wo-title">Sesi Latihan Aktif</h2>
+              <div class="card-sub" id="wo-subtitle">Target Sains: 8-12 Rep @ RIR 2</div>
+              <div id="wo-injury-subtitle-note" class="hidden"></div>
+            </div>
+          </div>
+
+@@kx ios
+          <div id="md-workout-metrics" class="modern-only md-workout-metrics" aria-label="Ringkasan latihan">
+            <div class="md-workout-stat"><small data-md-id="Durasi" data-md-en="Duration">Durasi</small><strong id="md-wo-duration" class="tabular">—</strong></div>
+            <div class="md-workout-stat"><small data-md-id="Volume" data-md-en="Volume">Volume</small><span><strong id="md-wo-volume" class="tabular">—</strong> <small id="md-wo-unit"></small></span></div>
+            <div class="md-workout-stat"><small data-md-id="Set selesai" data-md-en="Sets done">Set selesai</small><strong id="md-wo-sets" class="tabular">—</strong></div>
+            <div class="md-track" role="progressbar" aria-label="Set selesai" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="md-wo-progress"></span></div>
+          </div>
+@@kx end
