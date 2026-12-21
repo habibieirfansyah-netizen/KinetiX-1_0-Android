@@ -73,7 +73,10 @@
         const exercisesFor = (part, code) => WorkoutEngine.resolvePlan(
           WorkoutEngine.getExercisesForBodyPart(part, code), part
         ).map(result => result.meta.name);
-        const repPlan = `${goal.repRange[0]}–${goal.repRange[1]} ${local('repetisi','reps')} @ RIR ${goal.targetRir}`;
+        const ctx = State.trainingProfile && AdaptiveTraining.context(State,TimeEngine.getTodayStr());
+        const repPlan = ctx ? local('target setiap gerakan di kartu latihan','each exercise target on the workout card') :
+          `${goal.repRange[0]}–${goal.repRange[1]} ${local('repetisi','reps')} @ RIR ${goal.targetRir}`;
+        const mainRest = ctx ? Math.max(90,goal.compoundRest) : goal.compoundRest;
         const vary = (...choices) => choices[[...q].reduce((sum, char) => sum + char.charCodeAt(0), 0) % choices.length];
         let proposedAction = null;
 
@@ -113,12 +116,15 @@
           return { reply: local(`Jadwal tersimpan sekarang ${State.schedule.freqPerWeek}x per minggu. Di Free, ubah hari latihan lewat kartu jadwal di Beranda.`, `Your saved schedule is ${State.schedule.freqPerWeek} sessions per week. On Free, change workout days using the schedule card on Home.`), proposedAction };
         }
 
+        if (ctx && !ctx.eligible && !has('kalori','protein','nutrisi','makan','food','calories','nutrition','macro')) {
+          return {reply:local('Saran latihan ditunda. Buka Profil → Preferensi latihan → Kondisi latihan.','Training guidance paused. Open Profile → Training Preferences → Training check.'),proposedAction};
+        }
         if (!has('kalori','protein','nutrisi','makan','food','calories','nutrition','macro') && has('hari ini', 'latihan apa', 'sesi hari', 'workout today', 'jadwal hari', 'should i train', 'train today', 'today’s workout', "today's workout")) {
           if (manual && !scheduled) return {reply:local('Belum ada sesi manual yang dijadwalkan hari ini.', 'No manual session scheduled today.')};
           const todayExercises = scheduled ? WorkoutEngine.resolvePlan(scheduled.exerciseIds || [], 'full').map(r=>r.meta.name) : trainsToday ? exercisesFor(todayPlan.bodyPart, todayPlan.code) : [];
           if (!manual && !activeDays.length) return {reply:local('Jadwal belum diatur.', 'No schedule set.')};
           if (trainsToday && !todayExercises.length) return {reply: local('Tidak ada gerakan yang sesuai dengan filter aktif.', 'No exercises match the current filters.'), proposedAction};
-          if (trainsToday) return { reply: local(`Hari ini adalah sesi ${todayPlan.title}. Untuk akses ${equipmentName}, gerakan yang diprogram: ${todayExercises.join(', ')}. Target ${goal.label}: ${repPlan}; jeda gerakan utama ${goal.compoundRest} detik.`, `Today's session is ${tr(todayPlan.title)}. With ${equipmentName}, your programmed exercises are: ${todayExercises.join(', ')}. ${tr(goal.label)} target: ${repPlan}; rest ${goal.compoundRest} seconds for main exercises.`), proposedAction };
+          if (trainsToday) return { reply: local(`Hari ini adalah sesi ${todayPlan.title}. Untuk akses ${equipmentName}, gerakan yang diprogram: ${todayExercises.join(', ')}. Target ${goal.label}: ${repPlan}; jeda gerakan utama ${mainRest} detik.`, `Today's session is ${tr(todayPlan.title)}. With ${equipmentName}, your programmed exercises are: ${todayExercises.join(', ')}. ${tr(goal.label)} target: ${repPlan}; rest ${mainRest} seconds for main exercises.`), proposedAction };
           const nextDay = activeDays.find(day => day > todayDow) ?? activeDays[0];
           const nextPlan = ScheduleEngine.getSplitPlanForSlot(Math.max(0, activeDays.indexOf(nextDay)));
           return { reply: local(`Hari ini terjadwal sebagai istirahat. Sesi selanjutnya ${DAY_FULL[nextDay]}: ${nextPlan.title}. Jika kamu merasa lelah, pertahankan hari pemulihan itu; bila jadwalmu berubah, edit hari aktif di Beranda.`, `Today is scheduled as a rest day. Next session: ${DAY_FULL[nextDay]} — ${tr(nextPlan.title)}. If you feel tired, keep the recovery day; if your schedule changes, edit active days on Home.`), proposedAction };
@@ -135,7 +141,9 @@
           const reason = result.substitutionReason === 'injury'
             ? local(`Filter ${injuryNames.join(', ')} aktif, jadi saya pilih ${exercise.name} sebagai variasi yang lebih sesuai. `, `Your ${injuryNames.join(', ')} filter is active, so I selected ${exercise.name} as a more suitable alternative. `)
             : exercise.id !== askedExercise.id ? local(`Untuk akses ${equipmentName}, variasi yang tersedia adalah ${exercise.name}. `, `For ${equipmentName}, the available alternative is ${exercise.name}. `) : '';
-          return { reply: local(`${reason}${cues} Untuk fokus ${goal.label}, mulailah dengan ${repPlan}. Hentikan set bila muncul nyeri tajam atau teknik mulai lepas.`, `${reason}${cues} For your ${tr(goal.label)} goal, start with ${repPlan}. Stop if you feel sharp pain or lose proper form.`), proposedAction };
+          const dose = ctx && AdaptiveTraining.dose(ctx,exercise,goal);
+          const exerciseTarget = dose ? dose.sets+' set × '+dose.range.join('–')+' rep'+(dose.simple?'':' @ RIR '+dose.target) : repPlan;
+          return { reply: local(`${reason}${cues} Untuk fokus ${goal.label}, mulailah dengan ${exerciseTarget}. Hentikan set bila muncul nyeri tajam atau teknik mulai lepas.`, `${reason}${cues} For your ${tr(goal.label)} goal, start with ${exerciseTarget}. Stop if you feel sharp pain or lose proper form.`), proposedAction };
         }
 
         if (has('cedera', 'nyeri', 'sakit', 'terkilir', 'injury', 'pain')) {
@@ -157,7 +165,7 @@
           : has('kaki', 'leg', 'lutut', 'paha', 'hamstring', 'glute', 'betis') ? 'legs' : null;
         if (part) {
           const label = (isEn ? { push: 'Push (chest, shoulders, triceps)', pull: 'Pull (back, biceps)', legs: 'Legs (legs, glutes, calves)' } : { push: 'Push (dada, bahu, tricep)', pull: 'Pull (punggung, bicep)', legs: 'Legs (kaki, glute, betis)' })[part];
-          return { reply: local(`${vary('Saya cek dari profil alatmu:', 'Untuk kondisimu sekarang:', 'Dari program yang tersimpan:')} sesi ${label} memakai ${equipmentName}: ${exercisesFor(part).join(', ')}. Gunakan ${repPlan} dan jeda sekitar ${goal.compoundRest} detik untuk gerakan utama.`, `Based on your saved program, your ${label} session uses ${equipmentName}: ${exercisesFor(part).join(', ')}. Aim for ${repPlan} and rest about ${goal.compoundRest} seconds for main exercises.`), proposedAction };
+          return { reply: local(`${vary('Saya cek dari profil alatmu:', 'Untuk kondisimu sekarang:', 'Dari program yang tersimpan:')} sesi ${label} memakai ${equipmentName}: ${exercisesFor(part).join(', ')}. Gunakan ${repPlan} dan jeda sekitar ${mainRest} detik untuk gerakan utama.`, `Based on your saved program, your ${label} session uses ${equipmentName}: ${exercisesFor(part).join(', ')}. Aim for ${repPlan} and rest about ${mainRest} seconds for main exercises.`), proposedAction };
         }
 
         if (has('alat', 'dumbbell', 'dumbel', 'tanpa alat', 'bodyweight', 'gym', 'home gym', 'equipment')) {

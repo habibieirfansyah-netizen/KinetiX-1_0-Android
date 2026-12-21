@@ -59,7 +59,8 @@
       handleStartButton() {
         const session = this.activeSession;
         if (!session || session.readOnly || session.manualSession) return false;
-        if (State.trainingProfile && (session.exercises.some(i=>i.pain) || !AdaptiveTraining.eligible(State,TimeEngine.getTodayStr()))) return this.showUnavailable();
+        if (State.trainingProfile && session.exercises.some(i=>i.pain)) return false;
+        if (State.trainingProfile && !AdaptiveTraining.eligible(State,TimeEngine.getTodayStr())) return this.showUnavailable();
         if (this.stopwatchRunning || session.durationSec > 0) {
           this.toggleStopwatchManual();
           return true;
@@ -74,6 +75,7 @@
       confirmStartSession() {
         const session = this.activeSession;
         if (!session || session.readOnly || session.manualSession || this.stopwatchRunning) return false;
+        if (State.trainingProfile && (session.exercises.some(i=>i.pain) || !AdaptiveTraining.eligible(State,TimeEngine.getTodayStr()))) return false;
         this.toggleStopwatchManual();
 @@kx ios
         if (typeof UIInteractionGuard !== 'undefined') requestAnimationFrame(UIInteractionGuard.syncStickyTimerOffset);
@@ -536,6 +538,8 @@
 
       addExtraSet(exIdx) {
         if (!this.activeSession || this.activeSession.readOnly) return;
+        if (State.trainingProfile && !this.activeSession.manualSession &&
+            (!AdaptiveTraining.eligible(State,TimeEngine.getTodayStr()) || this.activeSession.exercises.some(i=>i.pain))) return;
         const exItem = this.activeSession.exercises[exIdx];
         const lastSet = exItem.sets[exItem.sets.length - 1];
         DecisionModal.open(
@@ -547,7 +551,7 @@
               label: 'Saya Paham — Tambahkan 1 Set',
               cls: 'btn-warning',
               onClick: () => {
-                exItem.sets.push({ w: 0, r: 0, rir: 0, done: false, advice: null, entered: { w: false, r: false, rir: false }, isExtra: true });
+                exItem.sets.push({ w: 0, r: 0, rir: exItem.adaptive ? null : 0, done: false, advice: null, entered: { w: false, r: false, rir: false }, isExtra: true });
                 this.render();
               }
             },
@@ -833,8 +837,10 @@
         if (setObj.done && (exItem.sets.slice(setIdx + 1).some(set => set.done) || this.activeSession.exercises.slice(exIdx + 1).some(item => item.sets.some(set => set.done)))) return false;
 
         if (!setObj.done) {
-          if (!this.activeSession.manualSession && State.trainingProfile &&
-              (this.activeSession.exercises.some(i=>i.pain) || !AdaptiveTraining.eligible(State,TimeEngine.getTodayStr()))) return this.showUnavailable();
+          if (!this.activeSession.manualSession && State.trainingProfile) {
+            if (this.activeSession.exercises.some(i=>i.pain)) return false;
+            if (!AdaptiveTraining.eligible(State,TimeEngine.getTodayStr())) return this.showUnavailable();
+          }
           if (!this.activeSession.manualSession && !this.stopwatchRunning && !(Number(this.activeSession.durationSec) > 0)) {
             this.handleStartButton();
             return false;

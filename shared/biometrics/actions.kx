@@ -14,10 +14,10 @@
 @@kx end
            <ul style="padding-left:18px; margin-top:6px; display:flex; flex-direction:column; gap:4px;">
 @@kx android
-             <li>${State?.settings?.lang === 'en' ? `<strong>Training Program:</strong> Range <strong>${gp.repRange[0]}–${gp.repRange[1]} Reps @ RIR ${gp.targetRir}</strong> with rest periods of <strong>${gp.compoundRest} seconds</strong>.` : `<strong>Program Latihan:</strong> Rentang <strong>${gp.repRange[0]}–${gp.repRange[1]} Rep @ RIR ${gp.targetRir}</strong> dengan waktu istirahat <strong>${gp.compoundRest} detik</strong>.`}</li>
+             <li>${State.settings.lang==='en' ? 'Your workout card shows individual exercise targets after the training check.' : 'Kartu latihan menampilkan target tiap gerakan setelah pemeriksaan kondisi latihan.'}</li>
 @@kx end
 @@kx ios
-             <li><strong>Program Latihan:</strong> Rentang <strong>${gp.repRange[0]}–${gp.repRange[1]} Rep @ RIR ${gp.targetRir}</strong> dengan waktu istirahat <strong>${gp.compoundRest} detik</strong>.</li>
+             <li>${State.settings.lang==='en' ? 'Your workout card shows individual exercise targets after the training check.' : 'Kartu latihan menampilkan target tiap gerakan setelah pemeriksaan kondisi latihan.'}</li>
 @@kx end
              <li><strong>Nutrisi & Menu:</strong> Kalori disesuaikan (<strong>${gp.kcalDelta >= 0 ? '+' : ''}${gp.kcalDelta} kkal</strong>), protein <strong>${gp.protPerKg} g/kg BB</strong>, dan filter menu prioritas otomatis aktif.</li>
              <li><strong>Keamanan Histori:</strong> Seluruh riwayat angkatan beban dan rekor PR Anda <strong>tetap tersimpan aman</strong> dan tidak berubah.</li>
