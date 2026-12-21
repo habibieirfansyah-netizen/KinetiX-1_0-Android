@@ -114,3 +114,34 @@ test('WO11 distinct weekly variants and core work in short Lower B plans',()=>{
     }
   }
 });
+
+test('WO11 manual order survives editing, duration cap and tracking-only mode',()=>{
+  const part=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)+a.length));
+  const State={user:{injuries:[],equipment:'gym',goal:'hypertrophy',dob:'1990-05-01'},settings:{lang:'id'},schedule:{manualDates:{},completedDates:{},isManualMode:true},trainingProfile:{level:'first',safety:'ok'},gamification:{preferences:{sessionMinutes:30}}};
+  const {W,M}=new Function('window','State',[
+   part('const GOAL_PROFILES =','const EXERCISE_ALIASES ='),
+   part('const AdaptiveTraining =','})();')+'})();',
+   part('const WorkoutEngine =','handleStartButton() {')+'};',
+   part('const ManualScheduleController =','openPastDateMenu(')+'};',
+   'const TimeEngine={getTodayStr:()=>"2026-12-22"}, SyncEngine={markDirty(){}}, ScheduleEngine={}, TimerEngine={setIdle(){}},App={switchTab(){},_refreshScheduleFast(){}},BiometricEngine={getGoalProfile:()=>GOAL_PROFILES.hypertrophy};return {W:WorkoutEngine,M:ManualScheduleController}'
+  ].join('\n'))(data,State);
+  M.renderDraft=W.render=W.resetStopwatchManual=()=>{};
+  M.openDayPicker('2026-12-22');
+  assert.equal(M.draft.rows.length,3);
+  const pull=W.getExerciseCatalogSorted().filter(ex=>ex.bodyPart==='pull').slice(0,3);
+  for(const {id} of pull) M.draft.rows.push({id,checked:true});
+  M.move(5,0);
+  M.draft.rows[1].checked=false;
+  const expected=M.draft.rows.filter(x=>x.checked).map(x=>x.id);
+  M.saveSelection('2026-12-22','push');
+  M.openDayPicker('2026-12-22');
+  assert.deepEqual(M.draft.rows.map(r=>r.id),expected);
+  M.launch('2026-12-22',M.getEntry('2026-12-22'));
+  assert.deepEqual(W.activeSession.exercises.map(x=>x.exId),expected);
+  assert.equal(W.activeSession.exercises.length,5);
+  State.trainingProfile.safety='unset';
+  W.activeSession=null;
+  M.launch('2026-12-22',M.getEntry('2026-12-22'));
+  assert.ok(W.activeSession.manualSession);
+  assert.ok(W.activeSession.exercises.every(x=>x.adaptive.logOnly));
+});

@@ -79,7 +79,6 @@
             } else if (isManual && typeof ManualScheduleController !== 'undefined') {
               const todayManualEntry = ManualScheduleController.getEntry(todayStr);
               if (todayManualEntry && !WorkoutEngine.activeSession) {
-                const bodyPart = todayManualEntry.pkgKey === 'leg' ? 'legs' : todayManualEntry.pkgKey;
                 WorkoutEngine.openCustomSplit(
                   todayManualEntry.code,
                   todayManualEntry.title,

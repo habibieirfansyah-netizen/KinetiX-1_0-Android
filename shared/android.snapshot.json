@@ -2,8 +2,8 @@
   "format": 1,
   "platform": "android",
   "files": {
-    "KinetiX.html": "f79f8733995e659431afe773ea807b13f6bfba11864475fdb088837a266a35dd",
-    "www/index.html": "f79f8733995e659431afe773ea807b13f6bfba11864475fdb088837a266a35dd",
+    "KinetiX.html": "fad51a11b193a62ca4f1719f1a8714499200844cbf93a01d45359a3a50f77812",
+    "www/index.html": "fad51a11b193a62ca4f1719f1a8714499200844cbf93a01d45359a3a50f77812",
     "src/core/strength-engine.js": "87b6073e288c790c645293cfcc60fc283916bb58c71a40367eb9fe1a18b3b29d",
     "src/core/biometric-engine.js": "85e4cc202994d2191ba6aff188d0871b62e43c084537e2511542ffcef3263746",
     "src/core/nutrition-engine.js": "99e2e6967c03e596865b66d5e8091b77456533cde4d23ee8bfec2cc1051f1fc3",

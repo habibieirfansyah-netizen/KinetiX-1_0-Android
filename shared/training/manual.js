@@ -56,7 +56,7 @@
       tr(id,en) { return State.settings.lang === 'en' ? en : id; },
 
       renderDraft() {
-        const {dateStr,pkg,start,rows} = this.draft;
+        const {dateStr,pkg,start} = this.draft;
         const t = this.tr;
         const names = ['Chest, shoulders, triceps','Back and biceps','Quads, hamstrings, glutes and calves','Upper body','Legs and core','Whole body'];
         const packs = this.PACKAGES.map((p,i)=>`<button type="button" class="btn ${pkg===p?'btn-primary':'btn-secondary'} btn-xs" aria-pressed="${pkg===p}" onclick="ManualScheduleController.switchPackage(${i})">
@@ -88,7 +88,7 @@
           const meta=EXERCISE_MAP.get(id), safe=WorkoutEngine.available(meta);
           const name=escapeHTMLText(meta?.name || t('Tidak tersedia','Unavailable'));
           return `<div class="kx-move" data-pos="${i}">
-            <button type="button" class="kx-grip" aria-label="${t('Geser atau ketuk untuk mengurutkan','Drag or tap to reorder')} ${name}" aria-haspopup="true">
+            <button type="button" class="kx-grip" aria-label="${t('Geser atau ketuk untuk mengurutkan','Drag or tap to reorder')} ${name}" aria-haspopup="dialog">
               <svg width="18" height="24" viewBox="0 0 18 24" fill="currentColor" aria-hidden="true">${[5,12,19].map(y=>`<circle cx="6" cy="${y}" r="1.6"/><circle cx="12" cy="${y}" r="1.6"/>`).join('')}</svg>
             </button>
             <label><input type="checkbox" class="manual-ex-check" ${safe&&checked?'checked':''} ${safe?'':'disabled'} onchange="ManualScheduleController.draft.rows[${i}].checked=this.checked">
@@ -130,7 +130,7 @@
           handle.setPointerCapture(e.pointerId);
         };
         handle.onpointermove=e=>{
-          if (!handle.hasPointerCapture(e.pointerId) || Math.abs(e.clientY-origin)<5 && !dragged) return;
+          if (!handle.hasPointerCapture(e.pointerId) || (Math.abs(e.clientY-origin)<5 && !dragged)) return;
           dragged=true;row.classList.add('kx-dragging');
           const box=list.getBoundingClientRect();
           if(e.clientY<box.top+26)list.scrollTop-=10;
@@ -375,7 +375,6 @@
             label: 'Mulai Latihan Ini',
             cls: 'btn-primary',
             onClick: () => {
-              const bodyPart = (entry.pkgKey === 'leg' ? 'legs' : entry.pkgKey);
               this.launch(dateStr,entry);
             }
           });
