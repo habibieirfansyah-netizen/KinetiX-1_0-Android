@@ -12,7 +12,7 @@
     "build": "node scripts/shared-build.cjs",
     "build:all": "node scripts/shared-build.cjs --ios-dir",
     "check:shared": "node scripts/shared-build.cjs --check",
-    "test:both": "npm run check:shared && npm test && npm run build && cd dist/ios && node --test --test-name-pattern=\"^(All exercise|Schedules|An injury|WO10)\" ../../tests/wo010.test.js ../../tests/workout-mapping.test.js"
+    "test:both": "npm run check:shared && npm test && npm run build && cd dist/ios && node --test --test-name-pattern=\"^(All exercise|Schedules|An injury|WO10|WO11)\" ../../tests/wo010.test.js ../../tests/workout-mapping.test.js ../../tests/adaptive.test.js"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.0",

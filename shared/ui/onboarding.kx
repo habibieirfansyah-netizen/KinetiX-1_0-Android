@@ -1,0 +1,179 @@
+    /* =========================================================================
+       #MODULE: AUTH_ENGINE
+       ========================================================================= */
+        const AuthEngine = {
+      step: 1,
+      renderGate() {
+        this.showStep(this.step, false);
+      },
+      showStep(step, focus = false) {
+        const returning = Boolean(State.accountCreated && State.user.name);
+        const en = State.settings.lang === 'en';
+        const nextStep = Math.max(1, Math.min(3, Number(step) || 1));
+        this.step = nextStep;
+        const heading = document.getElementById('ob-heading');
+        const progress = document.getElementById('ob-progress');
+        const fields = document.getElementById('ob-fields');
+        const back = document.getElementById('ob-back');
+        const next = document.getElementById('ob-next');
+        const submit = document.getElementById('ob-submit');
+        const navigation = document.getElementById('ob-navigation');
+        const titles = en
+          ? ['Your training goal', 'Your training experience', 'Your basic profile']
+          : ['Tujuan latihan', 'Pengalaman latihan', 'Profil dasar'];
+
+        fields.hidden = returning;
+        progress.hidden = returning;
+        navigation.hidden = false;
+        heading.textContent = returning
+          ? (en ? 'Welcome back, ' : 'Selamat datang kembali, ') + State.user.name
+          : titles[nextStep - 1];
+        progress.textContent = en ? `Step ${nextStep} of 3` : `Langkah ${nextStep} dari 3`;
+        document.querySelectorAll('#ob-fields [data-ob-en]').forEach(node => {
+          node.textContent = en ? node.dataset.obEn : node.dataset.obId;
+        });
+        document.getElementById('ob-card-sub').textContent = en
+          ? document.getElementById('ob-card-sub').dataset.obEn
+          : document.getElementById('ob-card-sub').dataset.obId;
+        document.getElementById('onboard-name').placeholder = en ? 'Enter your nickname' : 'Masukkan nama Anda';
+
+        document.querySelectorAll('#ob-fields [data-ob-step]').forEach(panel => {
+          const active = Number(panel.dataset.obStep) === nextStep;
+          panel.hidden = returning || !active;
+          if (active && !returning) panel.setAttribute('aria-current', 'step');
+          else panel.removeAttribute('aria-current');
+        });
+        back.hidden = returning || nextStep === 1;
+        next.hidden = returning || nextStep === 3;
+        submit.hidden = !returning && nextStep !== 3;
+        back.textContent = en ? 'Back' : 'Kembali';
+        next.textContent = en ? 'Next' : 'Selanjutnya';
+        submit.textContent = returning ? (en ? 'Sign in' : 'Masuk') : (en ? 'Start training' : 'Mulai latihan');
+        if (focus) heading.focus();
+      },
+      clearError(field) {
+        if (!field?.hasAttribute('aria-invalid')) return;
+        field.removeAttribute('aria-invalid');
+        const description = document.getElementById(field.getAttribute('aria-describedby'));
+        if (description) description.textContent = '';
+      },
+      validateProfile() {
+        const en = State.settings.lang === 'en';
+        let firstInvalid;
+        for (const id of ['name', 'dob', 'sex', 'height', 'weight']) {
+          const field = document.getElementById('onboard-' + id);
+          this.clearError(field);
+          let message = '';
+          if (id === 'dob' && !field.value) message = en ? 'Enter your date of birth.' : 'Isi tanggal lahirmu.';
+          else if (!field.validity.valid) message = field.validationMessage;
+          if (!message) continue;
+          document.getElementById('ob-error-' + id).textContent = message;
+          field.setAttribute('aria-invalid', 'true');
+          if (field.closest('details')) field.closest('details').open = true;
+          if (!firstInvalid) firstInvalid = field;
+        }
+        if (firstInvalid) {
+          firstInvalid.focus();
+          firstInvalid.scrollIntoView({ block: 'center' });
+        }
+        return !firstInvalid;
+      },
+      advance() {
+        if (State.accountCreated && State.user.name) return this.completeOnboarding();
+        if (this.step === 3 && !this.validateProfile()) return false;
+        if (this.step >= 3) return this.completeOnboarding();
+        this.showStep(this.step + 1, true);
+        return true;
+      },
+      handleSubmit() {
+        if (State.accountCreated && State.user.name) return this.completeOnboarding();
+        if (this.step === 3) return this.completeOnboarding();
+        return this.advance();
+      },
+      completeOnboarding() {
+        if (State.user.name && !State.isLoggedIn && State.accountCreated) {
+          State.isLoggedIn = true;
+          GamificationEngine.recordDailyPresence();
+          SyncEngine.markDirty();
+          App.renderAll();
+          return true;
+        }
+        if (this.step !== 3) this.showStep(3, false);
+        if (!this.validateProfile()) return false;
+      const value = id => document.getElementById('onboard-'+id).value;
+      const lang = State.settings.lang;
+        State = createFreshUserState({
+          completed: true,
+          theme: State.settings.theme,
+        name: value('name').trim() || (lang === 'en' ? 'Athlete' : 'Atlet'),
+          dob: document.getElementById('onboard-dob')?.value,
+          sex: document.getElementById('onboard-sex')?.value,
+          goal: document.getElementById('onboard-goal')?.value,
+          heightCm: document.getElementById('onboard-height')?.value,
+          weightKg: document.getElementById('onboard-weight')?.value,
+          experience: document.getElementById('onboard-experience')?.value,
+          equipment: document.getElementById('onboard-equip')?.value
+        });
+      State.settings.lang = lang;
+      State.trainingProfile = {level:value('experience') || 'unknown', safety:value('safety'),
+        returning:document.getElementById('onboard-returning').checked};
+      State.user.injuries = INJURY_OPTIONS.filter(o => document.getElementById('onboard-'+o.id)?.checked).map(o=>o.id);
+      State.gamification.preferences.sessionMinutes = Number(value('minutes'));
+      AdaptiveTraining.normalize(State);
+        State.accountCreated = true;
+        GamificationEngine.recordDailyPresence();
+        SyncEngine.markDirty();
+        App.renderAll();
+        if (typeof ProfileNavEngine !== 'undefined') ProfileNavEngine.current = 'home';
+        if (typeof App !== 'undefined' && typeof App.switchTab === 'function') App.switchTab('home');
+        return true;
+      },
+    review() {
+      const en = State.settings.lang === 'en';
+      const p = State.trainingProfile || AdaptiveTraining.normalize(State);
+      const tr = (id,english) => en ? english : id;
+      DecisionModal.open(tr('Kondisi latihan','Training check'),
+        '<p>'+tr('Hentikan latihan bila nyeri, pusing atau sesak tidak biasa. Cari bantuan medis. Saran hanya untuk dewasa tanpa keluhan atau larangan latihan.','Stop with pain, dizziness or unusual breathlessness. Seek medical help. Suggestions are for symptom-free adults without restrictions.')+'</p>'+
+        '<label>'+tr('Tanggal lahir','Date of birth')+'<input type="date" class="input-field" id="check-dob" value="'+escapeHTMLText(State.user.dob || '')+'"></label>'+
+        '<label><input id="check-return" type="checkbox" '+(p.returning?'checked':'')+'> '+tr('Mulai kembali setelah jeda','Returning from a break')+'</label><br>'+
+        '<label><input id="check-low" type="checkbox" '+(p.recovery==='low'?'checked':'')+'> '+tr('Pemulihan kurang','Low recovery')+'</label>',
+        ['ok','limited'].map((s,i)=>({label:i?tr('Ada batasan · catat saja','Restrictions · track only'):tr('Tanpa keluhan atau batasan','No symptoms or restrictions'),cls:i?'btn-secondary':'btn-primary',onClick:()=>{
+          State.user.dob = document.getElementById('check-dob').value;
+          const returning = document.getElementById('check-return').checked;
+          if ((returning && !p.returning) || s !== p.safety) p.resetOn = TimeEngine.getTodayStr();
+          p.returning = returning;
+          p.recovery = document.getElementById('check-low').checked ? 'low' : 'normal';
+          p.safety = s;
+          SyncEngine.markDirty();
+          App.renderAll();
+          if (!AdaptiveTraining.eligible(State,TimeEngine.getTodayStr()) && !WorkoutEngine.activeSession && !State.schedule.completedDates[TimeEngine.getTodayStr()]) {
+            DecisionModal.open(tr('Catatan hari ini','Today’s log'),tr('Hanya catat aktivitas yang sudah dilakukan.','Record activity already completed only.'),[
+              {label:tr('Tutup','Close'),cls:'btn-secondary'},
+              {label:tr('Catat','Log'),cls:'btn-primary',onClick:()=>WorkoutEngine.startManualSession(TimeEngine.getTodayStr(),true,true)}
+            ]);
+          }
+        }})));
+    },
+      logout() {
+        State.isLoggedIn = false;
+        const profileFields = {
+          name: State.user?.name,
+          dob: State.user?.dob,
+          sex: State.user?.sex,
+          goal: State.user?.goal,
+          height: State.user?.heightCm,
+          weight: State.user?.weightKg,
+          experience: State.user?.experience,
+          equip: State.user?.equipment
+        };
+        for (const [id, value] of Object.entries(profileFields)) {
+          const field = document.getElementById('onboard-' + id);
+          if (field && value != null && value !== '') field.value = value;
+          if (field) this.clearError(field);
+        }
+        this.step = 1;
+        SyncEngine.markDirty();
+        App.renderAll();
+      }
+    };
+

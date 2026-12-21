@@ -701,7 +701,11 @@
         App.renderAll();
       },
       updatePreference(key, value) {
-        if (key === 'experience' && ['new', 'regular', 'experienced'].includes(value)) State.gamification.preferences.experience = value;
+        if (key === 'experience' && ['new', 'regular', 'experienced'].includes(value)) {
+        State.gamification.preferences.experience = value;
+        if (State.trainingProfile) State.user.experience = State.trainingProfile.level =
+          {new:'beginner',regular:'intermediate',experienced:'advanced'}[value];
+      }
         if (key === 'sessionMinutes' && [30, 45, 60, 75].includes(Number(value))) State.gamification.preferences.sessionMinutes = Number(value);
         if (key === 'preferredTime' && ['any', 'morning', 'afternoon', 'evening'].includes(value)) State.gamification.preferences.preferredTime = value;
         SyncEngine.markDirty();
@@ -972,7 +976,9 @@
 @@kx ios
         if (typeof ModernDaylight !== 'undefined') ModernDaylight.titleMetrics();
 @@kx end
-        const experience = document.getElementById('profile-experience'); if (experience) experience.value = State.gamification.preferences.experience;
+        const check = document.getElementById('training-check');
+      if (check) check.textContent = State.settings.lang === 'en' ? 'Training check' : 'Kondisi latihan';
+      const experience = document.getElementById('profile-experience'); if (experience) experience.value = State.gamification.preferences.experience;
         const sessionLength = document.getElementById('profile-session-length'); if (sessionLength) sessionLength.value = String(State.gamification.preferences.sessionMinutes);
         const preferredTime = document.getElementById('profile-training-time'); if (preferredTime) preferredTime.value = State.gamification.preferences.preferredTime;
         const rewardBox = document.getElementById('profile-reward-list');

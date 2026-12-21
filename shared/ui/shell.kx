@@ -10,12 +10,7 @@
   <!-- =======================================================================
        VIEW 1: AUTH / LOGIN GATE
        ======================================================================= -->
-@@kx android
-    <div id="auth-screen" class="app-shell hidden" style="justify-content:center; padding:24px;">
-@@kx end
-@@kx ios
     <div id="auth-screen" class="app-shell hidden" style="padding:24px;">
-@@kx end
     <div class="card">
       <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
 @@kx android
@@ -25,27 +20,11 @@
         <img class="kx-launch-icon" width="44" height="44" alt="" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEycHgiIGhlaWdodD0iNTEycHgiPgogIDxyZWN0IGlkPSJBcHBfSWNvbl9CYXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgcnk9IjExMiIgZmlsbD0iIzAwMDAwMCIvPgogIDxnIGlkPSJLaW5ldGlYX01vbm9ncmFtX0tYIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNTYsIDI1Nikgc2NhbGUoMC43MCkgdHJhbnNsYXRlKC0zNDMuNiwgLTIyMCkiIGZpbGw9IiNGRkZGRkYiPgogICAgPHBhdGggaWQ9IktfVmVydGljYWxfU3RlbSIgZD0iTSAxMDAuMDAsMTAwLjAwIEwgMTYyLjAwLDEwMC4wMCBMIDE2Mi4wMCwzNDAuMDAgTCAxMDAuMDAsMzQwLjAwIFoiLz4KICAgIDxwYXRoIGlkPSJLX1VwcGVyX0FybSIgZD0iTSAyMzYuMDAsMTAwLjAwIEwgMzEwLjAwLDEwMC4wMCBMIDE2Mi4wMCwyODkuNzQgTCAxNjIuMDAsMTk0Ljg3IFoiLz4KICAgIDxwYXRoIGlkPSJLX0xvd2VyX0xlZyIgZD0iTSAyMTYuNDAsMjIwLjAwIEwgMzEwLjAwLDM0MC4wMCBMIDIzNi4wMCwzNDAuMDAgTCAxNzkuNDAsMjY3LjQ0IFoiLz4KICAgIDxwYXRoIGlkPSJYX0Rvd25fUmlnaHRfVXBwZXIiIGQ9Ik0gMzI2LjAwLDEwMC4wMCBMIDQwMC4wMCwxMDAuMDAgTCA0NDguNjAsMTYyLjMxIEwgNDExLjYwLDIwOS43NCBaIi8+CiAgICA8cGF0aCBpZD0iWF9Eb3duX1JpZ2h0X0xvd2VyIiBkPSJNIDQ2NC42MCwyNzcuNjkgTCA1MDEuNjAsMjMwLjI2IEwgNTg3LjIwLDM0MC4wMCBMIDUxMy4yMCwzNDAuMDAgWiIvPgogICAgPHBhdGggaWQ9IlhfQ29udGludW91c19Gcm9udF9BcnJvdyIgZD0iTSAzMjYuMDAsMzQwLjAwIEwgNDkwLjgxLDEyOC43MSBMIDQ1NC4wMCwxMDAuMDAgTCA1ODcuMjAsMTAwLjAwIEwgNTg3LjIwLDIxNC4wMCBMIDUzMS45MSwxNzAuODggTCA0MDAuMDAsMzQwLjAwIFoiLz4KICA8L2c+Cjwvc3ZnPg==">
 @@kx end
         <div>
-@@kx android
-          <h1 style="font-size:20px;">KinetiX</h1>
-          <div class="card-sub">Atur profil latihan pribadimu</div>
-@@kx end
-@@kx ios
           <h1 class="brand-font" style="font-size:20px;">KinetiX</h1>
           <div class="card-sub" id="ob-card-sub" data-ob-id="Atur profil latihan pribadimu" data-ob-en="Set up your personal training profile">Atur profil latihan pribadimu</div>
-@@kx end
         </div>
       </div>
-@@kx android
-      <div class="input-group">
-        <label class="input-label" for="onboard-name">Nama Panggilan (wajib)</label>
-        <input required id="onboard-name" class="input-field" maxlength="40" placeholder="Masukkan nama Anda" />
-      </div>
-      <div class="grid-2">
-        <div class="input-group">
-          <label class="input-label" for="onboard-dob">Tanggal Lahir (wajib)</label>
-          <input required id="onboard-dob" type="date" class="input-field" value="" />
-@@kx end
-@@kx ios
+<style>#auth-screen{overflow-y:auto;justify-content:flex-start}#ob-form [hidden]{display:none!important}.ob-navigation{display:flex;gap:10px;margin-top:16px}.ob-navigation button{flex:1;min-height:44px}.ob-step-fields{display:grid;gap:10px}.ob-error{color:var(--danger)}#ob-form label{overflow-wrap:anywhere}</style>
       <form id="ob-form" novalidate onsubmit="event.preventDefault(); AuthEngine.handleSubmit()" oninput="AuthEngine.clearError(event.target)">
         <h2 id="ob-heading" tabindex="-1"></h2>
         <div id="ob-progress" class="card-sub" role="status" aria-live="polite"></div>
@@ -55,6 +34,7 @@
             <div class="input-group">
               <label class="input-label" for="onboard-goal" data-ob-id="Tujuan utama" data-ob-en="Main goal">Tujuan utama</label>
               <select id="onboard-goal" class="select-field">
+<option value="general" data-ob-id="Kebugaran umum" data-ob-en="General fitness">Kebugaran umum</option>
                 <option value="hypertrophy" data-ob-id="Hipertrofi" data-ob-en="Muscle growth">Hipertrofi</option>
                 <option value="weightgain" data-ob-id="Surplus Massa Sehat" data-ob-en="Healthy weight gain">Surplus Massa Sehat</option>
                 <option value="fatloss" data-ob-id="Fat Loss" data-ob-en="Fat loss">Fat Loss</option>
@@ -70,17 +50,19 @@
               <label class="input-label" for="onboard-experience" data-ob-id="Pengalaman latihan (opsional)" data-ob-en="Training experience (optional)">Pengalaman latihan (opsional)</label>
               <select id="onboard-experience" class="select-field">
                 <option value="" data-ob-id="Lewati dulu" data-ob-en="Skip for now">Lewati dulu</option>
+<option value="first" data-ob-id="Belum pernah latihan" data-ob-en="First workout">Belum pernah latihan</option>
                 <option value="beginner" data-ob-id="Pemula" data-ob-en="Beginner">Pemula</option>
                 <option value="intermediate" data-ob-id="Menengah" data-ob-en="Intermediate">Menengah</option>
                 <option value="advanced" data-ob-id="Mahir" data-ob-en="Advanced">Mahir</option>
               </select>
             </div>
+<label><input type="checkbox" id="onboard-returning"> <span  data-ob-id="Kembali setelah jeda panjang" data-ob-en="Returning after a long break">Kembali setelah jeda panjang</span></label>
           </section>
           <section class="ob-step-fields" data-ob-step="3" aria-labelledby="ob-heading" hidden>
             <p class="ob-step-copy" data-ob-id="Lengkapi profil dasar. Tinggi dan berat boleh dilewati dan ditambahkan nanti." data-ob-en="Add your basic profile. Height and weight are optional and can be added later.">Lengkapi profil dasar. Tinggi dan berat boleh dilewati dan ditambahkan nanti.</p>
             <div class="input-group">
               <label class="input-label" for="onboard-name" data-ob-id="Nama panggilan" data-ob-en="Nickname">Nama panggilan</label>
-              <input id="onboard-name" aria-describedby="ob-error-name" required class="input-field" maxlength="40" autocomplete="nickname" placeholder="Masukkan nama Anda" />
+              <input id="onboard-name" aria-describedby="ob-error-name" class="input-field" maxlength="40" autocomplete="nickname" placeholder="Masukkan nama Anda" />
               <small class="ob-error" id="ob-error-name" aria-live="polite"></small>
             </div>
             <div class="grid-2">
@@ -91,7 +73,7 @@
               </div>
               <div class="input-group">
                 <label class="input-label" for="onboard-sex" data-ob-id="Jenis kelamin" data-ob-en="Sex">Jenis kelamin</label>
-                <select id="onboard-sex" aria-describedby="ob-error-sex" required class="select-field">
+                <select id="onboard-sex" aria-describedby="ob-error-sex" class="select-field">
                   <option value="" selected disabled data-ob-id="Pilih" data-ob-en="Choose">Pilih</option>
                   <option value="male" data-ob-id="Pria" data-ob-en="Male">Pria</option>
                   <option value="female" data-ob-id="Wanita" data-ob-en="Female">Wanita</option>
@@ -99,6 +81,7 @@
                 <small class="ob-error" id="ob-error-sex" aria-live="polite"></small>
               </div>
             </div>
+<details><summary data-ob-id="Ukuran tubuh (opsional)" data-ob-en="Measurements (optional)">Ukuran tubuh (opsional)</summary>
             <div class="grid-2">
               <div class="input-group">
                 <label class="input-label" for="onboard-height" data-ob-id="Tinggi (cm, opsional)" data-ob-en="Height (cm, optional)">Tinggi (cm, opsional)</label>
@@ -111,6 +94,7 @@
                 <small class="ob-error" id="ob-error-weight" aria-live="polite"></small>
               </div>
             </div>
+</details>
             <div class="input-group">
               <label class="input-label" for="onboard-equip" data-ob-id="Peralatan latihan" data-ob-en="Training equipment">Peralatan latihan</label>
               <select id="onboard-equip" class="select-field">
@@ -119,73 +103,33 @@
                 <option value="bodyweight" data-ob-id="Berat badan" data-ob-en="Bodyweight">Berat badan</option>
               </select>
             </div>
+<label for="onboard-minutes" class="input-label" data-ob-id="Durasi sesi (menit)" data-ob-en="Session minutes">Durasi sesi (menit)</label>
+<select id="onboard-minutes" class="select-field"><option>30</option><option selected>45</option><option>60</option><option value="75">75+</option></select>
+<label for="onboard-safety" class="input-label" data-ob-id="Kondisi saat latihan" data-ob-en="Exercise safety">Kondisi saat latihan</label>
+<select id="onboard-safety" class="select-field">
+<option value="unset" data-ob-id="Lewati · hanya mencatat" data-ob-en="Skip · tracking only">Lewati · hanya mencatat</option>
+<option value="ok" data-ob-id="Tanpa keluhan atau larangan latihan" data-ob-en="No symptoms or restrictions">Tanpa keluhan atau larangan latihan</option>
+<option value="limited" data-ob-id="Ada batasan atau belum yakin" data-ob-en="Restrictions or unsure">Ada batasan atau belum yakin</option>
+<option value="stop" data-ob-id="Nyeri, pusing atau sesak tidak biasa" data-ob-en="Pain, dizziness or unusual breathlessness">Nyeri, pusing atau sesak tidak biasa</option>
+</select>
+<p class="profile-note" data-ob-id="Jika ada keluhan, hentikan latihan dan cari bantuan medis. Saran hanya untuk dewasa tanpa keluhan." data-ob-en="With symptoms, stop and seek medical help. Suggestions are for symptom-free adults only.">Jika ada keluhan, hentikan latihan dan cari bantuan medis. Saran hanya untuk dewasa tanpa keluhan.</p>
+<details><summary><span  data-ob-id="Area yang perlu dihindari" data-ob-en="Areas to avoid">Area yang perlu dihindari</span></summary>
+<div><label><input type="checkbox" id="onboard-shoulder"> <span  data-ob-id="Bahu" data-ob-en="Shoulder">Bahu</span></label></div>
+<div><label><input type="checkbox" id="onboard-lower_back"> <span  data-ob-id="Punggung bawah" data-ob-en="Lower back">Punggung bawah</span></label></div>
+<div><label><input type="checkbox" id="onboard-knee"> <span  data-ob-id="Lutut" data-ob-en="Knee">Lutut</span></label></div>
+<div><label><input type="checkbox" id="onboard-wrist"> <span  data-ob-id="Pergelangan tangan" data-ob-en="Wrist">Pergelangan tangan</span></label></div>
+<div><label><input type="checkbox" id="onboard-elbow"> <span  data-ob-id="Siku" data-ob-en="Elbow">Siku</span></label></div>
+<div><label><input type="checkbox" id="onboard-neck"> <span  data-ob-id="Leher" data-ob-en="Neck">Leher</span></label></div>
+<div><label><input type="checkbox" id="onboard-ankle"> <span  data-ob-id="Pergelangan kaki" data-ob-en="Ankle">Pergelangan kaki</span></label></div>
+</details>
           </section>
-          <section class="ob-step-fields" data-ob-step="4" aria-labelledby="ob-heading" hidden>
-            <p class="ob-step-copy" data-ob-id="Periksa pilihanmu. Detail profil bisa diubah kapan saja." data-ob-en="Review your choices. You can update your profile details at any time.">Periksa pilihanmu. Detail profil bisa diubah kapan saja.</p>
-            <dl class="ob-review-list" id="ob-review">
-              <div><dt data-ob-id="Tujuan" data-ob-en="Goal">Tujuan</dt><dd id="ob-summary-goal"></dd></div>
-              <div><dt data-ob-id="Pengalaman" data-ob-en="Experience">Pengalaman</dt><dd id="ob-summary-experience"></dd></div>
-              <div><dt data-ob-id="Nama" data-ob-en="Name">Nama</dt><dd id="ob-summary-name"></dd></div>
-              <div><dt data-ob-id="Tanggal lahir" data-ob-en="Date of birth">Tanggal lahir</dt><dd id="ob-summary-dob"></dd></div>
-              <div><dt data-ob-id="Jenis kelamin" data-ob-en="Sex">Jenis kelamin</dt><dd id="ob-summary-sex"></dd></div>
-              <div><dt data-ob-id="Tinggi" data-ob-en="Height">Tinggi</dt><dd id="ob-summary-height"></dd></div>
-              <div><dt data-ob-id="Berat" data-ob-en="Weight">Berat</dt><dd id="ob-summary-weight"></dd></div>
-              <div><dt data-ob-id="Peralatan" data-ob-en="Equipment">Peralatan</dt><dd id="ob-summary-equipment"></dd></div>
-            </dl>
-          </section>
-@@kx end
         </div>
-@@kx android
-        <div class="input-group">
-          <label class="input-label" for="onboard-sex">Jenis Kelamin</label>
-          <select id="onboard-sex" class="select-field">
-            <option value="male">Pria</option>
-            <option value="female">Wanita</option>
-          </select>
-@@kx end
-@@kx ios
         <div class="ob-navigation" id="ob-navigation">
           <button type="button" class="btn btn-secondary" id="ob-back" aria-controls="ob-fields" hidden onclick="AuthEngine.showStep(AuthEngine.step - 1, true)">Kembali</button>
           <button type="button" class="btn btn-primary" id="ob-next" aria-controls="ob-fields" onclick="AuthEngine.advance()">Selanjutnya</button>
           <button type="submit" class="btn btn-primary btn-full" id="ob-submit" hidden>Mulai latihan</button>
-@@kx end
         </div>
-@@kx android
-      </div>
-      <div class="input-group">
-        <label class="input-label" for="onboard-goal">Tujuan Utama</label>
-        <select id="onboard-goal" class="select-field">
-          <option value="hypertrophy">Bangun otot</option>
-          <option value="weightgain">Naikkan berat badan (Surplus Massa)</option>
-          <option value="fatloss">Kurangi lemak</option>
-          <option value="strength">Tambah kekuatan</option>
-          <option value="endurance">Tingkatkan daya tahan</option>
-          <option value="athletic">Tingkatkan daya ledak</option>
-        </select>
-      </div>
-      <div class="grid-3">
-        <div class="input-group">
-          <label class="input-label" for="onboard-height">Tinggi (cm) (opsional)</label>
-          <input id="onboard-height" type="number" class="input-field" value="" min="120" max="230" />
-        </div>
-        <div class="input-group">
-          <label class="input-label" for="onboard-weight">Berat (kg) (opsional)</label>
-          <input id="onboard-weight" type="number" step="0.1" class="input-field" value="" min="30" max="250" />
-        </div>
-        <div class="input-group">
-          <label class="input-label" for="onboard-equip">Alat Latihan</label>
-          <select id="onboard-equip" class="select-field">
-            <option value="gym">Full Gym</option>
-            <option value="home">Dumbbell</option>
-            <option value="bodyweight">Bodyweight</option>
-          </select>
-        </div>
-      </div>
-      <button type="button" class="btn btn-primary btn-full" style="margin-top:10px;" onclick="AuthEngine.completeOnboarding()">Mulai Latihan Sekarang</button>
-@@kx end
-@@kx ios
       </form>
-@@kx end
     </div>
   </div>
 

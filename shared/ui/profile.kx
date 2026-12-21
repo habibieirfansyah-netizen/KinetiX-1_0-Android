@@ -212,6 +212,7 @@
 @@kx end
             </div>
           </div>
+            <button type="button" class="btn btn-secondary btn-full" onclick="AuthEngine.review()" id="training-check">Kondisi latihan</button>
           <div class="profile-form-grid" style="margin-top:12px;">
             <div class="input-group"><label class="input-label" for="profile-experience">Pengalaman latihan</label><select id="profile-experience" class="select-field" onchange="GamificationEngine.updatePreference('experience',this.value)"><option value="new">Baru mulai</option><option value="regular">Rutin latihan</option><option value="experienced">Berpengalaman</option></select></div>
             <div class="input-group"><label class="input-label" for="profile-session-length">Durasi sesi favorit</label><select id="profile-session-length" class="select-field" onchange="GamificationEngine.updatePreference('sessionMinutes',this.value)"><option value="30">Sekitar 30 menit</option><option value="45">Sekitar 45 menit</option><option value="60">Sekitar 60 menit</option><option value="75">75 menit atau lebih</option></select></div>

@@ -1,0 +1,93 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const html=fs.readFileSync('www/index.html','utf8');
+const data=new Function('window',fs.readFileSync('www/data/exercises.data.js','utf8')+';return window;')({});
+function section(a,b){
+  const i=html.indexOf(a), j=html.indexOf(b,i+1);
+  assert.ok(i>=0 && j>i,a);
+  return html.slice(i,j);
+}
+const today='2026-12-20';
+const state={user:{dob:'1990-05-01',equipment:'gym',injuries:[],goal:'hypertrophy'},schedule:{completedDates:{}},
+  settings:{lang:'en'},gamification:{preferences:{experience:'regular',sessionMinutes:45}}};
+const {A,E,goals,slots,injuries,db}=new Function('window','State','today',[
+  section('const GOAL_PROFILES =','const EXERCISE_ALIASES ='),
+  section('const AdaptiveTraining =','})();')+'})();',
+  section('const WorkoutEngine =','handleStartButton() {')+'};',
+  'const TimeEngine={getTodayStr:()=>today},BiometricEngine={getGoalProfile:()=>GOAL_PROFILES[State.user.goal]};',
+  'return {A:AdaptiveTraining,E:WorkoutEngine,goals:GOAL_PROFILES,slots:TRAINING_SLOTS,injuries:INJURY_OPTIONS,db:EXERCISE_DB};'
+].join('\n'))(data,state,today);
+
+test('WO11 migration never infers regular from legacy default, preserves logs and gates prescriptions',()=>{
+  const log=state.schedule.completedDates;
+  assert.equal(A.normalize(state).level,'unknown');
+  assert.equal(state.schedule.completedDates,log);
+  assert.deepEqual(E.resolvePlan(['db_hammer_curl'],'pull'),[]);
+  const p=state.trainingProfile;
+  for(const safety of ['limited','stop','unset']) {
+    p.safety=safety;
+    assert.equal(A.eligible(state,today),false);
+  }
+  p.safety='ok';
+  for(const dob of ['','2008-12-21','1999-02-30','2027-01-01']){
+    state.user.dob=dob;
+    assert.equal(A.eligible(state,today),false);
+  }
+  state.user.dob='2008-12-20';
+  assert.equal(A.eligible(state,today),true);
+  delete state.trainingProfile;
+  state.user.experience='intermediate';
+  assert.equal(A.normalize(state).level,'intermediate');
+  assert.equal(state.gamification.preferences.experience,'regular');
+});
+
+test('WO11 86,016 real planner combinations across 128 injury masks, 7 goals, 3 equipment profiles, 4 durations, 4 levels and return status',()=>{
+  let count=0,active=0;
+  for(const equipment of Object.keys(slots)) for(const goal of Object.keys(goals))
+  for(let mask=0;mask<128;mask++){
+    const avoid=injuries.filter((_,i)=>mask&(1<<i)).map(x=>x.id);
+    Object.assign(state.user,{equipment,goal,injuries:avoid});
+    for(const level of ['first','beginner','intermediate','advanced']) for(const returning of [false,true])
+    for(const minutes of [30,45,60,75]){
+      state.trainingProfile={level,returning,safety:'ok'};
+      state.gamification.preferences.sessionMinutes=minutes;
+      const part='full';
+      const rows=E.resolvePlan(E.getExercisesForBodyPart(part),part);
+      count++;
+      if(rows.length)active++;
+      assert.ok(rows.length<=minutes/15+1);
+      assert.equal(new Set(rows.map(r=>r.meta.id)).size,rows.length);
+      for(const {meta,adaptive:d,estimatedSeconds} of rows){
+        assert.ok(meta.equipment.includes(equipment));
+        assert.ok(!meta.contraindications.some(id=>avoid.includes(id)));
+        assert.ok(estimatedSeconds<=minutes*60);
+        assert.ok(d.sets>=1 && d.sets<=(level==='first'?1:returning?2:3));
+        assert.equal(d.simple,['first','beginner'].includes(level));
+      }
+    }
+  }
+  assert.equal(count,86016);assert.ok(active>10000);
+});
+test('WO11 load decisions need comparable, controlled evidence and never invent effort',()=>{
+  const m=db.find(x=>x.id==='db_hammer_curl'),g=goals.hypertrophy;
+  Object.assign(state.user,{goal:'hypertrophy',equipment:'gym',injuries:[]});
+  state.trainingProfile={level:'intermediate',safety:'ok'};
+  const c=()=>A.context(state,today);
+  const item=()=>({exId:m.id,technique:true,adaptive:A.dose(c(),m,g),
+    sets:[1,2].map(()=>({done:true,w:7.5,r:12,rir:3}))});
+  const log=state.schedule.completedDates;
+  const add=(dateStr)=>log[dateStr]={dateStr,exercises:[item()]};
+  add('2026-12-12');
+  assert.equal(A.next(c(),m,g,.5),null);
+  const latest=add('2026-12-18').exercises[0];
+  assert.equal(A.next(c(),m,g,.5),8);
+  assert.equal(A.next(c(),m,g,1.25),null);
+  for(const [obj,key,val] of [[latest,'pain',true],[latest,'technique',false],[latest.sets[1],'rir',null],
+    [latest.sets[1],'r',11],[latest.sets[0],'w',0],[latest.sets[0],'done',false],[latest.sets[1],'rir',0],
+    [state.trainingProfile,'returning',true],[state.trainingProfile,'recovery','low'],[latest.adaptive,'goal','general']]){
+    const old=obj[key];obj[key]=val;assert.equal(A.next(c(),m,g,.5),null,key);obj[key]=old;
+  }
+  assert.equal(A.context(state,'2027-02-12').returning,true);
+  assert.equal(A.context(state,'2027-02-12').sessions.length,0);
+});

@@ -48,6 +48,14 @@
         const history = this.getLastPerformance(exId, beforeDateStr);
 
         if (!history) return null;
+        if (State.trainingProfile) {
+          if (history.matchType !== 'exact') return null;
+          const today = TimeEngine.getTodayStr();
+          const c = AdaptiveTraining.context(State,today,beforeDateStr || today);
+          if (!c.eligible || c.returning) return null;
+          const kg = AdaptiveTraining.next(c,meta,gp,UnitHelper.toKg(inc));
+          return {kg:kg ?? 0,source:'exact',history};
+        }
         const lastW = Number(history.bestSet?.w) || 0;
         if (lastW <= 0) return { kg: 0, source: history.matchType, history };
         let suggestedKg = lastW;

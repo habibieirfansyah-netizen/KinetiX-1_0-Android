@@ -31,11 +31,13 @@
         if (!slots) return [];
         const variant = code.endsWith('-B') ? 1 : code.endsWith('-C') ? 2 : 0;
         const priority = new Set(GOAL_PRIORITIES[State.user.goal]);
+        const adaptive = State.trainingProfile && AdaptiveTraining.context(State,TimeEngine.getTodayStr());
         const selected = new Set();
         for (const slot of slots) {
           const ranked = [...slot].sort((a, b) => Number(priority.has(b)) - Number(priority.has(a)));
           const offset = variant % ranked.length;
           const ordered = ranked.slice(offset).concat(ranked.slice(0, offset));
+          if (adaptive?.eligible) ordered.sort((a,b) => AdaptiveTraining.rank(adaptive,EXERCISE_MAP.get(b))-AdaptiveTraining.rank(adaptive,EXERCISE_MAP.get(a)));
           const id = ordered.find(id => !selected.has(id) && this.available(EXERCISE_MAP.get(id)))
             || ordered.find(id => !selected.has(id));
           if (id) selected.add(id);
@@ -58,18 +60,23 @@
           used.add(result.meta.id);
           plan.push(result);
         }
+        if (State.trainingProfile) return AdaptiveTraining.fit(AdaptiveTraining.context(State,TimeEngine.getTodayStr()),plan,BiometricEngine.getGoalProfile());
         return plan;
       },
 
       omittedNotice(count) {
         if (!count) return '';
         return State.settings.lang === 'en'
-          ? `Exercises excluded by your filters or duplicates · ${count}`
-          : `Gerakan dilewati karena filter atau duplikasi · ${count}`;
+          ? `Exercises excluded by your time, filters or duplicates · ${count}`
+          : `Gerakan dilewati karena waktu, filter atau duplikasi · ${count}`;
       },
 
       showUnavailable() {
         const en = State.settings.lang === 'en';
+        if (State.trainingProfile && !AdaptiveTraining.eligible(State,TimeEngine.getTodayStr())) {
+          AuthEngine.review();
+          return false;
+        }
         DecisionModal.open(en ? 'Check workout' : 'Periksa latihan',
           en ? 'Choose a different exercise or package that matches your equipment and injury filters.'
             : 'Pilih gerakan atau paket lain yang sesuai dengan alat dan filter cedera.',
