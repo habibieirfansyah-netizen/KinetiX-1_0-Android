@@ -5,9 +5,26 @@
       messageCursors: Object.create(null),
       activeAchievement: null,
 
+      recoverRecords(schedule) {
+        const records=schedule.personalRecords ||= {};
+        for(const session of Object.values(schedule.completedDates || {})){
+          for(const item of session?.exercises || []){
+            const meta=EXERCISE_MAP.get(item.exId);
+            if(!meta || meta.assisted)continue;
+            const saved=Number(records[item.exId]);
+            let best=Number.isFinite(saved) ? saved : 0;
+            for(const set of item.sets || []){
+              const kg=Number(set?.w);
+              if(set?.done===true && Number.isFinite(kg) && kg>best)best=kg;
+            }
+            if(best>0)records[item.exId]=best;
+          }
+        }
+      },
+
       getEntries() {
         return Object.entries(State.schedule.personalRecords || {})
-          .filter(([exId, kg]) => EXERCISE_DB.some(ex => ex.id === exId) && Number(kg) > 0)
+          .filter(([exId, kg]) => EXERCISE_DB.some(ex => ex.id === exId && !ex.assisted) && Number.isFinite(Number(kg)) && Number(kg) > 0)
           .sort(([aId], [bId]) => {
             const a = EXERCISE_MAP.get(aId);
             const b = EXERCISE_MAP.get(bId);

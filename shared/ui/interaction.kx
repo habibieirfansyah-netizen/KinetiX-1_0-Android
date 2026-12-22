@@ -351,13 +351,7 @@ const ModernDaylight=(()=>{
       aiFab.style.setProperty('display', isPro ? '' : 'none', 'important');
     }
 
-    // Sembunyikan kotak PR jika hanya berisi placeholder kosong
-    var prBox = document.getElementById('pr-achievements-box');
-    if (prBox) {
-      var prTxt = (prBox.textContent || '').trim();
-      var isEmptyPr = !prTxt || /Belum ada PR|No PRs yet/i.test(prTxt);
-      prBox.style.display = isEmptyPr ? 'none' : '';
-    }
+
   }
 
   if (document.readyState === 'loading') {

@@ -236,13 +236,16 @@
         const prEntries = PRCelebration.getEntries();
         document.getElementById('pr-count-badge').textContent = `${prEntries.length} PR`;
         if (prBox) {
-          prBox.innerHTML = prEntries.length
-            ? `<button type="button" class="pr-list-launch" onclick="PRCelebration.openList()" aria-label="Buka daftar semua ${prEntries.length} Personal Record">
-                <span aria-hidden="true" style="font-size:20px;">🏆</span>
-                <span class="pr-list-launch-copy"><strong>Lihat daftar semua PR</strong><small>${prEntries.length} rekor tersimpan • pilih untuk membuka sertifikat</small></span>
-                <span class="pr-list-launch-arrow" aria-hidden="true">›</span>
-              </button>`
-            : '<div class="card-sub">Belum ada PR. Rekor akan muncul di sini.</div>';
+          const en = State.settings.lang === 'en';
+          const title = en ? 'View all PRs' : 'Lihat daftar semua PR';
+          const subtitle = prEntries.length
+            ? (en ? `${prEntries.length} records • tap to view certificates` : `${prEntries.length} rekor tersimpan • pilih untuk membuka sertifikat`)
+            : (en ? 'No weight records yet' : 'Belum ada rekor beban');
+          prBox.innerHTML = `<button type="button" class="pr-list-launch" onclick="PRCelebration.openList()">
+              <span aria-hidden="true" style="font-size:20px;">🏆</span>
+              <span class="pr-list-launch-copy"><strong>${title}</strong><small>${subtitle}</small></span>
+              <span class="pr-list-launch-arrow" aria-hidden="true">›</span>
+            </button>`;
         }
 
         this.renderWorkoutHistory();
@@ -937,8 +940,9 @@ const PhoneStore={
     const draft=State.workoutDraft;
     if(!draft?.session || draft.session.readOnly || State.schedule.completedDates[draft.session.dateStr])return;
     WorkoutEngine.activeSession=draft.session;
+    WorkoutEngine.restoreLogRows?.(draft.session);
     if(draft.session.exercises?.some(item=>item.pain) ||
-       (State.trainingProfile && !AdaptiveTraining.eligible(State,TimeEngine.getTodayStr())))return;
+       (State.trainingProfile && !WorkoutEngine.canTimeSession(draft.session)))return;
     if(draft.clock && !draft.session.manualSession)WorkoutEngine.resumeClock(draft.clock);
     const rest=draft.rest;
     if(rest){

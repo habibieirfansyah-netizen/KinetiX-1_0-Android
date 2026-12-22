@@ -27,18 +27,29 @@ const AdaptiveTraining = (() => {
     state.gamification.preferences.experience = preferences[levels.indexOf(level)] || 'new';
     return state.trainingProfile;
   }
-  function eligible(state, today) {
+  function adult(state, today) {
     const dob = state.user.dob;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(dob) || !today || state.trainingProfile?.safety !== 'ok') return false;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dob) || !today) return false;
     const d = new Date(dob+'T00:00:00Z');
     if (!Number.isFinite(+d) || d.toISOString().slice(0,10) !== dob) return false;
     const age = Number(today.slice(0,4)) - Number(dob.slice(0,4)) - Number(today.slice(5) < dob.slice(5));
     return age >= 18 && age <= 120;
   }
+  function eligible(state,today) {
+    return state.trainingProfile?.safety==='ok' && adult(state,today);
+  }
+  // These are empty input rows, never completed work or a prescription.
+  function logRows(state) {
+    const level=state.trainingProfile?.level;
+    return {logOnly:true,sets:level==='advanced'?3:level==='intermediate'?2:1};
+  }
+  function canTimeLog(state,today) {
+    return state.trainingProfile?.safety==='unset' && adult(state,today);
+  }
   function context(state, today, before = today) {
     const p = state.trainingProfile;
     const sessions = Object.values(state.schedule.completedDates || {})
-      .filter(s => s?.dateStr && s.dateStr < before && s.dateStr <= today && !s.manualSession &&
+      .filter(s => s?.dateStr && s.dateStr < before && s.dateStr <= today && !s.manualSession && !s.logOnly &&
         s.exercises?.some(e => e.sets?.some(x => x.done)))
       .sort((a,b) => b.dateStr.localeCompare(a.dateStr));
     const recent = sessions.filter(s => !p.resetOn || s.dateStr > p.resetOn);
@@ -122,5 +133,5 @@ const AdaptiveTraining = (() => {
     }
     return Math.round((kg+step)*10000)/10000;
   }
-  return {normalize,eligible,context,rank,dose,fit,next};
+  return {normalize,eligible,logRows,canTimeLog,context,rank,dose,fit,next};
 })();

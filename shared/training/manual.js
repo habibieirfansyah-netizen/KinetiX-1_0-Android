@@ -381,7 +381,7 @@
         const actions = [];
         if (isToday) {
           actions.push({
-            label: State.trainingProfile && !AdaptiveTraining.eligible(State,TimeEngine.getTodayStr()) ? this.tr('Catat latihan','Log workout') : this.tr('Buka latihan','Open workout'),
+            label: State.trainingProfile && !AdaptiveTraining.eligible(State,TimeEngine.getTodayStr()) && !AdaptiveTraining.canTimeLog(State,TimeEngine.getTodayStr()) ? this.tr('Catat latihan','Log workout') : this.tr('Buka latihan','Open workout'),
             cls: 'btn-primary',
             onClick: () => {
               this.launch(dateStr,entry);

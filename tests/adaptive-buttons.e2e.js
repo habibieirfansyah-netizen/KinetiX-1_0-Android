@@ -46,7 +46,8 @@ async function audit(browser) {
       check(entry.exerciseIds.length>0,'manual schedule saved');
       check(State.nutrition.dayType==='training','manual schedule updates nutrition');
       M.launch(date,entry);
-      check(W.activeSession.manualSession && W.activeSession.exercises.every(i=>i.adaptive.logOnly),'track only');
+      check(!W.activeSession.manualSession && W.activeSession.logOnly && W.activeSession.exercises.every(i=>i.adaptive.logOnly && i.sets.length===3),'timed log with three rows');
+      check(document.querySelector('#btn-stopwatch-toggle').getClientRects().length>0,'timer visible');
       M.removeEntry(date);
       check(!M.getEntry(date) && !W.activeSession,'removed empty preview');
       check(State.nutrition.dayType==='rest','removed schedule updates nutrition');
@@ -109,6 +110,10 @@ async function audit(browser) {
       click('#decision-actions .btn-primary');
       const edited=State.schedule.completedDates[date];
       check(edited.summary.totalVolumeKg===50 && State.schedule.personalRecords.db_hammer_curl===5,'edit updates volume and PR');
+      App.switchTab('home');
+      App.renderAll();
+      click('.pr-list-launch');
+      check(document.querySelector('.pr-list-row') && document.querySelector('#pr-count-badge').textContent==='1 PR','home PR list');
       return results;
     });
     console.log('Adaptive UI audit',results);

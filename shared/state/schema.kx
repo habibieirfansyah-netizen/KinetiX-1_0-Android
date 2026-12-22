@@ -377,6 +377,7 @@
       state.aiHistory = (state.aiHistory || []).filter(message => message && ['user', 'ai'].includes(message.role) && typeof message.text === 'string').slice(-200);
       state.isLoggedIn = Boolean(rawState && rawState.isLoggedIn);
       if (typeof AdaptiveTraining !== 'undefined') AdaptiveTraining.normalize(state);
+      if (typeof PRCelebration !== 'undefined') PRCelebration.recoverRecords?.(state.schedule);
       return state;
     }
 

@@ -4992,18 +4992,29 @@ const AdaptiveTraining = (() => {
     state.gamification.preferences.experience = preferences[levels.indexOf(level)] || 'new';
     return state.trainingProfile;
   }
-  function eligible(state, today) {
+  function adult(state, today) {
     const dob = state.user.dob;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(dob) || !today || state.trainingProfile?.safety !== 'ok') return false;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dob) || !today) return false;
     const d = new Date(dob+'T00:00:00Z');
     if (!Number.isFinite(+d) || d.toISOString().slice(0,10) !== dob) return false;
     const age = Number(today.slice(0,4)) - Number(dob.slice(0,4)) - Number(today.slice(5) < dob.slice(5));
     return age >= 18 && age <= 120;
   }
+  function eligible(state,today) {
+    return state.trainingProfile?.safety==='ok' && adult(state,today);
+  }
+  // These are empty input rows, never completed work or a prescription.
+  function logRows(state) {
+    const level=state.trainingProfile?.level;
+    return {logOnly:true,sets:level==='advanced'?3:level==='intermediate'?2:1};
+  }
+  function canTimeLog(state,today) {
+    return state.trainingProfile?.safety==='unset' && adult(state,today);
+  }
   function context(state, today, before = today) {
     const p = state.trainingProfile;
     const sessions = Object.values(state.schedule.completedDates || {})
-      .filter(s => s?.dateStr && s.dateStr < before && s.dateStr <= today && !s.manualSession &&
+      .filter(s => s?.dateStr && s.dateStr < before && s.dateStr <= today && !s.manualSession && !s.logOnly &&
         s.exercises?.some(e => e.sets?.some(x => x.done)))
       .sort((a,b) => b.dateStr.localeCompare(a.dateStr));
     const recent = sessions.filter(s => !p.resetOn || s.dateStr > p.resetOn);
@@ -5087,7 +5098,7 @@ const AdaptiveTraining = (() => {
     }
     return Math.round((kg+step)*10000)/10000;
   }
-  return {normalize,eligible,context,rank,dose,fit,next};
+  return {normalize,eligible,logRows,canTimeLog,context,rank,dose,fit,next};
 })();
 // WO-012. An elapsed-time visualization, not a physiological measurement.
 // Weights and hours are product heuristics. See docs/WO-012.md.
@@ -5710,6 +5721,7 @@ const RecoveryEngine = (() => {
       state.aiHistory = (state.aiHistory || []).filter(message => message && ['user', 'ai'].includes(message.role) && typeof message.text === 'string').slice(-200);
       state.isLoggedIn = Boolean(rawState && rawState.isLoggedIn);
       if (typeof AdaptiveTraining !== 'undefined') AdaptiveTraining.normalize(state);
+      if (typeof PRCelebration !== 'undefined') PRCelebration.recoverRecords?.(state.schedule);
       return state;
     }
 
@@ -8413,7 +8425,7 @@ const QuestEngine = {
         const actions = [];
         if (isToday) {
           actions.push({
-            label: State.trainingProfile && !AdaptiveTraining.eligible(State,TimeEngine.getTodayStr()) ? this.tr('Catat latihan','Log workout') : this.tr('Buka latihan','Open workout'),
+            label: State.trainingProfile && !AdaptiveTraining.eligible(State,TimeEngine.getTodayStr()) && !AdaptiveTraining.canTimeLog(State,TimeEngine.getTodayStr()) ? this.tr('Catat latihan','Log workout') : this.tr('Buka latihan','Open workout'),
             cls: 'btn-primary',
             onClick: () => {
               this.launch(dateStr,entry);
@@ -8442,9 +8454,26 @@ const QuestEngine = {
       messageCursors: Object.create(null),
       activeAchievement: null,
 
+      recoverRecords(schedule) {
+        const records=schedule.personalRecords ||= {};
+        for(const session of Object.values(schedule.completedDates || {})){
+          for(const item of session?.exercises || []){
+            const meta=EXERCISE_MAP.get(item.exId);
+            if(!meta || meta.assisted)continue;
+            const saved=Number(records[item.exId]);
+            let best=Number.isFinite(saved) ? saved : 0;
+            for(const set of item.sets || []){
+              const kg=Number(set?.w);
+              if(set?.done===true && Number.isFinite(kg) && kg>best)best=kg;
+            }
+            if(best>0)records[item.exId]=best;
+          }
+        }
+      },
+
       getEntries() {
         return Object.entries(State.schedule.personalRecords || {})
-          .filter(([exId, kg]) => EXERCISE_DB.some(ex => ex.id === exId) && Number(kg) > 0)
+          .filter(([exId, kg]) => EXERCISE_DB.some(ex => ex.id === exId && !ex.assisted) && Number.isFinite(Number(kg)) && Number(kg) > 0)
           .sort(([aId], [bId]) => {
             const a = EXERCISE_MAP.get(aId);
             const b = EXERCISE_MAP.get(bId);
@@ -8903,7 +8932,7 @@ const QuestEngine = {
         // A saved manual order is intentional. Never substitute or silently trim additions.
         const ctx=State.trainingProfile && AdaptiveTraining.context(State,TimeEngine.getTodayStr());
         const items=[...new Set(ids)].map(id=>EXERCISE_MAP.get(id)).filter(meta=>this.available(meta));
-        return items.map(meta=>({meta,adaptive:ctx ? AdaptiveTraining.dose(ctx,meta,gp) || {logOnly:true,sets:1} : null}));
+        return items.map(meta=>({meta,adaptive:ctx ? AdaptiveTraining.dose(ctx,meta,gp) || AdaptiveTraining.logRows(State) : null}));
       },
       openScheduledDay(dayIdx, dateStr, previewOnly = false) {
         const activeSorted = [...State.schedule.activeDays].sort((a, b) => a - b);
@@ -8956,6 +8985,7 @@ const QuestEngine = {
           };
         });
 
+        const logOnly=Boolean(custom && plan[0]?.adaptive?.logOnly);
         this.activeSession = {
           dateStr,
           customPlan: custom,
@@ -8967,7 +8997,8 @@ const QuestEngine = {
           isExtraRestSession: Boolean(isExtraRestOverride),
           durationSec: 0,
           penaltyApplied: penalty,
-          manualSession: Boolean(custom && plan[0]?.adaptive?.logOnly),
+          logOnly,
+          manualSession: logOnly && (dateStr!==TimeEngine.getTodayStr() || !AdaptiveTraining.canTimeLog(State,dateStr)),
           started: false,
           exercises
         };
@@ -8978,13 +9009,49 @@ const QuestEngine = {
         this.render();
       },
 
+      canTimeSession(session) {
+        const today=TimeEngine.getTodayStr();
+        return session?.logOnly ? AdaptiveTraining.canTimeLog(State,today) || AdaptiveTraining.eligible(State,today)
+          : AdaptiveTraining.eligible(State,today);
+      },
+
+      restoreLogRows(session) {
+        if(!session || session.readOnly || !State.trainingProfile)return;
+        const items=session.exercises || [];
+        if(!items.length || !items.every(i=>i.adaptive?.logOnly))return;
+        const today=TimeEngine.getTodayStr();
+        const saved=State.schedule.manualDates?.[session.dateStr];
+        const scheduled=session.customPlan || (saved && session.splitCode===saved.code);
+        if(scheduled && session.dateStr===today && !session.started && !session.durationSec &&
+           !items.some(i=>i.pain || i.sets.some(s=>s.done || s.isExtra || s.w || s.r || Object.values(s.entered||{}).some(Boolean)))){
+          session.customPlan=true;
+          session.logOnly=!AdaptiveTraining.eligible(State,today);
+          session.manualSession=session.logOnly && !AdaptiveTraining.canTimeLog(State,today);
+          if(!session.logOnly){this.refreshExperiencePreview();return;}
+        }
+        for(const item of items){
+          item.adaptive=AdaptiveTraining.logRows(State);
+          while(item.sets.length<item.adaptive.sets)item.sets.push({
+            w:0,r:0,rir:null,done:false,advice:null,entered:{w:false,r:false,rir:false}
+          });
+        }
+      },
+
       refreshExperiencePreview() {
         const session=this.activeSession;
         if(!State.trainingProfile || !session || session.readOnly || this.isSessionStarted(session))return;
+        if(session.manualSession && !session.customPlan)return;
         const items=session.exercises;
         if(items.some(i=>i.pain || !i.adaptive || i.sets.some(s=>s.isExtra || s.effort || s.w || s.r || Object.values(s.entered||{}).some(Boolean))))return;
         const ctx=AdaptiveTraining.context(State,TimeEngine.getTodayStr());
-        if(!ctx.eligible)return;
+        if(!ctx.eligible){
+          if(session.logOnly)for(const item of items){
+            item.adaptive=AdaptiveTraining.logRows(State);
+            item.sets=Array.from({length:item.adaptive.sets},()=>({w:0,r:0,rir:null,done:false,entered:{w:false,r:false,rir:false}}));
+          }
+          return;
+        }
+        session.logOnly=false;session.manualSession=false;
         const gp=BiometricEngine.getGoalProfile();
         const rows=items.map(i=>({meta:EXERCISE_MAP.get(i.exId)}));
         if(rows.some(row=>!row.meta || !this.available(row.meta)))return;
@@ -9002,7 +9069,7 @@ const QuestEngine = {
         const session = this.activeSession;
         if (!session || session.readOnly || session.manualSession) return false;
         if (State.trainingProfile && session.exercises.some(i=>i.pain)) return false;
-        if (State.trainingProfile && !AdaptiveTraining.eligible(State,TimeEngine.getTodayStr())) return this.showUnavailable();
+        if (State.trainingProfile && !this.canTimeSession(session)) return this.showUnavailable();
         if (this.stopwatchRunning || session.durationSec > 0) {
           this.toggleStopwatchManual();
           return true;
@@ -9013,7 +9080,7 @@ const QuestEngine = {
       confirmStartSession() {
         const session = this.activeSession;
         if (!session || session.readOnly || session.manualSession || this.stopwatchRunning) return false;
-        if (State.trainingProfile && (session.exercises.some(i=>i.pain) || !AdaptiveTraining.eligible(State,TimeEngine.getTodayStr()))) return false;
+        if (State.trainingProfile && (session.exercises.some(i=>i.pain) || !this.canTimeSession(session))) return false;
         this.toggleStopwatchManual();
         return this.stopwatchRunning;
       },
@@ -9094,7 +9161,7 @@ const QuestEngine = {
         const meta = EXERCISE_MAP.get(exId);
         if (!session || session.readOnly || session !== this.displayedSession || !meta) return;
         if (!this.available(meta) || session.exercises.some(item => item.exId === exId)) return this.showUnavailable();
-        const adaptive = session.manualSession && State.trainingProfile ? {sets:1,logOnly:true} :
+        const adaptive = (session.manualSession || session.logOnly) && State.trainingProfile ? AdaptiveTraining.logRows(State) :
           !session.manualSession && State.trainingProfile ?
           AdaptiveTraining.dose(AdaptiveTraining.context(State,TimeEngine.getTodayStr()),meta,BiometricEngine.getGoalProfile()) : null;
         if (!session.manualSession && State.trainingProfile && !adaptive) return AuthEngine.review();
@@ -9195,7 +9262,7 @@ const QuestEngine = {
           item.substitutionReason = 'manual_swap';
         }
         item.technique = false;
-        if (item.adaptive && !session.manualSession && !session.readOnly) {
+        if (item.adaptive && !session.manualSession && !session.logOnly && !session.readOnly) {
           item.adaptive = AdaptiveTraining.dose(AdaptiveTraining.context(State,TimeEngine.getTodayStr()),meta,BiometricEngine.getGoalProfile());
           item.sets = Array.from({length:item.adaptive?.sets || 1},()=>({}));
         }
@@ -9387,9 +9454,9 @@ const QuestEngine = {
         if(!records || !exId)return;
         let best=0;
         if(!EXERCISE_MAP.get(exId)?.assisted){
-          for(const session of [...Object.values(State.schedule.completedDates || {}),this.activeSession]){
+          for(const session of [...Object.values(State.schedule.completedDates || {}),this.activeSession?.readOnly ? null : this.activeSession]){
             for(const item of session?.exercises || [])if(item.exId===exId){
-              for(const set of item.sets || [])if(set.done && set.w>best)best=set.w;
+              for(const set of item.sets || [])if(set.done && Number.isFinite(Number(set.w)) && set.w>best)best=Number(set.w);
             }
           }
         }
@@ -9401,11 +9468,10 @@ const QuestEngine = {
         const session = this.displayedSession;
         if (!session?.readOnly) return;
         session.summary = this.calculateSessionSummary(session);
+        const previous=State.schedule.completedDates[session.dateStr];
         State.schedule.completedDates[session.dateStr] = kxClone(session);
-        State.schedule.personalRecords = {};
-        Object.values(State.schedule.completedDates).forEach(record => (record.exercises || []).forEach(ex => (ex.sets || []).filter(set => set.done && set.w > 0 && !EXERCISE_MAP.get(ex.exId)?.assisted).forEach(set => {
-          State.schedule.personalRecords[ex.exId] = Math.max(State.schedule.personalRecords[ex.exId] || 0, set.w);
-        })));
+        const affected=new Set([...(previous?.exercises || []),...session.exercises].map(item=>item.exId));
+        for(const id of affected)this.refreshRecord(id);
         SyncEngine.markDirty();
         if(this.activeSession?.readOnly && this.activeSession.dateStr===session.dateStr)this.activeSession=kxClone(session);
         if(this.activeSession && !this.activeSession.readOnly)for(const item of this.activeSession.exercises)this.refreshRecord(item.exId);
@@ -9476,9 +9542,14 @@ const QuestEngine = {
       addExtraSet(exIdx) {
         if (!this.activeSession || this.activeSession.readOnly) return;
         if (State.trainingProfile && !this.activeSession.manualSession &&
-            (!AdaptiveTraining.eligible(State,TimeEngine.getTodayStr()) || this.activeSession.exercises.some(i=>i.pain))) return;
+            (!this.canTimeSession(this.activeSession) || this.activeSession.exercises.some(i=>i.pain))) return;
         const exItem = this.activeSession.exercises[exIdx];
-        const lastSet = exItem.sets[exItem.sets.length - 1];
+        if(exItem.adaptive?.logOnly){
+          exItem.sets.push({w:0,r:0,rir:null,done:false,isExtra:true,entered:{w:false,r:false,rir:false}});
+          this.render();
+          SyncEngine.markDirty();
+          return;
+        }
         DecisionModal.open(
           '⚠️ Peringatan Sains: Penambahan Set Ekstra',
           `<p>Menambah set di luar volume terprogram meningkatkan risiko <strong>kelelahan sistem saraf pusat (CNS fatigue)</strong> dan stres berlebih pada tendon.</p>
@@ -9766,7 +9837,7 @@ const QuestEngine = {
         if (this.historySession || !this.activeSession || this.activeSession.readOnly) return;
         if (TimerEngine.isRunning) return;
 
-        if (exIdx > 0) {
+        if (exIdx > 0 && !this.activeSession.exercises[exIdx].adaptive?.logOnly) {
           const prevEx = this.activeSession.exercises[exIdx - 1];
           if (!prevEx.sets.every(s => s.done)) return;
         }
@@ -9780,7 +9851,7 @@ const QuestEngine = {
         if (!setObj.done) {
           if (!this.activeSession.manualSession && State.trainingProfile) {
             if (this.activeSession.exercises.some(i=>i.pain)) return false;
-            if (!AdaptiveTraining.eligible(State,TimeEngine.getTodayStr())) return this.showUnavailable();
+            if (!this.canTimeSession(this.activeSession)) return this.showUnavailable();
           }
           if (!this.activeSession.manualSession && !this.stopwatchRunning && !(Number(this.activeSession.durationSec) > 0)) {
             this.handleStartButton();
@@ -9905,7 +9976,7 @@ const QuestEngine = {
         const duration = this.activeSession.manualSession
           ? (this.activeSession.durationSec ? `${this.formatDuration(this.activeSession.durationSec)} (diisi manual)` : 'belum dicatat')
           : this.formatDuration(this.activeSession.durationSec);
-        const confirmation=this.activeSession.exercises.some(i=>i.adaptive && !this.activeSession.manualSession && i.sets.some(x=>x.done));
+        const confirmation=this.activeSession.exercises.some(i=>i.adaptive && !i.adaptive.logOnly && !this.activeSession.manualSession && i.sets.some(x=>x.done));
         const technique=confirmation ? '<label><input id="kx-session-form" type="checkbox"> '+(State.settings.lang==='en'?'Technique stayed consistent across all completed sets':'Teknik konsisten pada semua set yang selesai')+'</label>' : '';
         DecisionModal.open('Selesaikan latihan?', `<p>Yakin ingin menyimpan sesi latihan ini ke riwayat?</p><p style="margin-top:8px;">Durasi tercatat: <strong>${escapeHTMLText(duration)}</strong>.</p><p style="margin-top:8px;">XP latihan diberikan jika durasi mencapai minimal 20 menit. Hasil latihan masih dapat dikoreksi dari riwayat.</p>${technique}`, [
           { label: 'Ya, simpan latihan', cls: 'btn-primary', onClick: () => {
@@ -9950,8 +10021,8 @@ const QuestEngine = {
                 let nextKg;
                 if (State.trainingProfile) {
                   const ctx = AdaptiveTraining.context(State,TimeEngine.getTodayStr(),dateStr);
-                  if (!sessionDraft.manualSession) ctx.sessions.unshift(sessionDraft);
-                  nextKg = sessionDraft.manualSession ? null : AdaptiveTraining.next(ctx,EXERCISE_MAP.get(exItem.exId),gp,UnitHelper.toKg(Number(State.settings.increment)));
+                  if (!sessionDraft.manualSession && !sessionDraft.logOnly) ctx.sessions.unshift(sessionDraft);
+                  nextKg = sessionDraft.manualSession || sessionDraft.logOnly ? null : AdaptiveTraining.next(ctx,EXERCISE_MAP.get(exItem.exId),gp,UnitHelper.toKg(Number(State.settings.increment)));
                 } else {
               const allPrescribedSetsDone = doneSets.length === exItem.sets.length;
             const allSetsAtTop = allPrescribedSetsDone && doneSets.every(set => canProgressSet(set, gp));
@@ -10133,11 +10204,11 @@ const QuestEngine = {
           const exMeta = EXERCISE_MAP.get(exItem.exId) || EXERCISE_DB[0];
           const dose = exItem.adaptive;
           const enDose = State.settings.lang === 'en';
-          const canGuide = !State.trainingProfile || (AdaptiveTraining.eligible(State,TimeEngine.getTodayStr()) && !s.exercises.some(i=>i.pain) && (s.readOnly || this.available(exMeta)));
+          const canGuide = !State.trainingProfile || (!dose?.logOnly && AdaptiveTraining.eligible(State,TimeEngine.getTodayStr()) && !s.exercises.some(i=>i.pain) && (s.readOnly || this.available(exMeta)));
           const targetLabel = exItem.sets.length+' set'+(!canGuide || s.manualSession || (s.readOnly && !dose?.range) ? '' :
             ' × '+(dose?.range || gp.repRange).join('–')+' rep'+' @ RIR '+(dose?.target ?? gp.targetRir));
 
-          const prevExerciseDone = exIdx === 0 || s.exercises[exIdx - 1].sets.every(st => st.done);
+          const prevExerciseDone = dose?.logOnly || exIdx === 0 || s.exercises[exIdx - 1].sets.every(st => st.done);
           const card = document.createElement('div');
           card.className = 'card';
 
@@ -10174,7 +10245,7 @@ const QuestEngine = {
             const targetTag = loadInsight.kg > 0 ? ` • Saran beban sesi ini: <strong>${recDisp} ${unit}</strong>` : '';
             loadHistoryHtml = `<div style="background:var(--bg-surface-2); border:1px solid var(--border-subtle); border-radius:8px; padding:7px 10px; font-size:11px; margin-bottom:8px; color:var(--text-secondary);">${refTag}${targetTag}</div>`;
           }
-          if (State.trainingProfile && !s.readOnly && !s.manualSession && !canGuide)
+          if (State.trainingProfile && !s.readOnly && !s.manualSession && !canGuide && (!s.logOnly || !this.canTimeSession(s) || s.exercises.some(i=>i.pain)))
             loadHistoryHtml += '<p role="alert">'+(enDose?'Stop training. Review your training check.':'Hentikan latihan. Periksa kondisi latihan.')+'</p>';
           const hasManualSwap = Boolean(exItem.recommendedExId && exItem.exId !== exItem.recommendedExId &&
             (s.readOnly || this.available(EXERCISE_MAP.get(exItem.recommendedExId))));
@@ -10193,7 +10264,7 @@ const QuestEngine = {
           exItem.sets.forEach((st, setIdx) => {
             const prevSetDone = setIdx === 0 || exItem.sets[setIdx - 1].done;
             const blockedByTimer = !s.readOnly && !st.done && TimerEngine.isRunning;
-            const isLocked = !s.readOnly && !st.done && ((!s.manualSession && !canGuide) || !prevExerciseDone || !prevSetDone || blockedByTimer);
+            const isLocked = !s.readOnly && !st.done && ((!s.manualSession && !canGuide && !(s.logOnly && this.canTimeSession(s) && !s.exercises.some(i=>i.pain) && this.available(exMeta))) || !prevExerciseDone || !prevSetDone || blockedByTimer);
             const dispW = UnitHelper.toDisplay(st.w);
             const hasW = Boolean(st.entered?.w) || Number(st.w) > 0;
             const hasR = Boolean(st.entered?.r) || Number(st.r) > 0;
@@ -10273,7 +10344,7 @@ const QuestEngine = {
                 <span class="badge badge-info">${exMeta.muscle}</span>
                 <h3 style="font-size:16px; margin-top:4px;">${exMeta.name}</h3>
                 <div class="profile-note" data-no-i18n="1">${muscleSummary(exMeta.id)}</div>
-                <div class="card-sub">Target: ${escapeHTMLText(targetLabel)}</div>
+                <div class="card-sub">${dose?.logOnly?(enDose?'Log':'Catatan'):'Target'}: ${escapeHTMLText(targetLabel)}</div>
               </div>
               <button type="button" class="btn btn-secondary btn-sm" onclick="GuideModal.open('${exMeta.id}')">▶ Panduan</button>
             </div>
@@ -16527,13 +16598,16 @@ const QuestEngine = {
         const prEntries = PRCelebration.getEntries();
         document.getElementById('pr-count-badge').textContent = `${prEntries.length} PR`;
         if (prBox) {
-          prBox.innerHTML = prEntries.length
-            ? `<button type="button" class="pr-list-launch" onclick="PRCelebration.openList()" aria-label="Buka daftar semua ${prEntries.length} Personal Record">
-                <span aria-hidden="true" style="font-size:20px;">🏆</span>
-                <span class="pr-list-launch-copy"><strong>Lihat daftar semua PR</strong><small>${prEntries.length} rekor tersimpan • pilih untuk membuka sertifikat</small></span>
-                <span class="pr-list-launch-arrow" aria-hidden="true">›</span>
-              </button>`
-            : '<div class="card-sub">Belum ada PR. Rekor akan muncul di sini.</div>';
+          const en = State.settings.lang === 'en';
+          const title = en ? 'View all PRs' : 'Lihat daftar semua PR';
+          const subtitle = prEntries.length
+            ? (en ? `${prEntries.length} records • tap to view certificates` : `${prEntries.length} rekor tersimpan • pilih untuk membuka sertifikat`)
+            : (en ? 'No weight records yet' : 'Belum ada rekor beban');
+          prBox.innerHTML = `<button type="button" class="pr-list-launch" onclick="PRCelebration.openList()">
+              <span aria-hidden="true" style="font-size:20px;">🏆</span>
+              <span class="pr-list-launch-copy"><strong>${title}</strong><small>${subtitle}</small></span>
+              <span class="pr-list-launch-arrow" aria-hidden="true">›</span>
+            </button>`;
         }
 
         this.renderWorkoutHistory();
@@ -16946,8 +17020,9 @@ const PhoneStore={
     const draft=State.workoutDraft;
     if(!draft?.session || draft.session.readOnly || State.schedule.completedDates[draft.session.dateStr])return;
     WorkoutEngine.activeSession=draft.session;
+    WorkoutEngine.restoreLogRows?.(draft.session);
     if(draft.session.exercises?.some(item=>item.pain) ||
-       (State.trainingProfile && !AdaptiveTraining.eligible(State,TimeEngine.getTodayStr())))return;
+       (State.trainingProfile && !WorkoutEngine.canTimeSession(draft.session)))return;
     if(draft.clock && !draft.session.manualSession)WorkoutEngine.resumeClock(draft.clock);
     const rest=draft.rest;
     if(rest){
@@ -18940,13 +19015,7 @@ tesseract.js-core
       aiFab.style.setProperty('display', isPro ? '' : 'none', 'important');
     }
 
-    // Sembunyikan kotak PR jika hanya berisi placeholder kosong
-    var prBox = document.getElementById('pr-achievements-box');
-    if (prBox) {
-      var prTxt = (prBox.textContent || '').trim();
-      var isEmptyPr = !prTxt || /Belum ada PR|No PRs yet/i.test(prTxt);
-      prBox.style.display = isEmptyPr ? 'none' : '';
-    }
+
   }
 
   if (document.readyState === 'loading') {

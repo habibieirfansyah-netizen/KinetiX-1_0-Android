@@ -144,7 +144,26 @@ test('WO11 manual order survives editing, duration cap and tracking-only mode',(
   State.trainingProfile.safety='unset';
   W.activeSession=null;
   M.launch('2026-12-22',M.getEntry('2026-12-22'));
-  assert.ok(W.activeSession.manualSession);
+  assert.ok(!W.activeSession.manualSession && W.activeSession.logOnly);
+  for(const [level,count] of [['beginner',1],['intermediate',2],['advanced',3]]){
+    State.trainingProfile.level=level;
+    W.activeSession=null;
+    M.launch('2026-12-22',M.getEntry('2026-12-22'));
+    assert.ok(W.activeSession.exercises.every(x=>x.sets.length===count));
+  }
+  const draft=W.activeSession;
+  draft.manualSession=true;
+  for(const x of draft.exercises)x.sets.length=1;
+  W.restoreLogRows(draft);
+  assert.equal(draft.manualSession,false);
+  assert.ok(draft.exercises.every(x=>x.sets.length===3));
+  draft.exercises[0].sets=[{w:25,r:8,done:true}];
+  W.restoreLogRows(draft);
+  assert.equal(draft.exercises[0].sets[0].w,25);
+  for(const safety of ['limited','stop']){
+    State.trainingProfile.safety=safety;
+    assert.equal(W.canTimeSession(draft),false);
+  }
   assert.ok(W.activeSession.exercises.every(x=>x.adaptive.logOnly));
   for(const safety of ['ok','unset','limited','stop'])for(const equipment of ['gym','home','bodyweight']){
     State.trainingProfile.safety=safety;
@@ -331,4 +350,18 @@ test('WO12 record correction drops unsaved weights and ignores assisted sets',()
     engine.refreshRecord(assisted.id);
     assert.equal(state.schedule.personalRecords[assisted.id],undefined);
   }finally{state.schedule=saved;}
+});
+
+test('Recover missing PRs only from completed weighted sets and preserve stored records',()=>{
+  const start=html.indexOf('const PRCelebration =');
+  const pr=new Function('EXERCISE_MAP',html.slice(start,html.indexOf('      getEntries() {',start))+'};return PRCelebration;')(new Map([['press',{}],['pull',{assisted:true}]]));
+  const schedule={personalRecords:{row:45},completedDates:{day:{exercises:[
+    {exId:'press',sets:[{w:25,done:true},{w:35,done:true},{w:60,done:false},{w:Infinity,done:true}]},
+    {exId:'pull',sets:[{w:40,done:true}]}
+  ]}}};
+  pr.recoverRecords(schedule);
+  assert.deepEqual(schedule.personalRecords,{row:45,press:35});
+  schedule.personalRecords.press=50;
+  pr.recoverRecords(schedule);
+  assert.equal(schedule.personalRecords.press,50);
 });
