@@ -936,6 +936,8 @@ const PhoneStore={
     const draft=State.workoutDraft;
     if(!draft?.session || draft.session.readOnly || State.schedule.completedDates[draft.session.dateStr])return;
     WorkoutEngine.activeSession=draft.session;
+    if(draft.session.exercises?.some(item=>item.pain) ||
+       (State.trainingProfile && !AdaptiveTraining.eligible(State,TimeEngine.getTodayStr())))return;
     if(draft.clock && !draft.session.manualSession)WorkoutEngine.resumeClock(draft.clock);
     const rest=draft.rest;
     if(rest){
@@ -961,12 +963,11 @@ WorkoutEngine.toggleStopwatchManual=function() {
   const s=this.activeSession;if(!s||s.manualSession||s.readOnly)return;
   if(this.stopwatchRunning){
     s.durationSec=Math.max(0,Math.floor((Date.now()-Date.parse(this.clockOrigin))/1000));this.resetStopwatchManual();
-@@kx android
-  }else this.resumeClock(new Date(Date.now()-1000*(s.durationSec||0)).toISOString());
-@@kx end
-@@kx ios
-  }else {s.started=true;this.resumeClock(new Date(Date.now()-1000*(s.durationSec||0)).toISOString());}
-@@kx end
+  }else {
+    s.started=true;
+    s.startedAt ||= new Date(Date.now()-1000*(s.durationSec||0)).toISOString();
+    this.resumeClock(new Date(Date.now()-1000*(s.durationSec||0)).toISOString());
+  }
   PhoneStore.save();
 };
 function updateLocalDay(){

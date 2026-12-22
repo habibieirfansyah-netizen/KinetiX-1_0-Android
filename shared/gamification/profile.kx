@@ -352,6 +352,7 @@
         return new Set(Object.keys(State.schedule.completedDates || {})).size;
       },
       isRestDay(dateStr) {
+        if (State.schedule.isManualMode) return !State.schedule.manualDates?.[dateStr];
         const day = new Date(`${dateStr}T00:00:00Z`).getUTCDay();
         return !(State.schedule.activeDays || []).includes(day) || (typeof ScheduleEngine!=='undefined' && ScheduleEngine.isRecoveryDay?.(day));
       },
@@ -359,11 +360,13 @@
         return Boolean(State.gamification.dailyPresence?.[dateStr] || State.gamification.repairedDates?.[dateStr] || this.isRestDay(dateStr));
       },
       getCurrentStreak(dateStr = TimeEngine.getTodayStr()) {
+        const observed = [...Object.keys(State.gamification.dailyPresence || {}), ...Object.keys(State.gamification.repairedDates || {})].sort();
+        if(!observed.length)return 0;
         let streak = 0;
         const cursor = new Date(`${dateStr}T00:00:00Z`);
         for (let i = 0; i < 3650; i++) {
           const date = cursor.toISOString().slice(0, 10);
-          if (!this.isStreakDay(date)) break;
+          if (date<observed[0] || !this.isStreakDay(date)) break;
           streak++;
           cursor.setUTCDate(cursor.getUTCDate() - 1);
         }
@@ -376,7 +379,7 @@
         const repaired = State.gamification.repairedDates || {};
         const pKeys = Object.keys(presence);
         const rKeys = Object.keys(repaired);
-        const activeDaysKey = (State.schedule.activeDays || []).join(',');
+        const activeDaysKey = JSON.stringify([State.schedule.activeDays,State.schedule.splitVersion,State.schedule.isManualMode,Object.keys(State.schedule.manualDates || {}),pKeys,rKeys]);
         const cKeys = Object.keys(State.schedule.completedDates || {});
         const cacheKey = `${pKeys.length}|${rKeys.length}|${cKeys.length}|${activeDaysKey}|${pKeys[pKeys.length - 1] || ''}|${rKeys[rKeys.length - 1] || ''}`;
         if (this._bestStreakCacheKey === cacheKey) return this._bestStreakCacheVal;
@@ -387,7 +390,6 @@
           this._bestStreakCacheVal = 0;
           return 0;
         }
-        const activeSet = new Set(State.schedule.activeDays || []);
         const startMs = Date.parse(`${knownDates[0]}T00:00:00Z`);
         const endMs = Date.parse(`${knownDates[knownDates.length - 1]}T00:00:00Z`);
         const dayMs = 86400000;
@@ -401,7 +403,7 @@
         let maxD = daysInMonth(y, m);
         for (let t = firstMs; t <= endMs; t += dayMs) {
           const date = y + '-' + (m < 10 ? '0' + m : m) + '-' + (d < 10 ? '0' + d : d);
-          if (presence[date] || repaired[date] || !activeSet.has(dow)) {
+          if (presence[date] || repaired[date] || this.isRestDay(date)) {
             current++;
             if (current > best) best = current;
           } else {

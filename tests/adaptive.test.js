@@ -290,3 +290,45 @@ test('WO11 profile updates untouched previews, preserves existing workout input'
     assert.equal(item.sets.length,3);
   }finally{Object.assign(state,saved);}
 });
+
+test('WO12 manual previews, elapsed days and active draft safeguards',()=>{
+  const saved=structuredClone(state);
+  try{
+    state.user={...state.user,dob:'1990-01-01',injuries:[],equipment:'gym',goal:'hypertrophy'};
+    state.trainingProfile={level:'advanced',safety:'unset'};
+    state.schedule={isManualMode:true,manualDates:{},activeDays:[],completedDates:{}};
+    const ids=E.getExercisesForBodyPart('upper');
+    const moves=E.previewMovements(ids,'upper');
+    assert.ok(moves.length && moves.every(r=>!r.adaptive));
+    assert.equal(E.resolvePlan(ids,'upper').length,0);
+    const G=new Function('State','ScheduleEngine','return {'+section('      isRestDay(dateStr) {','      _bestStreakCacheKey:')+'};')(state,S);
+    state.gamification.dailyPresence={[today]:true};
+    assert.equal(G.getCurrentStreak(today),1);
+    state.schedule.manualDates[today]={exerciseIds:ids};
+    assert.equal(G.isRestDay(today),false);
+    Object.assign(state.schedule,{isManualMode:false,splitVersion:12,freqPerWeek:7,activeDays:[0,1,2,3,4,5,6]});
+    assert.equal(G.isRestDay(today),true);
+    assert.equal(G.isRestDay('2026-12-21'),false);
+    state.trainingProfile.safety='ok';
+    assert.deepEqual(E.previewMovements(ids,'upper'),E.resolvePlan(ids,'upper'));
+  }finally{Object.assign(state,saved);}
+});
+test('WO12 record correction drops unsaved weights and ignores assisted sets',()=>{
+  const saved=state.schedule;
+  const make=w=>({exercises:[{exId:'db_hammer_curl',sets:[{done:true,w}]}]});
+  const engine=new Function('State','EXERCISE_MAP','return {'+section('      refreshRecord(exId) {','      persistEditedHistory() {')+'};')(state,new Map(db.map(m=>[m.id,m])));
+  try{
+    state.schedule={completedDates:{[today]:make(7)},personalRecords:{}};
+    engine.activeSession=make(9);
+    engine.refreshRecord('db_hammer_curl');
+    assert.equal(state.schedule.personalRecords.db_hammer_curl,9);
+    engine.activeSession=null;
+    engine.refreshRecord('db_hammer_curl');
+    assert.equal(state.schedule.personalRecords.db_hammer_curl,7);
+    const assisted=db.find(m=>m.assisted);
+    engine.activeSession=make(40);
+    engine.activeSession.exercises[0].exId=assisted.id;
+    engine.refreshRecord(assisted.id);
+    assert.equal(state.schedule.personalRecords[assisted.id],undefined);
+  }finally{state.schedule=saved;}
+});

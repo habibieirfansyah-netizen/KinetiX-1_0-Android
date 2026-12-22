@@ -72,7 +72,7 @@
         const cap = window.Capacitor;
         if (cap?.getPlatform?.() !== 'ios' || !cap.Plugins?.KinetixTimer?.syncStopwatch) return;
         const session = WorkoutEngine.activeSession;
-        const active = session && !session.readOnly && !session.manualSession &&
+        const active = session && !session.readOnly && !session.manualSession && !session.exercises?.some(i=>i.pain) &&
           (session.started || WorkoutEngine.stopwatchRunning || session.durationSec > 0 || this.isRunning);
         const running = active && WorkoutEngine.stopwatchRunning;
         const snapshot = {
@@ -229,6 +229,7 @@
 @@kx end
               clearInterval(this.interval);
               this.label = 'WAKTU ISTIRAHAT SELESAI — SILAKAN LANJUT';
+              PhoneStore.save();
               this.notifyRestFinished();
               this.updateUI();
               WorkoutEngine.render();
@@ -245,11 +246,12 @@
         if(this.isRunning){this.remaining=Math.max(0,Math.ceil((Date.parse(this.deadline)-Date.now())/1000));this.stopSilent(true);}
 @@kx end
         else this.start(this.remaining||90,this.label);
-        this.updateUI();WorkoutEngine.render();
+        this.updateUI();WorkoutEngine.render();PhoneStore.save();
       },
       adjust(delta) {
 @@kx android
-        this.remaining=Math.max(5,this.remaining+delta);
+        const current=this.isRunning?Math.ceil((Date.parse(this.deadline)-Date.now())/1000):this.remaining;
+        this.remaining=Math.max(5,current+delta);
         if(this.isRunning)this.deadline=new Date(Date.now()+1000*this.remaining).toISOString();
 @@kx end
 @@kx ios
@@ -276,6 +278,7 @@
         this.syncIOSAlarm();
 @@kx end
         this.label = 'ISTIRAHAT DILEWATI — SET TERBUKA';
+        PhoneStore.save();
         this.updateUI();
         WorkoutEngine.render();
       },

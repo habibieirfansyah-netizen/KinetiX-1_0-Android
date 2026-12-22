@@ -14,10 +14,7 @@
       getExercisesForPackage(pkgKey) {
         const key = pkgKey === 'leg' ? 'legs' : pkgKey;
         const ids = WorkoutEngine.getExercisesForBodyPart(key);
-        // Manual planning can use catalog entries even when automatic dosing is paused.
-        const catalogOnly = State.trainingProfile && !AdaptiveTraining.eligible(State,TimeEngine.getTodayStr());
-        const rows = catalogOnly ? WorkoutEngine.resolveMovements(ids,key) : WorkoutEngine.resolvePlan(ids,key);
-        return rows.filter(row=>WorkoutEngine.available(row.meta)).map(row=>row.meta.id);
+        return WorkoutEngine.previewMovements(ids,key).map(row=>row.meta.id);
       },
 
       isManual() {
@@ -40,6 +37,15 @@
         const date = TimeEngine.getTodayStr(), entry = this.getEntry(date);
         if (entry) return this.launch(date,entry);
         this.openDayPicker(date,preselectPkg,true);
+      },
+
+      clearUnusedPreview(dateStr) {
+        const current=WorkoutEngine.activeSession;
+        if(!current || current.dateStr!==dateStr || current.readOnly || current.started || current.durationSec ||
+           WorkoutEngine.stopwatchRunning || (current.manualSession && !current.customPlan))return;
+        if(current.exercises.some(e=>e.pain || e.sets.some(s=>s.done || s.isExtra || s.effort || s.w || s.r || Object.values(s.entered||{}).some(Boolean))))return;
+        WorkoutEngine.activeSession=null;
+        State.workoutDraft=null;
       },
 
       launch(date,entry) {
@@ -269,9 +275,7 @@
             if (typeof App.markTabDirty === 'function') { App.markTabDirty('home'); App.markTabDirty('workout'); }
             else if (App._tabDirty && typeof App._tabDirty === 'object') { App._tabDirty.home = true; App._tabDirty.workout = true; }
           }
-          const preview=WorkoutEngine.activeSession;
-          if(preview?.dateStr===dateStr && !preview.readOnly && !WorkoutEngine.isSessionStarted(preview) &&
-             !preview.exercises.some(e=>e.sets.some(s=>s.done || Object.values(s.entered||{}).some(Boolean)))) WorkoutEngine.activeSession=null;
+          this.clearUnusedPreview(dateStr);
           App._refreshScheduleFast();
           if(start)this.launch(dateStr,store[dateStr]);
         };
@@ -288,6 +292,7 @@
       removeEntry(dateStr) {
         const store = this.ensureStore();
         delete store[dateStr];
+        this.clearUnusedPreview(dateStr);
         SyncEngine.markDirty();
         State.schedule._manualRev = (State.schedule._manualRev || 0) + 1;
         ScheduleEngine._calDirty = true;
@@ -376,7 +381,7 @@
         const actions = [];
         if (isToday) {
           actions.push({
-            label: 'Mulai Latihan Ini',
+            label: State.trainingProfile && !AdaptiveTraining.eligible(State,TimeEngine.getTodayStr()) ? this.tr('Catat latihan','Log workout') : this.tr('Buka latihan','Open workout'),
             cls: 'btn-primary',
             onClick: () => {
               this.launch(dateStr,entry);

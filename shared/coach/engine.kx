@@ -121,7 +121,7 @@
         }
         if (!has('kalori','protein','nutrisi','makan','food','calories','nutrition','macro') && has('hari ini', 'latihan apa', 'sesi hari', 'workout today', 'jadwal hari', 'should i train', 'train today', 'today’s workout', "today's workout")) {
           if (manual && !scheduled) return {reply:local('Belum ada sesi manual yang dijadwalkan hari ini.', 'No manual session scheduled today.')};
-          const todayExercises = scheduled ? WorkoutEngine.resolvePlan(scheduled.exerciseIds || [], 'full').map(r=>r.meta.name) : trainsToday ? exercisesFor(todayPlan.bodyPart, todayPlan.code) : [];
+          const todayExercises = scheduled ? WorkoutEngine.resolveCustomPlan(scheduled.exerciseIds || [],goal).map(r=>r.meta.name) : trainsToday ? exercisesFor(todayPlan.bodyPart, todayPlan.code) : [];
           if (!manual && !activeDays.length) return {reply:local('Jadwal belum diatur.', 'No schedule set.')};
           if (trainsToday && !todayExercises.length) return {reply: local('Tidak ada gerakan yang sesuai dengan filter aktif.', 'No exercises match the current filters.'), proposedAction};
           if (trainsToday) return { reply: local(`Hari ini adalah sesi ${todayPlan.title}. Untuk akses ${equipmentName}, gerakan yang diprogram: ${todayExercises.join(', ')}. Target ${goal.label}: ${repPlan}; jeda gerakan utama ${mainRest} detik.`, `Today's session is ${tr(todayPlan.title)}. With ${equipmentName}, your programmed exercises are: ${todayExercises.join(', ')}. ${tr(goal.label)} target: ${repPlan}; rest ${mainRest} seconds for main exercises.`), proposedAction };
@@ -142,7 +142,7 @@
             ? local(`Filter ${injuryNames.join(', ')} aktif, jadi saya pilih ${exercise.name} sebagai variasi yang lebih sesuai. `, `Your ${injuryNames.join(', ')} filter is active, so I selected ${exercise.name} as a more suitable alternative. `)
             : exercise.id !== askedExercise.id ? local(`Untuk akses ${equipmentName}, variasi yang tersedia adalah ${exercise.name}. `, `For ${equipmentName}, the available alternative is ${exercise.name}. `) : '';
           const dose = ctx && AdaptiveTraining.dose(ctx,exercise,goal);
-          const exerciseTarget = dose ? dose.sets+' set × '+dose.range.join('–')+' rep'+(dose.simple?'':' @ RIR '+dose.target) : repPlan;
+          const exerciseTarget = dose ? dose.sets+' set × '+dose.range.join('–')+' rep'+' @ RIR '+dose.target : repPlan;
           return { reply: local(`${reason}${cues} Untuk fokus ${goal.label}, mulailah dengan ${exerciseTarget}. Hentikan set bila muncul nyeri tajam atau teknik mulai lepas.`, `${reason}${cues} For your ${tr(goal.label)} goal, start with ${exerciseTarget}. Stop if you feel sharp pain or lose proper form.`), proposedAction };
         }
 

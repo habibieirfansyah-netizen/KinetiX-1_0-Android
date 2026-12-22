@@ -15,6 +15,7 @@
 
         const freq = State.schedule.isManualMode
           ? ManualScheduleController.getWeekScheduledCount(TimeEngine.getTodayStr())
+          : State.schedule.splitVersion===12 && State.schedule.freqPerWeek===7 ? 6
           : Math.min(7, Math.max(0, Number.isFinite(Number(State.schedule.freqPerWeek)) ? Number(State.schedule.freqPerWeek) : 4));
         const actFactor = 1.2 + (freq * 0.065);
         const offset = Number(State.nutrition.adaptiveTdeeOffset);

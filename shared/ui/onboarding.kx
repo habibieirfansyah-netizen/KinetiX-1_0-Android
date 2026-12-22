@@ -139,6 +139,11 @@
           if (s !== p.safety) p.resetOn = TimeEngine.getTodayStr();
           p.recovery = 'normal';
           p.safety = s;
+          const preview=WorkoutEngine.activeSession;
+          if(preview && !preview.readOnly && !WorkoutEngine.isSessionStarted(preview)){
+            WorkoutEngine.activeSession=null;
+            State.workoutDraft=null;
+          }
           SyncEngine.markDirty();
           App.renderAll();
           if (!AdaptiveTraining.eligible(State,TimeEngine.getTodayStr()) && !WorkoutEngine.activeSession && !State.schedule.completedDates[TimeEngine.getTodayStr()]) {

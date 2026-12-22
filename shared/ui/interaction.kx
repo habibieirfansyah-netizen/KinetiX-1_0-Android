@@ -175,7 +175,7 @@
               if (!options?.showWorkoutHistory) syncWorkoutEntryOnTabOpen();
 @@kx end
 @@kx ios
-              syncWorkoutEntryOnTabOpen();
+              if(!args[0]?.showWorkoutHistory)syncWorkoutEntryOnTabOpen();
 @@kx end
               resetWorkoutViewport();
               requestAnimationFrame(resetWorkoutViewport);
@@ -332,7 +332,7 @@ const ModernDaylight=(()=>{
    if (!initialized) return;
    const dock = by('md-timer-dock'), timer = by('wo-sticky-timers');
    if (!dock || !timer) return;
-   const pin = active() && State.activeTab === 'workout' && session && !session.manualSession && !session.readOnly &&
+   const pin = active() && State.activeTab === 'workout' && session && !session.manualSession && !session.readOnly && !session.exercises?.some(i=>i.pain) &&
      (session.started || WorkoutEngine.stopwatchRunning || session.durationSec > 0);
    if (pin) {
     if (timer.parentElement !== dock) dock.append(timer);

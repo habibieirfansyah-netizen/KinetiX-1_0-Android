@@ -274,7 +274,7 @@
         const schedule=State.schedule;
         if(schedule.completedDates?.[today])return [];
         if(current && !current.readOnly && current.dateStr===today)return current.manualSession?[]:current.exercises.map(i=>i.exId);
-        if(schedule.isManualMode)return schedule.manualDates?.[today]?.exerciseIds || [];
+        if(schedule.isManualMode)return (schedule.manualDates?.[today]?.exerciseIds || []).filter(id=>WorkoutEngine.available(EXERCISE_MAP.get(id)));
         const slot=[...schedule.activeDays].sort((a,b)=>a-b).indexOf(TimeEngine.now.getDay());
         if(slot<0)return [];
         const plan=ScheduleEngine.getSplitPlanForSlot(slot);

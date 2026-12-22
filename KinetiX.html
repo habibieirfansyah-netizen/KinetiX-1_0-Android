@@ -6011,6 +6011,11 @@ const RecoveryEngine = (() => {
           if (s !== p.safety) p.resetOn = TimeEngine.getTodayStr();
           p.recovery = 'normal';
           p.safety = s;
+          const preview=WorkoutEngine.activeSession;
+          if(preview && !preview.readOnly && !WorkoutEngine.isSessionStarted(preview)){
+            WorkoutEngine.activeSession=null;
+            State.workoutDraft=null;
+          }
           SyncEngine.markDirty();
           App.renderAll();
           if (!AdaptiveTraining.eligible(State,TimeEngine.getTodayStr()) && !WorkoutEngine.activeSession && !State.schedule.completedDates[TimeEngine.getTodayStr()]) {
@@ -6689,6 +6694,7 @@ const QuestEngine = {
 
         const freq = State.schedule.isManualMode
           ? ManualScheduleController.getWeekScheduledCount(TimeEngine.getTodayStr())
+          : State.schedule.splitVersion===12 && State.schedule.freqPerWeek===7 ? 6
           : Math.min(7, Math.max(0, Number.isFinite(Number(State.schedule.freqPerWeek)) ? Number(State.schedule.freqPerWeek) : 4));
         const actFactor = 1.2 + (freq * 0.065);
         const offset = Number(State.nutrition.adaptiveTdeeOffset);
@@ -7784,7 +7790,7 @@ const QuestEngine = {
             const en = State.settings.lang === 'en';
             const rawIds = WorkoutEngine.getExercisesForBodyPart(plan.bodyPart, plan.code);
             const equipLabel = { gym: en ? 'Full gym' : 'Gym Lengkap', home: 'Dumbbell', bodyweight: 'Bodyweight' }[State.user?.equipment] || (State.user?.equipment || 'Gym');
-            const exercises = WorkoutEngine.resolvePlan(rawIds, plan.bodyPart);
+            const exercises = WorkoutEngine.previewMovements(rawIds, plan.bodyPart);
             if (!exercises.length) return WorkoutEngine.showUnavailable();
             const omitted = WorkoutEngine.omittedNotice(rawIds.length - exercises.length);
             const itemsHtml = exercises.map((resolved, idx) => {
@@ -7796,7 +7802,7 @@ const QuestEngine = {
                 <span class="badge badge-info" style="flex-shrink:0; margin-top:1px;">${idx + 1}</span>
                 <div style="min-width:0; flex:1;">
                   <div style="font-weight:700; font-size:12px;">${escapeHTMLText(meta.name)}</div>
-                  <div style="font-size:11px; color:var(--text-secondary); margin-top:1px;">${muscleSummary(meta.id)} • ${resolved.adaptive?.sets ?? 3} Set</div>
+                  <div style="font-size:11px; color:var(--text-secondary); margin-top:1px;">${muscleSummary(meta.id)}${resolved.adaptive ? ' • '+resolved.adaptive.sets+' set × '+resolved.adaptive.range.join('–')+' rep @ RIR '+resolved.adaptive.target : (State.trainingProfile ? '' : ' • 3 Set')}</div>
                   ${subNote}
                 </div>
               </div>`;
@@ -8040,10 +8046,7 @@ const QuestEngine = {
       getExercisesForPackage(pkgKey) {
         const key = pkgKey === 'leg' ? 'legs' : pkgKey;
         const ids = WorkoutEngine.getExercisesForBodyPart(key);
-        // Manual planning can use catalog entries even when automatic dosing is paused.
-        const catalogOnly = State.trainingProfile && !AdaptiveTraining.eligible(State,TimeEngine.getTodayStr());
-        const rows = catalogOnly ? WorkoutEngine.resolveMovements(ids,key) : WorkoutEngine.resolvePlan(ids,key);
-        return rows.filter(row=>WorkoutEngine.available(row.meta)).map(row=>row.meta.id);
+        return WorkoutEngine.previewMovements(ids,key).map(row=>row.meta.id);
       },
 
       isManual() {
@@ -8066,6 +8069,15 @@ const QuestEngine = {
         const date = TimeEngine.getTodayStr(), entry = this.getEntry(date);
         if (entry) return this.launch(date,entry);
         this.openDayPicker(date,preselectPkg,true);
+      },
+
+      clearUnusedPreview(dateStr) {
+        const current=WorkoutEngine.activeSession;
+        if(!current || current.dateStr!==dateStr || current.readOnly || current.started || current.durationSec ||
+           WorkoutEngine.stopwatchRunning || (current.manualSession && !current.customPlan))return;
+        if(current.exercises.some(e=>e.pain || e.sets.some(s=>s.done || s.isExtra || s.effort || s.w || s.r || Object.values(s.entered||{}).some(Boolean))))return;
+        WorkoutEngine.activeSession=null;
+        State.workoutDraft=null;
       },
 
       launch(date,entry) {
@@ -8295,9 +8307,7 @@ const QuestEngine = {
             if (typeof App.markTabDirty === 'function') { App.markTabDirty('home'); App.markTabDirty('workout'); }
             else if (App._tabDirty && typeof App._tabDirty === 'object') { App._tabDirty.home = true; App._tabDirty.workout = true; }
           }
-          const preview=WorkoutEngine.activeSession;
-          if(preview?.dateStr===dateStr && !preview.readOnly && !WorkoutEngine.isSessionStarted(preview) &&
-             !preview.exercises.some(e=>e.sets.some(s=>s.done || Object.values(s.entered||{}).some(Boolean)))) WorkoutEngine.activeSession=null;
+          this.clearUnusedPreview(dateStr);
           App._refreshScheduleFast();
           if(start)this.launch(dateStr,store[dateStr]);
         };
@@ -8314,6 +8324,7 @@ const QuestEngine = {
       removeEntry(dateStr) {
         const store = this.ensureStore();
         delete store[dateStr];
+        this.clearUnusedPreview(dateStr);
         SyncEngine.markDirty();
         State.schedule._manualRev = (State.schedule._manualRev || 0) + 1;
         ScheduleEngine._calDirty = true;
@@ -8402,7 +8413,7 @@ const QuestEngine = {
         const actions = [];
         if (isToday) {
           actions.push({
-            label: 'Mulai Latihan Ini',
+            label: State.trainingProfile && !AdaptiveTraining.eligible(State,TimeEngine.getTodayStr()) ? this.tr('Catat latihan','Log workout') : this.tr('Buka latihan','Open workout'),
             cls: 'btn-primary',
             onClick: () => {
               this.launch(dateStr,entry);
@@ -8764,6 +8775,13 @@ const QuestEngine = {
         return plan;
       },
 
+      previewMovements(ids,part) {
+        // A catalog preview must never silently create a prescription.
+        const catalogOnly=State.trainingProfile && !AdaptiveTraining.eligible(State,TimeEngine.getTodayStr());
+        const rows=catalogOnly ? this.resolveMovements(ids,part) : this.resolvePlan(ids,part);
+        return rows.filter(row=>this.available(row.meta));
+      },
+
       omittedNotice(count) {
         if (!count) return '';
         return State.settings.lang === 'en'
@@ -9002,11 +9020,11 @@ const QuestEngine = {
 
       isSessionStarted(session = this.activeSession) {
         if (!session || session.readOnly) return false;
-        if (session.manualSession) return true;
+        if (session.manualSession && !session.customPlan) return true;
         if (session.started) return true;
         if (this.stopwatchRunning && this.activeSession === session) return true;
         if ((session.durationSec || 0) > 0) return true;
-        if (Array.isArray(session.exercises) && session.exercises.some(ex => Array.isArray(ex.sets) && ex.sets.some(s => s.done))) return true;
+        if (Array.isArray(session.exercises) && session.exercises.some(ex => Array.isArray(ex.sets) && ex.sets.some(s => s.done || s.effort || s.isExtra || Object.values(s.entered||{}).some(Boolean)))) return true;
         return false;
       },
 
@@ -9095,12 +9113,13 @@ const QuestEngine = {
         const value = Number(minutes);
         if (!Number.isInteger(value) || value < 0 || value > 600) return false;
         this.activeSession.durationSec = value * 60;
+        SyncEngine.markDirty();
         this.render();
         return true;
       },
 
       cancelRestDayWorkout() {
-        if (this.activeSession?.readOnly) return;
+        if (this.displayedSession?.readOnly) return;
         const message = this.activeSession
           ? 'Sesi yang belum diselesaikan ini akan ditutup dan tidak disimpan ke riwayat latihan.'
           : 'Kembali ke status hari istirahat dan tutup pilihan sesi latihan hari ini?';
@@ -9113,7 +9132,9 @@ const QuestEngine = {
       confirmCancelWorkout() {
         this.resetStopwatchManual();
         TimerEngine.stopSilent();
+        const cancelledIds=(this.activeSession?.exercises || []).map(item=>item.exId);
         this.activeSession = null;
+        for(const id of cancelledIds)this.refreshRecord(id);
         State.schedule.restDayPenaltyFlag = false;
         SyncEngine.markDirty();
         App.switchTab('home');
@@ -9152,8 +9173,9 @@ const QuestEngine = {
         const item = session?.exercises?.[exIdx];
         const meta = EXERCISE_MAP.get(newExId);
         if (!item || !meta) return;
-        if (!session.readOnly && (!this.available(meta) ||
-            session.exercises.some((other, i) => i !== exIdx && other.exId === newExId))) return this.showUnavailable();
+        if (session.exercises.some((other, i) => i !== exIdx && other.exId === newExId) ||
+            (!session.readOnly && !this.available(meta))) return this.showUnavailable();
+        if(session.readOnly && item.exId!==meta.id) item.adaptive=null;
         item.unresolved = false;
         item.matchedInjuries = [];
         item.conflictReasons = [];
@@ -9162,7 +9184,9 @@ const QuestEngine = {
           item.recommendedExId = item.exId;
           item.recommendedExName = prevMeta ? prevMeta.name : item.exId;
         }
+        const priorId=item.exId;
         item.exId = meta.id;
+        if(!session.readOnly)this.refreshRecord(priorId);
         if (meta.id === item.recommendedExId) {
           item.substitutedFrom = null;
           item.substitutionReason = null;
@@ -9179,7 +9203,7 @@ const QuestEngine = {
           ? { ...set, advice: null }
           : { w: 0, r: 0, rir: item.adaptive ? null : 0, entered: { w: false, r: false, rir: false }, advice: null, done: false, isExtra: set.isExtra });
         if (session.readOnly) this.persistEditedHistory();
-        else this.render();
+        else { this.refreshRecord(item.exId); this.render(); SyncEngine.markDirty(); }
       },
 
       restoreRecommendedExercise(exIdx) {
@@ -9226,12 +9250,12 @@ const QuestEngine = {
           const rRaw = document.getElementById(`exercise-edit-${exIdx}-${setIdx}-r`)?.value;
           const rirRaw = document.getElementById(`exercise-edit-${exIdx}-${setIdx}-rir`)?.value;
           const w = wRaw === '' ? 0 : parseFloat(wRaw);
-          const r = rRaw === '' ? 0 : parseInt(rRaw, 10);
+          const r = Number(rRaw);
           const rir = rirRaw === '' ? null : Number(rirRaw);
-          return { locked: false, w, r, rir };
+          return { locked: false, w, r, rir, missing: !wRaw || (rir==null && set.rir!=null) };
         });
-        if (values.some(v => !v.locked && (!Number.isFinite(v.w) || v.w < 0 || !Number.isInteger(v.r) || v.r < 0 || v.r > 100 || (v.rir != null && !Number.isInteger(v.rir)) || v.rir < 0 || v.rir > 10))) {
-          DecisionModal.open('Periksa hasil set', '<p>Beban tidak boleh negatif, repetisi harus 0–100, dan RIR harus 0–10.</p>', [{ label: 'Kembali', cls: 'btn-secondary', onClick: () => this.openExerciseEditor(exIdx) }]);
+        if (values.some(v => !v.locked && (v.missing || !Number.isFinite(v.w) || v.w < 0 || !Number.isInteger(v.r) || v.r < 1 || v.r > 100 || (v.rir != null && !Number.isInteger(v.rir)) || v.rir < 0 || v.rir > 10))) {
+          DecisionModal.open('Periksa hasil set', '<p>Beban tidak boleh negatif, repetisi harus 1–100, dan RIR harus 0–10.</p>', [{ label: 'Kembali', cls: 'btn-secondary', onClick: () => this.openExerciseEditor(exIdx) }]);
           return;
         }
         values.forEach((value, setIdx) => {
@@ -9242,7 +9266,7 @@ const QuestEngine = {
           Object.assign(item.sets[setIdx], { w: UnitHelper.toKg(value.w), r: value.r, rir: value.rir, advice: null });
         });
         if (session.readOnly) this.persistEditedHistory();
-        else this.render();
+        else { this.refreshRecord(item.exId); this.render(); SyncEngine.markDirty(); }
       },
 
       calculateSessionSummary(session) {
@@ -9357,6 +9381,22 @@ const QuestEngine = {
         return { notes: notes.length ? notes : [tr('Belum ada set selesai untuk dibandingkan.', 'No completed sets to compare yet.')], suggestions };
       },
 
+      refreshRecord(exId) {
+        // Undo/cancel must drop provisional records without touching other exercises.
+        const records=State.schedule.personalRecords;
+        if(!records || !exId)return;
+        let best=0;
+        if(!EXERCISE_MAP.get(exId)?.assisted){
+          for(const session of [...Object.values(State.schedule.completedDates || {}),this.activeSession]){
+            for(const item of session?.exercises || [])if(item.exId===exId){
+              for(const set of item.sets || [])if(set.done && set.w>best)best=set.w;
+            }
+          }
+        }
+        if(best)records[exId]=best;
+        else delete records[exId];
+      },
+
       persistEditedHistory() {
         const session = this.displayedSession;
         if (!session?.readOnly) return;
@@ -9367,6 +9407,8 @@ const QuestEngine = {
           State.schedule.personalRecords[ex.exId] = Math.max(State.schedule.personalRecords[ex.exId] || 0, set.w);
         })));
         SyncEngine.markDirty();
+        if(this.activeSession?.readOnly && this.activeSession.dateStr===session.dateStr)this.activeSession=kxClone(session);
+        if(this.activeSession && !this.activeSession.readOnly)for(const item of this.activeSession.exercises)this.refreshRecord(item.exId);
         ScheduleEngine.renderCalendar();
         this.render();
       },
@@ -9707,6 +9749,9 @@ const QuestEngine = {
       stopForPain(i) {
         if (!this.activeSession || this.historySession || this.activeSession.readOnly) return;
         this.activeSession.exercises[i].pain = true;
+        if(this.stopwatchRunning)this.toggleStopwatchManual();
+        TimerEngine.stopSilent();
+        TimerEngine.syncActivity?.(true);
         State.trainingProfile.safety = 'stop';
         State.trainingProfile.resetOn = TimeEngine.getTodayStr();
         SyncEngine.markDirty();
@@ -9718,7 +9763,7 @@ const QuestEngine = {
           [{label:'OK',cls:'btn-secondary'}]);
       },
       toggleSet(exIdx, setIdx) {
-        if (!this.activeSession || this.activeSession.readOnly) return;
+        if (this.historySession || !this.activeSession || this.activeSession.readOnly) return;
         if (TimerEngine.isRunning) return;
 
         if (exIdx > 0) {
@@ -9742,7 +9787,7 @@ const QuestEngine = {
             return false;
           }
           const entered = setObj.entered || {};
-          if (!entered.w || !entered.r || (!entered.rir || !Number.isInteger(setObj.rir)) || setObj.r < 1 || setObj.r > 100 || setObj.rir < 0 || setObj.rir > 10 || !Number.isFinite(setObj.w) || setObj.w < 0) {
+          if (!entered.w || !entered.r || !Number.isInteger(setObj.r) || (!entered.rir || !Number.isInteger(setObj.rir)) || setObj.r < 1 || setObj.r > 100 || setObj.rir < 0 || setObj.rir > 10 || !Number.isFinite(setObj.w) || setObj.w < 0) {
             if (exItem.adaptive) {
               const en = State.settings.lang === 'en';
               DecisionModal.open(en?'Incomplete set':'Set belum lengkap',en?'Enter weight (0 allowed), reps and RIR (0–10).':'Isi beban (boleh 0), repetisi dan RIR (0–10).',[{label:'OK',cls:'btn-secondary'}]);
@@ -9778,8 +9823,10 @@ const QuestEngine = {
           }
         } else {
           setObj.advice = null;
+          this.refreshRecord(exItem.exId);
         }
         this.render();
+        SyncEngine.markDirty();
       },
 
       applySuggestedLoad(exIdx, fromSetIdx, newKg) {
@@ -9823,6 +9870,12 @@ const QuestEngine = {
         const raw = String(val ?? '').trim();
         setObj.entered ||= { w: false, r: false, rir: false };
         setObj.entered[field] = raw !== '';
+        if (raw && (!Number.isFinite(Number(raw)) || Number(raw)<0 || (field==='r' && !Number.isInteger(Number(raw))))) {
+          setObj.entered[field]=false;
+          setObj[field]=field==='rir'?null:0;
+          PhoneStore.save();
+          return;
+        }
         if (field === 'w') setObj.w = raw === '' ? 0 : UnitHelper.toKg(Math.max(0, parseFloat(raw) || 0));
         else if(field==='rir') {
           setObj.effort=null;
@@ -9843,7 +9896,7 @@ const QuestEngine = {
       },
 
       finishSession() {
-        if (!this.activeSession || this.activeSession.readOnly) return;
+        if (this.historySession || !this.activeSession || this.activeSession.readOnly) return;
         const finishedSets = this.activeSession.exercises.reduce((count, item) => count + item.sets.filter(set => set.done).length, 0);
         if (!finishedSets) {
           DecisionModal.open('Belum ada set yang dicatat', '<p>Tandai set yang benar-benar dilakukan sebelum menyimpan sesi ke kalender.</p>', [{ label: 'Kembali ke latihan', cls: 'btn-secondary' }]);
@@ -10029,7 +10082,7 @@ const QuestEngine = {
 
         document.getElementById('wo-locked-banner').classList.toggle('hidden', !s.readOnly);
         document.getElementById('wo-finish-card').classList.toggle('hidden', s.readOnly);
-        const hideSessionTimers = s.readOnly || s.manualSession;
+        const hideSessionTimers = s.readOnly || s.manualSession || s.exercises.some(item=>item.pain);
         document.getElementById('wo-stopwatch-bar').classList.toggle('hidden', hideSessionTimers);
         document.getElementById('rest-timer-box').classList.toggle('hidden', hideSessionTimers);
         const stickyWrap = document.getElementById('wo-sticky-timers');
@@ -10068,7 +10121,7 @@ const QuestEngine = {
             <strong>Tambah gerakan untuk tanggal ${s.dateStr}</strong>
             <div class="card-sub">Pilih gerakan apa pun dari katalog. Kamu bisa menggabungkan beberapa variasi dalam satu sesi.</div>
             <div class="input-group" style="margin-top:8px;">
-              <label class="input-label" for="manual-session-duration">Durasi latihan lampau (menit)</label>
+              <label class="input-label" for="manual-session-duration">${State.settings.lang==='en'?'Recorded duration (minutes)':'Durasi latihan (menit)'}</label>
               <input id="manual-session-duration" type="number" min="0" max="600" step="1" class="input-field" value="${Math.floor((s.durationSec || 0) / 60)}" onchange="WorkoutEngine.updateManualDuration(this.value)" />
               <div class="profile-note">Isi perkiraan durasi sebenarnya. XP latihan hanya diberikan jika durasi minimal 20 menit.</div>
             </div>
@@ -10080,8 +10133,8 @@ const QuestEngine = {
           const exMeta = EXERCISE_MAP.get(exItem.exId) || EXERCISE_DB[0];
           const dose = exItem.adaptive;
           const enDose = State.settings.lang === 'en';
-          const canGuide = !State.trainingProfile || (AdaptiveTraining.eligible(State,TimeEngine.getTodayStr()) && !s.exercises.some(i=>i.pain));
-          const targetLabel = exItem.sets.length+' set'+(!canGuide || s.manualSession ? '' :
+          const canGuide = !State.trainingProfile || (AdaptiveTraining.eligible(State,TimeEngine.getTodayStr()) && !s.exercises.some(i=>i.pain) && (s.readOnly || this.available(exMeta)));
+          const targetLabel = exItem.sets.length+' set'+(!canGuide || s.manualSession || (s.readOnly && !dose?.range) ? '' :
             ' × '+(dose?.range || gp.repRange).join('–')+' rep'+' @ RIR '+(dose?.target ?? gp.targetRir));
 
           const prevExerciseDone = exIdx === 0 || s.exercises[exIdx - 1].sets.every(st => st.done);
@@ -10372,6 +10425,7 @@ const QuestEngine = {
               this.isRunning = false;
               clearInterval(this.interval);
               this.label = 'WAKTU ISTIRAHAT SELESAI — SILAKAN LANJUT';
+              PhoneStore.save();
               this.notifyRestFinished();
               this.updateUI();
               WorkoutEngine.render();
@@ -10383,10 +10437,11 @@ const QuestEngine = {
       togglePause() {
         if(this.isRunning){this.remaining=Math.max(0,Math.ceil((Date.parse(this.deadline)-Date.now())/1000));this.stopSilent();}
         else this.start(this.remaining||90,this.label);
-        this.updateUI();WorkoutEngine.render();
+        this.updateUI();WorkoutEngine.render();PhoneStore.save();
       },
       adjust(delta) {
-        this.remaining=Math.max(5,this.remaining+delta);
+        const current=this.isRunning?Math.ceil((Date.parse(this.deadline)-Date.now())/1000):this.remaining;
+        this.remaining=Math.max(5,current+delta);
         if(this.isRunning)this.deadline=new Date(Date.now()+1000*this.remaining).toISOString();
         this.updateUI();PhoneStore.save();
       },
@@ -10397,6 +10452,7 @@ const QuestEngine = {
         this.remaining = 0;
         this.isRunning = false;
         this.label = 'ISTIRAHAT DILEWATI — SET TERBUKA';
+        PhoneStore.save();
         this.updateUI();
         WorkoutEngine.render();
       },
@@ -11974,7 +12030,7 @@ const QuestEngine = {
         const schedule=State.schedule;
         if(schedule.completedDates?.[today])return [];
         if(current && !current.readOnly && current.dateStr===today)return current.manualSession?[]:current.exercises.map(i=>i.exId);
-        if(schedule.isManualMode)return schedule.manualDates?.[today]?.exerciseIds || [];
+        if(schedule.isManualMode)return (schedule.manualDates?.[today]?.exerciseIds || []).filter(id=>WorkoutEngine.available(EXERCISE_MAP.get(id)));
         const slot=[...schedule.activeDays].sort((a,b)=>a-b).indexOf(TimeEngine.now.getDay());
         if(slot<0)return [];
         const plan=ScheduleEngine.getSplitPlanForSlot(slot);
@@ -12527,7 +12583,7 @@ const QuestEngine = {
         }
         if (!has('kalori','protein','nutrisi','makan','food','calories','nutrition','macro') && has('hari ini', 'latihan apa', 'sesi hari', 'workout today', 'jadwal hari', 'should i train', 'train today', 'today’s workout', "today's workout")) {
           if (manual && !scheduled) return {reply:local('Belum ada sesi manual yang dijadwalkan hari ini.', 'No manual session scheduled today.')};
-          const todayExercises = scheduled ? WorkoutEngine.resolvePlan(scheduled.exerciseIds || [], 'full').map(r=>r.meta.name) : trainsToday ? exercisesFor(todayPlan.bodyPart, todayPlan.code) : [];
+          const todayExercises = scheduled ? WorkoutEngine.resolveCustomPlan(scheduled.exerciseIds || [],goal).map(r=>r.meta.name) : trainsToday ? exercisesFor(todayPlan.bodyPart, todayPlan.code) : [];
           if (!manual && !activeDays.length) return {reply:local('Jadwal belum diatur.', 'No schedule set.')};
           if (trainsToday && !todayExercises.length) return {reply: local('Tidak ada gerakan yang sesuai dengan filter aktif.', 'No exercises match the current filters.'), proposedAction};
           if (trainsToday) return { reply: local(`Hari ini adalah sesi ${todayPlan.title}. Untuk akses ${equipmentName}, gerakan yang diprogram: ${todayExercises.join(', ')}. Target ${goal.label}: ${repPlan}; jeda gerakan utama ${mainRest} detik.`, `Today's session is ${tr(todayPlan.title)}. With ${equipmentName}, your programmed exercises are: ${todayExercises.join(', ')}. ${tr(goal.label)} target: ${repPlan}; rest ${mainRest} seconds for main exercises.`), proposedAction };
@@ -12548,7 +12604,7 @@ const QuestEngine = {
             ? local(`Filter ${injuryNames.join(', ')} aktif, jadi saya pilih ${exercise.name} sebagai variasi yang lebih sesuai. `, `Your ${injuryNames.join(', ')} filter is active, so I selected ${exercise.name} as a more suitable alternative. `)
             : exercise.id !== askedExercise.id ? local(`Untuk akses ${equipmentName}, variasi yang tersedia adalah ${exercise.name}. `, `For ${equipmentName}, the available alternative is ${exercise.name}. `) : '';
           const dose = ctx && AdaptiveTraining.dose(ctx,exercise,goal);
-          const exerciseTarget = dose ? dose.sets+' set × '+dose.range.join('–')+' rep'+(dose.simple?'':' @ RIR '+dose.target) : repPlan;
+          const exerciseTarget = dose ? dose.sets+' set × '+dose.range.join('–')+' rep'+' @ RIR '+dose.target : repPlan;
           return { reply: local(`${reason}${cues} Untuk fokus ${goal.label}, mulailah dengan ${exerciseTarget}. Hentikan set bila muncul nyeri tajam atau teknik mulai lepas.`, `${reason}${cues} For your ${tr(goal.label)} goal, start with ${exerciseTarget}. Stop if you feel sharp pain or lose proper form.`), proposedAction };
         }
 
@@ -15175,6 +15231,7 @@ const QuestEngine = {
         return new Set(Object.keys(State.schedule.completedDates || {})).size;
       },
       isRestDay(dateStr) {
+        if (State.schedule.isManualMode) return !State.schedule.manualDates?.[dateStr];
         const day = new Date(`${dateStr}T00:00:00Z`).getUTCDay();
         return !(State.schedule.activeDays || []).includes(day) || (typeof ScheduleEngine!=='undefined' && ScheduleEngine.isRecoveryDay?.(day));
       },
@@ -15182,11 +15239,13 @@ const QuestEngine = {
         return Boolean(State.gamification.dailyPresence?.[dateStr] || State.gamification.repairedDates?.[dateStr] || this.isRestDay(dateStr));
       },
       getCurrentStreak(dateStr = TimeEngine.getTodayStr()) {
+        const observed = [...Object.keys(State.gamification.dailyPresence || {}), ...Object.keys(State.gamification.repairedDates || {})].sort();
+        if(!observed.length)return 0;
         let streak = 0;
         const cursor = new Date(`${dateStr}T00:00:00Z`);
         for (let i = 0; i < 3650; i++) {
           const date = cursor.toISOString().slice(0, 10);
-          if (!this.isStreakDay(date)) break;
+          if (date<observed[0] || !this.isStreakDay(date)) break;
           streak++;
           cursor.setUTCDate(cursor.getUTCDate() - 1);
         }
@@ -15199,7 +15258,7 @@ const QuestEngine = {
         const repaired = State.gamification.repairedDates || {};
         const pKeys = Object.keys(presence);
         const rKeys = Object.keys(repaired);
-        const activeDaysKey = (State.schedule.activeDays || []).join(',');
+        const activeDaysKey = JSON.stringify([State.schedule.activeDays,State.schedule.splitVersion,State.schedule.isManualMode,Object.keys(State.schedule.manualDates || {}),pKeys,rKeys]);
         const cKeys = Object.keys(State.schedule.completedDates || {});
         const cacheKey = `${pKeys.length}|${rKeys.length}|${cKeys.length}|${activeDaysKey}|${pKeys[pKeys.length - 1] || ''}|${rKeys[rKeys.length - 1] || ''}`;
         if (this._bestStreakCacheKey === cacheKey) return this._bestStreakCacheVal;
@@ -15210,7 +15269,6 @@ const QuestEngine = {
           this._bestStreakCacheVal = 0;
           return 0;
         }
-        const activeSet = new Set(State.schedule.activeDays || []);
         const startMs = Date.parse(`${knownDates[0]}T00:00:00Z`);
         const endMs = Date.parse(`${knownDates[knownDates.length - 1]}T00:00:00Z`);
         const dayMs = 86400000;
@@ -15224,7 +15282,7 @@ const QuestEngine = {
         let maxD = daysInMonth(y, m);
         for (let t = firstMs; t <= endMs; t += dayMs) {
           const date = y + '-' + (m < 10 ? '0' + m : m) + '-' + (d < 10 ? '0' + d : d);
-          if (presence[date] || repaired[date] || !activeSet.has(dow)) {
+          if (presence[date] || repaired[date] || this.isRestDay(date)) {
             current++;
             if (current > best) best = current;
           } else {
@@ -16887,6 +16945,8 @@ const PhoneStore={
     const draft=State.workoutDraft;
     if(!draft?.session || draft.session.readOnly || State.schedule.completedDates[draft.session.dateStr])return;
     WorkoutEngine.activeSession=draft.session;
+    if(draft.session.exercises?.some(item=>item.pain) ||
+       (State.trainingProfile && !AdaptiveTraining.eligible(State,TimeEngine.getTodayStr())))return;
     if(draft.clock && !draft.session.manualSession)WorkoutEngine.resumeClock(draft.clock);
     const rest=draft.rest;
     if(rest){
@@ -16907,7 +16967,11 @@ WorkoutEngine.toggleStopwatchManual=function() {
   const s=this.activeSession;if(!s||s.manualSession||s.readOnly)return;
   if(this.stopwatchRunning){
     s.durationSec=Math.max(0,Math.floor((Date.now()-Date.parse(this.clockOrigin))/1000));this.resetStopwatchManual();
-  }else this.resumeClock(new Date(Date.now()-1000*(s.durationSec||0)).toISOString());
+  }else {
+    s.started=true;
+    s.startedAt ||= new Date(Date.now()-1000*(s.durationSec||0)).toISOString();
+    this.resumeClock(new Date(Date.now()-1000*(s.durationSec||0)).toISOString());
+  }
   PhoneStore.save();
 };
 function updateLocalDay(){

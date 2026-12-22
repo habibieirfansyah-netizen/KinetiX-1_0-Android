@@ -75,6 +75,13 @@
         return plan;
       },
 
+      previewMovements(ids,part) {
+        // A catalog preview must never silently create a prescription.
+        const catalogOnly=State.trainingProfile && !AdaptiveTraining.eligible(State,TimeEngine.getTodayStr());
+        const rows=catalogOnly ? this.resolveMovements(ids,part) : this.resolvePlan(ids,part);
+        return rows.filter(row=>this.available(row.meta));
+      },
+
       omittedNotice(count) {
         if (!count) return '';
         return State.settings.lang === 'en'
