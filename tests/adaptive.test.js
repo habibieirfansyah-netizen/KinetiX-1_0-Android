@@ -146,6 +146,32 @@ test('WO11 manual order survives editing, duration cap and tracking-only mode',(
   M.launch('2026-12-22',M.getEntry('2026-12-22'));
   assert.ok(W.activeSession.manualSession);
   assert.ok(W.activeSession.exercises.every(x=>x.adaptive.logOnly));
+  for(const safety of ['ok','unset','limited','stop'])for(const equipment of ['gym','home','bodyweight']){
+    State.trainingProfile.safety=safety;
+    State.user.equipment=equipment;
+    State.user.injuries=[];
+    M.openDayPicker('2026-12-23');
+    for(const [i,pkg] of M.PACKAGES.entries()){
+      M.switchPackage(i);
+      const ids=M.draft.rows.map(r=>r.id);
+      assert.ok(ids.length>0,[safety,equipment,pkg.key].join(' '));
+      assert.equal(new Set(ids).size,ids.length);
+      assert.ok(ids.every(id=>W.available(db.find(m=>m.id===id))));
+      if(safety!=='ok') assert.deepEqual(W.resolvePlan(ids,pkg.key),[]);
+    }
+  }
+  State.user.equipment='gym';
+  State.user.dob='';
+  State.trainingProfile.safety='ok';
+  State.schedule.manualDates[today]={pkgKey:'upper',exerciseIds:[]};
+  M.openDayPicker(today);
+  assert.ok(M.draft.rows.length);
+  for(let mask=1;mask<128;mask++){
+    State.user.injuries=injuries.filter((_,i)=>mask&(1<<i)).map(x=>x.id);
+    for(const pkg of M.PACKAGES) for(const id of M.getExercisesForPackage(pkg.key)){
+      assert.ok(W.available(db.find(m=>m.id===id)));
+    }
+  }
 });
 
 const hour=3600000, noon=new Date(today+'T12:00:00').getTime();

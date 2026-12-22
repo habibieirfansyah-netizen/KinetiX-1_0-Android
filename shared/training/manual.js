@@ -13,7 +13,11 @@
 
       getExercisesForPackage(pkgKey) {
         const key = pkgKey === 'leg' ? 'legs' : pkgKey;
-        return WorkoutEngine.resolvePlan(WorkoutEngine.getExercisesForBodyPart(key), key).map(result => result.meta.id);
+        const ids = WorkoutEngine.getExercisesForBodyPart(key);
+        // Manual planning can use catalog entries even when automatic dosing is paused.
+        const catalogOnly = State.trainingProfile && !AdaptiveTraining.eligible(State,TimeEngine.getTodayStr());
+        const rows = catalogOnly ? WorkoutEngine.resolveMovements(ids,key) : WorkoutEngine.resolvePlan(ids,key);
+        return rows.filter(row=>WorkoutEngine.available(row.meta)).map(row=>row.meta.id);
       },
 
       isManual() {
@@ -47,7 +51,7 @@
       openDayPicker(dateStr, preselectPkg = null, start = false) {
         const existing = this.getEntry(dateStr);
         const pkg = this.PACKAGES.find(p=>p.key===(preselectPkg || existing?.pkgKey)) || this.PACKAGES[0];
-        const saved = existing?.pkgKey === pkg.key && Array.isArray(existing.exerciseIds);
+        const saved = existing?.pkgKey === pkg.key && Array.isArray(existing.exerciseIds) && existing.exerciseIds.length>0;
         const ids = saved ? existing.exerciseIds : this.getExercisesForPackage(pkg.key);
         this.draft = {dateStr,pkg,start,rows:[...new Set(ids)].map(id=>({id,checked:true}))};
         this.renderDraft();
@@ -96,7 +100,7 @@
             <button type="button" class="kx-find" aria-label="${t('Ganti','Replace')} ${name}" onclick="ManualScheduleController.search(${i})">
               <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg>
             </button></div>`;
-        }).join('') || `<p class="card-sub">${t('Tambahkan gerakan sesuai alat dan batasanmu.','Add exercises matching your equipment and exclusions.')}</p>`;
+        }).join('') || `<p class="card-sub">${t('Tidak ada gerakan bawaan yang sesuai dengan alat dan batasanmu.','No default exercises match your equipment and exclusions.')}</p>`;
         list.querySelectorAll('.kx-grip').forEach((handle,i)=>this.bindGrip(handle,i,list));
         const save=document.querySelector('#decision-actions .btn-primary');
         if (save) {
