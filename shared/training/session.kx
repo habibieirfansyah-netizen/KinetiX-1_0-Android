@@ -8,6 +8,7 @@
         const activeSorted = [...State.schedule.activeDays].sort((a, b) => a - b);
         const slotIdx = Math.max(0, activeSorted.indexOf(dayIdx));
         const plan = ScheduleEngine.getSplitPlanForSlot(slotIdx);
+        if(plan.recovery)return ScheduleEngine.showRecovery();
         const rawIds = this.getExercisesForBodyPart(plan.bodyPart, plan.code);
         this.openCustomSplit(plan.code, plan.title, rawIds, dateStr, false, plan.bodyPart, previewOnly);
       },
@@ -512,6 +513,7 @@
           this.stopwatchRunning = false;
         } else {
           this.activeSession.started = true;
+          this.activeSession.startedAt ||= new Date().toISOString();
           this.stopwatchRunning = true;
           this.stopwatchInterval = setInterval(() => {
             if (this.stopwatchRunning && this.activeSession && !this.activeSession.readOnly) {
@@ -1032,6 +1034,7 @@
 
         try {
           const sessionDraft = kxClone(this.activeSession);
+          if(!sessionDraft.manualSession)sessionDraft.finishedAt=new Date().toISOString();
           if (!sessionDraft || typeof sessionDraft !== 'object' || !Array.isArray(sessionDraft.exercises) || !sessionDraft.dateStr) {
             throw new Error('Salinan sesi latihan tidak valid.');
           }
@@ -1136,7 +1139,7 @@
       render() {
         const todayStr = TimeEngine.getTodayStr();
         const todayDow = TimeEngine.now.getDay();
-        const isTodayScheduled = State.schedule.activeDays.includes(todayDow);
+        const isTodayScheduled = State.schedule.activeDays.includes(todayDow) && !(typeof ScheduleEngine!=='undefined' && ScheduleEngine.isRecoveryDay?.(todayDow));
         const todayCompleted = State.schedule.completedDates[todayStr];
         document.getElementById('wo-filtered')?.classList.add('hidden');
 

@@ -108,7 +108,7 @@
             </select>
           </div>
 @@kx android
-          <div class="card-sub" id="schedule-card-sub" style="margin-bottom:10px; line-height:1.45;">Ketuk hari untuk ganti aktif/istirahat dan tahan hari untuk melihat gerakannya. 6–7 hari memicu peringatan CNS.</div>
+          <div class="card-sub" id="schedule-card-sub" style="margin-bottom:10px; line-height:1.45;">Ketuk hari untuk ganti aktif/istirahat dan tahan hari untuk melihat gerakannya.</div>
 @@kx end
 @@kx ios
           <div class="card-sub" id="schedule-card-sub" style="margin-bottom:10px; line-height:1.45;">Ketuk untuk ganti latihan atau istirahat. Tahan untuk melihat gerakan.</div>
@@ -158,9 +158,10 @@
         </div>
 
         <section class="kx-map" data-no-i18n="1">
-          <header><strong>Otot terlatih</strong><small>7 hari terakhir</small></header>
-          <canvas id="kx-muscle-map" role="img" width="540" height="530"></canvas>
-          <div class="kx-legend"><span class="kx-primary"></span><span class="kx-support"></span></div>
+          <header><strong>Peta otot</strong><select id="kx-map-mode" aria-label="Peta otot" onchange="ShareCardModal.renderMuscleWeek()"><option value="recovery">Pemulihan</option><option value="trained">Terlatih · 7 hari</option></select></header>
+          <canvas id="kx-muscle-map" role="button" tabindex="0" onclick="ShareCardModal.muscleDetails(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" width="540" height="530"></canvas>
+          <div class="kx-scale"><span class="kx-new"></span><i></i><span class="kx-ready"></span></div>
+          <div class="kx-legend" hidden><span class="kx-primary"></span><span class="kx-support"></span></div>
           <p></p>
         </section>
         <!-- History Latihan & Achievement PR -->

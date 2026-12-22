@@ -11,13 +11,14 @@ function section(a,b){
 const today='2026-12-20';
 const state={user:{dob:'1990-05-01',equipment:'gym',injuries:[],goal:'hypertrophy'},schedule:{completedDates:{}},
   settings:{lang:'en'},gamification:{preferences:{experience:'regular',sessionMinutes:45}}};
-const {A,E,S,goals,slots,injuries,db}=new Function('window','State','today',[
+const {R,A,E,S,goals,slots,injuries,db}=new Function('window','State','today',[
   section('const GOAL_PROFILES =','const EXERCISE_ALIASES ='),
   section('const ScheduleEngine =','const ManualScheduleController ='),
+  section('const RecoveryEngine =','})();')+'})();',
   section('const AdaptiveTraining =','})();')+'})();',
   section('const WorkoutEngine =','handleStartButton() {')+'};',
   'const TimeEngine={getTodayStr:()=>today},BiometricEngine={getGoalProfile:()=>GOAL_PROFILES[State.user.goal]};',
-  'return {S:ScheduleEngine,A:AdaptiveTraining,E:WorkoutEngine,goals:GOAL_PROFILES,slots:TRAINING_SLOTS,injuries:INJURY_OPTIONS,db:EXERCISE_DB};'
+  'return {R:RecoveryEngine,S:ScheduleEngine,A:AdaptiveTraining,E:WorkoutEngine,goals:GOAL_PROFILES,slots:TRAINING_SLOTS,injuries:INJURY_OPTIONS,db:EXERCISE_DB};'
 ].join('\n'))(data,state,today);
 
 test('WO11 migration never infers regular from legacy default, preserves logs and gates prescriptions',()=>{
@@ -144,4 +145,65 @@ test('WO11 manual order survives editing, duration cap and tracking-only mode',(
   M.launch('2026-12-22',M.getEntry('2026-12-22'));
   assert.ok(W.activeSession.manualSession);
   assert.ok(W.activeSession.exercises.every(x=>x.adaptive.logOnly));
+});
+
+const hour=3600000, noon=new Date(today+'T12:00:00').getTime();
+function recoveryLog(exId='lat_pulldown',rir=2,at=noon){
+  return {finishedAt:new Date(at).toISOString(),exercises:[{exId,sets:[{done:true,rir},{done:false,rir:0}]}]};
+}
+test('WO12 continuous time to hue, different muscle doses and overlap',()=>{
+  const schedule={completedDates:{[today]:recoveryLog()}};
+  const get=t=>R.estimate(schedule,null,noon+t);
+  const rows=get(0), lat=rows.get('lats');
+  assert.equal(lat.direct,1);
+  assert.equal(lat.color,'hsl(0.000000, 88%, 59.00000%)');
+  assert.equal(rows.get('forearms').indirect,1);
+  assert.deepEqual(R.overlap(rows,['barbell_rdl']),['forearms']);
+  assert.equal(get(27*hour).get('forearms').progress,1);
+  assert.ok(get(27*hour).get('lats').progress<1);
+  const duration=lat.until-noon;
+  for(let i=0;i<=1024;i++){
+    const row=get(duration*i/1024).get('lats');
+    const hue=parseFloat(row.color.slice(4));
+    assert.ok(Math.abs(hue-136*i/1024)<0.000001);
+  }
+  assert.equal(get(duration).get('lats').color,'hsl(136.000000, 88%, 47.00000%)');
+  assert.deepEqual(R.overlap(get(duration),['lat_pulldown']),[]);
+  assert.equal(get(8*24*hour).size,0);
+  for(const ex of db)assert.ok(R.involved(ex.id).size,ex.id);
+  assert.ok(R.involved('bench_press').has('frontShoulder'));
+  assert.ok(R.involved('barbell_rdl').has('lowerBack'));
+});
+test('WO12 completed sets only, carry over, RIR, pain, live and approximate times',()=>{
+  const log=recoveryLog('db_hammer_curl');
+  const schedule={completedDates:{[today]:log}};
+  const row=()=>R.estimate(schedule,null,noon).get('biceps');
+  const base=row().remaining;
+  log.exercises[0].sets[0].rir=0;
+  assert.ok(row().remaining>base);
+  schedule.completedDates['2026-12-19']=recoveryLog('db_hammer_curl',0,noon-24*hour);
+  assert.equal(row().carry,true);
+  log.exercises[0].pain=true;
+  assert.equal(R.estimate(schedule,null,noon+50*hour).get('biceps').progress,0);
+  delete log.finishedAt;
+  assert.ok(row().approx);
+  assert.equal(R.estimate({},log,noon).get('forearms').live,true);
+  assert.equal(R.estimate({},{...log,readOnly:true},noon).size,0);
+  assert.equal(R.estimate({completedDates:{'2026-12-21':log}},null,noon).size,0);
+  assert.equal(R.estimate({},recoveryLog('missing'),noon).size,0);
+});
+test('WO12 revised five and seven day slots are opt in',()=>{
+  const original=state.schedule;
+  try{
+    state.schedule={freqPerWeek:5};
+    const codes=()=>Array.from({length:state.schedule.freqPerWeek},(_,i)=>S.getSplitPlanForSlot(i).code);
+    assert.equal(codes()[0],'PSH-A');
+    state.schedule.splitVersion=12;
+    assert.deepEqual(codes(),['UPR-A','LWR-B','PSH-A','PLL-A','LEG-A']);
+    state.schedule.freqPerWeek=7;
+    assert.deepEqual(codes(),['REC','PSH-A','PLL-A','LEG-A','PSH-B','PLL-B','LEG-B']);
+    assert.ok(S.isRecoveryDay(0));
+    state.schedule.isManualMode=true;
+    assert.ok(!S.isRecoveryDay(0));
+  }finally{state.schedule=original;}
 });

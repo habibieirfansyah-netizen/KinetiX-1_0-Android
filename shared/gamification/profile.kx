@@ -353,7 +353,7 @@
       },
       isRestDay(dateStr) {
         const day = new Date(`${dateStr}T00:00:00Z`).getUTCDay();
-        return !(State.schedule.activeDays || []).includes(day);
+        return !(State.schedule.activeDays || []).includes(day) || (typeof ScheduleEngine!=='undefined' && ScheduleEngine.isRecoveryDay?.(day));
       },
       isStreakDay(dateStr) {
         return Boolean(State.gamification.dailyPresence?.[dateStr] || State.gamification.repairedDates?.[dateStr] || this.isRestDay(dateStr));

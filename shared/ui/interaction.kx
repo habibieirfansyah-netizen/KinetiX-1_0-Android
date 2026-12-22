@@ -4,6 +4,15 @@
          - Penguncian scroll layar utama saat modal/dialog aktif (event-driven)
          ========================================================================= -->
         <script id="kinetix-ui-runtime-guard-js">
+      (() => {
+        function refreshRecovery(){
+          if(!document.hidden && document.getElementById('kx-muscle-map')?.getClientRects().length)
+            ShareCardModal.renderMuscleWeek();
+        }
+        window.addEventListener('pageshow',refreshRecovery);
+        document.addEventListener('visibilitychange',refreshRecovery);
+        setInterval(refreshRecovery,15000);
+      })();
       const UIInteractionGuard = (() => {
         let touchStartY = 0;
         let isOpeningWorkoutTab = false;
@@ -274,7 +283,7 @@ const ModernDaylight=(()=>{
  function restore(){for(const [node,marker] of anchors){if(node.previousSibling!==marker)marker.after(node);}by('md-calendar-details').hidden=true;by('md-calendar-toggle').setAttribute('aria-expanded','false');}
  function profile(page){App.switchTab('profile');requestAnimationFrame(()=>ProfileNavEngine.open(page));}
   function syncWorkoutDisclosures(enable){document.querySelectorAll('#exercise-list-container details.md-exercise-card').forEach(card=>{card.open=!enable||card.dataset.exerciseStatus==='current';});}
- function plan(d){const key=dateKey(d),completed=State.schedule.completedDates?.[key];if(completed)return {title:completed.splitTitle||completed.splitCode,done:true,planned:true};if(State.schedule.isManualMode){const entry=ManualScheduleController.getEntry(key);return {title:entry?.title||tr('Pilih latihan','Choose training'),planned:!!entry};}const slot=[...State.schedule.activeDays].sort((a,b)=>a-b).indexOf(d.getDay());return slot<0?{title:tr('Hari istirahat','Rest day'),planned:false}:{...ScheduleEngine.getSplitPlanForSlot(slot),planned:true};}
+ function plan(d){const key=dateKey(d),completed=State.schedule.completedDates?.[key];if(completed)return {title:completed.splitTitle||completed.splitCode,done:true,planned:true};if(State.schedule.isManualMode){const entry=ManualScheduleController.getEntry(key);return {title:entry?.title||tr('Pilih latihan','Choose training'),planned:!!entry};}const slot=[...State.schedule.activeDays].sort((a,b)=>a-b).indexOf(d.getDay());if(ScheduleEngine.isRecoveryDay(d.getDay()))return {...ScheduleEngine.getSplitPlanForSlot(slot),planned:false};return slot<0?{title:tr('Hari istirahat','Rest day'),planned:false}:{...ScheduleEngine.getSplitPlanForSlot(slot),planned:true};}
  function openDate(d){by('md-calendar-details').hidden=false;by('md-calendar-toggle').setAttribute('aria-expanded','true');ScheduleEngine.calYear=d.getFullYear();ScheduleEngine.calMonth=d.getMonth();ScheduleEngine.renderCalendar(true);const cell=by('calendar-grid').querySelector('[data-date="'+dateKey(d)+'"]');if(cell)cell.click();}
  function toggleCalendar(){const panel=by('md-calendar-details');panel.hidden=!panel.hidden;by('md-calendar-toggle').setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)ScheduleEngine.renderCalendar(true);}
  function refresh(){if(!initialized||!active())return;

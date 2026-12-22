@@ -21,6 +21,7 @@
   "nutrition/meals.js",
   "state/time.js",
   "training/adaptive.js",
+  "training/recovery.js",
   "state/storage.js",
   "state/units.js",
   "state/schema.kx",

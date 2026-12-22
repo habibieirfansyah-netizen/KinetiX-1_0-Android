@@ -63,7 +63,7 @@
         const activeDays = [...(State.schedule.activeDays || [])].sort((a,b) => a-b);
         const manual = State.schedule.isManualMode;
         const scheduled = manual && State.schedule.manualDates?.[TimeEngine.getTodayStr()];
-        const trainsToday = manual ? Boolean(scheduled) : activeDays.includes(todayDow);
+        const trainsToday = manual ? Boolean(scheduled) : activeDays.includes(todayDow) && !(typeof ScheduleEngine!=='undefined' && ScheduleEngine.isRecoveryDay?.(todayDow));
         const todayPlan = scheduled || (trainsToday
           ? ScheduleEngine.getSplitPlanForSlot(activeDays.indexOf(todayDow))
           : { title: local('Hari Istirahat', 'Rest Day'), bodyPart: null });

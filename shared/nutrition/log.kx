@@ -287,7 +287,7 @@
           return;
         }
         const targets = BiometricEngine.getTargets();
-        const dayType = (State.schedule.isManualMode ? (State.schedule.manualDates?.[date] || State.schedule.completedDates?.[date]) : State.schedule.activeDays.includes(new Date(`${date}T12:00:00`).getDay())) ? 'training' : 'rest';
+        const dayType = (State.schedule.isManualMode ? (State.schedule.manualDates?.[date] || State.schedule.completedDates?.[date]) : State.schedule.activeDays.includes(new Date(`${date}T12:00:00`).getDay()) && !(typeof ScheduleEngine!=="undefined" && ScheduleEngine.isRecoveryDay?.(new Date(`${date}T12:00:00`).getDay()))) ? 'training' : 'rest';
         State.nutrition.dailyHistory.push({
           date, dayType, kcal, targetKcal: targets.kcal, protein, targetProtein: targets.protein, carbs, fat,
           meals: [{ id: `manual-${Date.now()}`, source: 'manual', name, kcal, protein, carbs, fat }],
@@ -543,7 +543,7 @@
         const todayDow = TimeEngine.now.getDay();
         const isTodayTrain = State.schedule.isManualMode
           ? Boolean(State.schedule.manualDates?.[TimeEngine.getTodayStr()] || State.schedule.completedDates?.[TimeEngine.getTodayStr()])
-          : State.schedule.activeDays.includes(todayDow);
+          : State.schedule.activeDays.includes(todayDow) && !(typeof ScheduleEngine!=='undefined' && ScheduleEngine.isRecoveryDay?.(todayDow));
 
 @@kx android
         document.getElementById('nut-goal-subtitle').textContent = `Dipersonalisasi untuk ${gp.label} (${gp.protPerKg} g protein/kg)`;

@@ -4,7 +4,7 @@
         const today = TimeEngine.getTodayStr();
         const isTrain = State.schedule.isManualMode
           ? Boolean(State.schedule.manualDates?.[today] || State.schedule.completedDates?.[today])
-          : State.schedule.activeDays.includes(todayDow);
+          : State.schedule.activeDays.includes(todayDow) && !(typeof ScheduleEngine!=='undefined' && ScheduleEngine.isRecoveryDay?.(todayDow));
         const previousDayType = State.nutrition.dayType;
         State.nutrition.dayType = isTrain ? 'training' : 'rest';
         State.nutrition.manualOverride = false;

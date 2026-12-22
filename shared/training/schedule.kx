@@ -16,8 +16,27 @@
         this.renderCalendar();
       },
 
+      isRecoveryDay(day) {
+        const s=State.schedule;
+        return !s.isManualMode && s.splitVersion===12 && s.freqPerWeek===7 && day===0;
+      },
+      showRecovery() {
+        const en=State.settings.lang==='en';
+        DecisionModal.open(en?'Active recovery':'Pemulihan aktif',
+          en?'Rest or try an easy walk if comfortable. No lifting scheduled.':'Istirahat atau jalan santai bila nyaman. Tidak ada jadwal latihan beban.',
+          [{label:en?'Close':'Tutup',cls:'btn-secondary'}]);
+      },
       getSplitPlanForSlot(slotIdx) {
         const freq = State.schedule.freqPerWeek;
+        if(State.schedule.splitVersion===12 && freq===5){
+          const [code,title,bodyPart]=[['UPR-A','Upper A','upper'],['LWR-B','Lower B','lower'],
+            ['PSH-A','Push A','push'],['PLL-A','Pull A','pull'],['LEG-A','Legs A','legs']][slotIdx%5];
+          return {code,title,bodyPart};
+        }
+        if(State.schedule.splitVersion===12 && freq===7){
+          if(slotIdx===0)return {code:'REC',title:State.settings.lang==='en'?'Active recovery':'Pemulihan aktif',bodyPart:null,recovery:true};
+          slotIdx--;
+        }
         if (freq <= 3) {
           const codes = ['FB-A', 'FB-B', 'FB-C'];
 @@kx android
@@ -50,18 +69,14 @@
       },
 
       _promptSixSevenWarning(dayCount, onConfirm, onCancel) {
-        DecisionModal.open(
-          `⚠️ Peringatan Pemulihan Sistem Saraf (${dayCount} Hari Latihan)`,
-          `<p>Menjadwalkan latihan <strong>${dayCount} hari per minggu</strong> menyisakan sangat sedikit atau tanpa hari istirahat penuh.</p>
-           <ul style="padding-left:18px; margin-top:6px; display:flex; flex-direction:column; gap:4px;">
-             <li><strong>Risiko Fisiologis:</strong> Akumulasi kelelahan sistem saraf pusat (CNS fatigue), stres berlebih pada tendon/sendi, gangguan kualitas tidur, dan risiko <em>plateau</em> kekuatan.</li>
-             <li><strong>Saran Pemulihan:</strong> Pisahkan kelompok otot (Push / Pull / Legs), jaga intensitas di RIR 2–3, tidur 7.5–8.5 jam, dan lakukan <em>deload</em> tiap 4–6 minggu.</li>
-           </ul>`,
-          [
-            { label: `Tetap Terapkan ${dayCount} Hari dengan Protokol Pemulihan`, cls: 'btn-warning', onClick: onConfirm },
-            { label: 'Gunakan Jadwal Ideal (4 Hari / Minggu)', cls: 'btn-primary', onClick: () => { this.applyFrequency(4); if (onCancel) onCancel(); } }
-          ]
-        );
+        const en=State.settings.lang==='en';
+        const note=dayCount===7
+          ? (en?'Six lifting days. Sunday is for rest or gentle movement.':'Enam hari latihan beban. Minggu untuk istirahat atau aktivitas ringan.')
+          : (en?'Six lifting days leave one rest day.':'Enam hari latihan beban menyisakan satu hari istirahat.');
+        DecisionModal.open(en?'Weekly schedule':'Jadwal mingguan',note,[
+          {label:en?'Use this schedule':'Gunakan jadwal ini',cls:'btn-primary',onClick:onConfirm},
+          {label:en?'Cancel':'Batal',cls:'btn-secondary',onClick:onCancel}
+        ]);
       },
 
       requestFrequencyChange(val) {
@@ -128,12 +143,13 @@
 
       applyFrequency(freq) {
         State.schedule.isManualMode = false;
+        State.schedule.splitVersion = 12;
         State.schedule.freqPerWeek = freq;
         const presets = {
           2: [1, 4],
           3: [1, 3, 5],
           4: [1, 2, 4, 5],
-          5: [1, 2, 3, 5, 6],
+          5: [1, 2, 4, 5, 6],
           6: [1, 2, 3, 4, 5, 6],
           7: [0, 1, 2, 3, 4, 5, 6]
         };
@@ -200,6 +216,7 @@
           return;
         }
         const plan = this.getSplitPlanForSlot(slotIdx);
+        if(plan.recovery)return this.showRecovery();
         const rawIds = WorkoutEngine.getExercisesForBodyPart(plan.bodyPart, plan.code);
         const equipLabel = { gym: en ? 'Full gym' : 'Gym Lengkap', home: 'Dumbbell', bodyweight: 'Bodyweight' }[State.user?.equipment] || (State.user?.equipment || 'Gym');
         const exercises = WorkoutEngine.resolvePlan(rawIds, plan.bodyPart);
@@ -235,7 +252,8 @@
         if (pos >= 0) {
           if (arr.length <= 2) return;
           arr.splice(pos, 1);
-          State.schedule.freqPerWeek = arr.length;
+          State.schedule.splitVersion = 12;
+        State.schedule.freqPerWeek = arr.length;
           if (!WorkoutEngine.isSessionStarted()) WorkoutEngine.activeSession = null;
           this._scheduleBackgroundSync(true);
           this._fastRenderScheduleUI();
@@ -244,7 +262,8 @@
           const commit = () => {
             arr.push(dayIdx);
             arr.sort((a, b) => a - b);
-            State.schedule.freqPerWeek = arr.length;
+            State.schedule.splitVersion = 12;
+        State.schedule.freqPerWeek = arr.length;
             if (!WorkoutEngine.isSessionStarted()) WorkoutEngine.activeSession = null;
             this._scheduleBackgroundSync(true);
             this._fastRenderScheduleUI();
@@ -481,8 +500,8 @@
 @@kx end
           subEl.textContent = State.schedule.isManualMode
 @@kx android
-            ? 'Mengisi jadwal latihan 6-7 hari memicu peringatan CNS'
-            : 'Ketuk hari untuk ganti aktif/istirahat dan tahan hari untuk melihat gerakannya. 6–7 hari memicu peringatan CNS.';
+            ? 'Tahan hari untuk melihat gerakan.'
+            : 'Ketuk hari untuk ganti aktif/istirahat dan tahan hari untuk melihat gerakannya.';
 @@kx end
 @@kx ios
             ? (en ? 'Select a date to plan a workout.' : 'Pilih tanggal untuk mengatur latihan.')
@@ -543,6 +562,7 @@
               return;
             }
             const plan = this.getSplitPlanForSlot(slotIdx);
+        if(plan.recovery)return this.showRecovery();
             const en = State.settings.lang === 'en';
             const rawIds = WorkoutEngine.getExercisesForBodyPart(plan.bodyPart, plan.code);
             const equipLabel = { gym: en ? 'Full gym' : 'Gym Lengkap', home: 'Dumbbell', bodyweight: 'Bodyweight' }[State.user?.equipment] || (State.user?.equipment || 'Gym');
@@ -664,12 +684,14 @@
         const todayDow = TimeEngine.now.getDay();
         const isTodayTrain = State.schedule.isManualMode
           ? Boolean(State.schedule.manualDates?.[TimeEngine.getTodayStr()] || State.schedule.completedDates?.[TimeEngine.getTodayStr()])
-          : State.schedule.activeDays.includes(todayDow);
+          : State.schedule.activeDays.includes(todayDow) && !(typeof ScheduleEngine!=='undefined' && ScheduleEngine.isRecoveryDay?.(todayDow));
         const btnTodayEl = document.getElementById('btn-start-today');
         if (btnTodayEl) btnTodayEl.textContent = isTodayTrain
           ? `Mulai Auto-Workout Hari Ini (${DAY_FULL[todayDow]})`
           : `Hari Ini Rest Day (${DAY_FULL[todayDow]}) — Ketuk untuk Opsi`;
 
+        if(btnTodayEl && this.isRecoveryDay(todayDow) && !State.schedule.completedDates?.[TimeEngine.getTodayStr()])
+          btnTodayEl.textContent=State.settings.lang==='en'?'Active recovery':'Pemulihan aktif';
         clearTimeout(this._deferCalTimer);
         this._deferCalTimer = setTimeout(() => this.renderCalendar(), 0);
       },
@@ -694,7 +716,7 @@
         }
         const completedKeys = Object.keys(State.schedule.completedDates || {});
         const activeSessKey = WorkoutEngine.isSessionStarted() ? `${WorkoutEngine.activeSession.dateStr}:1` : '';
-        const manualRev = State.schedule._manualRev || 0; const cacheKey = `${this.calYear}-${this.calMonth}|${TimeEngine.getTodayStr()}|${State.isPro ? 1 : 0}|${State.schedule.isManualMode ? 1 : 0}|${State.schedule.activeDays.join(',')}|${manualRev}|${activeSessKey}|${completedKeys.length}|${completedKeys[completedKeys.length - 1] || ''}`;
+        const manualRev = State.schedule._manualRev || 0; const cacheKey = `${this.calYear}-${this.calMonth}|${TimeEngine.getTodayStr()}|${State.isPro ? 1 : 0}|${State.schedule.isManualMode ? 1 : 0}|${State.schedule.activeDays.join(',')}|${State.schedule.splitVersion}|${manualRev}|${activeSessKey}|${completedKeys.length}|${completedKeys[completedKeys.length - 1] || ''}`;
         if (!force && !this._calDirty && this._calCacheKey === cacheKey && grid.children.length > 0) {
           return;
         }
@@ -774,7 +796,7 @@
           const slotIdx = isManualMode ? -1 : activeSorted.indexOf(dow);
           const isPlanned = isManualMode ? Boolean(manualEntry) : (slotIdx >= 0);
           const isFuture = dateStr > todayStr;
-          const isMissed = !isManualMode && dateStr < todayStr && !completed;
+          const isMissed = !isManualMode && !this.isRecoveryDay(dow) && dateStr < todayStr && !completed;
 
           const dayPlan = completed
             ? { code: completed.splitCode || 'DONE', title: completed.splitTitle || 'Selesai' }

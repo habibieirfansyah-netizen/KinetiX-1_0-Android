@@ -3089,13 +3089,19 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
 .kx-drop,.kx-choice:focus-visible,.kx-choice:hover{border-color:var(--accent);background:var(--accent-soft)}
 html[data-theme="light"] .kx-map{--kx-highlight:#297bfa}
 .kx-map{--kx-highlight:var(--accent);padding:14px;margin-bottom:0;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:18px}
+.kx-map [hidden]{display:none!important}
+.kx-map #kx-map-mode{width:auto;max-width:100%;font-size:12px;padding:6px 24px 6px 8px;margin:0;min-height:44px}
+.kx-map canvas{cursor:pointer}
+.kx-scale{display:flex;align-items:center;gap:8px;font-size:12px}
+.kx-scale i{flex:1;height:8px;border-radius:6px;background:linear-gradient(to right,hsl(0,88%,59%),hsl(34,88%,56%),hsl(68,88%,53%),hsl(102,88%,50%),hsl(136,88%,47%))}
+.kx-region{padding-block:8px;line-height:1.5}
 .kx-map header,.kx-map .kx-legend{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .kx-map small,.kx-map p{color:var(--text-secondary);font-size:12px}
 .kx-map canvas{display:block;width:min(100%,256px);height:auto;margin:auto}
 .kx-map .kx-legend{font-size:12px;justify-content:center;gap:20px}
 .kx-legend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--kx-highlight)}
 .kx-legend .kx-support:before{opacity:.54}
-.kx-map p{margin:7px 0 0;text-align:center;line-height:1.45;text-transform:capitalize}
+.kx-map p{margin:7px 0 0;text-align:center;line-height:1.45}
 </style>
 
   <svg id="kx-svg-sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none"><defs><symbol id="ico-kx-brand" viewBox="0 0 24 24"><path d="M5 4v16M5 12l7-8M9.5 11.5L17 20M13 8h6M16.5 5.5L19.5 8l-3 2.5"/></symbol><symbol id="ico-kx-nav-home" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-6h4v6"/></symbol><symbol id="ico-kx-nav-schedule" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 9h18M8 13h3v3H8zM14 13h2M14 16h2"/></symbol><symbol id="ico-kx-nav-workout" viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 9v6M20.5 9v6M6.5 12h11"/></symbol><symbol id="ico-kx-nav-nutrition" viewBox="0 0 24 24"><path d="M4 12h16a8 8 0 0 1-16 0z"/><path d="M8 12c0-3 2-5 4-7 2 2 4 4 4 7M12 5v7"/></symbol><symbol id="ico-kx-nav-biometric" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/><circle cx="19" cy="6" r="1.5"/></symbol><symbol id="ico-kx-nav-profile" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><circle cx="12" cy="10" r="2.5"/><path d="M8.2 16.2a4.5 4.5 0 0 1 7.6 0"/></symbol><symbol id="ico-kx-share" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></symbol><symbol id="ico-kx-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 18h14"/></symbol><symbol id="ico-kx-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a1 1 0 0 0-1 1v1a3 3 0 0 0 3 3h1M16 6h3a1 1 0 0 1 1 1v1a3 3 0 0 1-3 3h-1"/><path d="M12 13v4M8.5 20h7"/></symbol><symbol id="ico-kx-fire" viewBox="0 0 24 24"><path d="M12.5 3c.5 3.5-2 5.2-2 8 0 1.4 1 2.5 2.3 2.5 1.5 0 2.5-1.3 2.2-3 2.3 1.7 3.5 4.1 3 6.8-.5 2.5-2.8 4.2-6 4.2-3.6 0-6-2.4-6-6 0-3.4 2.3-6.6 6.5-12.5z"/></symbol><symbol id="ico-kx-bolt" viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 9-12h-6l0-8z"/></symbol><symbol id="ico-kx-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="ico-kx-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9.5 2.5h5M12 2.5v2.5M18 6l1.5-1.5"/></symbol><symbol id="ico-kx-warning" viewBox="0 0 24 24"><path d="M12 3L2.5 19.5h19L12 3z"/><path d="M12 9.5v4.5M12 17h.01"/></symbol><symbol id="ico-kx-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M9.5 12l2 2 3.5-3.5"/></symbol><symbol id="ico-kx-crown" viewBox="0 0 24 24"><path d="M3 17l2-10 4.5 4L12 5l2.5 6L19 7l2 10H3z"/><path d="M4 20h16"/></symbol><symbol id="ico-kx-star" viewBox="0 0 24 24"><path d="M12 3l2.6 5.4 6 .9-4.3 4.2 1 6-5.3-2.8-5.3 2.8 1-6-4.3-4.2 6-.9L12 3z"/></symbol><symbol id="ico-kx-chart" viewBox="0 0 24 24"><path d="M4 20h16M6 16v-5M10.5 16V8M15 16v-7M19.5 16V5"/></symbol><symbol id="ico-kx-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol><symbol id="ico-kx-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-8.5-9.2C2.4 7.3 4.8 4.5 8 4.5c1.8 0 3.3.9 4 2.2.7-1.3 2.2-2.2 4-2.2 3.2 0 5.6 2.8 4.5 6.3C19 15.6 12 20 12 20z"/></symbol><symbol id="ico-kx-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/></symbol><symbol id="ico-kx-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol><symbol id="ico-kx-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M18.5 3.5v3M17 5h3"/></symbol><symbol id="ico-kx-story" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 5.5h3M11.5 18.5h1"/></symbol></defs></svg>
@@ -3323,7 +3329,7 @@ html[data-theme="light"] .kx-map{--kx-highlight:#297bfa}
               <option value="7">7x / Minggu</option>
             </select>
           </div>
-          <div class="card-sub" id="schedule-card-sub" style="margin-bottom:10px; line-height:1.45;">Ketuk hari untuk ganti aktif/istirahat dan tahan hari untuk melihat gerakannya. 6–7 hari memicu peringatan CNS.</div>
+          <div class="card-sub" id="schedule-card-sub" style="margin-bottom:10px; line-height:1.45;">Ketuk hari untuk ganti aktif/istirahat dan tahan hari untuk melihat gerakannya.</div>
 
           <div id="cns-six-seven-inline-warning" class="hidden" style="background:var(--warning-soft); border:1px solid var(--warning); border-radius:12px; padding:10px 12px; margin-bottom:10px; font-size:12px;"></div>
           <div class="week-strip" id="week-strip-container"></div>
@@ -3358,9 +3364,10 @@ html[data-theme="light"] .kx-map{--kx-highlight:#297bfa}
         </div>
 
         <section class="kx-map" data-no-i18n="1">
-          <header><strong>Otot terlatih</strong><small>7 hari terakhir</small></header>
-          <canvas id="kx-muscle-map" role="img" width="540" height="530"></canvas>
-          <div class="kx-legend"><span class="kx-primary"></span><span class="kx-support"></span></div>
+          <header><strong>Peta otot</strong><select id="kx-map-mode" aria-label="Peta otot" onchange="ShareCardModal.renderMuscleWeek()"><option value="recovery">Pemulihan</option><option value="trained">Terlatih · 7 hari</option></select></header>
+          <canvas id="kx-muscle-map" role="button" tabindex="0" onclick="ShareCardModal.muscleDetails(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" width="540" height="530"></canvas>
+          <div class="kx-scale"><span class="kx-new"></span><i></i><span class="kx-ready"></span></div>
+          <div class="kx-legend" hidden><span class="kx-primary"></span><span class="kx-support"></span></div>
           <p></p>
         </section>
         <!-- History Latihan & Achievement PR -->
@@ -5081,6 +5088,120 @@ const AdaptiveTraining = (() => {
     return Math.round((kg+step)*10000)/10000;
   }
   return {normalize,eligible,context,rank,dose,fit,next};
+})();
+// WO-012. An elapsed-time visualization, not a physiological measurement.
+// Weights and hours are product heuristics. See docs/WO-012.md.
+const RecoveryEngine = (() => {
+  const HOUR = 3600000;
+  const regionNames = {
+    frontShoulder:['Bahu depan','Front shoulders'], rearShoulder:['Bahu belakang','Rear shoulders'],
+    upperBack:['Punggung atas','Upper back'], lats:['Latissimus','Lats'], lowerBack:['Punggung bawah','Lower back']
+  };
+  function regions(key,id) {
+    if (key==='shoulders') {
+      if (/lateral_raise|upright_row|overhead|arnold|shoulder_press|pike/.test(id)) return ['frontShoulder','rearShoulder'];
+      return [/row|pull|reverse|rear_delt|prone|snow_angel|kickback/.test(id)?'rearShoulder':'frontShoulder'];
+    }
+    if (key==='back') {
+      if (/rdl|deadlift|back_extension|kickback/.test(id)) return ['lowerBack'];
+      if (/shrug|face_pull|reverse_fly|rear_delt|reverse_cable|upright_row|prone_[yw]_raise|lateral_raise/.test(id)) return ['upperBack'];
+      if (/pulldown|pull_up|chin_up|sweep|pullover|hanging/.test(id)) return ['lats'];
+      return ['upperBack','lats'];
+    }
+    return [key];
+  }
+  function pathRegion(group,index) {
+    if (group==='shoulders') return index<2?'frontShoulder':'rearShoulder';
+    if (group==='back') return index<4?'upperBack':index<6?'lats':'lowerBack';
+    return group;
+  }
+  function label(key,en) {
+    return (regionNames[key] || MUSCLE_LABELS[key])?.[en?1:0] || key;
+  }
+  function involved(id) {
+    if(typeof id!=='string' || !Object.prototype.hasOwnProperty.call(MUSCLE_MAP,LEGACY_MOVES[id] || id))return new Map();
+    const canonical=LEGACY_MOVES[id] || id, map=MUSCLE_MAP[canonical];
+    const weights=new Map();
+    for(const key of map?.supporting || []) for(const region of regions(key,canonical)) weights.set(region,0.5);
+    for(const key of map?.primary || []) for(const region of regions(key,canonical)) weights.set(region,1);
+    return weights;
+  }
+  function intensity(set) {
+    if (set.effort==='hard' || set.rir===0) return 1.5;
+    if (set.rir===1) return 1.25;
+    if (set.effort==='easy' || Number.isInteger(set.rir) && set.rir>=4) return 0.8;
+    return 1;
+  }
+  function stimulus(session) {
+    const totals=new Map();
+    for(const item of session?.exercises || []) {
+      if(!Array.isArray(item?.sets))continue;
+      const sets=item.sets.filter(s=>s?.done===true);
+      if(!sets.length && !item.pain)continue;
+      for(const [key,weight] of involved(item.exId)) {
+        const row=totals.get(key) || {direct:0,indirect:0,units:0,pain:false};
+        row[weight===1?'direct':'indirect']+=sets.length;
+        row.units+=weight*sets.reduce((sum,set)=>sum+intensity(set),0);
+        row.pain ||= item.pain===true;
+        totals.set(key,row);
+      }
+    }
+    return totals;
+  }
+  function event(session,date,now,live=false) {
+    if(live)return {session,at:now,live:true,approx:false};
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;
+    const start=new Date(date+'T00:00:00').getTime();
+    if(!Number.isFinite(start) || start>now)return null;
+    const end=new Date(date+'T23:59:59.999').getTime();
+    const at=Date.parse(session?.finishedAt);
+    // Allow midnight crossings and timezone changes, but reject unrelated timestamps.
+    if(!session?.manualSession && Number.isFinite(at) && at<=now && at>=start-24*HOUR && at<=end+24*HOUR)
+      return {session,at,approx:false};
+    return {session,at:Math.min(now,end),approx:true};
+  }
+  function estimate(schedule,active,now=Date.now()) {
+    const events=[];
+    for(const [date,session] of Object.entries(schedule.completedDates || {})) {
+      const e=event(session,date,now);
+      if(e && e.at>=now-35*24*HOUR)events.push(e);
+    }
+    if(active && !active.readOnly && !active.manualSession && !schedule.completedDates?.[active.dateStr])
+      events.push(event(active,active.dateStr,now,true));
+    const rows=new Map();
+    for(const e of events.sort((a,b)=>a.at-b.at)) {
+      for(const [key,dose] of stimulus(e.session)) {
+        const old=rows.get(key);
+        const remaining=old?Math.max(0,(old.until-e.at)/HOUR):0;
+        const hours=Math.min(96,24+5*dose.units+0.65*remaining);
+        const until=Math.max(old?.until || 0,e.at+hours*HOUR);
+        rows.set(key,{...dose,at:e.at,until,live:!!e.live,
+          approx:e.approx || !!(remaining && old.approx),carry:remaining>0,
+          painAt:dose.pain?e.at:old?.painAt,pain:dose.pain || !!(old?.painAt>=now-7*24*HOUR)});
+      }
+    }
+    for(const [key,row] of rows){
+      if(row.at<now-7*24*HOUR){rows.delete(key);continue;}
+      row.progress=row.pain || row.live ? 0 : Math.min(1,Math.max(0,(now-row.at)/(row.until-row.at)));
+      row.remaining=Math.max(0,(row.until-now)/HOUR);
+      row.color=color(row.progress);
+    }
+    return rows;
+  }
+  // A continuous hue sweep with no boundaries between colour categories.
+  function color(progress) {
+    const t=Math.max(0,Math.min(1,progress));
+    return 'hsl('+(136*t).toFixed(6)+', 88%, '+(59-12*t).toFixed(5)+'%)';
+  }
+  function overlap(rows,ids) {
+    const keys=new Set();
+    for(const id of ids) for(const key of involved(id).keys()) {
+      const row=rows.get(key);
+      if(row && !row.live && (row.pain || row.progress<1))keys.add(key);
+    }
+    return [...keys].sort((a,b)=>Number(rows.get(b).pain)-Number(rows.get(a).pain)||rows.get(b).remaining-rows.get(a).remaining);
+  }
+  return {estimate,stimulus,involved,pathRegion,label,color,overlap};
 })();
     /* =========================================================================
        #MODULE: STORAGE_AND_SYNC
@@ -7203,8 +7324,27 @@ const QuestEngine = {
         this.renderCalendar();
       },
 
+      isRecoveryDay(day) {
+        const s=State.schedule;
+        return !s.isManualMode && s.splitVersion===12 && s.freqPerWeek===7 && day===0;
+      },
+      showRecovery() {
+        const en=State.settings.lang==='en';
+        DecisionModal.open(en?'Active recovery':'Pemulihan aktif',
+          en?'Rest or try an easy walk if comfortable. No lifting scheduled.':'Istirahat atau jalan santai bila nyaman. Tidak ada jadwal latihan beban.',
+          [{label:en?'Close':'Tutup',cls:'btn-secondary'}]);
+      },
       getSplitPlanForSlot(slotIdx) {
         const freq = State.schedule.freqPerWeek;
+        if(State.schedule.splitVersion===12 && freq===5){
+          const [code,title,bodyPart]=[['UPR-A','Upper A','upper'],['LWR-B','Lower B','lower'],
+            ['PSH-A','Push A','push'],['PLL-A','Pull A','pull'],['LEG-A','Legs A','legs']][slotIdx%5];
+          return {code,title,bodyPart};
+        }
+        if(State.schedule.splitVersion===12 && freq===7){
+          if(slotIdx===0)return {code:'REC',title:State.settings.lang==='en'?'Active recovery':'Pemulihan aktif',bodyPart:null,recovery:true};
+          slotIdx--;
+        }
         if (freq <= 3) {
           const codes = ['FB-A', 'FB-B', 'FB-C'];
           const isEnSplit = State?.settings?.lang === 'en';
@@ -7232,18 +7372,14 @@ const QuestEngine = {
       },
 
       _promptSixSevenWarning(dayCount, onConfirm, onCancel) {
-        DecisionModal.open(
-          `⚠️ Peringatan Pemulihan Sistem Saraf (${dayCount} Hari Latihan)`,
-          `<p>Menjadwalkan latihan <strong>${dayCount} hari per minggu</strong> menyisakan sangat sedikit atau tanpa hari istirahat penuh.</p>
-           <ul style="padding-left:18px; margin-top:6px; display:flex; flex-direction:column; gap:4px;">
-             <li><strong>Risiko Fisiologis:</strong> Akumulasi kelelahan sistem saraf pusat (CNS fatigue), stres berlebih pada tendon/sendi, gangguan kualitas tidur, dan risiko <em>plateau</em> kekuatan.</li>
-             <li><strong>Saran Pemulihan:</strong> Pisahkan kelompok otot (Push / Pull / Legs), jaga intensitas di RIR 2–3, tidur 7.5–8.5 jam, dan lakukan <em>deload</em> tiap 4–6 minggu.</li>
-           </ul>`,
-          [
-            { label: `Tetap Terapkan ${dayCount} Hari dengan Protokol Pemulihan`, cls: 'btn-warning', onClick: onConfirm },
-            { label: 'Gunakan Jadwal Ideal (4 Hari / Minggu)', cls: 'btn-primary', onClick: () => { this.applyFrequency(4); if (onCancel) onCancel(); } }
-          ]
-        );
+        const en=State.settings.lang==='en';
+        const note=dayCount===7
+          ? (en?'Six lifting days. Sunday is for rest or gentle movement.':'Enam hari latihan beban. Minggu untuk istirahat atau aktivitas ringan.')
+          : (en?'Six lifting days leave one rest day.':'Enam hari latihan beban menyisakan satu hari istirahat.');
+        DecisionModal.open(en?'Weekly schedule':'Jadwal mingguan',note,[
+          {label:en?'Use this schedule':'Gunakan jadwal ini',cls:'btn-primary',onClick:onConfirm},
+          {label:en?'Cancel':'Batal',cls:'btn-secondary',onClick:onCancel}
+        ]);
       },
 
       requestFrequencyChange(val) {
@@ -7310,12 +7446,13 @@ const QuestEngine = {
 
       applyFrequency(freq) {
         State.schedule.isManualMode = false;
+        State.schedule.splitVersion = 12;
         State.schedule.freqPerWeek = freq;
         const presets = {
           2: [1, 4],
           3: [1, 3, 5],
           4: [1, 2, 4, 5],
-          5: [1, 2, 3, 5, 6],
+          5: [1, 2, 4, 5, 6],
           6: [1, 2, 3, 4, 5, 6],
           7: [0, 1, 2, 3, 4, 5, 6]
         };
@@ -7331,7 +7468,8 @@ const QuestEngine = {
         if (pos >= 0) {
           if (arr.length <= 2) return;
           arr.splice(pos, 1);
-          State.schedule.freqPerWeek = arr.length;
+          State.schedule.splitVersion = 12;
+        State.schedule.freqPerWeek = arr.length;
           if (!WorkoutEngine.isSessionStarted()) WorkoutEngine.activeSession = null;
           this._scheduleBackgroundSync(true);
           this._fastRenderScheduleUI();
@@ -7340,7 +7478,8 @@ const QuestEngine = {
           const commit = () => {
             arr.push(dayIdx);
             arr.sort((a, b) => a - b);
-            State.schedule.freqPerWeek = arr.length;
+            State.schedule.splitVersion = 12;
+        State.schedule.freqPerWeek = arr.length;
             if (!WorkoutEngine.isSessionStarted()) WorkoutEngine.activeSession = null;
             this._scheduleBackgroundSync(true);
             this._fastRenderScheduleUI();
@@ -7573,8 +7712,8 @@ const QuestEngine = {
         const subEl = document.getElementById('schedule-card-sub');
         if (subEl) {
           subEl.textContent = State.schedule.isManualMode
-            ? 'Mengisi jadwal latihan 6-7 hari memicu peringatan CNS'
-            : 'Ketuk hari untuk ganti aktif/istirahat dan tahan hari untuk melihat gerakannya. 6–7 hari memicu peringatan CNS.';
+            ? 'Tahan hari untuk melihat gerakan.'
+            : 'Ketuk hari untuk ganti aktif/istirahat dan tahan hari untuk melihat gerakannya.';
         }
 
 
@@ -7629,6 +7768,7 @@ const QuestEngine = {
               return;
             }
             const plan = this.getSplitPlanForSlot(slotIdx);
+        if(plan.recovery)return this.showRecovery();
             const en = State.settings.lang === 'en';
             const rawIds = WorkoutEngine.getExercisesForBodyPart(plan.bodyPart, plan.code);
             const equipLabel = { gym: en ? 'Full gym' : 'Gym Lengkap', home: 'Dumbbell', bodyweight: 'Bodyweight' }[State.user?.equipment] || (State.user?.equipment || 'Gym');
@@ -7732,12 +7872,14 @@ const QuestEngine = {
         const todayDow = TimeEngine.now.getDay();
         const isTodayTrain = State.schedule.isManualMode
           ? Boolean(State.schedule.manualDates?.[TimeEngine.getTodayStr()] || State.schedule.completedDates?.[TimeEngine.getTodayStr()])
-          : State.schedule.activeDays.includes(todayDow);
+          : State.schedule.activeDays.includes(todayDow) && !(typeof ScheduleEngine!=='undefined' && ScheduleEngine.isRecoveryDay?.(todayDow));
         const btnTodayEl = document.getElementById('btn-start-today');
         if (btnTodayEl) btnTodayEl.textContent = isTodayTrain
           ? `Mulai Auto-Workout Hari Ini (${DAY_FULL[todayDow]})`
           : `Hari Ini Rest Day (${DAY_FULL[todayDow]}) — Ketuk untuk Opsi`;
 
+        if(btnTodayEl && this.isRecoveryDay(todayDow) && !State.schedule.completedDates?.[TimeEngine.getTodayStr()])
+          btnTodayEl.textContent=State.settings.lang==='en'?'Active recovery':'Pemulihan aktif';
         clearTimeout(this._deferCalTimer);
         this._deferCalTimer = setTimeout(() => this.renderCalendar(), 0);
       },
@@ -7762,7 +7904,7 @@ const QuestEngine = {
         }
         const completedKeys = Object.keys(State.schedule.completedDates || {});
         const activeSessKey = WorkoutEngine.isSessionStarted() ? `${WorkoutEngine.activeSession.dateStr}:1` : '';
-        const manualRev = State.schedule._manualRev || 0; const cacheKey = `${this.calYear}-${this.calMonth}|${TimeEngine.getTodayStr()}|${State.isPro ? 1 : 0}|${State.schedule.isManualMode ? 1 : 0}|${State.schedule.activeDays.join(',')}|${manualRev}|${activeSessKey}|${completedKeys.length}|${completedKeys[completedKeys.length - 1] || ''}`;
+        const manualRev = State.schedule._manualRev || 0; const cacheKey = `${this.calYear}-${this.calMonth}|${TimeEngine.getTodayStr()}|${State.isPro ? 1 : 0}|${State.schedule.isManualMode ? 1 : 0}|${State.schedule.activeDays.join(',')}|${State.schedule.splitVersion}|${manualRev}|${activeSessKey}|${completedKeys.length}|${completedKeys[completedKeys.length - 1] || ''}`;
         if (!force && !this._calDirty && this._calCacheKey === cacheKey && grid.children.length > 0) {
           return;
         }
@@ -7840,7 +7982,7 @@ const QuestEngine = {
           const slotIdx = isManualMode ? -1 : activeSorted.indexOf(dow);
           const isPlanned = isManualMode ? Boolean(manualEntry) : (slotIdx >= 0);
           const isFuture = dateStr > todayStr;
-          const isMissed = !isManualMode && dateStr < todayStr && !completed;
+          const isMissed = !isManualMode && !this.isRecoveryDay(dow) && dateStr < todayStr && !completed;
 
           const dayPlan = completed
             ? { code: completed.splitCode || 'DONE', title: completed.splitTitle || 'Selesai' }
@@ -8728,6 +8870,7 @@ const QuestEngine = {
         const activeSorted = [...State.schedule.activeDays].sort((a, b) => a - b);
         const slotIdx = Math.max(0, activeSorted.indexOf(dayIdx));
         const plan = ScheduleEngine.getSplitPlanForSlot(slotIdx);
+        if(plan.recovery)return ScheduleEngine.showRecovery();
         const rawIds = this.getExercisesForBodyPart(plan.bodyPart, plan.code);
         this.openCustomSplit(plan.code, plan.title, rawIds, dateStr, false, plan.bodyPart, previewOnly);
       },
@@ -9215,6 +9358,7 @@ const QuestEngine = {
           this.stopwatchRunning = false;
         } else {
           this.activeSession.started = true;
+          this.activeSession.startedAt ||= new Date().toISOString();
           this.stopwatchRunning = true;
           this.stopwatchInterval = setInterval(() => {
             if (this.stopwatchRunning && this.activeSession && !this.activeSession.readOnly) {
@@ -9723,6 +9867,7 @@ const QuestEngine = {
 
         try {
           const sessionDraft = kxClone(this.activeSession);
+          if(!sessionDraft.manualSession)sessionDraft.finishedAt=new Date().toISOString();
           if (!sessionDraft || typeof sessionDraft !== 'object' || !Array.isArray(sessionDraft.exercises) || !sessionDraft.dateStr) {
             throw new Error('Salinan sesi latihan tidak valid.');
           }
@@ -9821,7 +9966,7 @@ const QuestEngine = {
       render() {
         const todayStr = TimeEngine.getTodayStr();
         const todayDow = TimeEngine.now.getDay();
-        const isTodayScheduled = State.schedule.activeDays.includes(todayDow);
+        const isTodayScheduled = State.schedule.activeDays.includes(todayDow) && !(typeof ScheduleEngine!=='undefined' && ScheduleEngine.isRecoveryDay?.(todayDow));
         const todayCompleted = State.schedule.completedDates[todayStr];
         document.getElementById('wo-filtered')?.classList.add('hidden');
 
@@ -10278,7 +10423,7 @@ const QuestEngine = {
         const today = TimeEngine.getTodayStr();
         const isTrain = State.schedule.isManualMode
           ? Boolean(State.schedule.manualDates?.[today] || State.schedule.completedDates?.[today])
-          : State.schedule.activeDays.includes(todayDow);
+          : State.schedule.activeDays.includes(todayDow) && !(typeof ScheduleEngine!=='undefined' && ScheduleEngine.isRecoveryDay?.(todayDow));
         const previousDayType = State.nutrition.dayType;
         State.nutrition.dayType = isTrain ? 'training' : 'rest';
         State.nutrition.manualOverride = false;
@@ -10629,7 +10774,7 @@ const QuestEngine = {
           return;
         }
         const targets = BiometricEngine.getTargets();
-        const dayType = (State.schedule.isManualMode ? (State.schedule.manualDates?.[date] || State.schedule.completedDates?.[date]) : State.schedule.activeDays.includes(new Date(`${date}T12:00:00`).getDay())) ? 'training' : 'rest';
+        const dayType = (State.schedule.isManualMode ? (State.schedule.manualDates?.[date] || State.schedule.completedDates?.[date]) : State.schedule.activeDays.includes(new Date(`${date}T12:00:00`).getDay()) && !(typeof ScheduleEngine!=="undefined" && ScheduleEngine.isRecoveryDay?.(new Date(`${date}T12:00:00`).getDay()))) ? 'training' : 'rest';
         State.nutrition.dailyHistory.push({
           date, dayType, kcal, targetKcal: targets.kcal, protein, targetProtein: targets.protein, carbs, fat,
           meals: [{ id: `manual-${Date.now()}`, source: 'manual', name, kcal, protein, carbs, fat }],
@@ -10812,7 +10957,7 @@ const QuestEngine = {
         const todayDow = TimeEngine.now.getDay();
         const isTodayTrain = State.schedule.isManualMode
           ? Boolean(State.schedule.manualDates?.[TimeEngine.getTodayStr()] || State.schedule.completedDates?.[TimeEngine.getTodayStr()])
-          : State.schedule.activeDays.includes(todayDow);
+          : State.schedule.activeDays.includes(todayDow) && !(typeof ScheduleEngine!=='undefined' && ScheduleEngine.isRecoveryDay?.(todayDow));
 
         document.getElementById('nut-goal-subtitle').textContent = `Dipersonalisasi untuk ${gp.label} (${gp.protPerKg} g protein/kg)`;
         document.getElementById('nut-schedule-sync-badge').textContent = State.nutrition.manualOverride
@@ -11774,6 +11919,9 @@ const QuestEngine = {
       renderMuscleWeek() {
         const canvas=document.getElementById('kx-muscle-map');
         if(!canvas || typeof Path2D==='undefined')return;
+        const section=canvas.closest('section'), en=State.settings.lang==='en';
+        const select=section.querySelector('select');
+        const recovery=select.value!=='trained';
         const today=TimeEngine.getTodayStr(), from=new Date(today+'T00:00:00Z');
         from.setUTCDate(from.getUTCDate()-6);
         const start=from.toISOString().slice(0,10);
@@ -11783,25 +11931,93 @@ const QuestEngine = {
         if(current && !current.readOnly && current.dateStr>=start && current.dateStr<=today)sessions.push(current);
         const primary=new Set(), active=new Set();
         for(const session of sessions)for(const key of this.getSessionMuscleGroups(session,primary))active.add(key);
-        const en=State.settings.lang==='en', section=canvas.closest('section');
         const accent=getComputedStyle(section).getPropertyValue('--kx-highlight').trim() || '#a6e900';
-        const signature=JSON.stringify([[...active].sort(),[...primary].sort(),en,accent]);
+        const rows=recovery?RecoveryEngine.estimate(State.schedule,current):null;
+        const title=en?'Muscle map':'Peta otot';
+        select.setAttribute('aria-label',title);
+        select.options[0].textContent=en?'Recovery':'Pemulihan';
+        select.options[1].textContent=en?'Trained · 7 days':'Terlatih · 7 hari';
+        section.querySelector('strong').textContent=title;
+        section.querySelector('.kx-legend').hidden=recovery;
+        section.querySelector('.kx-scale').hidden=!recovery;
+        section.querySelector('.kx-primary').textContent=en?'Primary':'Utama';
+        section.querySelector('.kx-support').textContent=en?'Supporting':'Pendukung';
+        section.querySelector('.kx-new').textContent=en?'Just trained':'Baru dilatih';
+        section.querySelector('.kx-ready').textContent=en?'Est. ready':'Perkiraan siap';
+        const names=Array.from(recovery?rows.keys():active,key=>RecoveryEngine.label(key,en)).join(', ');
+        const note=section.querySelector('p');
+        note.textContent=names || (en?'Complete a set to highlight muscles.':'Selesaikan satu set untuk melihat otot yang dilatih.');
+        if(recovery && rows.size){
+          const ids=this.plannedExerciseIds(today,current);
+          const overlap=RecoveryEngine.overlap(rows,ids);
+          const affected=overlap.slice(0,3).map(k=>RecoveryEngine.label(k,en)).join(', ');
+          const pain=Array.from(rows.values()).some(row=>row.pain);
+          note.textContent=pain ? (en?'Pain reported. Stop painful movements and seek medical advice.':'Nyeri tercatat. Hentikan gerakan yang nyeri dan cari bantuan medis.') :
+            overlap.length ? affected+(en?' · Also used today. Consider a lighter session.':' · Terlibat hari ini. Pertimbangkan sesi lebih ringan.') :
+            (en?'Time estimate only. Tap the map for details.':'Estimasi waktu. Ketuk peta untuk detail.');
+        }
+        canvas.setAttribute('aria-label',title+' · '+names+' · '+(en?'View details':'Lihat detail'));
+        const signature=JSON.stringify([[...active].sort(),[...primary].sort(),en,accent,recovery,rows && Array.from(rows,([k,r])=>[k,r.color])]);
         if(canvas.dataset.signature===signature)return;
         const ctx=canvas.getContext('2d');
         if(!ctx)return;
         ctx.clearRect(0,0,canvas.width,canvas.height);
-        this.drawAnatomyMannequin(ctx,canvas.width/2,10,canvas.height-20,active,accent,primary);
-        const labels={chest:'Dada',back:'Punggung',biceps:'Bisep',triceps:'Trisep',forearms:'Lengan bawah',shoulders:'Bahu',quads:'Paha depan',hamstrings:'Paha belakang',glutes:'Bokong',calves:'Betis',abs:'Perut',core:'Inti',traps:'Trapezius',delts:'Bahu',lower_back:'Punggung bawah'};
-        const names=Array.from(active,key=>en?key.replaceAll('_',' '):labels[key]||key.replaceAll('_',' ')).join(', ');
-        const title=en?'Muscles trained':'Otot terlatih';
-        section.querySelector('strong').textContent=title;
-        section.querySelector('small').textContent=en?'Last 7 days':'7 hari terakhir';
-        section.querySelector('.kx-primary').textContent=en?'Primary':'Utama';
-        section.querySelector('.kx-support').textContent=en?'Supporting':'Pendukung';
-        section.querySelector('p').textContent=names || (en?'Complete a set to highlight muscles.':'Selesaikan satu set untuk melihat otot yang dilatih.');
-        canvas.setAttribute('aria-label',title+' · '+names);
+        this.drawAnatomyMannequin(ctx,canvas.width/2,10,canvas.height-20,active,accent,primary,rows);
         canvas.dataset.signature=signature;
       },
+
+      plannedExerciseIds(today,current) {
+        const schedule=State.schedule;
+        if(schedule.completedDates?.[today])return [];
+        if(current && !current.readOnly && current.dateStr===today)return current.manualSession?[]:current.exercises.map(i=>i.exId);
+        if(schedule.isManualMode)return schedule.manualDates?.[today]?.exerciseIds || [];
+        const slot=[...schedule.activeDays].sort((a,b)=>a-b).indexOf(TimeEngine.now.getDay());
+        if(slot<0)return [];
+        const plan=ScheduleEngine.getSplitPlanForSlot(slot);
+        if(plan.recovery)return [];
+        const ids=WorkoutEngine.getExercisesForBodyPart(plan.bodyPart,plan.code);
+        return WorkoutEngine.resolvePlan(ids,plan.bodyPart).map(r=>r.meta.id);
+      },
+
+      muscleDetails(event) {
+        const canvas=document.getElementById('kx-muscle-map'), en=State.settings.lang==='en';
+        const tr=(id,eng)=>en?eng:id;
+        if(document.getElementById('kx-map-mode').value==='trained'){
+          DecisionModal.open(tr('Terlatih · 7 hari','Trained · 7 days'),canvas.closest('section').querySelector('p').textContent,
+            [{label:tr('Tutup','Close'),cls:'btn-secondary'}]);
+          return;
+        }
+        const rows=RecoveryEngine.estimate(State.schedule,WorkoutEngine.activeSession);
+        const box=canvas.getBoundingClientRect();
+        let chosen;
+        if(event.detail && box.width && box.height){
+          const x=((event.clientX-box.left)*canvas.width/box.width-10);
+          const y=(event.clientY-box.top)*canvas.height/box.height-10;
+          const ctx=canvas.getContext('2d');
+          for(const [group,paths] of Object.entries(this.ANATOMY_MUSCLES)){
+            const index=paths.findIndex(d=>ctx.isPointInPath(new Path2D(d),x,y));
+            if(index>=0){chosen=RecoveryEngine.pathRegion(group,index);break;}
+          }
+        }
+        const lang=en?'en-US':'id-ID';
+        const items=[...rows].filter(([key])=>!chosen || chosen===key).map(([key,row])=>{
+          const when=new Date(row.until).toLocaleString(lang,{weekday:'short',hour:'2-digit',minute:'2-digit'});
+          const status=row.pain?tr('Nyeri dilaporkan. Estimasi ditunda.','Pain reported. Estimate paused.'):
+            row.live?tr('Sesi berlangsung','Session in progress'):
+            row.remaining>0?tr('Perkiraan siap sekitar ','Estimated ready around ')+when:
+            tr('Jendela pemulihan terlewati','Estimated window elapsed');
+          return `<div class="kx-region"><b style="border-inline-start:5px solid ${row.color};padding-inline-start:7px">${RecoveryEngine.label(key,en)}</b>
+            <div>${status}</div><small>${tr('Sesi terakhir','Last session')} · ${row.direct} ${tr('set utama','direct sets')} · ${row.indirect} ${tr('pendukung','supporting')}
+            ${row.carry?tr(' · termasuk sisa sesi sebelumnya',' · prior session included'):''}
+            ${row.approx?tr(' · jam tidak tercatat, dihitung dari akhir hari',' · no logged time, estimated from day end'):''}</small></div>`;
+        }).join('');
+        const empty=tr('Belum ada data untuk area ini dalam 7 hari terakhir.','No data for this region in the last 7 days.');
+        const explanation=tr('Warna memperkirakan jeda dari waktu latihan, jumlah set, dan usaha. Abu-abu berarti data tidak cukup. Hijau bukan jaminan siap. Hentikan latihan bila nyeri.',
+          'Color estimates time from training, sets and effort. Gray means insufficient data. Green does not guarantee readiness. Stop if you feel pain.');
+        DecisionModal.open(tr('Estimasi pemulihan','Recovery estimate'),(items||empty)+'<p class="profile-note">'+explanation+'</p>',
+          [{label:tr('Tutup','Close'),cls:'btn-secondary'}]);
+      },
+
 
       getLifetimeMuscleGroups(primary = new Set()) {
         const active = new Set();
@@ -11859,7 +12075,7 @@ const QuestEngine = {
       },
 
       // Render Manekin Anatomi Depan & Belakang Semi-Transparan
-      drawAnatomyMannequin(ctx, cx, topY, targetHeight, activeSet, accentColor, primary) {
+      drawAnatomyMannequin(ctx, cx, topY, targetHeight, activeSet, accentColor, primary, recovery=null) {
         const vbW = 520;
         const vbH = 510;
         const scale = targetHeight / vbH;
@@ -11905,6 +12121,18 @@ const QuestEngine = {
 
         // One glow per muscle group keeps adjacent fibres legible at card size.
         Object.entries(this.ANATOMY_MUSCLES).forEach(([key, paths]) => {
+          if(recovery){
+            paths.forEach((d,index)=>{
+              const row=recovery.get(RecoveryEngine.pathRegion(key,index));
+              ctx.save();
+              ctx.fillStyle=row?.color || 'rgba(255,255,255,0.135)';
+              ctx.shadowColor=row?.color || 'transparent';
+              ctx.shadowBlur=row?4*scale:0;
+              ctx.fill(new Path2D(d));
+              ctx.restore();
+            });
+            return;
+          }
           const group = new Path2D(paths.join(' '));
           ctx.save();
           if (activeSet.has(key)) {
@@ -12240,7 +12468,7 @@ const QuestEngine = {
         const activeDays = [...(State.schedule.activeDays || [])].sort((a,b) => a-b);
         const manual = State.schedule.isManualMode;
         const scheduled = manual && State.schedule.manualDates?.[TimeEngine.getTodayStr()];
-        const trainsToday = manual ? Boolean(scheduled) : activeDays.includes(todayDow);
+        const trainsToday = manual ? Boolean(scheduled) : activeDays.includes(todayDow) && !(typeof ScheduleEngine!=='undefined' && ScheduleEngine.isRecoveryDay?.(todayDow));
         const todayPlan = scheduled || (trainsToday
           ? ScheduleEngine.getSplitPlanForSlot(activeDays.indexOf(todayDow))
           : { title: local('Hari Istirahat', 'Rest Day'), bodyPart: null });
@@ -14947,7 +15175,7 @@ const QuestEngine = {
       },
       isRestDay(dateStr) {
         const day = new Date(`${dateStr}T00:00:00Z`).getUTCDay();
-        return !(State.schedule.activeDays || []).includes(day);
+        return !(State.schedule.activeDays || []).includes(day) || (typeof ScheduleEngine!=='undefined' && ScheduleEngine.isRecoveryDay?.(day));
       },
       isStreakDay(dateStr) {
         return Boolean(State.gamification.dailyPresence?.[dateStr] || State.gamification.repairedDates?.[dateStr] || this.isRestDay(dateStr));
@@ -18434,6 +18662,15 @@ tesseract.js-core
          - Penguncian scroll layar utama saat modal/dialog aktif (event-driven)
          ========================================================================= -->
         <script id="kinetix-ui-runtime-guard-js">
+      (() => {
+        function refreshRecovery(){
+          if(!document.hidden && document.getElementById('kx-muscle-map')?.getClientRects().length)
+            ShareCardModal.renderMuscleWeek();
+        }
+        window.addEventListener('pageshow',refreshRecovery);
+        document.addEventListener('visibilitychange',refreshRecovery);
+        setInterval(refreshRecovery,15000);
+      })();
       const UIInteractionGuard = (() => {
         let touchStartY = 0;
         let isOpeningWorkoutTab = false;
