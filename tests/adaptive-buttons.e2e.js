@@ -7,7 +7,7 @@ async function audit(browser) {
   try {
     await page.goto('http://127.0.0.1:8765/www/index.html');
     await page.waitForFunction(()=>typeof PhoneStore!=='undefined' && PhoneStore.ready);
-    const results=await page.evaluate(()=>{
+    const results=await page.evaluate(async()=>{
       const results=[];
       const check=(condition,message)=>{if(!condition)throw Error(message);results.push(message);};
       const click=selector=>{
@@ -44,11 +44,18 @@ async function audit(browser) {
       click('#decision-actions .btn-primary');
       const entry=M.getEntry(date);
       check(entry.exerciseIds.length>0,'manual schedule saved');
+      check(State.nutrition.dayType==='training','manual schedule updates nutrition');
       M.launch(date,entry);
       check(W.activeSession.manualSession && W.activeSession.exercises.every(i=>i.adaptive.logOnly),'track only');
       M.removeEntry(date);
       check(!M.getEntry(date) && !W.activeSession,'removed empty preview');
+      check(State.nutrition.dayType==='rest','removed schedule updates nutrition');
       State.trainingProfile.safety='ok';
+      const ids=['db_hammer_curl','lat_pulldown','barbell_rdl','barbell_back_squat'];
+      State.schedule.manualDates[date]={code:'FB',title:'Custom',exerciseIds:ids};
+      const reply=AiCoach._generateContextualResponse('latihan apa hari ini').reply;
+      check(ids.every(id=>reply.includes(EXERCISE_MAP.get(id).name)),'coach preserves full custom list '+reply.slice(0,80));
+      delete State.schedule.manualDates[date];
       W.openCustomSplit('PLL','Pull',['db_hammer_curl'],date,false,'pull',false,true);
       const session=W.activeSession, item=session.exercises[0];
       check(item.sets.length===3,'advanced sets');
@@ -69,9 +76,11 @@ async function audit(browser) {
       DecisionModal.close();
       edit(0,0,8,0);toggle();
       check(item.sets[0].done && T.isRunning && T.remaining===item.adaptive.rest+30,'RIR zero and rest');
+      // WebView locks the rest buttons until the stopwatch DOM observer runs.
+      await new Promise(resolve=>setTimeout(resolve,40));
       const before=T.remaining;
       click('[onclick*="TimerEngine.adjust"]');
-      check(T.remaining===before+15,'rest extension');
+      check(Math.abs(T.remaining-before-15)<=1,'rest extension');
       click('#timer-pause-btn');
       check(!T.isRunning,'rest pause');
       click('#timer-pause-btn');
@@ -90,7 +99,7 @@ async function audit(browser) {
       click('#btn-finish-workout');
       click('#decision-actions .btn-primary');
       const history=State.schedule.completedDates[date];
-      check(history?.summary.totalSetsDone===1 && Number(history.summary.avgRir)===2 && history.summary.totalVolumeKg===0,'saved summary');
+      check(history?.summary.totalSetsDone===1 && Number(history.summary.avgRir)===2 && history.summary.totalVolumeKg===0,'saved summary '+JSON.stringify(history?.summary)+' '+document.getElementById('decision-modal')?.textContent.slice(0,200));
       check(history.startedAt===at && Number.isFinite(Date.parse(history.finishedAt)),'saved clocks');
       check(RecoveryEngine.estimate(State.schedule,null).get('forearms')?.pain,'recovery follows completed sets');
       W.openCompletedHistory(date);

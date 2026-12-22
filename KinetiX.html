@@ -7512,7 +7512,7 @@ const QuestEngine = {
         this._bgSyncTimer = setTimeout(() => {
           try {
             if (withNutrition && typeof NutritionEngine !== 'undefined' && NutritionEngine.syncWithSchedule) {
-              NutritionEngine.syncWithSchedule(true);
+              NutritionEngine.syncWithSchedule(false);
             }
             if (typeof SyncEngine !== 'undefined' && SyncEngine.markDirty) {
               SyncEngine.markDirty();
@@ -9157,8 +9157,8 @@ const QuestEngine = {
         if (session.readOnly || oldItem.sets.some(set => set.done)) {
           const oldMeta = EXERCISE_MAP.get(oldItem.exId) || EXERCISE_DB[0];
           const explanation = session.readOnly
-            ? 'Gerakan pada log tersimpan akan diganti. Rep dan RIR dipertahankan; beban diatur ke nilai awal gerakan baru agar bisa diperiksa kembali.'
-            : 'Gerakan ini sudah memiliki set selesai. Beban akan diatur ke nilai awal gerakan baru dan tanda selesai dihapus; rep dan RIR tetap dipertahankan.';
+            ? 'Nama gerakan pada log akan diganti. Beban, repetisi dan RIR tetap tersimpan. Periksa kembali hasilnya.'
+            : 'Mengganti gerakan akan menghapus hasil set gerakan ini, termasuk beban, repetisi dan RIR.';
           DecisionModal.open(session.readOnly ? 'Ganti gerakan di log?' : 'Ganti gerakan yang sedang dicatat?', `<p><strong>${oldMeta.name}</strong> → <strong>${nextMeta.name}</strong>. ${explanation}</p>`, [
             { label: 'Ganti Gerakan', cls: 'btn-primary', onClick: apply },
             { label: 'Batal', cls: 'btn-secondary', onClick: () => this.render() }
@@ -9990,7 +9990,7 @@ const QuestEngine = {
 
           this.activeSession = sessionDraft;
           State.workoutDraft = null;
-          PhoneStore.save(true);
+          if (typeof PhoneStore !== 'undefined') PhoneStore.save?.(true);
           if (typeof PhoneStore !== 'undefined' && PhoneStore.ready && PhoneStore.last === '' && !PhoneStore.native) {
             throw new Error('Penyimpanan lokal gagal menyimpan sesi latihan.');
           }
@@ -16495,6 +16495,7 @@ const QuestEngine = {
       },
 
       _refreshScheduleFast() {
+        NutritionEngine.syncWithSchedule(false);
         const targets = BiometricEngine.getTargets();
         const kcalEl = document.getElementById('home-kcal');
         const _hasMetrics = targets.validProfile; if (kcalEl) kcalEl.textContent = _hasMetrics ? targets.kcal.toLocaleString(State.settings.lang === 'en' ? 'en-US' : 'id-ID') : '—';

@@ -278,7 +278,7 @@
         this._bgSyncTimer = setTimeout(() => {
           try {
             if (withNutrition && typeof NutritionEngine !== 'undefined' && NutritionEngine.syncWithSchedule) {
-              NutritionEngine.syncWithSchedule(true);
+              NutritionEngine.syncWithSchedule(false);
             }
             if (typeof SyncEngine !== 'undefined' && SyncEngine.markDirty) {
               SyncEngine.markDirty();

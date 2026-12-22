@@ -191,6 +191,7 @@
       },
 
       _refreshScheduleFast() {
+        NutritionEngine.syncWithSchedule(false);
         const targets = BiometricEngine.getTargets();
         const kcalEl = document.getElementById('home-kcal');
         const _hasMetrics = targets.validProfile; if (kcalEl) kcalEl.textContent = _hasMetrics ? targets.kcal.toLocaleString(State.settings.lang === 'en' ? 'en-US' : 'id-ID') : '—';
