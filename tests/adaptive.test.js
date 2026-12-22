@@ -207,3 +207,16 @@ test('WO12 revised five and seven day slots are opt in',()=>{
     assert.ok(!S.isRecoveryDay(0));
   }finally{state.schedule=original;}
 });
+
+test('WO12 last session uses calendar days per muscle even without a logged time',()=>{
+  const old=recoveryLog('bench_press');
+  delete old.finishedAt;
+  const schedule={completedDates:{'2026-12-17':old,'2026-12-19':recoveryLog('db_hammer_curl',2,noon-24*hour)}};
+  const rows=R.estimate(schedule,null,noon);
+  assert.match(R.sessionLabel(rows.get('chest').lastDate,today,false),/17 Des 2026 .*3 hari lalu/);
+  assert.match(R.sessionLabel(rows.get('biceps').lastDate,today,true),/Dec 19, 2026 .*1 day ago/);
+  assert.match(R.sessionLabel(today,today,false),/Hari ini/);
+  assert.match(R.sessionLabel('2026-12-31','2027-01-02',true),/2 days ago/);
+  assert.equal(R.estimate(schedule,recoveryLog('bench_press'),noon).get('chest').lastDate,'2026-12-17');
+  assert.equal(R.sessionLabel(undefined,today,true),'');
+});

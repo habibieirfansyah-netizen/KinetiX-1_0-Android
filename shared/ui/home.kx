@@ -158,10 +158,9 @@
         </div>
 
         <section class="kx-map" data-no-i18n="1">
-          <header><strong>Peta otot</strong><select id="kx-map-mode" aria-label="Peta otot" onchange="ShareCardModal.renderMuscleWeek()"><option value="recovery">Pemulihan</option><option value="trained">Terlatih · 7 hari</option></select></header>
+          <header><strong>Pemulihan otot</strong></header>
           <canvas id="kx-muscle-map" role="button" tabindex="0" onclick="ShareCardModal.muscleDetails(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" width="540" height="530"></canvas>
           <div class="kx-scale"><span class="kx-new"></span><i></i><span class="kx-ready"></span></div>
-          <div class="kx-legend" hidden><span class="kx-primary"></span><span class="kx-support"></span></div>
           <p></p>
         </section>
         <!-- History Latihan & Achievement PR -->

@@ -242,34 +242,16 @@
         const canvas=document.getElementById('kx-muscle-map');
         if(!canvas || typeof Path2D==='undefined')return;
         const section=canvas.closest('section'), en=State.settings.lang==='en';
-        const select=section.querySelector('select');
-        const recovery=select.value!=='trained';
-        const today=TimeEngine.getTodayStr(), from=new Date(today+'T00:00:00Z');
-        from.setUTCDate(from.getUTCDate()-6);
-        const start=from.toISOString().slice(0,10);
-        const sessions=Object.entries(State.schedule.completedDates||{})
-          .filter(([day])=>day>=start && day<=today).map(([,session])=>session);
-        const current=WorkoutEngine.activeSession;
-        if(current && !current.readOnly && current.dateStr>=start && current.dateStr<=today)sessions.push(current);
-        const primary=new Set(), active=new Set();
-        for(const session of sessions)for(const key of this.getSessionMuscleGroups(session,primary))active.add(key);
-        const accent=getComputedStyle(section).getPropertyValue('--kx-highlight').trim() || '#a6e900';
-        const rows=recovery?RecoveryEngine.estimate(State.schedule,current):null;
-        const title=en?'Muscle map':'Peta otot';
-        select.setAttribute('aria-label',title);
-        select.options[0].textContent=en?'Recovery':'Pemulihan';
-        select.options[1].textContent=en?'Trained · 7 days':'Terlatih · 7 hari';
+        const today=TimeEngine.getTodayStr(), current=WorkoutEngine.activeSession;
+        const rows=RecoveryEngine.estimate(State.schedule,current);
+        const title=en?'Muscle recovery':'Pemulihan otot';
         section.querySelector('strong').textContent=title;
-        section.querySelector('.kx-legend').hidden=recovery;
-        section.querySelector('.kx-scale').hidden=!recovery;
-        section.querySelector('.kx-primary').textContent=en?'Primary':'Utama';
-        section.querySelector('.kx-support').textContent=en?'Supporting':'Pendukung';
         section.querySelector('.kx-new').textContent=en?'Just trained':'Baru dilatih';
         section.querySelector('.kx-ready').textContent=en?'Est. ready':'Perkiraan siap';
-        const names=Array.from(recovery?rows.keys():active,key=>RecoveryEngine.label(key,en)).join(', ');
+        const names=Array.from(rows.keys(),key=>RecoveryEngine.label(key,en)).join(', ');
         const note=section.querySelector('p');
         note.textContent=names || (en?'Complete a set to highlight muscles.':'Selesaikan satu set untuk melihat otot yang dilatih.');
-        if(recovery && rows.size){
+        if(rows.size){
           const ids=this.plannedExerciseIds(today,current);
           const overlap=RecoveryEngine.overlap(rows,ids);
           const affected=overlap.slice(0,3).map(k=>RecoveryEngine.label(k,en)).join(', ');
@@ -279,12 +261,12 @@
             (en?'Time estimate only. Tap the map for details.':'Estimasi waktu. Ketuk peta untuk detail.');
         }
         canvas.setAttribute('aria-label',title+' · '+names+' · '+(en?'View details':'Lihat detail'));
-        const signature=JSON.stringify([[...active].sort(),[...primary].sort(),en,accent,recovery,rows && Array.from(rows,([k,r])=>[k,r.color])]);
+        const signature=JSON.stringify(Array.from(rows,([k,r])=>[k,r.color]));
         if(canvas.dataset.signature===signature)return;
         const ctx=canvas.getContext('2d');
         if(!ctx)return;
         ctx.clearRect(0,0,canvas.width,canvas.height);
-        this.drawAnatomyMannequin(ctx,canvas.width/2,10,canvas.height-20,active,accent,primary,rows);
+        this.drawAnatomyMannequin(ctx,canvas.width/2,10,canvas.height-20,null,null,null,rows);
         canvas.dataset.signature=signature;
       },
 
@@ -304,11 +286,6 @@
       muscleDetails(event) {
         const canvas=document.getElementById('kx-muscle-map'), en=State.settings.lang==='en';
         const tr=(id,eng)=>en?eng:id;
-        if(document.getElementById('kx-map-mode').value==='trained'){
-          DecisionModal.open(tr('Terlatih · 7 hari','Trained · 7 days'),canvas.closest('section').querySelector('p').textContent,
-            [{label:tr('Tutup','Close'),cls:'btn-secondary'}]);
-          return;
-        }
         const rows=RecoveryEngine.estimate(State.schedule,WorkoutEngine.activeSession);
         const box=canvas.getBoundingClientRect();
         let chosen;
@@ -322,14 +299,16 @@
           }
         }
         const lang=en?'en-US':'id-ID';
+        const today=TimeEngine.getTodayStr();
         const items=[...rows].filter(([key])=>!chosen || chosen===key).map(([key,row])=>{
+          const last=RecoveryEngine.sessionLabel(row.lastDate,today,en);
           const when=new Date(row.until).toLocaleString(lang,{weekday:'short',hour:'2-digit',minute:'2-digit'});
           const status=row.pain?tr('Nyeri dilaporkan. Estimasi ditunda.','Pain reported. Estimate paused.'):
             row.live?tr('Sesi berlangsung','Session in progress'):
             row.remaining>0?tr('Perkiraan siap sekitar ','Estimated ready around ')+when:
             tr('Jendela pemulihan terlewati','Estimated window elapsed');
           return `<div class="kx-region"><b style="border-inline-start:5px solid ${row.color};padding-inline-start:7px">${RecoveryEngine.label(key,en)}</b>
-            <div>${status}</div><small>${tr('Sesi terakhir','Last session')} · ${row.direct} ${tr('set utama','direct sets')} · ${row.indirect} ${tr('pendukung','supporting')}
+            <div>${status}</div><small>${last?tr('Sesi terakhir','Last session')+' · '+last+'<br>':''}${row.direct} ${tr('set utama','direct sets')} · ${row.indirect} ${tr('pendukung','supporting')}
             ${row.carry?tr(' · termasuk sisa sesi sebelumnya',' · prior session included'):''}
             ${row.approx?tr(' · jam tidak tercatat, dihitung dari akhir hari',' · no logged time, estimated from day end'):''}</small></div>`;
         }).join('');

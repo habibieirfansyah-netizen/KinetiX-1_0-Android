@@ -73,7 +73,7 @@ const RecoveryEngine = (() => {
     const events=[];
     for(const [date,session] of Object.entries(schedule.completedDates || {})) {
       const e=event(session,date,now);
-      if(e && e.at>=now-35*24*HOUR)events.push(e);
+      if(e && e.at>=now-35*24*HOUR)events.push({...e,date});
     }
     if(active && !active.readOnly && !active.manualSession && !schedule.completedDates?.[active.dateStr])
       events.push(event(active,active.dateStr,now,true));
@@ -84,7 +84,7 @@ const RecoveryEngine = (() => {
         const remaining=old?Math.max(0,(old.until-e.at)/HOUR):0;
         const hours=Math.min(96,24+5*dose.units+0.65*remaining);
         const until=Math.max(old?.until || 0,e.at+hours*HOUR);
-        rows.set(key,{...dose,at:e.at,until,live:!!e.live,
+        rows.set(key,{...dose,at:e.at,until,live:!!e.live,lastDate:e.live?old?.lastDate:e.date,
           approx:e.approx || !!(remaining && old.approx),carry:remaining>0,
           painAt:dose.pain?e.at:old?.painAt,pain:dose.pain || !!(old?.painAt>=now-7*24*HOUR)});
       }
@@ -110,5 +110,17 @@ const RecoveryEngine = (() => {
     }
     return [...keys].sort((a,b)=>Number(rows.get(b).pain)-Number(rows.get(a).pain)||rows.get(b).remaining-rows.get(a).remaining);
   }
-  return {estimate,stimulus,involved,pathRegion,label,color,overlap};
+  function sessionLabel(date,today,en) {
+    if(!date)return '';
+    // Count local calendar boundaries, independent of session time and DST.
+    const day=Date.parse(date+'T00:00:00Z');
+    const days=(Date.parse(today+'T00:00:00Z')-day)/86400000;
+    if(!Number.isInteger(days) || days<0)return '';
+    const formatted=new Date(day).toLocaleDateString(en?'en-US':'id-ID',
+      {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+    const elapsed=days===0?(en?'Today':'Hari ini'):
+      en?(days===1?'1 day ago':days+' days ago'):days+' hari lalu';
+    return formatted+' · '+elapsed;
+  }
+  return {sessionLabel,estimate,stimulus,involved,pathRegion,label,color,overlap};
 })();
