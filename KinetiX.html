@@ -9460,6 +9460,7 @@ const QuestEngine = {
             }
           }
         }
+        if(typeof App!=='undefined' && App._tabDirty)App._tabDirty.home=true;
         if(best)records[exId]=best;
         else delete records[exId];
       },
@@ -9877,6 +9878,7 @@ const QuestEngine = {
           const prevPR = State.schedule.personalRecords[exItem.exId] || 0;
           if (!exMeta.assisted && setObj.w > prevPR) {
             State.schedule.personalRecords[exItem.exId] = setObj.w;
+            if(typeof App!=='undefined' && App._tabDirty)App._tabDirty.home=true;
             PRCelebration.open(exItem.exId, setObj.w, prevPR, true, this.activeSession.dateStr);
           }
 

@@ -103,6 +103,9 @@ async function audit(browser) {
       check(history?.summary.totalSetsDone===1 && Number(history.summary.avgRir)===2 && history.summary.totalVolumeKg===0,'saved summary '+JSON.stringify(history?.summary)+' '+document.getElementById('decision-modal')?.textContent.slice(0,200));
       check(history.startedAt===at && Number.isFinite(Date.parse(history.finishedAt)),'saved clocks');
       check(RecoveryEngine.estimate(State.schedule,null).get('forearms')?.pain,'recovery follows completed sets');
+      App.switchTab('home');
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+      check(document.querySelector('#pr-count-badge').textContent==='0 PR' && document.querySelector('.pr-list-launch'),'empty PR list remains accessible');
       W.openCompletedHistory(date);
       check(W.displayedSession.readOnly && W.displayedSession.exercises[0].sets[0].r===10,'history reopened');
       W.openExerciseEditor(0);
@@ -111,7 +114,7 @@ async function audit(browser) {
       const edited=State.schedule.completedDates[date];
       check(edited.summary.totalVolumeKg===50 && State.schedule.personalRecords.db_hammer_curl===5,'edit updates volume and PR');
       App.switchTab('home');
-      App.renderAll();
+      await new Promise(resolve=>requestAnimationFrame(resolve));
       click('.pr-list-launch');
       check(document.querySelector('.pr-list-row') && document.querySelector('#pr-count-badge').textContent==='1 PR','home PR list');
       return results;
