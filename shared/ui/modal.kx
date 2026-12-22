@@ -57,7 +57,13 @@
         overlay.classList.add('open');
         this.stack.push(entry);
         this.syncStack();
-        requestAnimationFrame(() => { if (this.top() === entry) this.focus(entry); });
+        // Do not steal keyboard focus if a control was selected during the opening frame.
+        requestAnimationFrame(() => {
+          if (this.top() !== entry) return;
+          const active = document.activeElement;
+          if (active !== panel && panel.contains(active) && this.isUsable(active)) return;
+          this.focus(entry);
+        });
         return true;
       },
       close(id) {
