@@ -3141,7 +3141,6 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
               <label class="input-label" for="onboard-experience" data-ob-id="Pengalaman latihan (opsional)" data-ob-en="Training experience (optional)">Pengalaman latihan (opsional)</label>
               <select id="onboard-experience" class="select-field">
                 <option value="" data-ob-id="Lewati dulu" data-ob-en="Skip for now">Lewati dulu</option>
-<option value="first" data-ob-id="Belum pernah latihan" data-ob-en="First workout">Belum pernah latihan</option>
                 <option value="beginner" data-ob-id="Pemula" data-ob-en="Beginner">Pemula</option>
                 <option value="intermediate" data-ob-id="Menengah" data-ob-en="Intermediate">Menengah</option>
                 <option value="advanced" data-ob-id="Mahir" data-ob-en="Advanced">Mahir</option>
@@ -4980,15 +4979,16 @@ const AdaptiveTraining = (() => {
       }
     }
     const old = state.user.experience;
-    const level = levels.includes(p.level) ? p.level : levels.includes(old) ? old :
+    const saved = levels.includes(p.level) ? p.level : levels.includes(old) ? old :
       state.gamification.preferences.experience === 'experienced' ? 'advanced' : 'unknown';
+    const level = saved === 'first' ? 'beginner' : saved;
     state.trainingProfile = {
       version: 1, level, returning: p.returning === true,
       safety: ['ok','limited','stop'].includes(p.safety) ? p.safety : 'unset',
       resetOn: /^\d{4}-\d{2}-\d{2}$/.test(p.resetOn) ? p.resetOn : '',
       recovery: 'normal'
     };
-    state.user.experience = level === 'first' ? 'beginner' : level === 'unknown' ? '' : level;
+    state.user.experience = level === 'unknown' ? '' : level;
     state.gamification.preferences.experience = preferences[levels.indexOf(level)] || 'new';
     return state.trainingProfile;
   }
@@ -5014,8 +5014,7 @@ const AdaptiveTraining = (() => {
       streak++; last = s.dateStr;
     }
     const returning = (p.returning || streak < recent.length) && streak < 3;
-    const level = Math.max(0,levels.indexOf(p.level));
-    const tier = level === 0 && streak >= 3 ? 1 : level;
+    const tier = Math.max(1,levels.indexOf(p.level));
     const minutes = Number(state.gamification.preferences.sessionMinutes);
     return {eligible: eligible(state,today), tier, returning, low:p.recovery === 'low',
       minutes:[30,45,60,75].includes(minutes) ? minutes : 45,
@@ -5031,7 +5030,7 @@ const AdaptiveTraining = (() => {
     const stable = /machine|supported|cable|seated|leg press|goblet/i.test(meta.name);
     const complex = /barbell|jump|plyo|snatch|clean|deadlift/i.test(meta.name);
     return (exposures(c,meta.id).length ? 4 : 0) +
-      (c.tier < 2 || c.returning ? Number(stable)-2*Number(complex) : 0);
+      (c.returning ? Number(stable)-2*Number(complex) : 0);
   }
   function dose(c,meta,gp) {
     if (!c.eligible) return null;
@@ -5039,26 +5038,35 @@ const AdaptiveTraining = (() => {
     const hard = history[0]?.item.sets.some(x => x.done && (x.effort === 'hard' || x.rir === 0));
     const cautious = c.returning || c.low || hard;
     const familiar = history.length >= 2;
-    const sets = Math.max(1,Math.min(c.tier === 0 ? 1 : c.tier === 1 ? 1+Number(familiar) :
-      2+Number(familiar && (c.tier === 3 || meta.isCompound)), cautious ? (familiar && !hard && !c.low ? 2 : 1) : 3));
-    const simple = c.tier < 2;
-    const range = (simple || cautious || !familiar) && gp.repRange[0] < 6 ? [8,10] : [...gp.repRange];
-    return {sets, range, simple, goal:c.goal, equipment:c.equipment, cautious,
-      target:Math.max(gp.targetRir, simple || cautious || !familiar ? 3 : 2),
+    const beginner = c.tier === 1;
+    const baseSets = beginner ? 1+Number(familiar) : c.tier===3 || (familiar && meta.isCompound) ? 3 : 2;
+    const sets = cautious ? Math.min(baseSets,familiar && !hard && !c.low ? 2 : 1) : baseSets;
+    const range = (beginner || cautious || !familiar) && gp.repRange[0] < 6 ? [8,10] : [...gp.repRange];
+    return {sets, range, goal:c.goal, equipment:c.equipment, cautious,
+      target:Math.max(gp.targetRir, beginner || cautious || !familiar ? 3 : 2),
       rest:Math.max(meta.isCompound ? 90 : 60,gp.compoundRest-(meta.isCompound ? 0 : 30))};
   }
   function fit(c,rows,gp) {
     if (!c.eligible) return [];
-    let seconds = 300;
+    // Reserve one set per movement before allocating additional sets.
+    // Identical time budgets and filters yield identical movement lists at every level.
     const plan = [];
-    for (const row of rows) {
-      if (plan.length >= Math.min(c.minutes/15+1,[3,4,5,6][c.tier])) break;
-      const d = dose(c,row.meta,gp);
-      const cost = () => (plan.length ? 120 : 0) + d.sets*Math.max(60,d.range[1]*4)+(d.sets-1)*d.rest;
-      while (d.sets > 1 && seconds+cost() > c.minutes*60) d.sets--;
-      if (seconds+cost() > c.minutes*60) continue;
-      seconds += cost();
-      plan.push({...row,adaptive:d,estimatedSeconds:seconds});
+    let remaining = c.minutes*60-300;
+    const work = Math.max(60,gp.repRange[1]*4);
+    for (const row of rows.slice(0,Math.floor(c.minutes/15)+1)) {
+      const minimum = work+(plan.length ? 120 : 0);
+      if (remaining<minimum) break;
+      remaining-=minimum;
+      plan.push({...row,adaptive:dose(c,row.meta,gp)});
+    }
+    let seconds = 300;
+    for (const [index,row] of plan.entries()) {
+      const d=row.adaptive;
+      const extra=Math.min(d.sets-1,Math.floor(remaining/(work+d.rest)));
+      d.sets=1+extra;
+      remaining-=extra*(work+d.rest);
+      seconds+=(index ? 120 : 0)+work+extra*(work+d.rest);
+      row.estimatedSeconds=seconds;
     }
     return plan;
   }
@@ -5068,10 +5076,10 @@ const AdaptiveTraining = (() => {
     const kg = pair[0]?.item.sets[0]?.w;
     if (pair.length !== 2 || pair[0].date === pair[1].date || !(kg > 0) || !Number.isFinite(kg)) return null;
     const d = dose(c,meta,gp);
-    if (d.simple || d.cautious || step > kg*0.10 + 1e-9) return null;
+    if (d.cautious || step > kg*0.10 + 1e-9) return null;
     for (const {item} of pair) {
       const a = item.adaptive;
-      if (!a || a.simple || a.logOnly || a.cautious || a.goal !== c.goal || a.equipment !== c.equipment ||
+      if (!a || a.logOnly || a.cautious || a.goal !== c.goal || a.equipment !== c.equipment ||
           item.technique !== true || item.pain || item.sets.length !== a.sets || a.sets !== pair[0].item.adaptive.sets ||
           a.range?.[1] !== d.range[1] || !item.sets.every(x => x.done && x.w === kg &&
             x.r >= d.range[1] && x.r <= 100 && Number.isInteger(x.rir) &&
@@ -8868,7 +8876,7 @@ const QuestEngine = {
         // A saved manual order is intentional. Never substitute or silently trim additions.
         const ctx=State.trainingProfile && AdaptiveTraining.context(State,TimeEngine.getTodayStr());
         const items=[...new Set(ids)].map(id=>EXERCISE_MAP.get(id)).filter(meta=>this.available(meta));
-        return items.map(meta=>({meta,adaptive:ctx ? AdaptiveTraining.dose(ctx,meta,gp) || {logOnly:true,sets:1,simple:true} : null}));
+        return items.map(meta=>({meta,adaptive:ctx ? AdaptiveTraining.dose(ctx,meta,gp) || {logOnly:true,sets:1} : null}));
       },
       openScheduledDay(dayIdx, dateStr, previewOnly = false) {
         const activeSorted = [...State.schedule.activeDays].sort((a, b) => a - b);
@@ -8923,6 +8931,7 @@ const QuestEngine = {
 
         this.activeSession = {
           dateStr,
+          customPlan: custom,
           splitCode: code,
           excludedCount: rawIds.length - exercises.length,
           splitTitle: title,
@@ -8942,6 +8951,26 @@ const QuestEngine = {
         this.render();
       },
 
+      refreshExperiencePreview() {
+        const session=this.activeSession;
+        if(!State.trainingProfile || !session || session.readOnly || this.isSessionStarted(session))return;
+        const items=session.exercises;
+        if(items.some(i=>i.pain || !i.adaptive || i.sets.some(s=>s.isExtra || s.effort || s.w || s.r || Object.values(s.entered||{}).some(Boolean))))return;
+        const ctx=AdaptiveTraining.context(State,TimeEngine.getTodayStr());
+        if(!ctx.eligible)return;
+        const gp=BiometricEngine.getGoalProfile();
+        const rows=items.map(i=>({meta:EXERCISE_MAP.get(i.exId)}));
+        if(rows.some(row=>!row.meta || !this.available(row.meta)))return;
+        const plan=session.customPlan ? rows.map(row=>({adaptive:AdaptiveTraining.dose(ctx,row.meta,gp)})) : AdaptiveTraining.fit(ctx,rows,gp);
+        if(plan.length!==items.length)return;
+        items.forEach((item,index)=>{
+          item.adaptive=plan[index].adaptive;
+          item.sets=Array.from({length:item.adaptive.sets},()=>({
+            w:0,r:0,rir:null,done:false,advice:null,entered:{w:false,r:false,rir:false}
+          }));
+        });
+      },
+
       handleStartButton() {
         const session = this.activeSession;
         if (!session || session.readOnly || session.manualSession) return false;
@@ -8951,28 +8980,13 @@ const QuestEngine = {
           this.toggleStopwatchManual();
           return true;
         }
-        DecisionModal.open('Mulai latihan?', `<p>Sesi <strong>${escapeHTMLText(session.splitTitle)}</strong> siap. Timer latihan baru berjalan setelah kamu menekan tombol mulai.</p><label><input id="kx-light" type="checkbox"> ${State.settings.lang==='en'?'Lighter workout today':'Latihan lebih ringan hari ini'}</label>`, [
-          { label: 'Mulai latihan', cls: 'btn-primary', onClick: () => this.confirmStartSession(Boolean(document.getElementById('kx-light')?.checked)) },
-          { label: 'Belum, nanti saja', cls: 'btn-secondary', onClick: () => {} }
-        ]);
-        return true;
+        return this.confirmStartSession();
       },
 
-      confirmStartSession(light = false) {
+      confirmStartSession() {
         const session = this.activeSession;
         if (!session || session.readOnly || session.manualSession || this.stopwatchRunning) return false;
         if (State.trainingProfile && (session.exercises.some(i=>i.pain) || !AdaptiveTraining.eligible(State,TimeEngine.getTodayStr()))) return false;
-        if(light && !this.isSessionStarted(session) && State.trainingProfile){
-          const context=AdaptiveTraining.context(State,TimeEngine.getTodayStr());
-          context.low=true;
-          for(const item of session.exercises){
-            if(!item.adaptive || item.sets.some(x=>x.done || Object.values(x.entered||{}).some(Boolean)))continue;
-            item.adaptive=AdaptiveTraining.dose(context,EXERCISE_MAP.get(item.exId),BiometricEngine.getGoalProfile());
-            item.sets=item.sets.slice(0,item.adaptive.sets);
-          }
-          session.light=true;
-          this.render();
-        }
         this.toggleStopwatchManual();
         return this.stopwatchRunning;
       },
@@ -9053,7 +9067,7 @@ const QuestEngine = {
         const meta = EXERCISE_MAP.get(exId);
         if (!session || session.readOnly || session !== this.displayedSession || !meta) return;
         if (!this.available(meta) || session.exercises.some(item => item.exId === exId)) return this.showUnavailable();
-        const adaptive = session.manualSession && State.trainingProfile ? {simple:true,sets:1,logOnly:true} :
+        const adaptive = session.manualSession && State.trainingProfile ? {sets:1,logOnly:true} :
           !session.manualSession && State.trainingProfile ?
           AdaptiveTraining.dose(AdaptiveTraining.context(State,TimeEngine.getTodayStr()),meta,BiometricEngine.getGoalProfile()) : null;
         if (!session.manualSession && State.trainingProfile && !adaptive) return AuthEngine.review();
@@ -9180,7 +9194,7 @@ const QuestEngine = {
             <strong>Set ${setIdx + 1}${labelSuffix}</strong>
             <input id="exercise-edit-${exIdx}-${setIdx}-w" type="number" min="0" step="0.1" value="${UnitHelper.toDisplay(set.w)}" class="input-field" aria-label="Beban set ${setIdx + 1}" ${disAttr} />
             <input id="exercise-edit-${exIdx}-${setIdx}-r" type="number" min="0" max="100" step="1" value="${set.r}" class="input-field" aria-label="Repetisi set ${setIdx + 1}" ${disAttr} />
-            <input id="exercise-edit-${exIdx}-${setIdx}-rir" ${item.adaptive?.simple ? 'disabled' : ''} type="number"  min="0" max="10" step="1" value="${set.rir ?? ''}" class="input-field" aria-label="RIR set ${setIdx + 1}" ${disAttr} />
+            <input id="exercise-edit-${exIdx}-${setIdx}-rir" type="number"  min="0" max="10" step="1" value="${set.rir ?? ''}" class="input-field" aria-label="RIR set ${setIdx + 1}" ${disAttr} />
           </div>`;
         }).join('');
         const meta = EXERCISE_MAP.get(item.exId) || EXERCISE_DB[0];
@@ -9214,8 +9228,7 @@ const QuestEngine = {
         values.forEach((value, setIdx) => {
           if (value.locked) return;
           item.technique = false;
-          if (item.adaptive?.simple) value.rir = null;
-          else if (value.rir != null) item.sets[setIdx].effort = null;
+        if (value.rir != null) item.sets[setIdx].effort = null;
           item.sets[setIdx].entered = {w:true,r:true,rir:value.rir != null};
           Object.assign(item.sets[setIdx], { w: UnitHelper.toKg(value.w), r: value.r, rir: value.rir, advice: null });
         });
@@ -9672,16 +9685,6 @@ const QuestEngine = {
         SyncEngine.markDirty();
         this.render();
       },
-      setEffort(i,j,value) {
-        const item = this.activeSession?.exercises[i];
-        const st = item?.sets[j];
-        if (!st || st.done || this.historySession || this.activeSession.readOnly) return;
-        const numeric = /^(10|[0-9])$/.test(value);
-        st.effort = ['easy','moderate','hard','unsure'].includes(value) ? value : null;
-        st.rir = numeric ? Number(value) : null;
-        st.entered.rir = numeric;
-        PhoneStore.save();
-      },
       exerciseActions(i) {
         const en=State.settings.lang==='en', s=this.displayedSession;
         const actions=[];
@@ -9730,10 +9733,10 @@ const QuestEngine = {
             return false;
           }
           const entered = setObj.entered || {};
-          if (!entered.w || !entered.r || (!entered.rir && !setObj.effort) || setObj.r < 1 || setObj.r > 100 || setObj.rir < 0 || setObj.rir > 10 || !Number.isFinite(setObj.w) || setObj.w < 0) {
+          if (!entered.w || !entered.r || (!entered.rir || !Number.isInteger(setObj.rir)) || setObj.r < 1 || setObj.r > 100 || setObj.rir < 0 || setObj.rir > 10 || !Number.isFinite(setObj.w) || setObj.w < 0) {
             if (exItem.adaptive) {
               const en = State.settings.lang === 'en';
-              DecisionModal.open(en?'Incomplete set':'Set belum lengkap',en?'Enter weight (0 allowed), reps and effort.':'Isi beban (boleh 0), repetisi dan usaha.',[{label:'OK',cls:'btn-secondary'}]);
+              DecisionModal.open(en?'Incomplete set':'Set belum lengkap',en?'Enter weight (0 allowed), reps and RIR (0–10).':'Isi beban (boleh 0), repetisi dan RIR (0–10).',[{label:'OK',cls:'btn-secondary'}]);
               return false;
             }
             DecisionModal.open('Lengkapi hasil set', '<p>Isi beban, repetisi, dan RIR sebelum menandai set selesai. Beban 0 boleh dipakai untuk gerakan tanpa beban luar; RIR 0 juga merupakan nilai yang valid.</p>', [{ label: 'Kembali mengisi', cls: 'btn-secondary' }]);
@@ -9840,7 +9843,7 @@ const QuestEngine = {
         const duration = this.activeSession.manualSession
           ? (this.activeSession.durationSec ? `${this.formatDuration(this.activeSession.durationSec)} (diisi manual)` : 'belum dicatat')
           : this.formatDuration(this.activeSession.durationSec);
-        const confirmation=this.activeSession.exercises.some(i=>i.adaptive && !i.adaptive.simple && i.sets.some(x=>x.done));
+        const confirmation=this.activeSession.exercises.some(i=>i.adaptive && !this.activeSession.manualSession && i.sets.some(x=>x.done));
         const technique=confirmation ? '<label><input id="kx-session-form" type="checkbox"> '+(State.settings.lang==='en'?'Technique stayed consistent across all completed sets':'Teknik konsisten pada semua set yang selesai')+'</label>' : '';
         DecisionModal.open('Selesaikan latihan?', `<p>Yakin ingin menyimpan sesi latihan ini ke riwayat?</p><p style="margin-top:8px;">Durasi tercatat: <strong>${escapeHTMLText(duration)}</strong>.</p><p style="margin-top:8px;">XP latihan diberikan jika durasi mencapai minimal 20 menit. Hasil latihan masih dapat dikoreksi dari riwayat.</p>${technique}`, [
           { label: 'Ya, simpan latihan', cls: 'btn-primary', onClick: () => {
@@ -10070,10 +10073,7 @@ const QuestEngine = {
           const enDose = State.settings.lang === 'en';
           const canGuide = !State.trainingProfile || (AdaptiveTraining.eligible(State,TimeEngine.getTodayStr()) && !s.exercises.some(i=>i.pain));
           const targetLabel = exItem.sets.length+' set'+(!canGuide || s.manualSession ? '' :
-            ' × '+(dose?.range || gp.repRange).join('–')+' rep'+(dose?.simple ? '' : ' @ RIR '+(dose?.target ?? gp.targetRir)));
-          const effortOptions = dose?.simple ? [['easy','Nyaman','Easy'],['moderate','Menantang','Challenging'],['hard','Berat','Hard']] :
-            Array.from({length:11},(_,i)=>[String(i),i,i]);
-          effortOptions.push(['unsure','Belum yakin','Unsure']);
+            ' × '+(dose?.range || gp.repRange).join('–')+' rep'+' @ RIR '+(dose?.target ?? gp.targetRir));
 
           const prevExerciseDone = exIdx === 0 || s.exercises[exIdx - 1].sets.every(st => st.done);
           const card = document.createElement('div');
@@ -10125,7 +10125,7 @@ const QuestEngine = {
 
           let setsHtml = `
             <div class="set-header-row">
-              <span>SET</span><span>BEBAN (${State.settings.unit})</span><span>REP</span><span>${dose?.simple ? (enDose?'Effort':'Usaha') : 'RIR'}</span><span>AKSI</span>
+              <span>SET</span><span>BEBAN (${State.settings.unit})</span><span>REP</span><span>RIR</span><span>AKSI</span>
             </div>`;
 
           exItem.sets.forEach((st, setIdx) => {
@@ -10135,7 +10135,7 @@ const QuestEngine = {
             const dispW = UnitHelper.toDisplay(st.w);
             const hasW = Boolean(st.entered?.w) || Number(st.w) > 0;
             const hasR = Boolean(st.entered?.r) || Number(st.r) > 0;
-            const hasRir = Boolean(st.entered?.rir) || Number(st.rir) > 0;
+            const hasRir = Number.isInteger(st.rir) && (st.done || st.entered?.rir || st.rir > 0);
             const valW = hasW ? dispW : '';
             const valR = hasR ? st.r : '';
             const valRir = hasRir ? st.rir : '';
@@ -10148,11 +10148,8 @@ const QuestEngine = {
                   onfocus="WorkoutEngine.markSetInputTouched(${exIdx}, ${setIdx}, 'w', this)" oninput="WorkoutEngine.updateSetInput(${exIdx}, ${setIdx}, 'w', this.value)" />
                 <input type="number" min="1" max="100" step="1" inputmode="numeric" placeholder="${State?.settings?.lang === 'en' ? 'Empty' : 'Kosong'}" data-empty="${valR === '' ? '1' : '0'}" aria-label="Set ${setIdx + 1} Repetisi" class="set-input tabular" value="${valR}" ${isLocked || s.readOnly || st.done ? 'disabled' : ''}
                   onfocus="WorkoutEngine.markSetInputTouched(${exIdx}, ${setIdx}, 'r', this)" oninput="WorkoutEngine.updateSetInput(${exIdx}, ${setIdx}, 'r', this.value)" />
-              ${dose?.simple ? `<select class="set-input" aria-label="${enDose?'Effort':'Usaha'} ${setIdx+1}" ${s.readOnly || st.done || isLocked?'disabled':''} onchange="WorkoutEngine.setEffort(${exIdx},${setIdx},this.value)">
-                <option value="">—</option>${effortOptions.map(([v,id,en])=>`<option value="${v}" ${String(st.effort ?? st.rir)===v?'selected':''}>${enDose?en:id}</option>`).join('')}</select>` : `
                 <input type="number" min="0" max="10" step="1" inputmode="numeric" placeholder="${State?.settings?.lang === 'en' ? 'Empty' : 'Kosong'}" data-empty="${valRir === '' ? '1' : '0'}" aria-label="Set ${setIdx + 1} RIR" class="set-input tabular" value="${valRir}" ${isLocked || s.readOnly || st.done ? 'disabled' : ''}
                   onfocus="WorkoutEngine.markSetInputTouched(${exIdx}, ${setIdx}, 'rir', this)" oninput="WorkoutEngine.updateSetInput(${exIdx}, ${setIdx}, 'rir', this.value)" />
-              `}
                 <button type="button" class="check-btn ${st.done ? 'checked' : ''}" aria-label="${st.done ? `Batalkan selesai Set ${setIdx + 1}` : `Tandai Set ${setIdx + 1} selesai`}" aria-pressed="${Boolean(st.done)}" ${isLocked || s.readOnly ? 'disabled' : ''}
                   onclick="WorkoutEngine.toggleSet(${exIdx}, ${setIdx})">${btnSymbol}</button>
               </div>`;
@@ -11643,11 +11640,23 @@ const QuestEngine = {
           .map(key => equipmentLabels[key] || key).join(' / ');
         document.getElementById('guide-title').textContent = ex.name;
         const ol = document.getElementById('guide-steps');
-        const tutorialCues = [
-          'Bernapas teratur: hembuskan napas saat mengangkat, menarik, atau mendorong; tarik napas saat kembali.',
-          'Jaga gerakan tetap halus dan terkendali; hindari ayunan, pantulan, dan memaksakan rentang gerak.'
-        ];
-        ol.innerHTML = [...(ex.cues || []), ...tutorialCues].map(c => `<li>${c}</li>`).join('');
+        const en=State.settings.lang==='en';
+        const item=WorkoutEngine.displayedSession?.exercises?.find(i=>i.exId===exId);
+        const dose=item?.adaptive;
+        const cues=[...(ex.cues || []),muscleSummary(ex.id)];
+        if(ex.assisted)cues.push(en?'Log the machine assistance under weight.':'Isi kolom beban dengan angka bantuan mesin.');
+        if(dose?.range && !dose.logOnly && !item.pain && AdaptiveTraining.eligible(State,TimeEngine.getTodayStr())){
+          cues.push(item.sets.length+' × '+dose.range.join('–')+' rep · RIR '+dose.target);
+        }
+        if(!['advanced','intermediate'].includes(State.trainingProfile?.level)){
+          cues.push(en?'Count complete reps. After each set, enter how many more reps you could do with the same form. Two left means RIR 2.':
+            'Hitung repetisi penuh. Setelah setiap set, isi RIR dengan perkiraan sisa repetisi yang masih bisa dilakukan dengan teknik yang sama. Sisa dua repetisi berarti RIR 2.');
+        }
+        cues.push(en?'Breathe steadily. Control both directions and avoid bouncing or forcing the range.':
+          'Bernapas teratur. Kendalikan gerakan saat mengangkat dan kembali. Hindari ayunan dan jangan memaksakan rentang gerak.');
+        ol.replaceChildren(...cues.filter(Boolean).map(text=>{
+          const li=document.createElement('li');li.textContent=text;return li;
+        }));
         document.getElementById('guide-modal').classList.add('open');
         requestAnimationFrame(() => TutorialVideoEngine.open(ex));
       },
@@ -15453,6 +15462,7 @@ const QuestEngine = {
         State.gamification.preferences.experience = value;
         if (State.trainingProfile) State.user.experience = State.trainingProfile.level =
           {new:'beginner',regular:'intermediate',experienced:'advanced'}[value];
+        if(typeof WorkoutEngine!=='undefined')WorkoutEngine.refreshExperiencePreview?.();
       }
         if (key === 'sessionMinutes' && [30, 45, 60, 75].includes(Number(value))) State.gamification.preferences.sessionMinutes = Number(value);
         if (key === 'preferredTime' && ['any', 'morning', 'afternoon', 'evening'].includes(value)) State.gamification.preferences.preferredTime = value;

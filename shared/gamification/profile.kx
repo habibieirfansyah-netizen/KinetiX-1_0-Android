@@ -705,6 +705,7 @@
         State.gamification.preferences.experience = value;
         if (State.trainingProfile) State.user.experience = State.trainingProfile.level =
           {new:'beginner',regular:'intermediate',experienced:'advanced'}[value];
+        if(typeof WorkoutEngine!=='undefined')WorkoutEngine.refreshExperiencePreview?.();
       }
         if (key === 'sessionMinutes' && [30, 45, 60, 75].includes(Number(value))) State.gamification.preferences.sessionMinutes = Number(value);
         if (key === 'preferredTime' && ['any', 'morning', 'afternoon', 'evening'].includes(value)) State.gamification.preferences.preferredTime = value;

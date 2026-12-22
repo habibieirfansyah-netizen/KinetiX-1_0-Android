@@ -545,11 +545,23 @@
           .map(key => equipmentLabels[key] || key).join(' / ');
         document.getElementById('guide-title').textContent = ex.name;
         const ol = document.getElementById('guide-steps');
-        const tutorialCues = [
-          'Bernapas teratur: hembuskan napas saat mengangkat, menarik, atau mendorong; tarik napas saat kembali.',
-          'Jaga gerakan tetap halus dan terkendali; hindari ayunan, pantulan, dan memaksakan rentang gerak.'
-        ];
-        ol.innerHTML = [...(ex.cues || []), ...tutorialCues].map(c => `<li>${c}</li>`).join('');
+        const en=State.settings.lang==='en';
+        const item=WorkoutEngine.displayedSession?.exercises?.find(i=>i.exId===exId);
+        const dose=item?.adaptive;
+        const cues=[...(ex.cues || []),muscleSummary(ex.id)];
+        if(ex.assisted)cues.push(en?'Log the machine assistance under weight.':'Isi kolom beban dengan angka bantuan mesin.');
+        if(dose?.range && !dose.logOnly && !item.pain && AdaptiveTraining.eligible(State,TimeEngine.getTodayStr())){
+          cues.push(item.sets.length+' × '+dose.range.join('–')+' rep · RIR '+dose.target);
+        }
+        if(!['advanced','intermediate'].includes(State.trainingProfile?.level)){
+          cues.push(en?'Count complete reps. After each set, enter how many more reps you could do with the same form. Two left means RIR 2.':
+            'Hitung repetisi penuh. Setelah setiap set, isi RIR dengan perkiraan sisa repetisi yang masih bisa dilakukan dengan teknik yang sama. Sisa dua repetisi berarti RIR 2.');
+        }
+        cues.push(en?'Breathe steadily. Control both directions and avoid bouncing or forcing the range.':
+          'Bernapas teratur. Kendalikan gerakan saat mengangkat dan kembali. Hindari ayunan dan jangan memaksakan rentang gerak.');
+        ol.replaceChildren(...cues.filter(Boolean).map(text=>{
+          const li=document.createElement('li');li.textContent=text;return li;
+        }));
 @@kx android
         document.getElementById('guide-modal').classList.add('open');
 @@kx end

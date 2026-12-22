@@ -65,7 +65,8 @@ test('WO11 86,016 real planner combinations across 128 injury masks, 7 goals, 3 
         assert.ok(!meta.contraindications.some(id=>avoid.includes(id)));
         assert.ok(estimatedSeconds<=minutes*60);
         assert.ok(d.sets>=1 && d.sets<=(level==='first'?1:returning?2:3));
-        assert.equal(d.simple,['first','beginner'].includes(level));
+        assert.equal(d.simple,undefined);
+        assert.ok(Number.isInteger(d.target));
       }
     }
   }
@@ -219,4 +220,47 @@ test('WO12 last session uses calendar days per muscle even without a logged time
   assert.match(R.sessionLabel('2026-12-31','2027-01-02',true),/2 days ago/);
   assert.equal(R.estimate(schedule,recoveryLog('bench_press'),noon).get('chest').lastDate,'2026-12-17');
   assert.equal(R.sessionLabel(undefined,today,true),'');
+});
+
+test('WO11 all experience profiles share the movement list and numeric RIR',()=>{
+  assert.doesNotMatch(html,/kx-light|WorkoutEngine[.]setEffort|value="first" data-ob-id/);
+  const saved=structuredClone(state);
+  try{
+    state.schedule.completedDates={};
+    Object.assign(state.user,{equipment:'gym',injuries:[],goal:'hypertrophy',dob:'1990-05-01'});
+    for(const minutes of [30,45,60,75])for(const part of ['full','push','pull','legs','upper','lower']){
+      state.gamification.preferences.sessionMinutes=minutes;
+      const plans=['first','beginner','intermediate','advanced'].map(level=>{
+        state.trainingProfile={level,safety:'ok'};
+        A.normalize(state);
+        return E.resolvePlan(E.getExercisesForBodyPart(part),part);
+      });
+      for(const rows of plans)assert.deepEqual(rows.map(r=>r.meta.id),plans[0].map(r=>r.meta.id));
+      assert.deepEqual(plans.map(rows=>rows[0].adaptive.sets),[1,1,2,3]);
+    }
+  }finally{Object.assign(state,saved);}
+});
+
+test('WO11 profile updates untouched previews, preserves existing workout input',()=>{
+  const saved=structuredClone(state);
+  const engine={...E,isSessionStarted(){return !!this.activeSession.started;}};
+  try{
+    state.trainingProfile={level:'advanced',safety:'ok'};
+    Object.assign(state.user,{equipment:'gym',injuries:[],goal:'hypertrophy',dob:'1990-05-01'});
+    state.schedule.completedDates={};
+    const item={exId:'db_hammer_curl',adaptive:{simple:true},sets:[{w:0,r:0,rir:null}]};
+    engine.activeSession={exercises:[item]};
+    engine.refreshExperiencePreview();
+    assert.equal(item.sets.length,3);
+    item.sets[0].entered.rir=true;
+    item.sets[0].rir=0;
+    state.trainingProfile.level='beginner';
+    engine.refreshExperiencePreview();
+    assert.equal(item.sets.length,3);
+    assert.equal(item.sets[0].rir,0);
+    item.sets[0].entered.rir=false;
+    engine.activeSession.started=true;
+    engine.refreshExperiencePreview();
+    assert.equal(item.sets.length,3);
+  }finally{Object.assign(state,saved);}
 });

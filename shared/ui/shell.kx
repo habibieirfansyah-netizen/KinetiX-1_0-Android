@@ -76,7 +76,6 @@
               <label class="input-label" for="onboard-experience" data-ob-id="Pengalaman latihan (opsional)" data-ob-en="Training experience (optional)">Pengalaman latihan (opsional)</label>
               <select id="onboard-experience" class="select-field">
                 <option value="" data-ob-id="Lewati dulu" data-ob-en="Skip for now">Lewati dulu</option>
-<option value="first" data-ob-id="Belum pernah latihan" data-ob-en="First workout">Belum pernah latihan</option>
                 <option value="beginner" data-ob-id="Pemula" data-ob-en="Beginner">Pemula</option>
                 <option value="intermediate" data-ob-id="Menengah" data-ob-en="Intermediate">Menengah</option>
                 <option value="advanced" data-ob-id="Mahir" data-ob-en="Advanced">Mahir</option>
