@@ -171,7 +171,14 @@ async function audit(browser) {
       const later=[...document.querySelectorAll('#decision-actions button')].find(x=>x.textContent.includes('Kerjakan nanti'));
       later?.click();
       check(s.exercises[2]===a && a.sets[0].w===10 && W.stopwatchRunning,'defer partial exercise');
-      W.moveExercise(2,0);
+      W.openOrder();
+      document.querySelector('#kx13-sort>div:last-child button:nth-of-type(2)').click();
+      document.querySelector('#decision-actions .btn-secondary').click();
+      check(s.exercises[2]===a,'cancel preserves order');
+      W.openOrder();
+      for(let n=0;n<2;n++)document.querySelectorAll('#kx13-sort>div')[2-n].querySelector('button:nth-of-type(2)').click();
+      document.querySelector('#decision-actions .btn-primary').click();
+      check(s.exercises[0]===a && a.sets[0].w===10,'reorder preserves inputs');
       const summary=W.calculateSessionSummary(s);
       check(summary.totalVolumeKg===620 && summary.totalSetsDone===3 && summary.avgRir==='1.3','620 kg, 3 sets, RIR 1.3');
       W.finishSession();
@@ -187,6 +194,24 @@ async function audit(browser) {
       check(saved?.summary.totalVolumeKg===1030 && saved.summary.totalSetsDone===6,'saved volume excludes C');
       check(!State.schedule.personalRecords[c.exId] && !State.schedule.exerciseHistory?.[c.exId],'no phantom record');
       check(saved.exercises[0].sets[1].sequence>saved.exercises[1].sets[2].sequence,'actual order retained');
+      W.openCompletedHistory(day);
+      await settle();
+      check(!!document.querySelector('.kx13-order'),'history sequence');
+      App.switchTab('nutrition');
+      await settle();
+      for(const slot of ['breakfast','lunch','dinner','snack']){
+        const trigger=()=>document.getElementById('nutrition-meal-link-'+slot);
+        trigger().click();
+        await settle();
+        const panel=document.getElementById('nutrition-meal-panel-'+slot);
+        check(trigger().getAttribute('aria-expanded')==='true' && panel && !panel.hidden,'open '+slot);
+        trigger().click();
+        await settle();
+        check(trigger().getAttribute('aria-expanded')==='false','close '+slot);
+      }
+      App.switchTab('profile');
+      await settle();
+      check(document.querySelectorAll('.profile-menu-icon svg').length>=8,'profile icons survive theme initialization');
       return checks;
     });
     console.log('WO-013 flexible order',flexible);

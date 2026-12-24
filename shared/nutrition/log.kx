@@ -633,6 +633,28 @@
 
           const chosenMacros = this._calcMealMacros(chosen);
           const isEaten = State.nutrition.eaten[s.key];
+          const trigger=document.createElement('button');
+          trigger.type='button';
+          trigger.className='card kx13-meal';
+          trigger.id='nutrition-meal-link-'+s.key;
+          trigger.dataset.noI18n='1';
+          const panelId='nutrition-meal-panel-'+s.key;
+          const expanded=this.expandedMeal===s.key;
+          trigger.setAttribute('aria-expanded',String(expanded));
+          trigger.setAttribute('aria-controls',panelId);
+          const label=State.settings.lang==='en'?s.title.split('(')[1].slice(0,-1):s.title.split(' (')[0];
+          trigger.innerHTML=`<strong>${label}</strong><span>${isEaten?'✓ ':''}${chosenMacros.kcal} kcal</span><b aria-hidden="true">⌄</b>`;
+          trigger.onclick=()=>{
+            const next=trigger.getAttribute('aria-expanded')!=='true';
+            this.expandedMeal=next?s.key:null;
+            for(const el of container.querySelectorAll('.kx13-meal')) {
+              const show=el===trigger && next;
+              el.setAttribute('aria-expanded',String(show));
+              document.getElementById(el.getAttribute('aria-controls')).hidden=!show;
+            }
+            trigger.scrollIntoView({block:'nearest'});
+          };
+          container.append(trigger);
           const portionNote = `Takaran disesuaikan untuk ${State.nutrition.dayType === 'training' ? 'hari latihan' : 'hari istirahat'}${State.isPro && State.nutrition.adaptiveTdeeOffset ? ` dan kalibrasi ${State.nutrition.adaptiveTdeeOffset > 0 ? '+' : ''}${State.nutrition.adaptiveTdeeOffset} kkal` : ''}`;
 @@kx end
 @@kx ios
@@ -698,6 +720,12 @@
 
           const card = document.createElement('div');
           card.className = 'card';
+@@kx android
+          card.id=panelId;
+          card.hidden=!expanded;
+          card.setAttribute('role','region');
+          card.setAttribute('aria-labelledby',trigger.id);
+@@kx end
 @@kx ios
           card.id = 'nutrition-meal-panel-' + s.key;
           card.setAttribute('role','region');

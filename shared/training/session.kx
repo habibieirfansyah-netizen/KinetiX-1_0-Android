@@ -904,6 +904,67 @@
         SyncEngine.markDirty();
         this.render();
       },
+      openOrder() {
+        const s=this.activeSession;
+        if(!s || s.readOnly || this.historySession || s.exercises.some(item=>item.pain))return;
+        const en=State.settings.lang==='en';
+        const original=s.exercises.slice(), order=original.slice();
+        DecisionModal.open(en?'Exercise order':'Urutan gerakan','<div id="kx13-sort"></div>',[
+          {label:en?'Save order':'Simpan urutan',cls:'btn-primary',onClick:()=>{
+            if(this.activeSession!==s || s.readOnly || this.historySession || s.exercises.some(i=>i.pain) ||
+               s.exercises.length!==original.length || original.some((item,i)=>s.exercises[i]!==item))return;
+            s.exercises=order;
+            this.focusedExercise=order.find(item=>item.sets.some(set=>!set.done));
+            this.render();
+            SyncEngine.markDirty();
+          }},
+          {label:en?'Cancel':'Batal',cls:'btn-secondary'}
+        ]);
+        const list=document.getElementById('kx13-sort');
+        const shift=(from,to)=>{
+          if(to<0||to>=order.length||from===to)return;
+          order.splice(to,0,order.splice(from,1)[0]);
+          draw();
+          list.children[to].querySelector('button').focus({preventScroll:true});
+        };
+        function draw(){
+          list.replaceChildren();
+          order.forEach((item,i)=>{
+            const row=document.createElement('div');
+            const name=EXERCISE_MAP.get(item.exId)?.name||item.exId;
+            row.innerHTML='<button type="button" class="kx13-grip" aria-label="'+escapeHTMLText(name)+'">⠿</button><span>'+escapeHTMLText(name)+'</span>';
+            const grip=row.firstChild;
+            let target=i;
+            grip.onpointerdown=e=>{target=i;grip.setPointerCapture(e.pointerId);};
+            grip.onpointermove=e=>{
+              if(!grip.hasPointerCapture(e.pointerId))return;
+              const box=list.getBoundingClientRect();
+              if(e.clientY<box.top+20)list.scrollTop-=12;
+              if(e.clientY>box.bottom-20)list.scrollTop+=12;
+              Array.from(list.children).forEach((node,j)=>{
+                const r=node.getBoundingClientRect();
+                if(e.clientY>=r.top && e.clientY<r.bottom)target=j;
+              });
+              Array.from(list.children).forEach((node,j)=>node.classList.toggle('kx13-drop',j===target));
+            };
+            grip.onpointerup=()=>{if(target===i)draw();else shift(i,target);};
+            grip.onpointercancel=draw;
+            grip.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();shift(i,i+(e.key==='ArrowDown'?1:-1));}};
+            for(const d of [-1,1]){
+              const button=document.createElement('button');
+              button.type='button';
+              button.textContent=d<0?'↑':'↓';
+              button.setAttribute('aria-label',name+' '+(d<0?(en?'up':'naik'):(en?'down':'turun')));
+              button.disabled=!order[i+d];
+              button.onclick=()=>shift(i,i+d);
+              row.append(button);
+            }
+            list.append(row);
+          });
+        }
+        draw();
+      },
+
       moveExercise(index,to) {
         const s=this.activeSession;
         if (!s || s.readOnly || this.historySession || s.exercises.some(i=>i.pain) ||
@@ -928,8 +989,7 @@
         if(!s.readOnly && !s.exercises.some(x=>x.pain) && s.exercises.length>1) {
           const move=(label,to)=>actions.push({label,cls:'btn-secondary',onClick:()=>this.moveExercise(i,to)});
           if(i<s.exercises.length-1)move(en?'Do later':'Kerjakan nanti',s.exercises.length-1);
-          if(i>0)move(en?'Move up':'Geser ke atas',i-1);
-          if(i<s.exercises.length-2)move(en?'Move down':'Geser ke bawah',i+1);
+          actions.push({label:en?'Exercise order':'Atur urutan',cls:'btn-secondary',onClick:()=>this.openOrder()});
         }
         actions.push({label:en?'Edit results':'Edit hasil',cls:'btn-secondary',onClick:()=>WorkoutEngine.openExerciseEditor(i)});
         DecisionModal.open(EXERCISE_MAP.get(s.exercises[i].exId)?.name||'','',actions);

@@ -1293,6 +1293,8 @@ window.addEventListener('DOMContentLoaded',async()=>{
   }
   function pixelIcon(host,pattern){
     const stock=element('span','amp-stock-icon',host.textContent), icon=element('canvas','amp-pixel');
+    const vector=host.querySelector('svg.kx13-icon');
+    if(vector)stock.replaceChildren(vector);
     icon.width=pattern[0].length;icon.height=pattern.length;
     const ctx=icon.getContext('2d');ctx.fillStyle='#262b34';
     pattern.forEach((row,y)=>[...row].forEach((cell,x)=>{if(cell==='1')ctx.fillRect(x,y,1,1);}));

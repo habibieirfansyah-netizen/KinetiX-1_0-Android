@@ -3116,6 +3116,27 @@ html:not([data-skin="winamp"]) #meal-slots-container {gap:var(--kx-gap)!importan
 
 html[data-theme-choice="kinetix-daylight"] .profile-menu-icon:has(.modern-nav-svg) .kx13-icon {display:none}
 </style>
+<style id="kx13-meals">
+#meal-slots-container .kx13-meal{width:100%;display:flex;gap:10px;align-items:center;min-height:60px;color:var(--text-primary);text-align:left;font:inherit;margin:0}
+.kx13-meal strong{font-size:14px;flex:1}
+.kx13-meal span{font-size:12px;font-weight:600;color:var(--text-secondary)}
+.kx13-meal b{font-size:18px;color:var(--text-secondary)}
+.kx13-meal[aria-expanded="true"] b{transform:rotate(180deg)}
+#meal-slots-container [hidden]{display:none!important}
+#view-profile .profile-menu-icon .amp-stock-icon:has(.kx13-icon){align-items:center;justify-content:center;line-height:0}
+html[data-theme-choice="kinetix-daylight"] #exercise-list-container .kx13-count{visibility:hidden}
+html[data-theme-choice="kinetix-daylight"] #modern-home .md-greeting p{display:none}
+html[data-theme-choice="kinetix-daylight"] #modern-home .md-greeting h1{font-size:22px}
+</style>
+<style>
+#kx13-sort {overflow:auto;max-height:50vh}
+#kx13-sort>div{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--border-subtle);padding:6px 0}
+#kx13-sort span{flex:1;font-size:13px;font-weight:600}
+#kx13-sort button{min-width:44px;height:44px;border:none;border-radius:10px;color:var(--text-primary);background:var(--bg-surface-2);font-size:18px}
+#kx13-sort button:disabled{opacity:.3}
+#kx13-sort .kx13-grip{touch-action:none;cursor:grab}
+#kx13-sort .kx13-drop{box-shadow:inset 0 -3px var(--accent)}
+</style>
 </head>
 <body>
 <style>
@@ -9855,6 +9876,67 @@ const QuestEngine = {
         SyncEngine.markDirty();
         this.render();
       },
+      openOrder() {
+        const s=this.activeSession;
+        if(!s || s.readOnly || this.historySession || s.exercises.some(item=>item.pain))return;
+        const en=State.settings.lang==='en';
+        const original=s.exercises.slice(), order=original.slice();
+        DecisionModal.open(en?'Exercise order':'Urutan gerakan','<div id="kx13-sort"></div>',[
+          {label:en?'Save order':'Simpan urutan',cls:'btn-primary',onClick:()=>{
+            if(this.activeSession!==s || s.readOnly || this.historySession || s.exercises.some(i=>i.pain) ||
+               s.exercises.length!==original.length || original.some((item,i)=>s.exercises[i]!==item))return;
+            s.exercises=order;
+            this.focusedExercise=order.find(item=>item.sets.some(set=>!set.done));
+            this.render();
+            SyncEngine.markDirty();
+          }},
+          {label:en?'Cancel':'Batal',cls:'btn-secondary'}
+        ]);
+        const list=document.getElementById('kx13-sort');
+        const shift=(from,to)=>{
+          if(to<0||to>=order.length||from===to)return;
+          order.splice(to,0,order.splice(from,1)[0]);
+          draw();
+          list.children[to].querySelector('button').focus({preventScroll:true});
+        };
+        function draw(){
+          list.replaceChildren();
+          order.forEach((item,i)=>{
+            const row=document.createElement('div');
+            const name=EXERCISE_MAP.get(item.exId)?.name||item.exId;
+            row.innerHTML='<button type="button" class="kx13-grip" aria-label="'+escapeHTMLText(name)+'">⠿</button><span>'+escapeHTMLText(name)+'</span>';
+            const grip=row.firstChild;
+            let target=i;
+            grip.onpointerdown=e=>{target=i;grip.setPointerCapture(e.pointerId);};
+            grip.onpointermove=e=>{
+              if(!grip.hasPointerCapture(e.pointerId))return;
+              const box=list.getBoundingClientRect();
+              if(e.clientY<box.top+20)list.scrollTop-=12;
+              if(e.clientY>box.bottom-20)list.scrollTop+=12;
+              Array.from(list.children).forEach((node,j)=>{
+                const r=node.getBoundingClientRect();
+                if(e.clientY>=r.top && e.clientY<r.bottom)target=j;
+              });
+              Array.from(list.children).forEach((node,j)=>node.classList.toggle('kx13-drop',j===target));
+            };
+            grip.onpointerup=()=>{if(target===i)draw();else shift(i,target);};
+            grip.onpointercancel=draw;
+            grip.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();shift(i,i+(e.key==='ArrowDown'?1:-1));}};
+            for(const d of [-1,1]){
+              const button=document.createElement('button');
+              button.type='button';
+              button.textContent=d<0?'↑':'↓';
+              button.setAttribute('aria-label',name+' '+(d<0?(en?'up':'naik'):(en?'down':'turun')));
+              button.disabled=!order[i+d];
+              button.onclick=()=>shift(i,i+d);
+              row.append(button);
+            }
+            list.append(row);
+          });
+        }
+        draw();
+      },
+
       moveExercise(index,to) {
         const s=this.activeSession;
         if (!s || s.readOnly || this.historySession || s.exercises.some(i=>i.pain) ||
@@ -9879,8 +9961,7 @@ const QuestEngine = {
         if(!s.readOnly && !s.exercises.some(x=>x.pain) && s.exercises.length>1) {
           const move=(label,to)=>actions.push({label,cls:'btn-secondary',onClick:()=>this.moveExercise(i,to)});
           if(i<s.exercises.length-1)move(en?'Do later':'Kerjakan nanti',s.exercises.length-1);
-          if(i>0)move(en?'Move up':'Geser ke atas',i-1);
-          if(i<s.exercises.length-2)move(en?'Move down':'Geser ke bawah',i+1);
+          actions.push({label:en?'Exercise order':'Atur urutan',cls:'btn-secondary',onClick:()=>this.openOrder()});
         }
         actions.push({label:en?'Edit results':'Edit hasil',cls:'btn-secondary',onClick:()=>WorkoutEngine.openExerciseEditor(i)});
         DecisionModal.open(EXERCISE_MAP.get(s.exercises[i].exId)?.name||'','',actions);
@@ -11230,6 +11311,28 @@ const QuestEngine = {
 
           const chosenMacros = this._calcMealMacros(chosen);
           const isEaten = State.nutrition.eaten[s.key];
+          const trigger=document.createElement('button');
+          trigger.type='button';
+          trigger.className='card kx13-meal';
+          trigger.id='nutrition-meal-link-'+s.key;
+          trigger.dataset.noI18n='1';
+          const panelId='nutrition-meal-panel-'+s.key;
+          const expanded=this.expandedMeal===s.key;
+          trigger.setAttribute('aria-expanded',String(expanded));
+          trigger.setAttribute('aria-controls',panelId);
+          const label=State.settings.lang==='en'?s.title.split('(')[1].slice(0,-1):s.title.split(' (')[0];
+          trigger.innerHTML=`<strong>${label}</strong><span>${isEaten?'✓ ':''}${chosenMacros.kcal} kcal</span><b aria-hidden="true">⌄</b>`;
+          trigger.onclick=()=>{
+            const next=trigger.getAttribute('aria-expanded')!=='true';
+            this.expandedMeal=next?s.key:null;
+            for(const el of container.querySelectorAll('.kx13-meal')) {
+              const show=el===trigger && next;
+              el.setAttribute('aria-expanded',String(show));
+              document.getElementById(el.getAttribute('aria-controls')).hidden=!show;
+            }
+            trigger.scrollIntoView({block:'nearest'});
+          };
+          container.append(trigger);
           const portionNote = `Takaran disesuaikan untuk ${State.nutrition.dayType === 'training' ? 'hari latihan' : 'hari istirahat'}${State.isPro && State.nutrition.adaptiveTdeeOffset ? ` dan kalibrasi ${State.nutrition.adaptiveTdeeOffset > 0 ? '+' : ''}${State.nutrition.adaptiveTdeeOffset} kkal` : ''}`;
 
           // Dropdown pilihan menu jika lebih dari 1 menu tersedia
@@ -11267,6 +11370,10 @@ const QuestEngine = {
 
           const card = document.createElement('div');
           card.className = 'card';
+          card.id=panelId;
+          card.hidden=!expanded;
+          card.setAttribute('role','region');
+          card.setAttribute('aria-labelledby',trigger.id);
           card.innerHTML = `
             <div class="card-header">
               <div>
@@ -17435,6 +17542,8 @@ window.addEventListener('DOMContentLoaded',async()=>{
   }
   function pixelIcon(host,pattern){
     const stock=element('span','amp-stock-icon',host.textContent), icon=element('canvas','amp-pixel');
+    const vector=host.querySelector('svg.kx13-icon');
+    if(vector)stock.replaceChildren(vector);
     icon.width=pattern[0].length;icon.height=pattern.length;
     const ctx=icon.getContext('2d');ctx.fillStyle='#262b34';
     pattern.forEach((row,y)=>[...row].forEach((cell,x)=>{if(cell==='1')ctx.fillRect(x,y,1,1);}));
