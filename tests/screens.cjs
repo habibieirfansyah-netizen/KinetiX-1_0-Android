@@ -26,6 +26,33 @@ for(const tab of ['home','nutrition','biometric','profile','workout']){
  }
  await page.screenshot({path:'wo13/'+device+'-'+tab+'.png',animations:'disabled'});
 }
+const bindings=await page.evaluate(()=>{
+ const owners={AiCoach,App,AuthEngine,BiometricEngine,DataPortability,FaqEngine,GamificationEngine,GuideModal,ManualScheduleController,NutritionEngine,PRCelebration,PhonePicker,ProAnalyticsEngine,ProfileAvatarEngine,ProfileNavEngine,QuestEngine,ReceiptImport,ScheduleEngine,SettingsEngine,ShareCardModal,SocialEngine,TimerEngine,TutorialVideoEngine,VoucherEngine,WorkoutEngine};
+ if(typeof ModernDaylight!=='undefined')owners.ModernDaylight=ModernDaylight;
+ if(typeof ErrorTelemetryEngine!=='undefined')owners.ErrorTelemetryEngine=ErrorTelemetryEngine;
+ const methods=new Set();
+ for(const match of document.documentElement.innerHTML.matchAll(/on(?:click|change|input|focus|submit|keydown)="([^"]+)"/g)){
+   for(const [,owner,method] of match[1].matchAll(/(\w+)\.(\w+)\(/g)){
+     if(!Object.hasOwn(owners,owner))continue;
+     if(typeof owners[owner][method]!=='function')throw Error('Unbound '+owner+'.'+method);
+     methods.add(owner+'.'+method);
+   }
+ }
+ return methods.size;
+});
+console.log('WO13 bindings',device,bindings);
+await page.evaluate(()=>WorkoutEngine.openOrder());
+await page.locator('.kx13-grip').first().waitFor();
+await page.waitForTimeout(400);
+await page.screenshot({path:'wo13/'+device+'-order.png',animations:'disabled'});
+const grips=page.locator('.kx13-grip');
+const first=await grips.nth(0).boundingBox(),second=await grips.nth(1).boundingBox();
+await page.mouse.move(first.x+20,first.y+20);
+await page.mouse.down();
+await page.mouse.move(second.x+20,second.y+20,{steps:12});
+await page.mouse.up();
+await page.locator('#decision-actions .btn-primary').click();
+if(!await page.evaluate(()=>WorkoutEngine.activeSession.exercises[0].exId==='lat_pulldown'))throw Error('drag failed');
 await page.close()
 }
 const web=await browser.newPage({viewport:{width:1366,height:920}});

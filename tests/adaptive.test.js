@@ -335,7 +335,7 @@ test('WO12 manual previews, elapsed days and active draft safeguards',()=>{
 test('WO12 record correction drops unsaved weights and ignores assisted sets',()=>{
   const saved=state.schedule;
   const make=w=>({exercises:[{exId:'db_hammer_curl',sets:[{done:true,w}]}]});
-  const engine=new Function('State','EXERCISE_MAP','return {'+section('      refreshRecord(exId) {','      persistEditedHistory() {')+'};')(state,new Map(db.map(m=>[m.id,m])));
+  const engine=new Function('State','EXERCISE_MAP','return {'+section('      refreshRecord(exId,','      persistEditedHistory() {')+'};')(state,new Map(db.map(m=>[m.id,m])));
   try{
     state.schedule={completedDates:{[today]:make(7)},personalRecords:{}};
     engine.activeSession=make(9);
@@ -364,4 +364,46 @@ test('Recover missing PRs only from completed weighted sets and preserve stored 
   schedule.personalRecords.press=50;
   pr.recoverRecords(schedule);
   assert.equal(schedule.personalRecords.press,50);
+});
+
+test('WO13 all 1680 interleavings preserve set order, volume, RIR, PR and final timer',()=>{
+  const state={settings:{lang:'id'},schedule:{}};
+  const meta=new Map(['A','B','C'].map(id=>[id,{name:id}]));
+  const timer={isRunning:false,start(seconds){this.isRunning=true;this.seconds=seconds;}};
+  const methods=new Function('State','TimerEngine','EXERCISE_MAP','PRCelebration','BiometricEngine','SyncEngine',
+    'return {'+section('      toggleSet(exIdx, setIdx) {','      applySuggestedLoad(')+
+    section('      calculateSessionSummary(session) {','      getSessionEvaluation(')+'};')(
+      state,timer,meta,{open(){}},{getGoalProfile:()=>({compoundRest:90})},{markDirty(){}});
+  const W={...methods,available:()=>true,stopwatchRunning:true,render(){}};
+  let total=0;
+  function visit(order,counts){
+    if(order.length<9){
+      for(let i=0;i<3;i++)if(counts[i]<3){
+        counts[i]++;visit([...order,i],counts);counts[i]--;
+      }
+      return;
+    }
+    total++;
+    state.schedule={personalRecords:{},completedDates:{}};
+    const exercises=['A','B','C'].map((exId,i)=>({exId,adaptive:{rest:75},sets:[0,1,2].map(j=>({
+      w:10*(i+1),r:10-j,rir:i+1,entered:{w:true,r:true,rir:true},done:false
+    }))}));
+    W.activeSession={exercises};
+    const progress=[0,0,0];
+    order.forEach((i,n)=>{
+      timer.isRunning=false;
+      const j=progress[i]++;
+      if(j<2){W.toggleSet(i,j+1);assert.equal(exercises[i].sets[j+1].done,false);}
+      W.toggleSet(i,j);
+      assert.equal(exercises[i].sets[j].sequence,n+1);
+      assert.equal(timer.isRunning,n!==8);
+      if(n!==8)assert.equal(timer.seconds,j===2?120:75);
+    });
+    const result=W.calculateSessionSummary(W.activeSession);
+    assert.equal(result.totalSetsDone,9);
+    assert.equal(result.totalVolumeKg,1620);
+    assert.equal(result.avgRir,'2.0');
+    assert.deepEqual(state.schedule.personalRecords,{A:10,B:20,C:30});
+  }
+  visit([],[0,0,0]);assert.equal(total,1680);
 });
