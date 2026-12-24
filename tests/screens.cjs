@@ -28,5 +28,37 @@ for(const tab of ['home','nutrition','biometric','profile','workout']){
 }
 await page.close()
 }
+const web=await browser.newPage({viewport:{width:1366,height:920}});
+const errors=[];
+web.on('pageerror',err=>errors.push(err.message));
+await web.goto('http://127.0.0.1:8765/docs/WO013-web.html');
+for(const [i,id] of ['public','athlete','trainer','gm'].entries()){
+  await web.click('[data-tab="'+i+'"]');
+  await web.screenshot({path:'wo13/web-'+id+'.png',fullPage:true});
+  if(i===1){
+    await web.selectOption('select','8');
+    if(await web.locator('.bar').count()!==8)throw Error('period');
+    await web.click('[data-action=session]');
+    await web.click('[data-action=up1]');
+    if(!(await web.locator('#detail .line').first().innerText()).includes('Lat Pulldown'))throw Error('sort');
+    await web.keyboard.press('Escape');
+    await web.click('[data-action=coach]');
+    await web.click('[data-action=consult]');
+    await web.keyboard.press('Escape');
+  }
+  if(i>=2){
+    for(const button of await web.locator('main button').all()){
+      await button.click();
+      await web.locator('dialog form button').click();
+    }
+  }
+}
+await web.setViewportSize({width:360,height:800});
+for(let i=0;i<4;i++){
+  await web.click('[data-tab="'+i+'"]');
+  if(await web.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error('web overflow '+i);
+}
+if(errors.length)throw Error(errors.join(','));
+await web.close();
 }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

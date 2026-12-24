@@ -163,6 +163,7 @@ async function audit(browser) {
       log(0,0,10,8,1);T.skip();
       btn(1,0).click();
       check(!b.sets[0].done && a.sets[0].done,'undo independently');
+      check(State.schedule.personalRecords.lat_pulldown===60,'undo preserves imported record');
       log(1,0,30,10,2);T.skip();
       log(1,1,30,8,1);T.skip();
       W.toggleSet(1,0);
@@ -198,7 +199,8 @@ async function audit(browser) {
       await settle();
       check(!!document.querySelector('.kx13-order'),'history sequence');
       App.switchTab('nutrition');
-      await settle();
+      for(let i=0;i<40 && !document.getElementById('nutrition-meal-link-breakfast');i++)await settle();
+      check(!!document.getElementById('nutrition-meal-link-breakfast'),'nutrition rendered after history '+State.activeTab);
       for(const slot of ['breakfast','lunch','dinner','snack']){
         const trigger=()=>document.getElementById('nutrition-meal-link-'+slot);
         trigger().click();

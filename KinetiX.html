@@ -9267,9 +9267,10 @@ const QuestEngine = {
       confirmCancelWorkout() {
         this.resetStopwatchManual();
         TimerEngine.stopSilent();
-        const cancelledIds=(this.activeSession?.exercises || []).map(item=>item.exId);
+        const cancelled=this.activeSession;
+        const cancelledIds=(cancelled?.exercises || []).filter(item=>item.sets.some(set=>set.done)).map(item=>item.exId);
         this.activeSession = null;
-        for(const id of cancelledIds)this.refreshRecord(id);
+        for(const id of cancelledIds)this.refreshRecord(id,cancelled?.priorRecords?.[id]);
         State.schedule.restDayPenaltyFlag = false;
         SyncEngine.markDirty();
         App.switchTab('home');
@@ -9321,7 +9322,7 @@ const QuestEngine = {
         }
         const priorId=item.exId;
         item.exId = meta.id;
-        if(!session.readOnly)this.refreshRecord(priorId);
+        if(!session.readOnly && item.sets.some(s=>s.done))this.refreshRecord(priorId);
         if (meta.id === item.recommendedExId) {
           item.substitutedFrom = null;
           item.substitutionReason = null;
@@ -9338,7 +9339,7 @@ const QuestEngine = {
           ? { ...set, advice: null }
           : { w: 0, r: 0, rir: item.adaptive ? null : 0, entered: { w: false, r: false, rir: false }, advice: null, done: false, isExtra: set.isExtra });
         if (session.readOnly) this.persistEditedHistory();
-        else { this.refreshRecord(item.exId); this.render(); SyncEngine.markDirty(); }
+        else { this.render(); SyncEngine.markDirty(); }
       },
 
       restoreRecommendedExercise(exIdx) {
@@ -9516,12 +9517,13 @@ const QuestEngine = {
         return { notes: notes.length ? notes : [tr('Belum ada set selesai untuk dibandingkan.', 'No completed sets to compare yet.')], suggestions };
       },
 
-      refreshRecord(exId) {
+      refreshRecord(exId,prior=this.activeSession?.priorRecords?.[exId]) {
         // Undo/cancel must drop provisional records without touching other exercises.
         const records=State.schedule.personalRecords;
         if(!records || !exId)return;
         let best=0;
         if(!EXERCISE_MAP.get(exId)?.assisted){
+          if(Number.isFinite(prior) && prior>0)best=prior;
           for(const session of [...Object.values(State.schedule.completedDates || {}),this.activeSession?.readOnly ? null : this.activeSession]){
             for(const item of session?.exercises || [])if(item.exId===exId){
               for(const set of item.sets || [])if(set.done && Number.isFinite(Number(set.w)) && set.w>best)best=Number(set.w);
@@ -10015,6 +10017,15 @@ const QuestEngine = {
           }
         }
 
+        // An imported PR can predate local history. Undo must not erase that baseline.
+        if(!setObj.done && !exItem.sets.some(s=>s.done)){
+          const old=Number(State.schedule.personalRecords?.[exItem.exId]);
+          if(old>0 && Number.isFinite(old) && !Object.values(State.schedule.completedDates||{}).some(log=>
+            log.exercises?.some(x=>x.exId===exItem.exId && x.sets.some(st=>st.done && Number(st.w)>=old)))){
+            this.activeSession.priorRecords ||= {};
+            this.activeSession.priorRecords[exItem.exId]=old;
+          }
+        }
         setObj.done = !setObj.done;
         this.focusedExercise=exItem;
         if (setObj.done && !this.activeSession.manualSession) {
@@ -10162,6 +10173,7 @@ const QuestEngine = {
 
         try {
           const sessionDraft = kxClone(this.activeSession);
+          delete sessionDraft.priorRecords;
           if(!sessionDraft.manualSession)sessionDraft.finishedAt=new Date().toISOString();
           if (!sessionDraft || typeof sessionDraft !== 'object' || !Array.isArray(sessionDraft.exercises) || !sessionDraft.dateStr) {
             throw new Error('Salinan sesi latihan tidak valid.');
