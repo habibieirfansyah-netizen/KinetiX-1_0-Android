@@ -940,6 +940,8 @@ const PhoneStore={
     const draft=State.workoutDraft;
     if(!draft?.session || draft.session.readOnly || State.schedule.completedDates[draft.session.dateStr])return;
     WorkoutEngine.activeSession=draft.session;
+    WorkoutEngine.discardExpiredPreview?.(TimeEngine.getTodayStr());
+    if(!WorkoutEngine.activeSession)return;
     WorkoutEngine.restoreLogRows?.(draft.session);
     if(draft.session.exercises?.some(item=>item.pain) ||
        (State.trainingProfile && !WorkoutEngine.canTimeSession(draft.session)))return;
@@ -990,8 +992,7 @@ function updateLocalDay(){
     const saved=n.dailyHistory.find(i=>i.date===today);
     if(saved){NutritionEngine.applyDailyLogToToday(saved);n.dayCompleted=true;}
     else NutritionEngine.syncWithSchedule(true);
-    const s=WorkoutEngine.activeSession;
-    if(s && !s.manualSession && s.dateStr!==today && !WorkoutEngine.stopwatchRunning && !s.durationSec && !s.exercises.some(e=>e.sets.some(st=>st.done||Object.values(st.entered||{}).some(Boolean))))WorkoutEngine.activeSession=null;
+    WorkoutEngine.discardExpiredPreview(today);
     ScheduleEngine.calMonth=TimeEngine.now.getMonth();ScheduleEngine.calYear=TimeEngine.now.getFullYear();
   }
   n.currentDate=today;

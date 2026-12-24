@@ -78,6 +78,7 @@
           try {
             const isManual = Boolean(State?.schedule?.isManualMode);
             const todayStr = typeof TimeEngine !== 'undefined' ? TimeEngine.getTodayStr() : '';
+            WorkoutEngine.discardExpiredPreview?.(todayStr);
             const todayCompleted = Boolean(todayStr && State?.schedule?.completedDates?.[todayStr]);
 
             if (isManual && todayCompleted) {

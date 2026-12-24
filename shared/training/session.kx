@@ -85,20 +85,38 @@
         return session.logOnly ? AdaptiveTraining.canTimeLog(State,today) : AdaptiveTraining.eligible(State,today);
       },
 
+      isScheduledLog(session) {
+        if(!session || session.splitCode==='MANUAL')return false;
+        return !!(session.customPlan || (session.splitCode && State.schedule.manualDates?.[session.dateStr]?.code===session.splitCode) ||
+          (typeof ManualScheduleController!=='undefined' && ManualScheduleController.PACKAGES.some(p=>p.code===session.splitCode)));
+      },
+
+      discardExpiredPreview(today) {
+        const s=this.activeSession;
+        if(!s || s.readOnly || !s.dateStr || s.dateStr>=today || s.started || s.startedAt ||
+           this.stopwatchRunning || s.durationSec || (s.manualSession && !this.isScheduledLog(s)))return;
+        if(s.exercises.some(e=>e.pain || e.substitutedFrom || e.sets.some(st=>st.done || st.effort ||
+           st.isExtra || st.w || st.r || st.rir>0 || Object.values(st.entered||{}).some(Boolean))))return;
+        this.activeSession=null;
+        if(State.workoutDraft?.session?.dateStr===s.dateStr)State.workoutDraft=null;
+      },
+
       restoreLogRows(session) {
         if(!session || session.readOnly || !State.trainingProfile)return;
         const items=session.exercises || [];
-        if(!items.length || !items.every(i=>i.adaptive?.logOnly))return;
+        if(!items.length || items.some(i=>i.pain))return;
         const today=TimeEngine.getTodayStr();
-        const saved=State.schedule.manualDates?.[session.dateStr];
-        const scheduled=session.customPlan || (saved && session.splitCode===saved.code && session.splitCode!=='MANUAL');
-        if(scheduled && session.dateStr===today && !items.some(i=>i.pain)){
+        const scheduled=session.dateStr===today && this.isScheduledLog(session);
+        // Older drafts may lack tracking metadata on added or replaced movements.
+        if(!items.every(i=>i.adaptive?.logOnly) && !(scheduled && (session.manualSession || session.logOnly)))return;
+        if(scheduled){
+          for(const item of items)if(!item.adaptive?.logOnly)item.adaptive=AdaptiveTraining.logRows(State);
           session.customPlan=true;
           session.logOnly=true;
           session.manualSession=!AdaptiveTraining.canTimeLog(State,today);
           // Keep user input intact when recovering an older tracking draft.
-          const edited=session.started || session.durationSec || items.some(i=>i.sets.some(s=>
-            s.done || s.isExtra || s.w || s.r || Object.values(s.entered||{}).some(Boolean)));
+          const edited=session.started || session.startedAt || session.durationSec || items.some(i=>i.substitutedFrom || i.sets.some(s=>
+            s.done || s.isExtra || s.effort || s.w || s.r || s.rir>0 || Object.values(s.entered||{}).some(Boolean)));
           if(!edited && AdaptiveTraining.eligible(State,today)){
             this.refreshExperiencePreview();
             return;
@@ -1317,6 +1335,10 @@
           if (todayCompleted) {
             this.activeSession = kxClone(todayCompleted);
             this.activeSession.readOnly = true;
+          } else if (State.schedule.isManualMode && State.schedule.manualDates?.[todayStr]?.exerciseIds?.length) {
+            const entry=State.schedule.manualDates[todayStr];
+            this.openCustomSplit(entry.code,entry.title,entry.exerciseIds,todayStr,false,'full',true,true);
+            return;
           } else if (isTodayScheduled) {
             this.openScheduledDay(todayDow, todayStr, true);
             return;
@@ -1331,8 +1353,8 @@
         document.getElementById('wo-active-wrapper').classList.remove('hidden');
 
         const s = this.displayedSession;
-        if(s.customPlan && s.manualSession && s.logOnly && !s.readOnly && s.dateStr===TimeEngine.getTodayStr() &&
-           !s.exercises.some(item=>item.pain) && AdaptiveTraining.canTimeLog(State,s.dateStr))s.manualSession=false;
+        if(s.manualSession && !s.readOnly && s.dateStr===todayStr && this.isScheduledLog(s) &&
+           State.trainingProfile && AdaptiveTraining.canTimeLog(State,todayStr))this.restoreLogRows(s);
         const gp = BiometricEngine.getGoalProfile();
         document.getElementById('wo-split-badge').textContent = `${s.splitCode} • ${gp.label.toUpperCase()}`;
         document.getElementById('wo-title').textContent = s.splitTitle;
@@ -1362,15 +1384,24 @@
         const hideSessionTimers = s.readOnly || s.manualSession || hasPain;
         const check=document.getElementById('wo-timer-review');
         if(check){
-          const blocked=s.customPlan && s.manualSession && !s.readOnly && !hasPain && s.dateStr===TimeEngine.getTodayStr();
+          const blocked=s.manualSession && !s.readOnly && !hasPain && s.dateStr===todayStr && State.trainingProfile && (this.isScheduledLog(s) || s.splitCode==='MANUAL');
           check.classList.toggle('hidden',!blocked);
           if(blocked){
             const en=State.settings.lang==='en';
             const restriction=['limited','stop'].includes(State.trainingProfile?.safety);
-            check.textContent=restriction
+            const available=AdaptiveTraining.canTimeLog(State,todayStr);
+            check.textContent=available ? (en?'Use workout timer':'Gunakan timer latihan') : restriction
               ? (en?'Timer off · Review training restrictions':'Timer nonaktif · Tinjau kondisi latihan')
               : (en?'Timer off · Check birth date in Biometrics':'Timer nonaktif · Periksa tanggal lahir di Biometrik');
-            check.onclick=()=>restriction ? AuthEngine.review() : App.switchTab('biometric');
+            check.onclick=()=>{
+              if(s!==this.activeSession || s.readOnly || s.dateStr!==TimeEngine.getTodayStr() || s.exercises.some(i=>i.pain))return;
+              if(!AdaptiveTraining.canTimeLog(State,s.dateStr))return restriction ? AuthEngine.review() : App.switchTab('biometric');
+              s.logOnly=true;
+              s.manualSession=false;
+              TimerEngine.setIdle(gp.compoundRest);
+              SyncEngine.markDirty();
+              this.render();
+            };
           }
         }
         document.getElementById('wo-stopwatch-bar').classList.toggle('hidden', hideSessionTimers);

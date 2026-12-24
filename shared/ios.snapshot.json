@@ -2,8 +2,8 @@
   "format": 1,
   "platform": "ios",
   "files": {
-    "KinetiX.html": "e987a8a214b77d0cfbb5de36d1d4a5f8e07989fcb7476893eb359bff11ab74ea",
-    "www/index.html": "e987a8a214b77d0cfbb5de36d1d4a5f8e07989fcb7476893eb359bff11ab74ea",
+    "KinetiX.html": "91520d8e1b9316ec237f1bf59d7cc8639d66264b50cd66e00ccbcb550ae86dde",
+    "www/index.html": "91520d8e1b9316ec237f1bf59d7cc8639d66264b50cd66e00ccbcb550ae86dde",
     "src/core/strength-engine.js": "87b6073e288c790c645293cfcc60fc283916bb58c71a40367eb9fe1a18b3b29d",
     "src/core/biometric-engine.js": "85e4cc202994d2191ba6aff188d0871b62e43c084537e2511542ffcef3263746",
     "src/core/nutrition-engine.js": "99e2e6967c03e596865b66d5e8091b77456533cde4d23ee8bfec2cc1051f1fc3",
