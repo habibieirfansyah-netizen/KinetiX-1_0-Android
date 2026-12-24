@@ -904,6 +904,20 @@
         SyncEngine.markDirty();
         this.render();
       },
+      moveExercise(index,to) {
+        const s=this.activeSession;
+        if (!s || s.readOnly || this.historySession || s.exercises.some(i=>i.pain) ||
+            !Number.isInteger(index) || !Number.isInteger(to) || !s.exercises[index] || !s.exercises[to] || index===to) return false;
+        const [item]=s.exercises.splice(index,1);
+        s.exercises.splice(to,0,item);
+        this.focusedExercise=s.exercises[Math.min(index,to)];
+        this.render();
+        SyncEngine.markDirty();
+        const next=document.querySelectorAll('#exercise-list-container [data-movement]')[Math.min(index,to)];
+        next?.scrollIntoView({block:'center'});
+        return true;
+      },
+
       exerciseActions(i) {
         const en=State.settings.lang==='en', s=this.displayedSession;
         const actions=[];
@@ -911,6 +925,12 @@
           actions.push({label:en?'Pain · Stop workout':'Nyeri · Hentikan latihan',cls:'btn-danger',onClick:()=>this.stopForPain(i)});
         if (!s.readOnly && !s.exercises.some(x=>x.pain))
           actions.push({label:en?'Add set':'Tambah set',cls:'btn-secondary',onClick:()=>WorkoutEngine.addExtraSet(i)});
+        if(!s.readOnly && !s.exercises.some(x=>x.pain) && s.exercises.length>1) {
+          const move=(label,to)=>actions.push({label,cls:'btn-secondary',onClick:()=>this.moveExercise(i,to)});
+          if(i<s.exercises.length-1)move(en?'Do later':'Kerjakan nanti',s.exercises.length-1);
+          if(i>0)move(en?'Move up':'Geser ke atas',i-1);
+          if(i<s.exercises.length-2)move(en?'Move down':'Geser ke bawah',i+1);
+        }
         actions.push({label:en?'Edit results':'Edit hasil',cls:'btn-secondary',onClick:()=>WorkoutEngine.openExerciseEditor(i)});
         DecisionModal.open(EXERCISE_MAP.get(s.exercises[i].exId)?.name||'','',actions);
       },
@@ -934,16 +954,13 @@
         if (this.historySession || !this.activeSession || this.activeSession.readOnly) return;
         if (TimerEngine.isRunning) return;
 
-        if (exIdx > 0 && !this.activeSession.exercises[exIdx].adaptive?.logOnly) {
-          const prevEx = this.activeSession.exercises[exIdx - 1];
-          if (!prevEx.sets.every(s => s.done)) return;
-        }
-
+        if (!Number.isInteger(exIdx) || !Number.isInteger(setIdx) || !this.activeSession.exercises[exIdx]?.sets?.[setIdx]) return false;
         const exItem = this.activeSession.exercises[exIdx];
         const setObj = exItem.sets[setIdx];
         if (!setObj.done && !this.available(EXERCISE_MAP.get(exItem.exId))) return this.showUnavailable();
-        if (setIdx > 0 && !exItem.sets[setIdx - 1].done) return;
-        if (setObj.done && (exItem.sets.slice(setIdx + 1).some(set => set.done) || this.activeSession.exercises.slice(exIdx + 1).some(item => item.sets.some(set => set.done)))) return false;
+        // Order belongs to each exercise, never to the list of machines.
+        if (!setObj.done && exItem.sets.slice(0,setIdx).some(set=>!set.done)) return false;
+        if (setObj.done && exItem.sets.slice(setIdx+1).some(set=>set.done)) return false;
 
         if (!setObj.done) {
           if (!this.activeSession.manualSession && State.trainingProfile) {
@@ -967,6 +984,11 @@
         }
 
         setObj.done = !setObj.done;
+        this.focusedExercise=exItem;
+        if (setObj.done && !this.activeSession.manualSession) {
+          const last=this.activeSession.exercises.reduce((n,item)=>item.sets.reduce((k,set)=>Math.max(k,Number.isSafeInteger(set.sequence)?set.sequence:0),n),0);
+          setObj.sequence=last+1;
+        } else delete setObj.sequence;
         if (setObj.done) {
           const exMeta = EXERCISE_MAP.get(exItem.exId) || EXERCISE_DB[0];
           setObj.advice = null;
@@ -979,10 +1001,10 @@
           }
 
           if (!this.activeSession.manualSession) {
-            const atExerciseEnd = setIdx === exItem.sets.length - 1;
-            const atWorkoutEnd = atExerciseEnd && exIdx === this.activeSession.exercises.length - 1;
+            const atExerciseEnd = exItem.sets.every(set=>set.done);
+            const atWorkoutEnd = atExerciseEnd && this.activeSession.exercises.every(item=>item.sets.every(set=>set.done));
             if (atExerciseEnd && !atWorkoutEnd) {
-              TimerEngine.start(120, 'TRANSISI ANTAR-GERAKAN (GERAKAN BERIKUTNYA TERKUNCI)');
+              TimerEngine.start(120, State.settings.lang==='en'?'Exercise transition':'Jeda antar gerakan');
             } else if (!atWorkoutEnd) {
               const gp = BiometricEngine.getGoalProfile();
               const restSec = exItem.adaptive?.rest ?? (exMeta.isCompound ? gp.compoundRest : Math.max(45, gp.compoundRest - 30));
@@ -1079,13 +1101,16 @@
           : this.formatDuration(this.activeSession.durationSec);
         const confirmation=this.activeSession.exercises.some(i=>i.adaptive && !i.adaptive.logOnly && !this.activeSession.manualSession && i.sets.some(x=>x.done));
         const technique=confirmation ? '<label><input id="kx-session-form" type="checkbox"> '+(State.settings.lang==='en'?'Technique stayed consistent across all completed sets':'Teknik konsisten pada semua set yang selesai')+'</label>' : '';
-        DecisionModal.open('Selesaikan latihan?', `<p>Yakin ingin menyimpan sesi latihan ini ke riwayat?</p><p style="margin-top:8px;">Durasi tercatat: <strong>${escapeHTMLText(duration)}</strong>.</p><p style="margin-top:8px;">XP latihan diberikan jika durasi mencapai minimal 20 menit. Hasil latihan masih dapat dikoreksi dari riwayat.</p>${technique}`, [
-          { label: 'Ya, simpan latihan', cls: 'btn-primary', onClick: () => {
+        const en=State.settings.lang==='en';
+        const pending=this.activeSession.exercises.filter(item=>item.sets.some(set=>!set.done));
+        const remaining=pending.length ? '<p><strong>'+(en?'Incomplete exercises':'Gerakan belum selesai')+' ('+pending.length+')</strong></p><ul class="kx13-pending">'+pending.map(item=>'<li>'+escapeHTMLText(EXERCISE_MAP.get(item.exId)?.name || item.exId)+' · '+item.sets.filter(set=>set.done).length+'/'+item.sets.length+'</li>').join('')+'</ul>' : '';
+        DecisionModal.open(en?'Finish workout?':'Selesaikan latihan?', `${remaining}<p>${en?'Only completed sets count.':'Hanya set selesai yang dihitung.'}</p><p style="margin-top:8px;">${en?'Duration':'Durasi'}: <strong>${escapeHTMLText(duration)}</strong>.</p><p style="margin-top:8px;">${en?'Workout XP requires at least 20 minutes.':'XP latihan diberikan mulai 20 menit.'}</p>${technique}`, [
+          { label: en?'Save workout':'Ya, simpan latihan', cls: 'btn-primary', onClick: () => {
             const confirmed=confirmation && document.getElementById('kx-session-form')?.checked===true;
             for(const item of this.activeSession.exercises)item.technique=confirmed && !item.pain;
             this.confirmFinishSession();
           } },
-          { label: 'Kembali latihan', cls: 'btn-secondary', onClick: () => {} }
+          { label: en?'Continue workout':'Lanjutkan latihan', cls: 'btn-secondary', onClick: () => {} }
         ]);
         return true;
       },
@@ -1305,6 +1330,16 @@
 
         const container = document.getElementById('exercise-list-container');
         container.innerHTML = '';
+        if(s.readOnly && s.exercises.some(item=>item.sets.some(set=>set.done && set.sequence))) {
+          const order=s.exercises.flatMap(item=>item.sets.filter(set=>set.done && Number.isSafeInteger(set.sequence))
+            .map(set=>({n:set.sequence,name:EXERCISE_MAP.get(item.exId)?.name||item.exId}))).sort((a,b)=>a.n-b.n);
+          const note=document.createElement('details');
+          note.className='kx13-order';
+          const title=document.createElement('summary');
+          title.textContent=State.settings.lang==='en'?'Logged exercise order':'Urutan gerakan tercatat';
+          note.append(title,document.createTextNode(order.filter((x,i)=>x.name!==order[i-1]?.name).map(x=>x.name).join(' → ')));
+          container.append(note);
+        }
 
         if (s.manualSession && !s.readOnly) {
 
@@ -1321,7 +1356,9 @@
         }
 
 @@kx ios
-        const currentExerciseIdx = s.exercises.findIndex(exercise => exercise.sets.some(set => !set.done));
+        const focusIndex=s.exercises.indexOf(this.focusedExercise);
+        const currentExerciseIdx = focusIndex>=0 && !s.exercises[focusIndex].sets.every(set=>set.done)
+          ? focusIndex : s.exercises.findIndex(exercise => exercise.sets.some(set => !set.done));
 @@kx end
         s.exercises.forEach((exItem, exIdx) => {
           const exMeta = EXERCISE_MAP.get(exItem.exId) || EXERCISE_DB[0];
@@ -1331,10 +1368,10 @@
           const targetLabel = exItem.sets.length+' set'+(!canGuide || s.manualSession || (s.readOnly && !dose?.range) ? '' :
             ' × '+(dose?.range || gp.repRange).join('–')+' rep'+' @ RIR '+(dose?.target ?? gp.targetRir));
 
-          const prevExerciseDone = dose?.logOnly || exIdx === 0 || s.exercises[exIdx - 1].sets.every(st => st.done);
+
 @@kx android
           const card = document.createElement('div');
-          card.className = 'card';
+          card.className = 'card kx13-exercise';
 @@kx end
 @@kx ios
           const card = document.createElement('details');
@@ -1343,10 +1380,18 @@
           card.dataset.exerciseStatus = exerciseComplete ? 'complete' : exIdx === currentExerciseIdx ? 'current' : 'upcoming';
           card.addEventListener('toggle', () => {
             if (!card.open || State.settings.theme !== 'kinetix-daylight') return;
+            if(!card.isConnected)return;
+            this.focusedExercise=exItem;
+            container.querySelectorAll('details.md-exercise-card').forEach(other=>{
+              if(other===card)other.dataset.exerciseStatus='current';
+              else if(other.dataset.exerciseStatus==='current')other.dataset.exerciseStatus='upcoming';
+            });
             container.querySelectorAll('details.md-exercise-card[open]').forEach(other => { if (other !== card) other.open = false; });
           });
 @@kx end
 
+          card.dataset.movement=exMeta.id;
+          card.addEventListener('focusin',()=>{this.focusedExercise=exItem;});
           let warningHtml = '';
           if (!s.readOnly && !this.available(exMeta)) {
             warningHtml = `<p class="profile-note" role="alert">${State.settings.lang === 'en' ? 'Equipment or injury conflict. Replace this exercise before logging another set.' : 'Gerakan tidak sesuai dengan alat atau filter cedera. Ganti sebelum mencatat set berikutnya.'}</p>`;
@@ -1387,7 +1432,7 @@
           const recName = exItem.recommendedExName || (EXERCISE_MAP.get(exItem.recommendedExId)?.name) || 'Rekomendasi Awal';
           const actionMenu = `<button type="button" class="btn btn-secondary btn-xs" onclick="WorkoutEngine.exerciseActions(${exIdx})">••• ${enDose?'Options':'Opsi'}</button>`;
           const variationHtml = `<div class="input-group exercise-variation-group" style="display:flex; flex-direction:column; gap:6px;">
-            <button type="button" class="btn btn-secondary" onclick="PhonePicker.exercise(${exIdx})">Cari pengganti gerakan</button>
+            <button type="button" class="btn btn-secondary" onclick="PhonePicker.exercise(${exIdx})">${enDose?'Replace':'Ganti gerakan'}</button>
             ${hasManualSwap ? `<button type="button" class="btn btn-secondary btn-xs" style="border-color:var(--accent); color:var(--accent);" onclick="WorkoutEngine.restoreRecommendedExercise(${exIdx})">Kembali ke Rekomendasi (${escapeHTMLText(recName)})</button>` : ''}
           </div>`;
 
@@ -1397,9 +1442,10 @@
             </div>`;
 
           exItem.sets.forEach((st, setIdx) => {
-            const prevSetDone = setIdx === 0 || exItem.sets[setIdx - 1].done;
+            const prevSetDone = exItem.sets.slice(0,setIdx).every(set=>set.done);
+            const canUndo = st.done && !exItem.sets.slice(setIdx+1).some(set=>set.done);
             const blockedByTimer = !s.readOnly && !st.done && TimerEngine.isRunning;
-            const isLocked = !s.readOnly && !st.done && ((!s.manualSession && !canGuide && !(s.logOnly && this.canTimeSession(s) && !s.exercises.some(i=>i.pain) && this.available(exMeta))) || !prevExerciseDone || !prevSetDone || blockedByTimer);
+            const isLocked = !s.readOnly && !st.done && ((!s.manualSession && !canGuide && !(s.logOnly && this.canTimeSession(s) && !s.exercises.some(i=>i.pain) && this.available(exMeta))) || !prevSetDone || blockedByTimer);
             const dispW = UnitHelper.toDisplay(st.w);
             const hasW = Boolean(st.entered?.w) || Number(st.w) > 0;
             const hasR = Boolean(st.entered?.r) || Number(st.r) > 0;
@@ -1407,7 +1453,7 @@
             const valW = hasW ? dispW : '';
             const valR = hasR ? st.r : '';
             const valRir = hasRir ? st.rir : '';
-            const btnSymbol = st.done ? '✓' : (blockedByTimer && prevExerciseDone && prevSetDone ? '⏳' : (isLocked ? '🔒' : '✓'));
+            const btnSymbol = st.done ? '✓' : (blockedByTimer && prevSetDone ? '⏳' : (isLocked ? '🔒' : '✓'));
 
             setsHtml += `
               <div class="set-row ${isLocked ? 'locked' : ''} ${st.done ? 'done-row' : ''}">
@@ -1433,7 +1479,7 @@
                 <input type="number" min="0" max="10" step="1" inputmode="numeric" placeholder="0–10" data-empty="${valRir === '' ? '1' : '0'}" aria-label="Set ${setIdx + 1} RIR" class="set-input tabular" value="${valRir}" ${isLocked || s.readOnly || st.done ? 'disabled' : ''}
 @@kx end
                   onfocus="WorkoutEngine.markSetInputTouched(${exIdx}, ${setIdx}, 'rir', this)" oninput="WorkoutEngine.updateSetInput(${exIdx}, ${setIdx}, 'rir', this.value)" />
-                <button type="button" class="check-btn ${st.done ? 'checked' : ''}" aria-label="${st.done ? `Batalkan selesai Set ${setIdx + 1}` : `Tandai Set ${setIdx + 1} selesai`}" aria-pressed="${Boolean(st.done)}" ${isLocked || s.readOnly ? 'disabled' : ''}
+                <button type="button" class="check-btn ${st.done ? 'checked' : ''}" aria-label="${st.done ? `Batalkan selesai Set ${setIdx + 1}` : `Tandai Set ${setIdx + 1} selesai`}" aria-pressed="${Boolean(st.done)}" ${isLocked || s.readOnly || (st.done && (!canUndo || TimerEngine.isRunning)) ? 'disabled' : ''}
                   onclick="WorkoutEngine.toggleSet(${exIdx}, ${setIdx})">${btnSymbol}</button>
               </div>`;
 
@@ -1546,6 +1592,7 @@
             
             ${setsHtml}
             <div class="exercise-card-actions">
+              <span class="kx13-count">${exItem.sets.filter(x=>x.done).length}/${exItem.sets.length} ${enDose?'sets':'set'}</span>
               ${actionMenu}
 @@kx end
 @@kx ios
@@ -1555,11 +1602,17 @@
               ${warningHtml}${loadHistoryHtml}
               ${setsHtml}
               <div class="exercise-card-actions">
-                ${actionMenu}
+                <span class="kx13-count">${exItem.sets.filter(x=>x.done).length}/${exItem.sets.length} ${enDose?'sets':'set'}</span>
+              ${actionMenu}
               </div>
 @@kx end
             </div>`;
-          container.appendChild(card);
+          if (card.classList.contains('kx13-exercise')) {
+          const actions=card.querySelector('.exercise-variation-group');
+          const guide=card.querySelector('button[onclick^="GuideModal.open"]');
+          if(actions && guide)actions.firstElementChild.after(guide);
+        }
+        container.appendChild(card);
 @@kx ios
           card.open = State.settings.theme !== 'kinetix-daylight' || exIdx === currentExerciseIdx;
 @@kx end

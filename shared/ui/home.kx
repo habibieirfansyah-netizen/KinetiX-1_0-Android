@@ -71,22 +71,6 @@
           </div>
         </div>
 
-        <!-- KARTU ANALITIK PRO: DETEKSI PLATEAU, VOLUME MINGGUAN & READINESS -->
-        <div class="card card-pro">
-          <div class="card-header">
-            <div>
-              <span class="badge badge-accent">★ KINETIX PRO • RECOVERY & PLATEAU ENGINE</span>
-@@kx android
-              <div class="card-title" style="margin-top:4px;">Kesiapan Sistem Saraf & Deteksi Deload</div>
-@@kx end
-@@kx ios
-              <div class="card-title" style="margin-top:4px;">Tren Kekuatan & Pemulihan</div>
-@@kx end
-            </div>
-          </div>
-          <div id="pro-home-readiness-box"></div>
-        </div>
-
         <!-- Jadwal Mingguan -->
         <div class="card">
           <div class="card-header" style="margin-bottom:4px;">
@@ -177,6 +161,21 @@
           <div id="pr-achievements-box" style="margin-bottom:10px;"></div>
           <div id="workout-history-list" class="history-scroll-box"></div>
           <div id="workout-history-pagination" class="history-pagination"></div>
+        </div>
+        <!-- KARTU ANALITIK PRO: DETEKSI PLATEAU, VOLUME MINGGUAN & READINESS -->
+        <div class="card card-pro">
+          <div class="card-header">
+            <div>
+              <span class="badge badge-accent">★ KINETIX PRO • RECOVERY & PLATEAU ENGINE</span>
+@@kx android
+              <div class="card-title" style="margin-top:4px;">Kesiapan Sistem Saraf & Deteksi Deload</div>
+@@kx end
+@@kx ios
+              <div class="card-title" style="margin-top:4px;">Tren Kekuatan & Pemulihan</div>
+@@kx end
+            </div>
+          </div>
+          <div id="pro-home-readiness-box"></div>
         </div>
       </section>
 

@@ -33,6 +33,17 @@
             </div>
           </div>
 
+@@kx android
+          <!-- Perhitungan BMI Sederhana (Gratis) -->
+          <div class="stat-box" style="margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="stat-label">BMI (usia • tinggi • berat)</span>
+              <span class="badge badge-info" id="bio-bmi-badge">Belum Diatur</span>
+            </div>
+            <div class="stat-val tabular" id="bio-bmi-val">— kg/m²</div>
+            <div class="stat-note" id="bio-bmi-desc">Evaluasi dasar komposisi tubuh dari tinggi dan berat badan.</div>
+          </div>
+@@kx end
           <div class="grid-2" style="grid-template-columns:minmax(0,1fr)">
             <div class="input-group">
               <label class="input-label">Tujuan Utama Latihan</label>
@@ -122,6 +133,7 @@
             <input type="number" id="bio-personal-target" class="input-field" step="0.1" inputmode="decimal" onchange="ModernDaylight.savePersonalTarget(this)" />
           </div>
 @@kx end
+@@kx ios
           <!-- Perhitungan BMI Sederhana (Gratis) -->
           <div class="stat-box" style="margin-bottom:10px;">
             <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -130,14 +142,13 @@
             </div>
             <div class="stat-val tabular" id="bio-bmi-val">— kg/m²</div>
             <div class="stat-note" id="bio-bmi-desc">Evaluasi dasar komposisi tubuh dari tinggi dan berat badan.</div>
-@@kx ios
           </div>
 
           <div class="input-group">
             <label class="input-label">Filter Keamanan Cedera</label>
             <div class="injury-grid" id="injury-pills-container"></div>
-@@kx end
           </div>
+@@kx end
 
           <div id="free-bmi-goal-advice" style="background:var(--bg-surface-2); border:1px solid var(--border-subtle); border-radius:12px; padding:10px 12px; margin-bottom:10px; font-size:12px;"></div>
 

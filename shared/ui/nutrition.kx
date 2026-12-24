@@ -67,6 +67,12 @@
           </div>
         </div>
 
+
+
+@@kx ios
+        <h2 class="modern-only md-nut-section" data-md-id="Menu hari ini" data-md-en="Today’s meals">Menu hari ini</h2>
+@@kx end
+        <div id="meal-slots-container" style="display:flex; flex-direction:column; gap:14px;"></div>
         <!-- KARTU ANALITIK PRO: KALIBRASI TRUE TDEE ADAPTIF -->
         <div class="card card-pro">
           <div class="card-header">
@@ -81,11 +87,6 @@
         <div class="card" style="padding:10px 12px; font-size:11px; color:var(--text-secondary);">
           <strong>Porsi otomatis:</strong> takaran mengikuti hari latihan/istirahat dan koreksi True TDEE aktif. Asupan yang sudah dicatat tidak berubah saat jadwal atau target berubah.
         </div>
-
-@@kx ios
-        <h2 class="modern-only md-nut-section" data-md-id="Menu hari ini" data-md-en="Today’s meals">Menu hari ini</h2>
-@@kx end
-        <div id="meal-slots-container" style="display:flex; flex-direction:column; gap:14px;"></div>
 
         <!-- Tambah Makanan Tambahan di Luar Menu -->
 @@kx android

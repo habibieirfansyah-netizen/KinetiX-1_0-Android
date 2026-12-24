@@ -3069,6 +3069,53 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
   border-top: none !important;
 }
 </style>
+<style id="kx13-system">
+/* WO-013: compact controls, shared spacing and readable numeric columns */
+html:not([data-skin="winamp"]) {
+  --kx-gap:12px; --kx13-radius:16px; --kx13-target:44px;
+}
+html:not([data-skin="winamp"]) :is(.card,.md-card) {border-radius:var(--kx13-radius)}
+html:not([data-skin="winamp"]) :is(.card-title,.md-exercise-summary-title) {line-height:1.32;letter-spacing:-.015em}
+html:not([data-skin="winamp"]) :is(.stat-val,.set-input,.tabular,.kx13-count) {font-variant-numeric:tabular-nums}
+html:not([data-skin="winamp"]) .btn:focus-visible, .kx13-order summary:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+#view-workout .exercise-card-actions {display:flex;align-items:center;justify-content:space-between}
+.kx13-count,.kx13-order {font-size:12px;color:var(--text-secondary);font-weight:600}
+.kx13-order {line-height:1.6;padding:12px;background:var(--bg-surface-2);border-radius:12px}
+.kx13-order summary {cursor:pointer}
+.kx13-pending {padding-left:16px;margin:6px 0 12px;line-height:1.6}
+#exercise-list-container .kx13-exercise .exercise-variation-group {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#exercise-list-container .kx13-exercise .exercise-variation-group .btn {min-height:44px;font-size:12px;padding:6px;width:100%;white-space:normal}
+.kx13-exercise .exercise-variation-group .btn:nth-child(3) {grid-column:1/-1}
+#view-workout .kx13-exercise .card-header {margin-bottom:10px}
+#view-workout .kx13-exercise .badge {white-space:normal}
+#view-workout .kx13-exercise h3 {line-height:1.3}
+html:not([data-skin="winamp"]) #view-workout #wo-sticky-timers {padding:6px!important;gap:4px!important}
+html:not([data-skin="winamp"]) #view-workout :is(#wo-stopwatch-bar,#rest-timer-box) {padding:5px 8px!important;gap:4px!important;border-radius:11px!important;min-height:0!important}
+html:not([data-skin="winamp"]) #view-workout :is(#stopwatch-status-label,#timer-status-text) {font-size:10px!important;line-height:1.15}
+html:not([data-skin="winamp"]) #view-workout :is(#session-stopwatch-display,#timer-display) {font-size:18px!important;line-height:1.2}
+html:not([data-skin="winamp"]) #view-workout #wo-sticky-timers .btn {min-height:var(--kx13-target);padding:5px 9px!important}
+html:not([data-skin="winamp"]) #view-workout #rest-timer-box:not(.resting-active) {border-color:var(--border-subtle)}
+html:not([data-skin="winamp"]) #view-workout #wo-finish-card {padding:7px!important}
+html:not([data-skin="winamp"]) #view-workout .set-row {padding-block:5px!important;margin-block:5px!important}
+#exercise-list-container .check-btn.checked:disabled {opacity:1}
+#view-profile .profile-menu-icon .kx13-icon {width:19px;height:19px;color:var(--accent)}
+html:not([data-skin="winamp"]) #view-profile .profile-menu-icon:has(.kx13-icon) {height:34px;width:34px;flex-basis:34px;border-radius:11px;background:var(--bg-surface-2)}
+html:not([data-skin="winamp"]) #view-profile .profile-menu-row {min-height:58px}
+html:not([data-skin="winamp"]) #nutrition-filter-row {display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;gap:6px;scrollbar-width:thin}
+#nutrition-filter-row .filter-chip {flex:none;min-height:36px}
+html:not([data-skin="winamp"]) #view-nutrition .card:has(#nutrition-filter-row) {min-width:0;max-width:100%}
+html:not([data-skin="winamp"]) #meal-slots-container {gap:var(--kx-gap)!important}
+#view-home #pr-achievements-box button {min-height:48px}
+#view-home .md-training {padding:14px}
+#view-home #md-training h2 {margin:4px 0}
+#view-home #md-training .kx-training-hero {margin-top:8px!important}
+@media(max-width:360px){
+ #view-workout #rest-timer-box>div:last-child {gap:2px!important}
+ html:not([data-skin="winamp"]) #view-workout #rest-timer-box .btn {padding-inline:5px!important}
+}
+
+html[data-theme-choice="kinetix-daylight"] .profile-menu-icon:has(.modern-nav-svg) .kx13-icon {display:none}
+</style>
 </head>
 <body>
 <style>
@@ -3296,17 +3343,6 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
           </div>
         </div>
 
-        <!-- KARTU ANALITIK PRO: DETEKSI PLATEAU, VOLUME MINGGUAN & READINESS -->
-        <div class="card card-pro">
-          <div class="card-header">
-            <div>
-              <span class="badge badge-accent">★ KINETIX PRO • RECOVERY & PLATEAU ENGINE</span>
-              <div class="card-title" style="margin-top:4px;">Kesiapan Sistem Saraf & Deteksi Deload</div>
-            </div>
-          </div>
-          <div id="pro-home-readiness-box"></div>
-        </div>
-
         <!-- Jadwal Mingguan -->
         <div class="card">
           <div class="card-header" style="margin-bottom:4px;">
@@ -3372,6 +3408,16 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
           <div id="pr-achievements-box" style="margin-bottom:10px;"></div>
           <div id="workout-history-list" class="history-scroll-box"></div>
           <div id="workout-history-pagination" class="history-pagination"></div>
+        </div>
+        <!-- KARTU ANALITIK PRO: DETEKSI PLATEAU, VOLUME MINGGUAN & READINESS -->
+        <div class="card card-pro">
+          <div class="card-header">
+            <div>
+              <span class="badge badge-accent">★ KINETIX PRO • RECOVERY & PLATEAU ENGINE</span>
+              <div class="card-title" style="margin-top:4px;">Kesiapan Sistem Saraf & Deteksi Deload</div>
+            </div>
+          </div>
+          <div id="pro-home-readiness-box"></div>
         </div>
       </section>
 
@@ -3539,6 +3585,9 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
           </div>
         </div>
 
+
+
+        <div id="meal-slots-container" style="display:flex; flex-direction:column; gap:14px;"></div>
         <!-- KARTU ANALITIK PRO: KALIBRASI TRUE TDEE ADAPTIF -->
         <div class="card card-pro">
           <div class="card-header">
@@ -3553,8 +3602,6 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
         <div class="card" style="padding:10px 12px; font-size:11px; color:var(--text-secondary);">
           <strong>Porsi otomatis:</strong> takaran mengikuti hari latihan/istirahat dan koreksi True TDEE aktif. Asupan yang sudah dicatat tidak berubah saat jadwal atau target berubah.
         </div>
-
-        <div id="meal-slots-container" style="display:flex; flex-direction:column; gap:14px;"></div>
 
         <!-- Tambah Makanan Tambahan di Luar Menu -->
         <div class="card">
@@ -3637,6 +3684,15 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
             </div>
           </div>
 
+          <!-- Perhitungan BMI Sederhana (Gratis) -->
+          <div class="stat-box" style="margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="stat-label">BMI (usia • tinggi • berat)</span>
+              <span class="badge badge-info" id="bio-bmi-badge">Belum Diatur</span>
+            </div>
+            <div class="stat-val tabular" id="bio-bmi-val">— kg/m²</div>
+            <div class="stat-note" id="bio-bmi-desc">Evaluasi dasar komposisi tubuh dari tinggi dan berat badan.</div>
+          </div>
           <div class="grid-2" style="grid-template-columns:minmax(0,1fr)">
             <div class="input-group">
               <label class="input-label">Tujuan Utama Latihan</label>
@@ -3711,15 +3767,6 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
           <label class="input-label" for="bio-personal-target">Target pribadi (<span class="unit-label">kg</span>)</label>
           <input type="number" step="any" id="bio-personal-target" class="input-field" onchange="BiometricEngine.savePersonalTarget(this)" />
           <p class="profile-note">Referensi BMI dewasa, bukan resep berat ideal. Dapat diubah.</p>
-          <!-- Perhitungan BMI Sederhana (Gratis) -->
-          <div class="stat-box" style="margin-bottom:10px;">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span class="stat-label">BMI (usia • tinggi • berat)</span>
-              <span class="badge badge-info" id="bio-bmi-badge">Belum Diatur</span>
-            </div>
-            <div class="stat-val tabular" id="bio-bmi-val">— kg/m²</div>
-            <div class="stat-note" id="bio-bmi-desc">Evaluasi dasar komposisi tubuh dari tinggi dan berat badan.</div>
-          </div>
 
           <div id="free-bmi-goal-advice" style="background:var(--bg-surface-2); border:1px solid var(--border-subtle); border-radius:12px; padding:10px 12px; margin-bottom:10px; font-size:12px;"></div>
 
@@ -3825,27 +3872,27 @@ html.kx-ios #view-nutrition .card-header:has(#nut-history-badge) .btn,
           </div>
           <div class="profile-menu-group">
             <div class="profile-menu-heading">Aktivitas saya</div>
-            <button type="button" class="profile-menu-row" onclick="ProfileNavEngine.open('progress')"><span class="profile-menu-icon">🏆</span><span><strong>Level & XP</strong><small>Reward, catatan XP, dan check-in</small></span><b>›</b></button>
-            <button type="button" class="profile-menu-row" onclick="ProfileNavEngine.open('preferences')"><span class="profile-menu-icon">🏋️</span><span><strong>Preferensi latihan</strong><small>Pengalaman, durasi, dan waktu favorit</small></span><b>›</b></button>
+            <button type="button" class="profile-menu-row" onclick="ProfileNavEngine.open('progress')"><span class="profile-menu-icon"><svg class="kx13-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v6a4 4 0 0 1-8 0z M8 6H4q0 6 5 6 M16 6h4q0 6-5 6 M12 14v5m-4 1h8"/></svg></span><span><strong>Level & XP</strong><small>Reward, catatan XP, dan check-in</small></span><b>›</b></button>
+            <button type="button" class="profile-menu-row" onclick="ProfileNavEngine.open('preferences')"><span class="profile-menu-icon"><svg class="kx13-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6m3-9v12m12-12v12m3-9v6M6 12h12"/></svg></span><span><strong>Preferensi latihan</strong><small>Pengalaman, durasi, dan waktu favorit</small></span><b>›</b></button>
           </div>
           <div class="profile-menu-group">
             <div class="profile-menu-heading">Hadiah</div>
-            <button type="button" class="profile-menu-row" onclick="ProfileNavEngine.open('vouchers')"><span class="profile-menu-icon">🎟️</span><span><strong>Voucher</strong><small>Hadiah Pro dan kode voucher</small></span><b>›</b></button>
+            <button type="button" class="profile-menu-row" onclick="ProfileNavEngine.open('vouchers')"><span class="profile-menu-icon"><svg class="kx13-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM15 7v2m0 3v1m0 3v1"/></svg></span><span><strong>Voucher</strong><small>Hadiah Pro dan kode voucher</small></span><b>›</b></button>
           </div>
           <div class="profile-menu-group">
             <div class="profile-menu-heading">Komunitas</div>
-            <button type="button" class="profile-menu-row" onclick="ProfileNavEngine.open('friends')"><span class="profile-menu-icon">👥</span><span><strong>Teman</strong><small>Daftar teman, profil, dan chat</small></span><b>›</b></button>
-            <button type="button" class="profile-menu-row" onclick="ProfileNavEngine.open('party')"><span class="profile-menu-icon">🎯</span><span><strong>Quest</strong><small>Daily, Weekly, dan Event</small></span><b>›</b></button>
-            <button type="button" class="profile-menu-row" onclick="ProfileNavEngine.open('calendar')"><span class="profile-menu-icon">🗓️</span><span><strong>Kalender olahraga</strong><small>Rencana latihan dan pengingat lokal</small></span><b>›</b></button>
+            <button type="button" class="profile-menu-row" onclick="ProfileNavEngine.open('friends')"><span class="profile-menu-icon"><svg class="kx13-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8a3 3 0 1 0 6 0a3 3 0 1 0-6 0M2 19q0-6 6-6t6 6M15 5a3 3 0 0 1 0 6m1 2q5 0 5 6"/></svg></span><span><strong>Teman</strong><small>Daftar teman, profil, dan chat</small></span><b>›</b></button>
+            <button type="button" class="profile-menu-row" onclick="ProfileNavEngine.open('party')"><span class="profile-menu-icon"><svg class="kx13-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-8-8m4 8a4 4 0 1 1-4-4m0 4 9-9m-4 0v4h4"/></svg></span><span><strong>Quest</strong><small>Daily, Weekly, dan Event</small></span><b>›</b></button>
+            <button type="button" class="profile-menu-row" onclick="ProfileNavEngine.open('calendar')"><span class="profile-menu-icon"><svg class="kx13-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-12 5h3"/></svg></span><span><strong>Kalender olahraga</strong><small>Rencana latihan dan pengingat lokal</small></span><b>›</b></button>
           </div>
           <div class="profile-menu-group">
             <div class="profile-menu-heading">Bantuan & Edukasi</div>
-            <button type="button" class="profile-menu-row" onclick="ProfileNavEngine.open('faq')"><span class="profile-menu-icon">📘</span><span><strong>Kamus Istilah & FAQ</strong><small>Penjelasan RIR, TDEE, CNS, dan panduan latihan</small></span><b>›</b></button>
+            <button type="button" class="profile-menu-row" onclick="ProfileNavEngine.open('faq')"><span class="profile-menu-icon"><svg class="kx13-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7Q8 4 3 5v14q5-1 9 2 4-3 9-2V5q-5-1-9 2v14"/></svg></span><span><strong>Kamus Istilah & FAQ</strong><small>Penjelasan RIR, TDEE, CNS, dan panduan latihan</small></span><b>›</b></button>
           </div>
           <div class="profile-menu-group">
             <div class="profile-menu-heading">Akun</div>
-            <button type="button" class="profile-menu-row" onclick="ProfileNavEngine.open('data')"><span class="profile-menu-icon">📦</span><span><strong>Data & privasi</strong><small>Ekspor, pemulihan, dan hapus data</small></span><b>›</b></button>
-            <button type="button" class="profile-menu-row" onclick="ProfileNavEngine.open('settings')"><span class="profile-menu-icon">⚙️</span><span><strong>Pengaturan</strong><small>Tema, bahasa, satuan, dan paket</small></span><b>›</b></button>
+            <button type="button" class="profile-menu-row" onclick="ProfileNavEngine.open('data')"><span class="profile-menu-icon"><svg class="kx13-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 7v10l9 4 9-4V7zM3 7l9 4 9-4m-9 4v10"/></svg></span><span><strong>Data & privasi</strong><small>Ekspor, pemulihan, dan hapus data</small></span><b>›</b></button>
+            <button type="button" class="profile-menu-row" onclick="ProfileNavEngine.open('settings')"><span class="profile-menu-icon"><svg class="kx13-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h5m4 0h7M4 12h10m4 0h2M4 18h2m4 0h10M9 4h4v4H9zM14 10h4v4h-4zM6 16h4v4H6z"/></svg></span><span><strong>Pengaturan</strong><small>Tema, bahasa, satuan, dan paket</small></span><b>›</b></button>
           </div>
 
           <!-- TABEL PERBANDINGAN FREE VS KINETIX PRO, TAMPIL DI BAWAH AKUN SAAT FREE -->
@@ -9808,6 +9855,20 @@ const QuestEngine = {
         SyncEngine.markDirty();
         this.render();
       },
+      moveExercise(index,to) {
+        const s=this.activeSession;
+        if (!s || s.readOnly || this.historySession || s.exercises.some(i=>i.pain) ||
+            !Number.isInteger(index) || !Number.isInteger(to) || !s.exercises[index] || !s.exercises[to] || index===to) return false;
+        const [item]=s.exercises.splice(index,1);
+        s.exercises.splice(to,0,item);
+        this.focusedExercise=s.exercises[Math.min(index,to)];
+        this.render();
+        SyncEngine.markDirty();
+        const next=document.querySelectorAll('#exercise-list-container [data-movement]')[Math.min(index,to)];
+        next?.scrollIntoView({block:'center'});
+        return true;
+      },
+
       exerciseActions(i) {
         const en=State.settings.lang==='en', s=this.displayedSession;
         const actions=[];
@@ -9815,6 +9876,12 @@ const QuestEngine = {
           actions.push({label:en?'Pain · Stop workout':'Nyeri · Hentikan latihan',cls:'btn-danger',onClick:()=>this.stopForPain(i)});
         if (!s.readOnly && !s.exercises.some(x=>x.pain))
           actions.push({label:en?'Add set':'Tambah set',cls:'btn-secondary',onClick:()=>WorkoutEngine.addExtraSet(i)});
+        if(!s.readOnly && !s.exercises.some(x=>x.pain) && s.exercises.length>1) {
+          const move=(label,to)=>actions.push({label,cls:'btn-secondary',onClick:()=>this.moveExercise(i,to)});
+          if(i<s.exercises.length-1)move(en?'Do later':'Kerjakan nanti',s.exercises.length-1);
+          if(i>0)move(en?'Move up':'Geser ke atas',i-1);
+          if(i<s.exercises.length-2)move(en?'Move down':'Geser ke bawah',i+1);
+        }
         actions.push({label:en?'Edit results':'Edit hasil',cls:'btn-secondary',onClick:()=>WorkoutEngine.openExerciseEditor(i)});
         DecisionModal.open(EXERCISE_MAP.get(s.exercises[i].exId)?.name||'','',actions);
       },
@@ -9838,16 +9905,13 @@ const QuestEngine = {
         if (this.historySession || !this.activeSession || this.activeSession.readOnly) return;
         if (TimerEngine.isRunning) return;
 
-        if (exIdx > 0 && !this.activeSession.exercises[exIdx].adaptive?.logOnly) {
-          const prevEx = this.activeSession.exercises[exIdx - 1];
-          if (!prevEx.sets.every(s => s.done)) return;
-        }
-
+        if (!Number.isInteger(exIdx) || !Number.isInteger(setIdx) || !this.activeSession.exercises[exIdx]?.sets?.[setIdx]) return false;
         const exItem = this.activeSession.exercises[exIdx];
         const setObj = exItem.sets[setIdx];
         if (!setObj.done && !this.available(EXERCISE_MAP.get(exItem.exId))) return this.showUnavailable();
-        if (setIdx > 0 && !exItem.sets[setIdx - 1].done) return;
-        if (setObj.done && (exItem.sets.slice(setIdx + 1).some(set => set.done) || this.activeSession.exercises.slice(exIdx + 1).some(item => item.sets.some(set => set.done)))) return false;
+        // Order belongs to each exercise, never to the list of machines.
+        if (!setObj.done && exItem.sets.slice(0,setIdx).some(set=>!set.done)) return false;
+        if (setObj.done && exItem.sets.slice(setIdx+1).some(set=>set.done)) return false;
 
         if (!setObj.done) {
           if (!this.activeSession.manualSession && State.trainingProfile) {
@@ -9871,6 +9935,11 @@ const QuestEngine = {
         }
 
         setObj.done = !setObj.done;
+        this.focusedExercise=exItem;
+        if (setObj.done && !this.activeSession.manualSession) {
+          const last=this.activeSession.exercises.reduce((n,item)=>item.sets.reduce((k,set)=>Math.max(k,Number.isSafeInteger(set.sequence)?set.sequence:0),n),0);
+          setObj.sequence=last+1;
+        } else delete setObj.sequence;
         if (setObj.done) {
           const exMeta = EXERCISE_MAP.get(exItem.exId) || EXERCISE_DB[0];
           setObj.advice = null;
@@ -9883,10 +9952,10 @@ const QuestEngine = {
           }
 
           if (!this.activeSession.manualSession) {
-            const atExerciseEnd = setIdx === exItem.sets.length - 1;
-            const atWorkoutEnd = atExerciseEnd && exIdx === this.activeSession.exercises.length - 1;
+            const atExerciseEnd = exItem.sets.every(set=>set.done);
+            const atWorkoutEnd = atExerciseEnd && this.activeSession.exercises.every(item=>item.sets.every(set=>set.done));
             if (atExerciseEnd && !atWorkoutEnd) {
-              TimerEngine.start(120, 'TRANSISI ANTAR-GERAKAN (GERAKAN BERIKUTNYA TERKUNCI)');
+              TimerEngine.start(120, State.settings.lang==='en'?'Exercise transition':'Jeda antar gerakan');
             } else if (!atWorkoutEnd) {
               const gp = BiometricEngine.getGoalProfile();
               const restSec = exItem.adaptive?.rest ?? (exMeta.isCompound ? gp.compoundRest : Math.max(45, gp.compoundRest - 30));
@@ -9980,13 +10049,16 @@ const QuestEngine = {
           : this.formatDuration(this.activeSession.durationSec);
         const confirmation=this.activeSession.exercises.some(i=>i.adaptive && !i.adaptive.logOnly && !this.activeSession.manualSession && i.sets.some(x=>x.done));
         const technique=confirmation ? '<label><input id="kx-session-form" type="checkbox"> '+(State.settings.lang==='en'?'Technique stayed consistent across all completed sets':'Teknik konsisten pada semua set yang selesai')+'</label>' : '';
-        DecisionModal.open('Selesaikan latihan?', `<p>Yakin ingin menyimpan sesi latihan ini ke riwayat?</p><p style="margin-top:8px;">Durasi tercatat: <strong>${escapeHTMLText(duration)}</strong>.</p><p style="margin-top:8px;">XP latihan diberikan jika durasi mencapai minimal 20 menit. Hasil latihan masih dapat dikoreksi dari riwayat.</p>${technique}`, [
-          { label: 'Ya, simpan latihan', cls: 'btn-primary', onClick: () => {
+        const en=State.settings.lang==='en';
+        const pending=this.activeSession.exercises.filter(item=>item.sets.some(set=>!set.done));
+        const remaining=pending.length ? '<p><strong>'+(en?'Incomplete exercises':'Gerakan belum selesai')+' ('+pending.length+')</strong></p><ul class="kx13-pending">'+pending.map(item=>'<li>'+escapeHTMLText(EXERCISE_MAP.get(item.exId)?.name || item.exId)+' · '+item.sets.filter(set=>set.done).length+'/'+item.sets.length+'</li>').join('')+'</ul>' : '';
+        DecisionModal.open(en?'Finish workout?':'Selesaikan latihan?', `${remaining}<p>${en?'Only completed sets count.':'Hanya set selesai yang dihitung.'}</p><p style="margin-top:8px;">${en?'Duration':'Durasi'}: <strong>${escapeHTMLText(duration)}</strong>.</p><p style="margin-top:8px;">${en?'Workout XP requires at least 20 minutes.':'XP latihan diberikan mulai 20 menit.'}</p>${technique}`, [
+          { label: en?'Save workout':'Ya, simpan latihan', cls: 'btn-primary', onClick: () => {
             const confirmed=confirmation && document.getElementById('kx-session-form')?.checked===true;
             for(const item of this.activeSession.exercises)item.technique=confirmed && !item.pain;
             this.confirmFinishSession();
           } },
-          { label: 'Kembali latihan', cls: 'btn-secondary', onClick: () => {} }
+          { label: en?'Continue workout':'Lanjutkan latihan', cls: 'btn-secondary', onClick: () => {} }
         ]);
         return true;
       },
@@ -10187,6 +10259,16 @@ const QuestEngine = {
 
         const container = document.getElementById('exercise-list-container');
         container.innerHTML = '';
+        if(s.readOnly && s.exercises.some(item=>item.sets.some(set=>set.done && set.sequence))) {
+          const order=s.exercises.flatMap(item=>item.sets.filter(set=>set.done && Number.isSafeInteger(set.sequence))
+            .map(set=>({n:set.sequence,name:EXERCISE_MAP.get(item.exId)?.name||item.exId}))).sort((a,b)=>a.n-b.n);
+          const note=document.createElement('details');
+          note.className='kx13-order';
+          const title=document.createElement('summary');
+          title.textContent=State.settings.lang==='en'?'Logged exercise order':'Urutan gerakan tercatat';
+          note.append(title,document.createTextNode(order.filter((x,i)=>x.name!==order[i-1]?.name).map(x=>x.name).join(' → ')));
+          container.append(note);
+        }
 
         if (s.manualSession && !s.readOnly) {
 
@@ -10210,10 +10292,12 @@ const QuestEngine = {
           const targetLabel = exItem.sets.length+' set'+(!canGuide || s.manualSession || (s.readOnly && !dose?.range) ? '' :
             ' × '+(dose?.range || gp.repRange).join('–')+' rep'+' @ RIR '+(dose?.target ?? gp.targetRir));
 
-          const prevExerciseDone = dose?.logOnly || exIdx === 0 || s.exercises[exIdx - 1].sets.every(st => st.done);
-          const card = document.createElement('div');
-          card.className = 'card';
 
+          const card = document.createElement('div');
+          card.className = 'card kx13-exercise';
+
+          card.dataset.movement=exMeta.id;
+          card.addEventListener('focusin',()=>{this.focusedExercise=exItem;});
           let warningHtml = '';
           if (!s.readOnly && !this.available(exMeta)) {
             warningHtml = `<p class="profile-note" role="alert">${State.settings.lang === 'en' ? 'Equipment or injury conflict. Replace this exercise before logging another set.' : 'Gerakan tidak sesuai dengan alat atau filter cedera. Ganti sebelum mencatat set berikutnya.'}</p>`;
@@ -10254,7 +10338,7 @@ const QuestEngine = {
           const recName = exItem.recommendedExName || (EXERCISE_MAP.get(exItem.recommendedExId)?.name) || 'Rekomendasi Awal';
           const actionMenu = `<button type="button" class="btn btn-secondary btn-xs" onclick="WorkoutEngine.exerciseActions(${exIdx})">••• ${enDose?'Options':'Opsi'}</button>`;
           const variationHtml = `<div class="input-group exercise-variation-group" style="display:flex; flex-direction:column; gap:6px;">
-            <button type="button" class="btn btn-secondary" onclick="PhonePicker.exercise(${exIdx})">Cari pengganti gerakan</button>
+            <button type="button" class="btn btn-secondary" onclick="PhonePicker.exercise(${exIdx})">${enDose?'Replace':'Ganti gerakan'}</button>
             ${hasManualSwap ? `<button type="button" class="btn btn-secondary btn-xs" style="border-color:var(--accent); color:var(--accent);" onclick="WorkoutEngine.restoreRecommendedExercise(${exIdx})">Kembali ke Rekomendasi (${escapeHTMLText(recName)})</button>` : ''}
           </div>`;
 
@@ -10264,9 +10348,10 @@ const QuestEngine = {
             </div>`;
 
           exItem.sets.forEach((st, setIdx) => {
-            const prevSetDone = setIdx === 0 || exItem.sets[setIdx - 1].done;
+            const prevSetDone = exItem.sets.slice(0,setIdx).every(set=>set.done);
+            const canUndo = st.done && !exItem.sets.slice(setIdx+1).some(set=>set.done);
             const blockedByTimer = !s.readOnly && !st.done && TimerEngine.isRunning;
-            const isLocked = !s.readOnly && !st.done && ((!s.manualSession && !canGuide && !(s.logOnly && this.canTimeSession(s) && !s.exercises.some(i=>i.pain) && this.available(exMeta))) || !prevExerciseDone || !prevSetDone || blockedByTimer);
+            const isLocked = !s.readOnly && !st.done && ((!s.manualSession && !canGuide && !(s.logOnly && this.canTimeSession(s) && !s.exercises.some(i=>i.pain) && this.available(exMeta))) || !prevSetDone || blockedByTimer);
             const dispW = UnitHelper.toDisplay(st.w);
             const hasW = Boolean(st.entered?.w) || Number(st.w) > 0;
             const hasR = Boolean(st.entered?.r) || Number(st.r) > 0;
@@ -10274,7 +10359,7 @@ const QuestEngine = {
             const valW = hasW ? dispW : '';
             const valR = hasR ? st.r : '';
             const valRir = hasRir ? st.rir : '';
-            const btnSymbol = st.done ? '✓' : (blockedByTimer && prevExerciseDone && prevSetDone ? '⏳' : (isLocked ? '🔒' : '✓'));
+            const btnSymbol = st.done ? '✓' : (blockedByTimer && prevSetDone ? '⏳' : (isLocked ? '🔒' : '✓'));
 
             setsHtml += `
               <div class="set-row ${isLocked ? 'locked' : ''} ${st.done ? 'done-row' : ''}">
@@ -10285,7 +10370,7 @@ const QuestEngine = {
                   onfocus="WorkoutEngine.markSetInputTouched(${exIdx}, ${setIdx}, 'r', this)" oninput="WorkoutEngine.updateSetInput(${exIdx}, ${setIdx}, 'r', this.value)" />
                 <input type="number" min="0" max="10" step="1" inputmode="numeric" placeholder="${State?.settings?.lang === 'en' ? 'Empty' : 'Kosong'}" data-empty="${valRir === '' ? '1' : '0'}" aria-label="Set ${setIdx + 1} RIR" class="set-input tabular" value="${valRir}" ${isLocked || s.readOnly || st.done ? 'disabled' : ''}
                   onfocus="WorkoutEngine.markSetInputTouched(${exIdx}, ${setIdx}, 'rir', this)" oninput="WorkoutEngine.updateSetInput(${exIdx}, ${setIdx}, 'rir', this.value)" />
-                <button type="button" class="check-btn ${st.done ? 'checked' : ''}" aria-label="${st.done ? `Batalkan selesai Set ${setIdx + 1}` : `Tandai Set ${setIdx + 1} selesai`}" aria-pressed="${Boolean(st.done)}" ${isLocked || s.readOnly ? 'disabled' : ''}
+                <button type="button" class="check-btn ${st.done ? 'checked' : ''}" aria-label="${st.done ? `Batalkan selesai Set ${setIdx + 1}` : `Tandai Set ${setIdx + 1} selesai`}" aria-pressed="${Boolean(st.done)}" ${isLocked || s.readOnly || (st.done && (!canUndo || TimerEngine.isRunning)) ? 'disabled' : ''}
                   onclick="WorkoutEngine.toggleSet(${exIdx}, ${setIdx})">${btnSymbol}</button>
               </div>`;
 
@@ -10356,9 +10441,15 @@ const QuestEngine = {
             
             ${setsHtml}
             <div class="exercise-card-actions">
+              <span class="kx13-count">${exItem.sets.filter(x=>x.done).length}/${exItem.sets.length} ${enDose?'sets':'set'}</span>
               ${actionMenu}
             </div>`;
-          container.appendChild(card);
+          if (card.classList.contains('kx13-exercise')) {
+          const actions=card.querySelector('.exercise-variation-group');
+          const guide=card.querySelector('button[onclick^="GuideModal.open"]');
+          if(actions && guide)actions.firstElementChild.after(guide);
+        }
+        container.appendChild(card);
         });
         if (!s.readOnly) {
           const add = document.createElement('button');

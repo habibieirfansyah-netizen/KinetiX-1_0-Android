@@ -1642,4 +1642,51 @@ html body .kx-footnote {order:99;padding:4px;font-size:11px!important;line-heigh
 #share-modal .kx-share-chip {min-height:44px}
 @@kx end
 </style>
+<style id="kx13-system">
+/* WO-013: compact controls, shared spacing and readable numeric columns */
+html:not([data-skin="winamp"]) {
+  --kx-gap:12px; --kx13-radius:16px; --kx13-target:44px;
+}
+html:not([data-skin="winamp"]) :is(.card,.md-card) {border-radius:var(--kx13-radius)}
+html:not([data-skin="winamp"]) :is(.card-title,.md-exercise-summary-title) {line-height:1.32;letter-spacing:-.015em}
+html:not([data-skin="winamp"]) :is(.stat-val,.set-input,.tabular,.kx13-count) {font-variant-numeric:tabular-nums}
+html:not([data-skin="winamp"]) .btn:focus-visible, .kx13-order summary:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+#view-workout .exercise-card-actions {display:flex;align-items:center;justify-content:space-between}
+.kx13-count,.kx13-order {font-size:12px;color:var(--text-secondary);font-weight:600}
+.kx13-order {line-height:1.6;padding:12px;background:var(--bg-surface-2);border-radius:12px}
+.kx13-order summary {cursor:pointer}
+.kx13-pending {padding-left:16px;margin:6px 0 12px;line-height:1.6}
+#exercise-list-container .kx13-exercise .exercise-variation-group {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#exercise-list-container .kx13-exercise .exercise-variation-group .btn {min-height:44px;font-size:12px;padding:6px;width:100%;white-space:normal}
+.kx13-exercise .exercise-variation-group .btn:nth-child(3) {grid-column:1/-1}
+#view-workout .kx13-exercise .card-header {margin-bottom:10px}
+#view-workout .kx13-exercise .badge {white-space:normal}
+#view-workout .kx13-exercise h3 {line-height:1.3}
+html:not([data-skin="winamp"]) #view-workout #wo-sticky-timers {padding:6px!important;gap:4px!important}
+html:not([data-skin="winamp"]) #view-workout :is(#wo-stopwatch-bar,#rest-timer-box) {padding:5px 8px!important;gap:4px!important;border-radius:11px!important;min-height:0!important}
+html:not([data-skin="winamp"]) #view-workout :is(#stopwatch-status-label,#timer-status-text) {font-size:10px!important;line-height:1.15}
+html:not([data-skin="winamp"]) #view-workout :is(#session-stopwatch-display,#timer-display) {font-size:18px!important;line-height:1.2}
+html:not([data-skin="winamp"]) #view-workout #wo-sticky-timers .btn {min-height:var(--kx13-target);padding:5px 9px!important}
+html:not([data-skin="winamp"]) #view-workout #rest-timer-box:not(.resting-active) {border-color:var(--border-subtle)}
+html:not([data-skin="winamp"]) #view-workout #wo-finish-card {padding:7px!important}
+html:not([data-skin="winamp"]) #view-workout .set-row {padding-block:5px!important;margin-block:5px!important}
+#exercise-list-container .check-btn.checked:disabled {opacity:1}
+#view-profile .profile-menu-icon .kx13-icon {width:19px;height:19px;color:var(--accent)}
+html:not([data-skin="winamp"]) #view-profile .profile-menu-icon:has(.kx13-icon) {height:34px;width:34px;flex-basis:34px;border-radius:11px;background:var(--bg-surface-2)}
+html:not([data-skin="winamp"]) #view-profile .profile-menu-row {min-height:58px}
+html:not([data-skin="winamp"]) #nutrition-filter-row {display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;gap:6px;scrollbar-width:thin}
+#nutrition-filter-row .filter-chip {flex:none;min-height:36px}
+html:not([data-skin="winamp"]) #view-nutrition .card:has(#nutrition-filter-row) {min-width:0;max-width:100%}
+html:not([data-skin="winamp"]) #meal-slots-container {gap:var(--kx-gap)!important}
+#view-home #pr-achievements-box button {min-height:48px}
+#view-home .md-training {padding:14px}
+#view-home #md-training h2 {margin:4px 0}
+#view-home #md-training .kx-training-hero {margin-top:8px!important}
+@media(max-width:360px){
+ #view-workout #rest-timer-box>div:last-child {gap:2px!important}
+ html:not([data-skin="winamp"]) #view-workout #rest-timer-box .btn {padding-inline:5px!important}
+}
+
+html[data-theme-choice="kinetix-daylight"] .profile-menu-icon:has(.modern-nav-svg) .kx13-icon {display:none}
+</style>
 </head>
