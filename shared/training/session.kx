@@ -81,8 +81,8 @@
 
       canTimeSession(session) {
         const today=TimeEngine.getTodayStr();
-        return session?.logOnly ? AdaptiveTraining.canTimeLog(State,today) || AdaptiveTraining.eligible(State,today)
-          : AdaptiveTraining.eligible(State,today);
+        if(!session || session.manualSession || session.readOnly || session.exercises?.some(item=>item.pain))return false;
+        return session.logOnly ? AdaptiveTraining.canTimeLog(State,today) : AdaptiveTraining.eligible(State,today);
       },
 
       restoreLogRows(session) {
@@ -91,13 +91,18 @@
         if(!items.length || !items.every(i=>i.adaptive?.logOnly))return;
         const today=TimeEngine.getTodayStr();
         const saved=State.schedule.manualDates?.[session.dateStr];
-        const scheduled=session.customPlan || (saved && session.splitCode===saved.code);
-        if(scheduled && session.dateStr===today && !session.started && !session.durationSec &&
-           !items.some(i=>i.pain || i.sets.some(s=>s.done || s.isExtra || s.w || s.r || Object.values(s.entered||{}).some(Boolean)))){
+        const scheduled=session.customPlan || (saved && session.splitCode===saved.code && session.splitCode!=='MANUAL');
+        if(scheduled && session.dateStr===today && !items.some(i=>i.pain)){
           session.customPlan=true;
-          session.logOnly=!AdaptiveTraining.eligible(State,today);
-          session.manualSession=session.logOnly && !AdaptiveTraining.canTimeLog(State,today);
-          if(!session.logOnly){this.refreshExperiencePreview();return;}
+          session.logOnly=true;
+          session.manualSession=!AdaptiveTraining.canTimeLog(State,today);
+          // Keep user input intact when recovering an older tracking draft.
+          const edited=session.started || session.durationSec || items.some(i=>i.sets.some(s=>
+            s.done || s.isExtra || s.w || s.r || Object.values(s.entered||{}).some(Boolean)));
+          if(!edited && AdaptiveTraining.eligible(State,today)){
+            this.refreshExperiencePreview();
+            return;
+          }
         }
         for(const item of items){
           item.adaptive=AdaptiveTraining.logRows(State);
@@ -1326,6 +1331,8 @@
         document.getElementById('wo-active-wrapper').classList.remove('hidden');
 
         const s = this.displayedSession;
+        if(s.customPlan && s.manualSession && s.logOnly && !s.readOnly && s.dateStr===TimeEngine.getTodayStr() &&
+           !s.exercises.some(item=>item.pain) && AdaptiveTraining.canTimeLog(State,s.dateStr))s.manualSession=false;
         const gp = BiometricEngine.getGoalProfile();
         document.getElementById('wo-split-badge').textContent = `${s.splitCode} • ${gp.label.toUpperCase()}`;
         document.getElementById('wo-title').textContent = s.splitTitle;
@@ -1351,7 +1358,21 @@
 
         document.getElementById('wo-locked-banner').classList.toggle('hidden', !s.readOnly);
         document.getElementById('wo-finish-card').classList.toggle('hidden', s.readOnly);
-        const hideSessionTimers = s.readOnly || s.manualSession || s.exercises.some(item=>item.pain);
+        const hasPain=s.exercises.some(item=>item.pain);
+        const hideSessionTimers = s.readOnly || s.manualSession || hasPain;
+        const check=document.getElementById('wo-timer-review');
+        if(check){
+          const blocked=s.customPlan && s.manualSession && !s.readOnly && !hasPain && s.dateStr===TimeEngine.getTodayStr();
+          check.classList.toggle('hidden',!blocked);
+          if(blocked){
+            const en=State.settings.lang==='en';
+            const restriction=['limited','stop'].includes(State.trainingProfile?.safety);
+            check.textContent=restriction
+              ? (en?'Timer off · Review training restrictions':'Timer nonaktif · Tinjau kondisi latihan')
+              : (en?'Timer off · Check birth date in Biometrics':'Timer nonaktif · Periksa tanggal lahir di Biometrik');
+            check.onclick=()=>restriction ? AuthEngine.review() : App.switchTab('biometric');
+          }
+        }
         document.getElementById('wo-stopwatch-bar').classList.toggle('hidden', hideSessionTimers);
         document.getElementById('rest-timer-box').classList.toggle('hidden', hideSessionTimers);
         const stickyWrap = document.getElementById('wo-sticky-timers');

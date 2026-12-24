@@ -140,7 +140,9 @@
           p.recovery = 'normal';
           p.safety = s;
           const preview=WorkoutEngine.activeSession;
-          if(preview && !preview.readOnly && !WorkoutEngine.isSessionStarted(preview)){
+          if(preview?.customPlan && !preview.readOnly && preview.dateStr===TimeEngine.getTodayStr() && preview.exercises.every(i=>i.adaptive?.logOnly)){
+            WorkoutEngine.restoreLogRows(preview);
+          } else if(preview && !preview.readOnly && !WorkoutEngine.isSessionStarted(preview)){
             WorkoutEngine.activeSession=null;
             State.workoutDraft=null;
           }

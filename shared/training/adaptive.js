@@ -44,7 +44,9 @@ const AdaptiveTraining = (() => {
     return {logOnly:true,sets:level==='advanced'?3:level==='intermediate'?2:1};
   }
   function canTimeLog(state,today) {
-    return state.trainingProfile?.safety==='unset' && adult(state,today);
+    // Optional DOB controls personalized advice, not a neutral workout clock.
+    const status=state.trainingProfile?.safety;
+    return (status==='unset' || status==='ok') && (!state.user.dob || adult(state,today));
   }
   function context(state, today, before = today) {
     const p = state.trainingProfile;

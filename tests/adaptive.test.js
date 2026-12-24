@@ -145,6 +145,28 @@ test('WO11 manual order survives editing, duration cap and tracking-only mode',(
   W.activeSession=null;
   M.launch('2026-12-22',M.getEntry('2026-12-22'));
   assert.ok(!W.activeSession.manualSession && W.activeSession.logOnly);
+  const dob=State.user.dob;
+  for(const [safety,birth,expected] of [['unset','',true],['ok',null,true],['limited',null,false],['stop',dob,false],['ok','2018-02-02',false]]){
+    State.trainingProfile.safety=safety;
+    State.user.dob=birth;
+    W.activeSession=null;
+    M.launch('2026-12-22',M.getEntry('2026-12-22'));
+    const active=W.activeSession;
+    assert.equal(active.manualSession,!expected);
+    assert.equal(W.canTimeSession(active),expected);
+    assert.ok(active.exercises.every(item=>item.adaptive.logOnly));
+    active.manualSession=true;
+    active.exercises[0].sets[0].w=17;
+    W.restoreLogRows(active);
+    assert.equal(active.manualSession,!expected);
+    assert.equal(active.exercises[0].sets[0].w,17);
+    active.manualSession=true;
+    active.dateStr='2026-12-21';
+    W.restoreLogRows(active);
+    assert.equal(active.manualSession,true);
+  }
+  State.user.dob=dob;
+  State.trainingProfile.safety='unset';
   for(const [level,count] of [['beginner',1],['intermediate',2],['advanced',3]]){
     State.trainingProfile.level=level;
     W.activeSession=null;
