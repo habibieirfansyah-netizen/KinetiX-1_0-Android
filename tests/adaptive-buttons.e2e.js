@@ -267,5 +267,5 @@ async function audit(browser) {
 module.exports=audit;
 if(require.main===module)(async()=>{
   const browser=await require('playwright').chromium.launch();
-  try{await audit(browser);}finally{await browser.close();}
+  try{await audit(browser);await require('./load.e2e.js')(browser);}finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
