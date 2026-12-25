@@ -214,7 +214,9 @@
         if (Object.prototype.hasOwnProperty.call(rawState,key) && !isRecord(rawState[key])) throw new Error('Struktur '+key+' tidak valid.');
       }
       const revision = trustedLocal ? parseStorageRevision(rawState.storageRevision) : 0;
-      const safe = sanitizeStateValue(rawState, 0, {nodes:0, limit:trustedLocal ? Infinity : 250000});
+      // Allow complete long-term logs under the existing 15 MiB file and 5,000-row limits.
+      const historyRows=trustedLocal?0:Math.min(5000,Object.keys(rawState.schedule.completedDates || {}).length);
+      const safe = sanitizeStateValue(rawState, 0, {nodes:0, limit:trustedLocal ? Infinity : 250000+historyRows*320});
       if (safe.user.equipment === 'dumbbell') safe.user.equipment = 'home';
       // On reload, saved dictionaries are authoritative even when an entry was removed.
       for (const [group, keys] of [['schedule',['completedDates','personalRecords','prescriptions','manualDates']],['gamification',['dailyCheckins','dailyPresence','earnedAchievements','repairedDates']],['nutrition',['consumedMeals','customIngredients']]]) {

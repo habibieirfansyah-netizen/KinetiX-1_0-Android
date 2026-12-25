@@ -69,10 +69,14 @@ const AdaptiveTraining = (() => {
       goal:state.user.goal, sessions:recent.slice(0,streak), equipment:state.user.equipment};
   }
   function exposures(c,id) {
-    return c.sessions.flatMap(s => {
-      const item = s.exercises.find(e => e.exId === id && e.sets?.some(x => x.done));
-      return item ? [{item,date:s.dateStr}] : [];
-    });
+    // All consumers use at most the two most recent completed exposures.
+    const found=[];
+    for(const s of c.sessions){
+      const item=s.exercises.find(e=>e.exId===id && e.sets?.some(x=>x.done));
+      if(item)found.push({item,date:s.dateStr});
+      if(found.length===2)break;
+    }
+    return found;
   }
   function rank(c,meta) {
     const stable = /machine|supported|cable|seated|leg press|goblet/i.test(meta.name);

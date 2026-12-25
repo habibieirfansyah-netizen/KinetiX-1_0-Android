@@ -33,6 +33,12 @@ module.exports=async function benchmark(browser){
     const seed=now()-boot;
     const bytes=new Blob([JSON.stringify(State)]).size;
     const stored=()=>JSON.parse(localStorage.getItem(StorageVault.KEY)||'{}').schedule?.completedDates;
+    if(count===5000){
+      const backup=encodeKinetixBackup(State);
+      if(new Blob([backup]).size>15*1024*1024)throw Error('Backup too large');
+      const restored=normalizeState(decodeKinetixBackup(JSON.parse(backup)));
+      if(Object.keys(restored.schedule.completedDates).length!==count || restored.nutrition.dailyHistory.length!==count)throw Error('Incomplete backup');
+    }
     const persisted=Object.keys(PhoneStore.partitioned?HistoryStore.unpack((await PhoneStore.driver.readBlocks()).blocks).schedule.completedDates:stored()||{}).length;
     if(persisted!==count)throw Error('Missing records '+count);
     const writes=[];

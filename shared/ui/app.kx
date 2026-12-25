@@ -131,17 +131,8 @@
         const list = document.getElementById('workout-history-list');
         const pagination = document.getElementById('workout-history-pagination');
         const rawCompleted = State.schedule.completedDates || {};
-        const cKeys = Object.keys(rawCompleted);
-@@kx android
-        const histKey = cKeys.length + '|' + (cKeys[0] || '') + '|' + (cKeys[cKeys.length - 1] || '');
-        if (this._sortedSessionsKey !== histKey) {
-@@kx end
-@@kx ios
-        const histKey = cKeys.join('|');
-        if (this._sortedSessionsKey !== histKey || cKeys.some(key => this._sessionRefs?.[key] !== rawCompleted[key])) {
-          this._sessionRefs = {...rawCompleted};
-@@kx end
-          this._sortedSessionsKey = histKey;
+        if(this._historySource!==rawCompleted || !this._sortedSessionsCache){
+          this._historySource=rawCompleted;
           this._sortedSessionsCache = Object.entries(rawCompleted)
             .filter(([, s]) => s && typeof s === 'object')
             .map(([k, s]) => ({ ...s, dateStr: s.dateStr || k }))
@@ -827,12 +818,10 @@ const HistoryStore = (() => {
     }
     return {
       async readBlocks(){
-        const blocks={};
-        await tx('readonly',s=>{
-          const cursor=s.openCursor();
-          cursor.onsuccess=()=>{const c=cursor.result;if(c){blocks[c.key]=c.value;c.continue();}};
-        });
-        return {blocks};
+        let keys,values;
+        await tx('readonly',s=>{keys=s.getAllKeys();values=s.getAll();});
+        const data=values.result;
+        return {blocks:Object.fromEntries(keys.result.map((k,i)=>[k,data[i]]))};
       },
       writeBlocks({expected,clear,put,remove}){
         return tx('readwrite',(s,t)=>{

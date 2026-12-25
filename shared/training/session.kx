@@ -582,7 +582,7 @@
         if (!session?.readOnly) return;
         session.summary = this.calculateSessionSummary(session);
         const previous=State.schedule.completedDates[session.dateStr];
-        State.schedule.completedDates[session.dateStr] = kxClone(session);
+        State.schedule.completedDates={...State.schedule.completedDates,[session.dateStr]:kxClone(session)};
         const affected=new Set([...(previous?.exercises || []),...session.exercises].map(item=>item.exId));
         for(const id of affected)this.refreshRecord(id);
         SyncEngine.markDirty();
@@ -1216,7 +1216,7 @@
         this.activeSession.dateStr = dateStr;
 
         const rollbackSnapshot = {
-          completedDates: {...State.schedule.completedDates},
+          completedDates: State.schedule.completedDates,
           prescriptions: kxClone(State.schedule.prescriptions || {}),
           exerciseHistory: kxClone(State.schedule.exerciseHistory || {}),
           restDayPenaltyFlag: State.schedule.restDayPenaltyFlag,
@@ -1312,7 +1312,7 @@
           }
 
           State.schedule.restDayPenaltyFlag = false;
-          State.schedule.completedDates[dateStr] = persistedCopy;
+          State.schedule.completedDates={...State.schedule.completedDates,[dateStr]:persistedCopy};
           SocialEngine.recordWorkout(dateStr);
           SyncEngine.markDirty();
 
@@ -1497,7 +1497,15 @@
         const currentExerciseIdx = focusIndex>=0 && !s.exercises[focusIndex].sets.every(set=>set.done)
           ? focusIndex : s.exercises.findIndex(exercise => exercise.sets.some(set => !set.done));
 @@kx end
-        let renderContext;
+        // The log is replaced on completion, edit, import and rollback.
+        // A set check changes only the draft, not its historical baseline.
+        const history=State.schedule.completedDates;
+        const inputs=JSON.stringify([todayStr,s.dateStr,State.trainingProfile,State.user.goal,State.user.dob,
+          State.user.equipment,State.settings.unit,State.settings.increment,State.gamification?.preferences?.sessionMinutes]);
+        if(!this.baseline || this.baseline.history!==history || this.baseline.inputs!==inputs || this.baseline.session!==s){
+          this.baseline={history,inputs,session:s,loads:new Map()};
+        }
+        const baseline=this.baseline;
         s.exercises.forEach((exItem, exIdx) => {
           if(partial && changedExercise!==exIdx){
             if(TimerEngine.isRunning){
@@ -1567,7 +1575,14 @@
             </div>`;
           }
           let loadHistoryHtml = '';
-          const loadInsight = s.manualSession || s.light || !canGuide ? null : LoadIntelligence.getRecommendedNextLoadKg(exItem.exId, s.dateStr, State.trainingProfile ? (renderContext ||= AdaptiveTraining.context(State,todayStr,s.dateStr || todayStr)) : null);
+          let loadInsight=null;
+          if(!s.manualSession && !s.light && canGuide){
+            if(!baseline.loads.has(exItem.exId)){
+              if(State.trainingProfile && !baseline.context)baseline.context=AdaptiveTraining.context(State,todayStr,s.dateStr || todayStr);
+              baseline.loads.set(exItem.exId,LoadIntelligence.getRecommendedNextLoadKg(exItem.exId,s.dateStr,baseline.context));
+            }
+            loadInsight=baseline.loads.get(exItem.exId);
+          }
           if (canGuide && loadInsight && loadInsight.history) {
             const h = loadInsight.history;
             const prevDisp = UnitHelper.toDisplay(h.bestSet.w);

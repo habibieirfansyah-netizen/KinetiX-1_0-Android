@@ -5103,10 +5103,14 @@ const AdaptiveTraining = (() => {
       goal:state.user.goal, sessions:recent.slice(0,streak), equipment:state.user.equipment};
   }
   function exposures(c,id) {
-    return c.sessions.flatMap(s => {
-      const item = s.exercises.find(e => e.exId === id && e.sets?.some(x => x.done));
-      return item ? [{item,date:s.dateStr}] : [];
-    });
+    // All consumers use at most the two most recent completed exposures.
+    const found=[];
+    for(const s of c.sessions){
+      const item=s.exercises.find(e=>e.exId===id && e.sets?.some(x=>x.done));
+      if(item)found.push({item,date:s.dateStr});
+      if(found.length===2)break;
+    }
+    return found;
   }
   function rank(c,meta) {
     const stable = /machine|supported|cable|seated|leg press|goblet/i.test(meta.name);
@@ -5642,7 +5646,9 @@ const RecoveryEngine = (() => {
         if (Object.prototype.hasOwnProperty.call(rawState,key) && !isRecord(rawState[key])) throw new Error('Struktur '+key+' tidak valid.');
       }
       const revision = trustedLocal ? parseStorageRevision(rawState.storageRevision) : 0;
-      const safe = sanitizeStateValue(rawState, 0, {nodes:0, limit:trustedLocal ? Infinity : 250000});
+      // Allow complete long-term logs under the existing 15 MiB file and 5,000-row limits.
+      const historyRows=trustedLocal?0:Math.min(5000,Object.keys(rawState.schedule.completedDates || {}).length);
+      const safe = sanitizeStateValue(rawState, 0, {nodes:0, limit:trustedLocal ? Infinity : 250000+historyRows*320});
       if (safe.user.equipment === 'dumbbell') safe.user.equipment = 'home';
       // On reload, saved dictionaries are authoritative even when an entry was removed.
       for (const [group, keys] of [['schedule',['completedDates','personalRecords','prescriptions','manualDates']],['gamification',['dailyCheckins','dailyPresence','earnedAchievements','repairedDates']],['nutrition',['consumedMeals','customIngredients']]]) {
@@ -9574,7 +9580,7 @@ const QuestEngine = {
         if (!session?.readOnly) return;
         session.summary = this.calculateSessionSummary(session);
         const previous=State.schedule.completedDates[session.dateStr];
-        State.schedule.completedDates[session.dateStr] = kxClone(session);
+        State.schedule.completedDates={...State.schedule.completedDates,[session.dateStr]:kxClone(session)};
         const affected=new Set([...(previous?.exercises || []),...session.exercises].map(item=>item.exId));
         for(const id of affected)this.refreshRecord(id);
         SyncEngine.markDirty();
@@ -10196,7 +10202,7 @@ const QuestEngine = {
         this.activeSession.dateStr = dateStr;
 
         const rollbackSnapshot = {
-          completedDates: {...State.schedule.completedDates},
+          completedDates: State.schedule.completedDates,
           prescriptions: kxClone(State.schedule.prescriptions || {}),
           exerciseHistory: kxClone(State.schedule.exerciseHistory || {}),
           restDayPenaltyFlag: State.schedule.restDayPenaltyFlag,
@@ -10292,7 +10298,7 @@ const QuestEngine = {
           }
 
           State.schedule.restDayPenaltyFlag = false;
-          State.schedule.completedDates[dateStr] = persistedCopy;
+          State.schedule.completedDates={...State.schedule.completedDates,[dateStr]:persistedCopy};
           SocialEngine.recordWorkout(dateStr);
           SyncEngine.markDirty();
 
@@ -10453,7 +10459,15 @@ const QuestEngine = {
           </div>`;
         }
 
-        let renderContext;
+        // The log is replaced on completion, edit, import and rollback.
+        // A set check changes only the draft, not its historical baseline.
+        const history=State.schedule.completedDates;
+        const inputs=JSON.stringify([todayStr,s.dateStr,State.trainingProfile,State.user.goal,State.user.dob,
+          State.user.equipment,State.settings.unit,State.settings.increment,State.gamification?.preferences?.sessionMinutes]);
+        if(!this.baseline || this.baseline.history!==history || this.baseline.inputs!==inputs || this.baseline.session!==s){
+          this.baseline={history,inputs,session:s,loads:new Map()};
+        }
+        const baseline=this.baseline;
         s.exercises.forEach((exItem, exIdx) => {
           if(partial && changedExercise!==exIdx){
             if(TimerEngine.isRunning){
@@ -10500,7 +10514,14 @@ const QuestEngine = {
             </div>`;
           }
           let loadHistoryHtml = '';
-          const loadInsight = s.manualSession || s.light || !canGuide ? null : LoadIntelligence.getRecommendedNextLoadKg(exItem.exId, s.dateStr, State.trainingProfile ? (renderContext ||= AdaptiveTraining.context(State,todayStr,s.dateStr || todayStr)) : null);
+          let loadInsight=null;
+          if(!s.manualSession && !s.light && canGuide){
+            if(!baseline.loads.has(exItem.exId)){
+              if(State.trainingProfile && !baseline.context)baseline.context=AdaptiveTraining.context(State,todayStr,s.dateStr || todayStr);
+              baseline.loads.set(exItem.exId,LoadIntelligence.getRecommendedNextLoadKg(exItem.exId,s.dateStr,baseline.context));
+            }
+            loadInsight=baseline.loads.get(exItem.exId);
+          }
           if (canGuide && loadInsight && loadInsight.history) {
             const h = loadInsight.history;
             const prevDisp = UnitHelper.toDisplay(h.bestSet.w);
@@ -16820,10 +16841,8 @@ const QuestEngine = {
         const list = document.getElementById('workout-history-list');
         const pagination = document.getElementById('workout-history-pagination');
         const rawCompleted = State.schedule.completedDates || {};
-        const cKeys = Object.keys(rawCompleted);
-        const histKey = cKeys.length + '|' + (cKeys[0] || '') + '|' + (cKeys[cKeys.length - 1] || '');
-        if (this._sortedSessionsKey !== histKey) {
-          this._sortedSessionsKey = histKey;
+        if(this._historySource!==rawCompleted || !this._sortedSessionsCache){
+          this._historySource=rawCompleted;
           this._sortedSessionsCache = Object.entries(rawCompleted)
             .filter(([, s]) => s && typeof s === 'object')
             .map(([k, s]) => ({ ...s, dateStr: s.dateStr || k }))
@@ -17305,12 +17324,10 @@ const HistoryStore = (() => {
     }
     return {
       async readBlocks(){
-        const blocks={};
-        await tx('readonly',s=>{
-          const cursor=s.openCursor();
-          cursor.onsuccess=()=>{const c=cursor.result;if(c){blocks[c.key]=c.value;c.continue();}};
-        });
-        return {blocks};
+        let keys,values;
+        await tx('readonly',s=>{keys=s.getAllKeys();values=s.getAll();});
+        const data=values.result;
+        return {blocks:Object.fromEntries(keys.result.map((k,i)=>[k,data[i]]))};
       },
       writeBlocks({expected,clear,put,remove}){
         return tx('readwrite',(s,t)=>{

@@ -20,7 +20,7 @@ public class KinetixDisk extends Plugin {
     private static final int MAX = 24 * 1024 * 1024;
     private android.database.sqlite.SQLiteDatabase history() {
         File path = new File(getContext().getNoBackupFilesDir(), "kinetix-history-v1.sqlite");
-        android.database.sqlite.SQLiteDatabase db = android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(path, null,
+        android.database.sqlite.SQLiteDatabase db = android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(path.getAbsolutePath(), null,
                 database -> { throw new android.database.sqlite.SQLiteException("History unavailable"); });
         try {
             db.execSQL("CREATE TABLE IF NOT EXISTS blocks (k TEXT PRIMARY KEY, v TEXT NOT NULL)");
