@@ -32,24 +32,20 @@ module.exports=async function benchmark(browser){
     const bytes=new Blob([JSON.stringify(State)]).size;
     const stored=()=>JSON.parse(localStorage.getItem(StorageVault.KEY)||'{}').schedule?.completedDates;
     const persisted=Object.keys(stored()||{}).length;
-    for(let i=0;i<12;i++){
-      for(const tab of ['nutrition','biometric','profile','home','workout']){
-        await frame();
-        App._tabDirty[tab]=true;
-        const t0=now();App.switchTab(tab);await frame();void document.body.offsetHeight;
-        (stats[tab]??=[]).push(now()-t0);
-      }
+    for(const id of ids)State.schedule.personalRecords[id]=30;
+    document.querySelector('#btn-stopwatch-toggle').click();
+    if(!W.stopwatchRunning)throw Error('stopwatch not running');
+    for(let n=0;n<12;n++){
       await frame();
-      time('input',()=>{const input=document.querySelector('.set-row input');input.value=String(10+i);input.dispatchEvent(new Event('input',{bubbles:true}));void document.body.offsetHeight});
-      time('serialize',()=>JSON.stringify(State));
-      time('flush',()=>PhoneStore.flush());
-      time('unchanged',()=>PhoneStore.flush());
-    }
-    for(let i=0;i<12;i++){
-      for(const tab of ['home','workout']){
-        await frame();const t0=now();App.switchTab(tab);await frame();void document.body.offsetHeight;
-        (stats['warm'+tab]??=[]).push(now()-t0);
-      }
+      const row=document.querySelectorAll('.set-row')[n];
+      const fields=row.querySelectorAll('input');
+      [21,8,2].forEach((v,i)=>{fields[i].value=String(v);fields[i].dispatchEvent(new Event('input',{bubbles:true}));});
+      const t=now();row.querySelector('.check-btn').click();void document.body.offsetHeight;
+      (stats.completeSet??=[]).push(now()-t);
+      if(!W.activeSession.exercises[Math.floor(n/3)].sets[n%3].done)throw Error('set '+n);
+      if(n<11&&!TimerEngine.isRunning)throw Error('rest '+n);
+      TimerEngine.skip();
+      time('setFlush',()=>PhoneStore.flush());
     }
     const saved=JSON.parse(localStorage.getItem(StorageVault.KEY)||'{}').workoutDraft?.session?.exercises?.[0]?.sets?.[0]?.w;
     const ms={};for(const [k,v] of Object.entries(stats)){v.sort((a,b)=>a-b);ms[k]=[v[5],v[11]].map(n=>+n.toFixed(1))}
@@ -58,7 +54,7 @@ module.exports=async function benchmark(browser){
    if(result.persisted===count){
      const start=Date.now();await page.reload();await page.waitForFunction(()=>typeof PhoneStore!=='undefined' && PhoneStore.ready);
      result.reload=Date.now()-start;
-     result.restored=await page.evaluate(()=>[Object.keys(State.schedule.completedDates).length,State.nutrition.dailyHistory.length,WorkoutEngine.activeSession?.exercises[0]?.sets[0]?.w]);
+     result.restored=await page.evaluate(()=>[Object.keys(State.schedule.completedDates).length,State.nutrition.dailyHistory.length,WorkoutEngine.activeSession?.exercises[0]?.sets[0]?.w,WorkoutEngine.activeSession?.exercises.flatMap(i=>i.sets).filter(s=>s.done).length,WorkoutEngine.stopwatchRunning]);
    }
    console.log('KXBENCH '+JSON.stringify({...result,errors:errors.slice(0,2)}));
   }finally{await page.close()}
