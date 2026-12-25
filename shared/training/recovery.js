@@ -71,7 +71,11 @@ const RecoveryEngine = (() => {
   }
   function estimate(schedule,active,now=Date.now()) {
     const events=[];
-    for(const [date,session] of Object.entries(schedule.completedDates || {})) {
+    // A timestamp can cross midnight by up to 24 hours. Leave an extra timezone margin.
+    const oldest=new Date(now-39*24*HOUR).toISOString().slice(0,10);
+    for(const date of Object.keys(schedule.completedDates || {})) {
+      if(date<oldest)continue;
+      const session=schedule.completedDates[date];
       const e=event(session,date,now);
       if(e && e.at>=now-35*24*HOUR)events.push({...e,date});
     }

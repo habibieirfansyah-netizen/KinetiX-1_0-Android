@@ -18,6 +18,50 @@ import java.nio.charset.StandardCharsets;
 @CapacitorPlugin(name = "KinetixDisk")
 public class KinetixDisk extends Plugin {
     private static final int MAX = 24 * 1024 * 1024;
+    private android.database.sqlite.SQLiteDatabase history() {
+        File path = new File(getContext().getNoBackupFilesDir(), "kinetix-history-v1.sqlite");
+        android.database.sqlite.SQLiteDatabase db = android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(path, null,
+                database -> { throw new android.database.sqlite.SQLiteException("History unavailable"); });
+        try {
+            db.execSQL("CREATE TABLE IF NOT EXISTS blocks (k TEXT PRIMARY KEY, v TEXT NOT NULL)");
+            return db;
+        } catch (RuntimeException e) { db.close(); throw e; }
+    }
+
+    @PluginMethod public synchronized void readBlocks(PluginCall call) {
+        try (android.database.sqlite.SQLiteDatabase db = history();
+             android.database.Cursor c = db.rawQuery("SELECT k,v FROM blocks", null)) {
+            JSObject result = new JSObject(), rows = new JSObject();
+            while (c.moveToNext()) rows.put(c.getString(0), c.getString(1));
+            result.put("blocks", rows);
+            call.resolve(result);
+        } catch (Exception e) { call.reject("Riwayat tidak dapat dibaca."); }
+    }
+
+    @PluginMethod public synchronized void writeBlocks(PluginCall call) {
+        try (android.database.sqlite.SQLiteDatabase db = history()) {
+            JSObject put = call.getObject("put");
+            com.getcapacitor.JSArray remove = call.getArray("remove");
+            db.beginTransaction();
+            try {
+                try (android.database.Cursor c = db.rawQuery("SELECT v FROM blocks WHERE k='rev'", null)) {
+                    String revision = c.moveToFirst() ? c.getString(0) : "";
+                    if (!revision.equals(call.getString("expected"))) throw new IOException("Stale write");
+                }
+                if (Boolean.TRUE.equals(call.getBoolean("clear"))) db.execSQL("DELETE FROM blocks");
+                for (int i = 0; i < remove.length(); ++i)
+                    db.execSQL("DELETE FROM blocks WHERE k=?", new Object[]{remove.getString(i)});
+                java.util.Iterator<String> keys = put.keys();
+                while (keys.hasNext()) {
+                    String key = keys.next();
+                    db.execSQL("INSERT OR REPLACE INTO blocks(k,v) VALUES(?,?)", new Object[]{key,put.getString(key)});
+                }
+                db.setTransactionSuccessful();
+            } finally { db.endTransaction(); }
+            call.resolve();
+        } catch (Exception e) { call.reject("Riwayat belum tersimpan."); }
+    }
+
     private AtomicFile snapshot() {
         return new AtomicFile(new File(getContext().getNoBackupFilesDir(), "kinetix-state.json"));
     }

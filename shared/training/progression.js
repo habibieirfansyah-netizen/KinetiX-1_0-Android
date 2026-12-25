@@ -23,10 +23,8 @@
             .filter(rec => rec && rec.dateStr)
             .sort((a, b) => b.dateStr.localeCompare(a.dateStr));
         }
-        const sessions = beforeDateStr
-          ? this._sortedSessionsCache.filter(rec => rec.dateStr < beforeDateStr)
-          : this._sortedSessionsCache;
-        for (const rec of sessions) {
+        for (const rec of this._sortedSessionsCache) {
+          if(beforeDateStr && rec.dateStr>=beforeDateStr)continue;
           const found = (rec.exercises || []).find(item => item.exId === exId && (item.sets || []).some(s => s.done));
           if (found) {
             const doneSets = found.sets.filter(s => s.done);
@@ -40,7 +38,7 @@
         }
         return null;
       },
-      getRecommendedNextLoadKg(exId, beforeDateStr = null) {
+      getRecommendedNextLoadKg(exId, beforeDateStr = null, context = null) {
         const meta = EXERCISE_MAP.get(exId);
         if (!meta || meta.assisted) return null;
         const inc = parseFloat(State.settings.increment) || 2.5;
@@ -51,7 +49,7 @@
         if (State.trainingProfile) {
           if (history.matchType !== 'exact') return null;
           const today = TimeEngine.getTodayStr();
-          const c = AdaptiveTraining.context(State,today,beforeDateStr || today);
+          const c = context || AdaptiveTraining.context(State,today,beforeDateStr || today);
           if (!c.eligible || c.returning) return null;
           const kg = AdaptiveTraining.next(c,meta,gp,UnitHelper.toKg(inc));
           return {kg:kg ?? 0,source:'exact',history};

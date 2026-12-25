@@ -142,7 +142,7 @@
         const totals = this.getTotals();
         const goal = BiometricEngine.getGoalProfile();
         const gap = targets.protein - totals.protein;
-        Object.assign(entry, {
+        State.nutrition.dailyHistory[State.nutrition.dailyHistory.indexOf(entry)] = Object.assign({},entry, {
           dayType: State.nutrition.dayType,
           kcal: totals.kcal, targetKcal: targets.kcal, protein: totals.protein, targetProtein: targets.protein,
           carbs: totals.carbs, fat: totals.fat,
@@ -431,7 +431,7 @@
             : (row.querySelector('.daily-food-ingredients').value.trim() ? [{ name: row.querySelector('.daily-food-ingredients').value.trim() }] : [])
 @@kx end
         })).filter(food => food.name);
-        Object.assign(item, {
+        const updated = { ...item,
           date: newDate,
           dayType: document.getElementById('daily-edit-dayType')?.value === 'training' ? 'training' : 'rest',
           meals: foods,
@@ -440,8 +440,9 @@
           carbs: foods.reduce((sum, food) => sum + food.carbs, 0),
           fat: foods.reduce((sum, food) => sum + food.fat, 0),
           evaluation: 'Log makanan diperbarui dari rincian item.'
-        });
-        if (newDate === TimeEngine.getTodayStr()) this.applyDailyLogToToday(item);
+        };
+        State.nutrition.dailyHistory[index]=updated;
+        if (newDate === TimeEngine.getTodayStr()) this.applyDailyLogToToday(updated);
         State.nutrition.dailyHistory.sort((a, b) => a.date.localeCompare(b.date));
         State.nutrition.dayCompleted = State.nutrition.dailyHistory.some(entry => entry.date === TimeEngine.getTodayStr());
         SyncEngine.markDirty();

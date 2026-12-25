@@ -19,7 +19,11 @@
 @@kx end
         State=createDefaultState();
 @@kx android
-        PhoneStore.last='';PhoneStore.save();
+        if(PhoneStore.driver){
+          PhoneStore.erasing=true;
+          clearTimeout(PhoneStore.timer);PhoneStore.timer=null;PhoneStore.dirty=false;
+          PhoneStore.revision++;
+        }else {PhoneStore.last='';PhoneStore.save();}
 @@kx end
 @@kx ios
         PhoneStore.erasing=true;PhoneStore.cancelRetry();
@@ -34,6 +38,8 @@
 @@kx end
           if(PhoneStore.native)await PhoneStore.native.erase({revision:String(PhoneStore.revision)});
           localStorage.removeItem(StorageVault.KEY);
+          await PhoneStore.eraseBlocks?.();
+          PhoneStore.erasing=false;
 @@kx android
           PhoneStore.last='';
 @@kx end

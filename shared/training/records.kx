@@ -95,12 +95,12 @@
       },
 
       getAchievementDate(exId, weightKg) {
-        const sessions = Object.values(State.schedule.completedDates || {})
-          .filter(session => (session.exercises || []).some(item =>
-            item.exId === exId && (item.sets || []).some(set => set.done && Number(set.w) >= Number(weightKg) - 0.001)
-          ))
-          .sort((a, b) => String(b.dateStr || '').localeCompare(String(a.dateStr || '')));
-        return sessions[0]?.dateStr || '';
+        let latest='';
+        for(const session of Object.values(State.schedule.completedDates || {})){
+          if(session.dateStr>latest && session.exercises?.some(item=>item.exId===exId &&
+             item.sets?.some(set=>set.done && Number(set.w)>=Number(weightKg)-0.001)))latest=session.dateStr;
+        }
+        return latest;
       },
 
       open(exId, weightKg, previousKg = null, isNewRecord = false, achievementDate = '') {

@@ -5244,7 +5244,11 @@ const RecoveryEngine = (() => {
   }
   function estimate(schedule,active,now=Date.now()) {
     const events=[];
-    for(const [date,session] of Object.entries(schedule.completedDates || {})) {
+    // A timestamp can cross midnight by up to 24 hours. Leave an extra timezone margin.
+    const oldest=new Date(now-39*24*HOUR).toISOString().slice(0,10);
+    for(const date of Object.keys(schedule.completedDates || {})) {
+      if(date<oldest)continue;
+      const session=schedule.completedDates[date];
       const e=event(session,date,now);
       if(e && e.at>=now-35*24*HOUR)events.push({...e,date});
     }
@@ -6478,7 +6482,8 @@ function kxDrawTrend(canvas, hist, mode) {
   const root = document.documentElement, cs = getComputedStyle(root);
   const css = (n, f) => cs.getPropertyValue(n).trim() || f;
   const amp = root.dataset.skin === 'winamp';
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = hist.length>300 || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const drawId=canvas._drawId=(canvas._drawId||0)+1;
   const dpr = Math.min(3, window.devicePixelRatio || 1);
   const W = Math.max(240, Math.round(canvas.clientWidth || 340)), H = 190;
   canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
@@ -6565,6 +6570,7 @@ function kxDrawTrend(canvas, hist, mode) {
   }
   const token = canvas.__kx = (canvas.__kx || 0) + 1, t0 = performance.now();
   const tick = now => {
+    if(drawId!==canvas._drawId || !canvas.isConnected)return;
     if (canvas.__kx !== token) return;
     const p = reduce ? 1 : Math.min(1, (now - t0) / 650);
     frame(1 - Math.pow(1 - p, 3));
@@ -8006,8 +8012,10 @@ const QuestEngine = {
           this.calMonth = now.getMonth();
         }
         const completedKeys = Object.keys(State.schedule.completedDates || {});
+        const monthPrefix=this.calYear+'-'+String(this.calMonth+1).padStart(2,'0')+'-';
+        const visibleLogs=completedKeys.filter(key=>key.startsWith(monthPrefix)).map(key=>key+':'+State.schedule.completedDates[key]?.splitCode).join(',');
         const activeSessKey = WorkoutEngine.isSessionStarted() ? `${WorkoutEngine.activeSession.dateStr}:1` : '';
-        const manualRev = State.schedule._manualRev || 0; const cacheKey = `${this.calYear}-${this.calMonth}|${TimeEngine.getTodayStr()}|${State.isPro ? 1 : 0}|${State.schedule.isManualMode ? 1 : 0}|${State.schedule.activeDays.join(',')}|${State.schedule.splitVersion}|${manualRev}|${activeSessKey}|${completedKeys.length}|${completedKeys[completedKeys.length - 1] || ''}`;
+        const manualRev = State.schedule._manualRev || 0; const cacheKey = `${this.calYear}-${this.calMonth}|${TimeEngine.getTodayStr()}|${State.isPro ? 1 : 0}|${State.schedule.isManualMode ? 1 : 0}|${State.schedule.activeDays.join(',')}|${State.schedule.splitVersion}|${manualRev}|${activeSessKey}|${completedKeys.length}|${visibleLogs}`;
         if (!force && !this._calDirty && this._calCacheKey === cacheKey && grid.children.length > 0) {
           return;
         }
@@ -8604,12 +8612,12 @@ const QuestEngine = {
       },
 
       getAchievementDate(exId, weightKg) {
-        const sessions = Object.values(State.schedule.completedDates || {})
-          .filter(session => (session.exercises || []).some(item =>
-            item.exId === exId && (item.sets || []).some(set => set.done && Number(set.w) >= Number(weightKg) - 0.001)
-          ))
-          .sort((a, b) => String(b.dateStr || '').localeCompare(String(a.dateStr || '')));
-        return sessions[0]?.dateStr || '';
+        let latest='';
+        for(const session of Object.values(State.schedule.completedDates || {})){
+          if(session.dateStr>latest && session.exercises?.some(item=>item.exId===exId &&
+             item.sets?.some(set=>set.done && Number(set.w)>=Number(weightKg)-0.001)))latest=session.dateStr;
+        }
+        return latest;
       },
 
       open(exId, weightKg, previousKg = null, isNewRecord = false, achievementDate = '') {
@@ -8753,10 +8761,8 @@ const QuestEngine = {
             .filter(rec => rec && rec.dateStr)
             .sort((a, b) => b.dateStr.localeCompare(a.dateStr));
         }
-        const sessions = beforeDateStr
-          ? this._sortedSessionsCache.filter(rec => rec.dateStr < beforeDateStr)
-          : this._sortedSessionsCache;
-        for (const rec of sessions) {
+        for (const rec of this._sortedSessionsCache) {
+          if(beforeDateStr && rec.dateStr>=beforeDateStr)continue;
           const found = (rec.exercises || []).find(item => item.exId === exId && (item.sets || []).some(s => s.done));
           if (found) {
             const doneSets = found.sets.filter(s => s.done);
@@ -8770,7 +8776,7 @@ const QuestEngine = {
         }
         return null;
       },
-      getRecommendedNextLoadKg(exId, beforeDateStr = null) {
+      getRecommendedNextLoadKg(exId, beforeDateStr = null, context = null) {
         const meta = EXERCISE_MAP.get(exId);
         if (!meta || meta.assisted) return null;
         const inc = parseFloat(State.settings.increment) || 2.5;
@@ -8781,7 +8787,7 @@ const QuestEngine = {
         if (State.trainingProfile) {
           if (history.matchType !== 'exact') return null;
           const today = TimeEngine.getTodayStr();
-          const c = AdaptiveTraining.context(State,today,beforeDateStr || today);
+          const c = context || AdaptiveTraining.context(State,today,beforeDateStr || today);
           if (!c.eligible || c.returning) return null;
           const kg = AdaptiveTraining.next(c,meta,gp,UnitHelper.toKg(inc));
           return {kg:kg ?? 0,source:'exact',history};
@@ -10087,7 +10093,7 @@ const QuestEngine = {
           setObj.advice = null;
           this.refreshRecord(exItem.exId);
         }
-        this.render();
+        this.render(exIdx);
         SyncEngine.markDirty();
       },
 
@@ -10190,7 +10196,7 @@ const QuestEngine = {
         this.activeSession.dateStr = dateStr;
 
         const rollbackSnapshot = {
-          completedDates: kxClone(State.schedule.completedDates || {}),
+          completedDates: {...State.schedule.completedDates},
           prescriptions: kxClone(State.schedule.prescriptions || {}),
           exerciseHistory: kxClone(State.schedule.exerciseHistory || {}),
           restDayPenaltyFlag: State.schedule.restDayPenaltyFlag,
@@ -10199,6 +10205,42 @@ const QuestEngine = {
           session: kxClone(this.activeSession)
         };
 
+        const rollback = err => {
+          State.schedule.completedDates = rollbackSnapshot.completedDates;
+          State.schedule.prescriptions = rollbackSnapshot.prescriptions;
+          State.schedule.exerciseHistory = rollbackSnapshot.exerciseHistory;
+          State.schedule.restDayPenaltyFlag = rollbackSnapshot.restDayPenaltyFlag;
+          State.gamification = rollbackSnapshot.gamification;
+          State.vouchers = rollbackSnapshot.vouchers;
+          this.activeSession = rollbackSnapshot.session;
+          if (this.activeSession) this.activeSession.readOnly = false;
+          if (typeof DecisionModal !== 'undefined' && DecisionModal.open) {
+            DecisionModal.open(
+              'Gagal menyimpan sesi latihan',
+              `<p>Sesi belum dikunci karena penyimpanan gagal: <strong>${escapeHTMLText(err?.message || 'Kesalahan penyimpanan')}</strong>. Periksa ruang penyimpanan perangkat lalu coba simpan kembali.</p>`,
+              [{ label: 'Tutup', cls: 'btn-secondary' }]
+            );
+          }
+          return false;
+        };
+        const complete = () => {
+          this.resetStopwatchManual();
+          TimerEngine.stopSilent();
+          try {
+            const nativeTimer = window.Capacitor?.Plugins?.KinetixTimer;
+            if (nativeTimer) {
+              const lang = (typeof State !== 'undefined' && State.settings?.lang === 'en') ? 'en' : 'id';
+              nativeTimer.syncStopwatch({ state: 'stopped', elapsedMs: 0, title: lang === 'en' ? 'Workout Stopwatch' : 'Timer Latihan', lang });
+              nativeTimer.syncTimer({ state: 'stopped', remainingMs: 0, totalMs: 0, title: lang === 'en' ? 'Set Rest Timer' : 'Istirahat Set', lang });
+            }
+          } catch (_) {}
+
+          ScheduleEngine.renderCalendar();
+          App.renderAll();
+          this.render();
+          return true;
+        };
+        let waiting=false;
         try {
           const sessionDraft = kxClone(this.activeSession);
           delete sessionDraft.priorRecords;
@@ -10208,6 +10250,8 @@ const QuestEngine = {
           }
 
           const gp = BiometricEngine.getGoalProfile();
+          const ctx = State.trainingProfile && AdaptiveTraining.context(State,TimeEngine.getTodayStr(),dateStr);
+          if(ctx && !sessionDraft.manualSession && !sessionDraft.logOnly)ctx.sessions.unshift(sessionDraft);
           sessionDraft.exercises.forEach(exItem => {
             const doneSets = (exItem.sets || []).filter(s => s.done);
             if (doneSets.length > 0 && !EXERCISE_MAP.get(exItem.exId)?.assisted) {
@@ -10215,8 +10259,6 @@ const QuestEngine = {
             const best = doneSets.reduce((prev, st) => setScore(st) >= setScore(prev) ? st : prev);
                 let nextKg;
                 if (State.trainingProfile) {
-                  const ctx = AdaptiveTraining.context(State,TimeEngine.getTodayStr(),dateStr);
-                  if (!sessionDraft.manualSession && !sessionDraft.logOnly) ctx.sessions.unshift(sessionDraft);
                   nextKg = sessionDraft.manualSession || sessionDraft.logOnly ? null : AdaptiveTraining.next(ctx,EXERCISE_MAP.get(exItem.exId),gp,UnitHelper.toKg(Number(State.settings.increment)));
                 } else {
               const allPrescribedSetsDone = doneSets.length === exItem.sets.length;
@@ -10256,49 +10298,22 @@ const QuestEngine = {
 
           this.activeSession = sessionDraft;
           State.workoutDraft = null;
-          if (typeof PhoneStore !== 'undefined') PhoneStore.save?.(true);
-          if (typeof PhoneStore !== 'undefined' && PhoneStore.ready && PhoneStore.last === '' && !PhoneStore.native) {
+          const write=typeof PhoneStore!=='undefined' && PhoneStore.save?.(true);
+          if(write && typeof write.then==='function'){
+            waiting=true;
+            return write.then(()=>{
+              if(!PhoneStore.last)return rollback(new Error('Penyimpanan perangkat gagal.'));
+              return complete();
+            },rollback).finally(()=>{this._finishingSession=false;});
+          }
+          if(typeof PhoneStore!=='undefined' && PhoneStore.ready && PhoneStore.last==='' && !PhoneStore.native)
             throw new Error('Penyimpanan lokal gagal menyimpan sesi latihan.');
-          }
-
-          this.resetStopwatchManual();
-          TimerEngine.stopSilent();
-          try {
-            const nativeTimer = window.Capacitor?.Plugins?.KinetixTimer;
-            if (nativeTimer) {
-              const lang = (typeof State !== 'undefined' && State.settings?.lang === 'en') ? 'en' : 'id';
-              nativeTimer.syncStopwatch({ state: 'stopped', elapsedMs: 0, title: lang === 'en' ? 'Workout Stopwatch' : 'Timer Latihan', lang });
-              nativeTimer.syncTimer({ state: 'stopped', remainingMs: 0, totalMs: 0, title: lang === 'en' ? 'Set Rest Timer' : 'Istirahat Set', lang });
-            }
-          } catch (_) {}
-
-          ScheduleEngine.renderCalendar();
-          App.renderAll();
-          this.render();
-          return true;
-        } catch (err) {
-          State.schedule.completedDates = rollbackSnapshot.completedDates;
-          State.schedule.prescriptions = rollbackSnapshot.prescriptions;
-          State.schedule.exerciseHistory = rollbackSnapshot.exerciseHistory;
-          State.schedule.restDayPenaltyFlag = rollbackSnapshot.restDayPenaltyFlag;
-          State.gamification = rollbackSnapshot.gamification;
-          State.vouchers = rollbackSnapshot.vouchers;
-          this.activeSession = rollbackSnapshot.session;
-          if (this.activeSession) this.activeSession.readOnly = false;
-          if (typeof DecisionModal !== 'undefined' && DecisionModal.open) {
-            DecisionModal.open(
-              'Gagal menyimpan sesi latihan',
-              `<p>Sesi belum dikunci karena penyimpanan gagal: <strong>${escapeHTMLText(err?.message || 'Kesalahan penyimpanan')}</strong>. Periksa ruang penyimpanan perangkat lalu coba simpan kembali.</p>`,
-              [{ label: 'Tutup', cls: 'btn-secondary' }]
-            );
-          }
-          return false;
-        } finally {
-          this._finishingSession = false;
-        }
+          return complete();
+        } catch(err){return rollback(err);}
+        finally {if(!waiting)this._finishingSession=false;}
       },
 
-      render() {
+      render(changedExercise = null) {
         const todayStr = TimeEngine.getTodayStr();
         const todayDow = TimeEngine.now.getDay();
         const isTodayScheduled = State.schedule.activeDays.includes(todayDow) && !(typeof ScheduleEngine!=='undefined' && ScheduleEngine.isRecoveryDay?.(todayDow));
@@ -10408,7 +10423,11 @@ const QuestEngine = {
           <div><strong>Saran berikutnya:</strong><ul class="session-advice-list">${sessionNotes.suggestions.map(note => `<li>${note}</li>`).join('')}</ul></div>` : ''}`;
 
         const container = document.getElementById('exercise-list-container');
-        container.innerHTML = '';
+        const partial=Number.isInteger(changedExercise) && !s.readOnly && !s.manualSession &&
+          this.renderedSession===s && container.children?.length===s.exercises.length+1 &&
+          s.exercises.every((item,i)=>container.children[i].dataset.movement===item.exId);
+        if(!partial)container.innerHTML = '';
+        this.renderedSession=s;
         if(s.readOnly && s.exercises.some(item=>item.sets.some(set=>set.done && set.sequence))) {
           const order=s.exercises.flatMap(item=>item.sets.filter(set=>set.done && Number.isSafeInteger(set.sequence))
             .map(set=>({n:set.sequence,name:EXERCISE_MAP.get(item.exId)?.name||item.exId}))).sort((a,b)=>a.n-b.n);
@@ -10434,7 +10453,19 @@ const QuestEngine = {
           </div>`;
         }
 
+        let renderContext;
         s.exercises.forEach((exItem, exIdx) => {
+          if(partial && changedExercise!==exIdx){
+            if(TimerEngine.isRunning){
+              container.children[exIdx].querySelectorAll('.set-row').forEach(row=>{
+                const check=row.querySelector('.check-btn');
+                if(check && !row.classList.contains('done-row') && !row.classList.contains('locked'))check.textContent='⏳';
+                if(!row.classList.contains('done-row'))row.classList.add('locked');
+                row.querySelectorAll('input,select,.check-btn').forEach(input=>input.disabled=true);
+              });
+            }
+            return;
+          }
           const exMeta = EXERCISE_MAP.get(exItem.exId) || EXERCISE_DB[0];
           const dose = exItem.adaptive;
           const enDose = State.settings.lang === 'en';
@@ -10469,7 +10500,7 @@ const QuestEngine = {
             </div>`;
           }
           let loadHistoryHtml = '';
-          const loadInsight = s.manualSession || s.light || !canGuide ? null : LoadIntelligence.getRecommendedNextLoadKg(exItem.exId, s.dateStr);
+          const loadInsight = s.manualSession || s.light || !canGuide ? null : LoadIntelligence.getRecommendedNextLoadKg(exItem.exId, s.dateStr, State.trainingProfile ? (renderContext ||= AdaptiveTraining.context(State,todayStr,s.dateStr || todayStr)) : null);
           if (canGuide && loadInsight && loadInsight.history) {
             const h = loadInsight.history;
             const prevDisp = UnitHelper.toDisplay(h.bestSet.w);
@@ -10599,9 +10630,9 @@ const QuestEngine = {
           const guide=card.querySelector('button[onclick^="GuideModal.open"]');
           if(actions && guide)actions.firstElementChild.after(guide);
         }
-        container.appendChild(card);
+        if(partial)container.children[exIdx].replaceWith(card);else container.appendChild(card);
         });
-        if (!s.readOnly) {
+        if (!s.readOnly && !partial) {
           const add = document.createElement('button');
           add.id='add-workout-exercise'; add.type='button'; add.className='btn btn-secondary btn-full';
           add.textContent='+ Tambah gerakan manual'; add.onclick=()=>PhonePicker.exercise(null);
@@ -11026,7 +11057,7 @@ const QuestEngine = {
         const totals = this.getTotals();
         const goal = BiometricEngine.getGoalProfile();
         const gap = targets.protein - totals.protein;
-        Object.assign(entry, {
+        State.nutrition.dailyHistory[State.nutrition.dailyHistory.indexOf(entry)] = Object.assign({},entry, {
           dayType: State.nutrition.dayType,
           kcal: totals.kcal, targetKcal: targets.kcal, protein: totals.protein, targetProtein: targets.protein,
           carbs: totals.carbs, fat: totals.fat,
@@ -11237,7 +11268,7 @@ const QuestEngine = {
           ingredients: row.querySelector('.daily-food-ingredients').value.trim()
             ? [{ name: row.querySelector('.daily-food-ingredients').value.trim() }] : []
         })).filter(food => food.name);
-        Object.assign(item, {
+        const updated = { ...item,
           date: newDate,
           dayType: document.getElementById('daily-edit-dayType')?.value === 'training' ? 'training' : 'rest',
           meals: foods,
@@ -11246,8 +11277,9 @@ const QuestEngine = {
           carbs: foods.reduce((sum, food) => sum + food.carbs, 0),
           fat: foods.reduce((sum, food) => sum + food.fat, 0),
           evaluation: 'Log makanan diperbarui dari rincian item.'
-        });
-        if (newDate === TimeEngine.getTodayStr()) this.applyDailyLogToToday(item);
+        };
+        State.nutrition.dailyHistory[index]=updated;
+        if (newDate === TimeEngine.getTodayStr()) this.applyDailyLogToToday(updated);
         State.nutrition.dailyHistory.sort((a, b) => a.date.localeCompare(b.date));
         State.nutrition.dayCompleted = State.nutrition.dailyHistory.some(entry => entry.date === TimeEngine.getTodayStr());
         SyncEngine.markDirty();
@@ -15100,12 +15132,18 @@ const QuestEngine = {
         WorkoutEngine.resetStopwatchManual();TimerEngine.stopSilent();
         WorkoutEngine.activeSession=null;WorkoutEngine.historySession=null;
         State=createDefaultState();
-        PhoneStore.last='';PhoneStore.save();
+        if(PhoneStore.driver){
+          PhoneStore.erasing=true;
+          clearTimeout(PhoneStore.timer);PhoneStore.timer=null;PhoneStore.dirty=false;
+          PhoneStore.revision++;
+        }else {PhoneStore.last='';PhoneStore.save();}
         DecisionModal.open('Menghapus data lokal','<p>Mohon tunggu.</p>',[]);
         try {
           await PhoneStore.queue;
           if(PhoneStore.native)await PhoneStore.native.erase({revision:String(PhoneStore.revision)});
           localStorage.removeItem(StorageVault.KEY);
+          await PhoneStore.eraseBlocks?.();
+          PhoneStore.erasing=false;
           PhoneStore.last='';
           DecisionModal.close();App.renderAll();
         }catch(_){
@@ -17203,7 +17241,154 @@ document.addEventListener('contextmenu',e=>{if(!e.target.closest?.('input,textar
 document.addEventListener('selectstart',e=>{if(!e.target.closest?.('input,textarea'))e.preventDefault();});
 document.addEventListener('copy',e=>{if(!document.activeElement?.matches?.('input,textarea'))e.preventDefault();});
 
+// WO-014. Immutable history rows, small mutable session and atomic checkpoints.
+// A block is reused only if all keys and row identities still match.
+const HistoryStore = (() => {
+  const size=32;
+  function pack(state,previous) {
+    const blocks=new Map(), rows=state.schedule.completedDates||{}, foods=state.nutrition.dailyHistory||[];
+    function split(prefix,list,source) {
+      for(let i=0;i<list.length;i+=size){
+        const key=prefix+i/size, keys=list.slice(i,i+size), prev=previous?.get(key);
+        if(prev && keys.length===prev.keys.length && keys.every((v,j)=>v===prev.keys[j] && (!source || source[v]===prev.refs[j]))){
+          blocks.set(key,prev);
+          continue;
+        }
+        const refs=source?keys.map(k=>source[k]):keys;
+        const text=JSON.stringify(source?keys.map((k,j)=>[k,refs[j]]):refs);
+        blocks.set(key,{keys,refs,text});
+      }
+    }
+    const dates=Object.keys(rows).sort();
+    split('w',dates,rows);split('n',foods);
+    const head={...state,storageRevision:'',schedule:{...state.schedule,completedDates:{}},nutrition:{...state.nutrition,dailyHistory:[]}};
+    return {blocks,body:JSON.stringify([1,dates.length,foods.length,head])};
+  }
+  function unpack(data){
+    if(!data.head){
+      if(Object.keys(data).length)throw Error('Missing storage manifest');
+      return null;
+    }
+    const [version,w,n,root]=JSON.parse(data.head);
+    if(version!==1 || !root?.schedule || !root?.nutrition || !root?.user || !/^\d{1,15}$/.test(data.rev))throw Error('Invalid checkpoint');
+    function collect(prefix,count){
+      if(!Number.isSafeInteger(count)||count<0 || count>size*Object.keys(data).length)throw Error('Invalid history size');
+      const rows=[];
+      for(let i=0;i<count;i+=size){
+        const chunk=JSON.parse(data[prefix+i/size]);
+        if(!Array.isArray(chunk)||chunk.length!==Math.min(size,count-i))throw Error('Incomplete history');
+        rows.push(...chunk);
+      }
+      return rows;
+    }
+    root.schedule.completedDates=Object.fromEntries(collect('w',w));
+    if(Object.keys(root.schedule.completedDates).length!==w)throw Error('Duplicate workout');
+    root.nutrition.dailyHistory=collect('n',n);
+    root.storageRevision=data.rev;
+    return root;
+  }
+  async function webDriver(){
+    const db=await new Promise((resolve,reject)=>{
+      const req=indexedDB.open('kinetix-history-v1',1);
+      req.onupgradeneeded=()=>req.result.createObjectStore('blocks');
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error);
+    });
+    db.onversionchange=()=>db.close();
+    function tx(mode,work){
+      return new Promise((resolve,reject)=>{
+        const t=db.transaction('blocks',mode),s=t.objectStore('blocks');
+        t.onabort=()=>reject(t.error || Error('Storage conflict'));
+        t.oncomplete=()=>resolve();
+        work(s,t);
+      });
+    }
+    return {
+      async readBlocks(){
+        const blocks={};
+        await tx('readonly',s=>{
+          const cursor=s.openCursor();
+          cursor.onsuccess=()=>{const c=cursor.result;if(c){blocks[c.key]=c.value;c.continue();}};
+        });
+        return {blocks};
+      },
+      writeBlocks({expected,clear,put,remove}){
+        return tx('readwrite',(s,t)=>{
+          const r=s.get('rev');
+          r.onsuccess=()=>{
+            if((r.result||'')!==expected){t.abort();return;}
+            if(clear)s.clear();
+            for(const k of remove)s.delete(k);
+            for(const [k,v] of Object.entries(put))s.put(v,k);
+          };
+        });
+      }
+    };
+  }
+  return {pack,unpack,webDriver};
+})();
+
+
 const PhoneStore={
+  async openHistory(){
+    if(typeof HistoryStore==='undefined')return null;
+    const plugin=window.Capacitor?.Plugins?.KinetixDisk;
+    this.sqlite=!!plugin && window.Capacitor?.isNativePlatform?.()===true && typeof plugin.readBlocks==='function';
+    this.driver=this.sqlite?plugin:typeof indexedDB!=='undefined'?await HistoryStore.webDriver():null;
+    if(!this.driver)return null;
+    const {blocks}=await this.driver.readBlocks();
+    const raw=HistoryStore.unpack(blocks);
+    this.loadedBlocks=blocks;
+    this.diskRev=blocks.rev||'';
+    this.partitioned=!!raw || this.sqlite;
+    this.committed=this.pending=null;
+    return raw;
+  },
+  async eraseBlocks(){
+    if(!this.driver)return;
+    await this.driver.writeBlocks({expected:this.diskRev,clear:true,put:{},remove:[]});
+    this.diskRev='';this.committed=this.pending=null;
+    this.partitioned=this.sqlite;
+  },
+  checkpoint(){
+    const prev=this.pending||this.committed;
+    const next=HistoryStore.pack(State,prev?.blocks);
+    this.dirty=false;
+    if(prev && prev.body===next.body && prev.blocks.size===next.blocks.size &&
+       [...next.blocks].every(([k,b])=>prev.blocks.get(k)===b)){
+      if(!this.pending)this.blockStatus('Tersimpan');
+      return this.queue;
+    }
+    next.rev=String(++this.revision);
+    State.storageRevision=next.rev;
+    this.pending=next;
+    this.last='pending';
+    this.blockStatus('Menyimpan…');
+    this.queue=this.queue.catch(()=>{}).then(async()=>{
+      const before=this.committed;
+      const put={head:next.body,rev:next.rev},remove=[];
+      for(const [k,b] of next.blocks)if(before?.blocks.get(k)?.text!==b.text)put[k]=b.text;
+      if(before)for(const k of before.blocks.keys())if(!next.blocks.has(k))remove.push(k);
+      await this.driver.writeBlocks({expected:this.diskRev,clear:!before,put,remove});
+      this.committed=next;this.diskRev=next.rev;
+      if(this.pending===next){
+        this.pending=null;this.last='blocks:'+next.rev;
+        if(!this.dirty)this.blockStatus('Tersimpan');
+      }
+    }).catch(()=>{
+      if(this.pending!==next)return;
+      this.pending=null;this.last='';
+      this.blockStatus('Gagal menyimpan');
+      this.retryFailedWrite?.(this.revision);
+    });
+    return this.queue;
+  },
+  blockStatus(message){
+    this.persistedStatus=message;
+    const label=document.getElementById('sync-text');
+    if(label && label.textContent!==message)label.textContent=message;
+  },
+
   ready:false,last:'',revision:0,native:null,queue:Promise.resolve(),missing:false,timer:null,dirty:false,firstEditAt:0,writeId:0,persistedStatus:"Tersimpan",
   setStatus(message) {
     const el=document.getElementById("sync-text");
@@ -17211,6 +17396,7 @@ const PhoneStore={
   },
   async load() {
     this.native=window.Capacitor?.Plugins?.KinetixDisk;
+    const partition=await this.openHistory();
     const candidates=[];
     let local=null;
     try {local=localStorage.getItem(StorageVault.KEY);} catch(_){this.missing=true;}
@@ -17219,7 +17405,7 @@ const PhoneStore={
       try {const {data}=await this.native.read();if(data && data!==local)candidates.push(data);}
       catch(e){this.missing=true;}
     }
-    let best=null,deletedRevision=-1;
+    let best=partition?normalizeState(partition,createDefaultState(),true):null,deletedRevision=-1;
     for(const data of candidates){
       try {
         const raw=JSON.parse(data);
@@ -17238,11 +17424,33 @@ const PhoneStore={
     if(!best && (candidates.length || this.missing))throw Error('Penyimpanan sebelumnya belum bisa dibaca.');
     State=best||createDefaultState();if(State.isLoggedIn)State.accountCreated=true;
     this.revision=Number(State.storageRevision)||0;
+    if(this.driver && (this.sqlite || partition || Object.keys(State.schedule?.completedDates||{}).length>=100 || (local?.length||0)>800000)){
+      this.partitioned=true;
+      if(best && best.storageRevision===partition?.storageRevision && deletedRevision<0){
+        const initial=HistoryStore.pack(State);
+        // Normalization can change ordering or fill fields. Never compare new edits
+        // against an in-memory order that differs from the actual disk blocks.
+        if([...initial.blocks].every(([k,b])=>this.loadedBlocks[k]===b.text) &&
+           initial.blocks.size+2===Object.keys(this.loadedBlocks).length){
+          this.committed=initial;
+          this.last='blocks:'+this.diskRev;
+        }else{
+          await this.checkpoint();
+          if(!this.last)throw Error('Migrasi belum tersimpan');
+        }
+        if(local)try{localStorage.removeItem(StorageVault.KEY);}catch(_){}
+      }else if(best){
+        await this.checkpoint();
+        if(!this.last)throw Error('Migrasi belum tersimpan');
+      }
+    }
+    this.loadedBlocks=null;
     this.ready=true;
   },
   save(immediate=false) {
+    if(this.erasing)return;
     if(!this.ready)return;
-    if(immediate===true){this.flush();return;}
+    if(immediate===true)return this.flush();
     if(!this.dirty)this.setStatus('Menyimpan…');
     this.dirty=true;
     const now=performance.now();
@@ -17251,15 +17459,25 @@ const PhoneStore={
     this.timer=setTimeout(()=>this.flush(),Math.max(0,Math.min(220,900-(now-this.firstEditAt))));
   },
   flush() {
+    if(this.erasing)return;
     if(this.timer){clearTimeout(this.timer);this.timer=null;}
     if(!this.ready)return;
     const session=WorkoutEngine.activeSession;
     State.workoutDraft=session && !session.readOnly ? {session, clock:WorkoutEngine.stopwatchRunning?WorkoutEngine.clockOrigin:null,
       rest:{end:TimerEngine.isRunning?TimerEngine.deadline:null,remaining:TimerEngine.remaining,label:TimerEngine.label}} : null;
+    if(this.driver && (this.partitioned || State.nutrition.dailyHistory?.length>=100 ||
+       Object.keys(State.schedule.completedDates||{}).length>=100)){
+      this.partitioned=true;
+      return this.checkpoint();
+    }
     const prevRev=String(this.revision);
     const nextRev=String(this.revision+1);
     State.storageRevision=nextRev;
     const data=JSON.stringify(State);
+    if(this.driver && data.length>800000){
+      this.partitioned=true;
+      return this.checkpoint();
+    }
     if(this.last && data.replace('"storageRevision":"'+nextRev+'"','"storageRevision":"'+prevRev+'"')===this.last){
       State.storageRevision=prevRev;
       this.dirty=false;
@@ -17307,7 +17525,8 @@ const PhoneStore={
 WorkoutEngine.resumeClock=function(origin) {
   clearInterval(this.stopwatchInterval);
   this.clockOrigin=origin;this.stopwatchRunning=true;
-  const update=()=>{if(!this.activeSession)return;this.activeSession.durationSec=Math.max(0,Math.floor((Date.now()-Date.parse(origin))/1000));this.updateStopwatchUI();};
+  const startMs=Date.parse(origin);
+  const update=()=>{if(!this.activeSession)return;this.activeSession.durationSec=Math.max(0,Math.floor((Date.now()-startMs)/1000));if(!document.hidden)this.updateStopwatchUI();};
   update();this.stopwatchInterval=setInterval(update,1000);
 };
 WorkoutEngine.toggleStopwatchManual=function() {
@@ -17369,7 +17588,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
   }
   TimeEngine.syncDeviceTime();PhoneStore.restoreWorkout();updateLocalDay();GamificationEngine.recordDailyPresence();GamificationEngine.syncNativeReminder();AiCoach.initFloatingSnap();App.renderAll();State.activeTab = 'home'; App.switchTab('home');deviceClock();
   document.dispatchEvent(new Event('kinetix-theme-change'));
-  function refresh(){if(!PhoneStore.ready||document.hidden)return;DataPortability.syncImportControl();if(TimeEngine.getTodayStr()!==State.nutrition.currentDate){updateLocalDay();GamificationEngine.recordDailyPresence();App.renderAll();}deviceClock();}
+  function refresh(){if(!PhoneStore.ready||document.hidden)return;if(WorkoutEngine.stopwatchRunning)WorkoutEngine.updateStopwatchUI();DataPortability.syncImportControl();if(TimeEngine.getTodayStr()!==State.nutrition.currentDate){updateLocalDay();GamificationEngine.recordDailyPresence();App.renderAll();}deviceClock();}
   setInterval(refresh,5000);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)PhoneStore.flush();else refresh();});
   window.addEventListener('pagehide',()=>PhoneStore.flush());

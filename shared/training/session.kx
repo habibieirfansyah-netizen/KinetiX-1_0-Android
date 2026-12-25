@@ -1110,7 +1110,7 @@
           setObj.advice = null;
           this.refreshRecord(exItem.exId);
         }
-        this.render();
+        this.render(exIdx);
         SyncEngine.markDirty();
       },
 
@@ -1216,7 +1216,7 @@
         this.activeSession.dateStr = dateStr;
 
         const rollbackSnapshot = {
-          completedDates: kxClone(State.schedule.completedDates || {}),
+          completedDates: {...State.schedule.completedDates},
           prescriptions: kxClone(State.schedule.prescriptions || {}),
           exerciseHistory: kxClone(State.schedule.exerciseHistory || {}),
           restDayPenaltyFlag: State.schedule.restDayPenaltyFlag,
@@ -1225,6 +1225,42 @@
           session: kxClone(this.activeSession)
         };
 
+        const rollback = err => {
+          State.schedule.completedDates = rollbackSnapshot.completedDates;
+          State.schedule.prescriptions = rollbackSnapshot.prescriptions;
+          State.schedule.exerciseHistory = rollbackSnapshot.exerciseHistory;
+          State.schedule.restDayPenaltyFlag = rollbackSnapshot.restDayPenaltyFlag;
+          State.gamification = rollbackSnapshot.gamification;
+          State.vouchers = rollbackSnapshot.vouchers;
+          this.activeSession = rollbackSnapshot.session;
+          if (this.activeSession) this.activeSession.readOnly = false;
+          if (typeof DecisionModal !== 'undefined' && DecisionModal.open) {
+            DecisionModal.open(
+              'Gagal menyimpan sesi latihan',
+              `<p>Sesi belum dikunci karena penyimpanan gagal: <strong>${escapeHTMLText(err?.message || 'Kesalahan penyimpanan')}</strong>. Periksa ruang penyimpanan perangkat lalu coba simpan kembali.</p>`,
+              [{ label: 'Tutup', cls: 'btn-secondary' }]
+            );
+          }
+          return false;
+        };
+        const complete = () => {
+          this.resetStopwatchManual();
+          TimerEngine.stopSilent();
+          try {
+            const nativeTimer = window.Capacitor?.Plugins?.KinetixTimer;
+            if (nativeTimer) {
+              const lang = (typeof State !== 'undefined' && State.settings?.lang === 'en') ? 'en' : 'id';
+              nativeTimer.syncStopwatch({ state: 'stopped', elapsedMs: 0, title: lang === 'en' ? 'Workout Stopwatch' : 'Timer Latihan', lang });
+              nativeTimer.syncTimer({ state: 'stopped', remainingMs: 0, totalMs: 0, title: lang === 'en' ? 'Set Rest Timer' : 'Istirahat Set', lang });
+            }
+          } catch (_) {}
+
+          ScheduleEngine.renderCalendar();
+          App.renderAll();
+          this.render();
+          return true;
+        };
+        let waiting=false;
         try {
           const sessionDraft = kxClone(this.activeSession);
           delete sessionDraft.priorRecords;
@@ -1234,6 +1270,8 @@
           }
 
           const gp = BiometricEngine.getGoalProfile();
+          const ctx = State.trainingProfile && AdaptiveTraining.context(State,TimeEngine.getTodayStr(),dateStr);
+          if(ctx && !sessionDraft.manualSession && !sessionDraft.logOnly)ctx.sessions.unshift(sessionDraft);
           sessionDraft.exercises.forEach(exItem => {
             const doneSets = (exItem.sets || []).filter(s => s.done);
             if (doneSets.length > 0 && !EXERCISE_MAP.get(exItem.exId)?.assisted) {
@@ -1241,8 +1279,6 @@
             const best = doneSets.reduce((prev, st) => setScore(st) >= setScore(prev) ? st : prev);
                 let nextKg;
                 if (State.trainingProfile) {
-                  const ctx = AdaptiveTraining.context(State,TimeEngine.getTodayStr(),dateStr);
-                  if (!sessionDraft.manualSession && !sessionDraft.logOnly) ctx.sessions.unshift(sessionDraft);
                   nextKg = sessionDraft.manualSession || sessionDraft.logOnly ? null : AdaptiveTraining.next(ctx,EXERCISE_MAP.get(exItem.exId),gp,UnitHelper.toKg(Number(State.settings.increment)));
                 } else {
               const allPrescribedSetsDone = doneSets.length === exItem.sets.length;
@@ -1282,49 +1318,22 @@
 
           this.activeSession = sessionDraft;
           State.workoutDraft = null;
-          if (typeof PhoneStore !== 'undefined') PhoneStore.save?.(true);
-          if (typeof PhoneStore !== 'undefined' && PhoneStore.ready && PhoneStore.last === '' && !PhoneStore.native) {
+          const write=typeof PhoneStore!=='undefined' && PhoneStore.save?.(true);
+          if(write && typeof write.then==='function'){
+            waiting=true;
+            return write.then(()=>{
+              if(!PhoneStore.last)return rollback(new Error('Penyimpanan perangkat gagal.'));
+              return complete();
+            },rollback).finally(()=>{this._finishingSession=false;});
+          }
+          if(typeof PhoneStore!=='undefined' && PhoneStore.ready && PhoneStore.last==='' && !PhoneStore.native)
             throw new Error('Penyimpanan lokal gagal menyimpan sesi latihan.');
-          }
-
-          this.resetStopwatchManual();
-          TimerEngine.stopSilent();
-          try {
-            const nativeTimer = window.Capacitor?.Plugins?.KinetixTimer;
-            if (nativeTimer) {
-              const lang = (typeof State !== 'undefined' && State.settings?.lang === 'en') ? 'en' : 'id';
-              nativeTimer.syncStopwatch({ state: 'stopped', elapsedMs: 0, title: lang === 'en' ? 'Workout Stopwatch' : 'Timer Latihan', lang });
-              nativeTimer.syncTimer({ state: 'stopped', remainingMs: 0, totalMs: 0, title: lang === 'en' ? 'Set Rest Timer' : 'Istirahat Set', lang });
-            }
-          } catch (_) {}
-
-          ScheduleEngine.renderCalendar();
-          App.renderAll();
-          this.render();
-          return true;
-        } catch (err) {
-          State.schedule.completedDates = rollbackSnapshot.completedDates;
-          State.schedule.prescriptions = rollbackSnapshot.prescriptions;
-          State.schedule.exerciseHistory = rollbackSnapshot.exerciseHistory;
-          State.schedule.restDayPenaltyFlag = rollbackSnapshot.restDayPenaltyFlag;
-          State.gamification = rollbackSnapshot.gamification;
-          State.vouchers = rollbackSnapshot.vouchers;
-          this.activeSession = rollbackSnapshot.session;
-          if (this.activeSession) this.activeSession.readOnly = false;
-          if (typeof DecisionModal !== 'undefined' && DecisionModal.open) {
-            DecisionModal.open(
-              'Gagal menyimpan sesi latihan',
-              `<p>Sesi belum dikunci karena penyimpanan gagal: <strong>${escapeHTMLText(err?.message || 'Kesalahan penyimpanan')}</strong>. Periksa ruang penyimpanan perangkat lalu coba simpan kembali.</p>`,
-              [{ label: 'Tutup', cls: 'btn-secondary' }]
-            );
-          }
-          return false;
-        } finally {
-          this._finishingSession = false;
-        }
+          return complete();
+        } catch(err){return rollback(err);}
+        finally {if(!waiting)this._finishingSession=false;}
       },
 
-      render() {
+      render(changedExercise = null) {
         const todayStr = TimeEngine.getTodayStr();
         const todayDow = TimeEngine.now.getDay();
         const isTodayScheduled = State.schedule.activeDays.includes(todayDow) && !(typeof ScheduleEngine!=='undefined' && ScheduleEngine.isRecoveryDay?.(todayDow));
@@ -1453,7 +1462,11 @@
 @@kx end
 
         const container = document.getElementById('exercise-list-container');
-        container.innerHTML = '';
+        const partial=Number.isInteger(changedExercise) && !s.readOnly && !s.manualSession &&
+          this.renderedSession===s && container.children?.length===s.exercises.length+1 &&
+          s.exercises.every((item,i)=>container.children[i].dataset.movement===item.exId);
+        if(!partial)container.innerHTML = '';
+        this.renderedSession=s;
         if(s.readOnly && s.exercises.some(item=>item.sets.some(set=>set.done && set.sequence))) {
           const order=s.exercises.flatMap(item=>item.sets.filter(set=>set.done && Number.isSafeInteger(set.sequence))
             .map(set=>({n:set.sequence,name:EXERCISE_MAP.get(item.exId)?.name||item.exId}))).sort((a,b)=>a.n-b.n);
@@ -1484,7 +1497,24 @@
         const currentExerciseIdx = focusIndex>=0 && !s.exercises[focusIndex].sets.every(set=>set.done)
           ? focusIndex : s.exercises.findIndex(exercise => exercise.sets.some(set => !set.done));
 @@kx end
+        let renderContext;
         s.exercises.forEach((exItem, exIdx) => {
+          if(partial && changedExercise!==exIdx){
+            if(TimerEngine.isRunning){
+              container.children[exIdx].querySelectorAll('.set-row').forEach(row=>{
+                const check=row.querySelector('.check-btn');
+                if(check && !row.classList.contains('done-row') && !row.classList.contains('locked'))check.textContent='⏳';
+                if(!row.classList.contains('done-row'))row.classList.add('locked');
+                row.querySelectorAll('input,select,.check-btn').forEach(input=>input.disabled=true);
+              });
+            }
+@@kx ios
+            const existing=container.children[exIdx];
+            existing.dataset.exerciseStatus=exItem.sets.every(st=>st.done)?'complete':exIdx===currentExerciseIdx?'current':'upcoming';
+            if(State.settings.theme==='kinetix-daylight')existing.open=exIdx===currentExerciseIdx;
+@@kx end
+            return;
+          }
           const exMeta = EXERCISE_MAP.get(exItem.exId) || EXERCISE_DB[0];
           const dose = exItem.adaptive;
           const enDose = State.settings.lang === 'en';
@@ -1537,7 +1567,7 @@
             </div>`;
           }
           let loadHistoryHtml = '';
-          const loadInsight = s.manualSession || s.light || !canGuide ? null : LoadIntelligence.getRecommendedNextLoadKg(exItem.exId, s.dateStr);
+          const loadInsight = s.manualSession || s.light || !canGuide ? null : LoadIntelligence.getRecommendedNextLoadKg(exItem.exId, s.dateStr, State.trainingProfile ? (renderContext ||= AdaptiveTraining.context(State,todayStr,s.dateStr || todayStr)) : null);
           if (canGuide && loadInsight && loadInsight.history) {
             const h = loadInsight.history;
             const prevDisp = UnitHelper.toDisplay(h.bestSet.w);
@@ -1736,12 +1766,12 @@
           const guide=card.querySelector('button[onclick^="GuideModal.open"]');
           if(actions && guide)actions.firstElementChild.after(guide);
         }
-        container.appendChild(card);
+        if(partial)container.children[exIdx].replaceWith(card);else container.appendChild(card);
 @@kx ios
           card.open = State.settings.theme !== 'kinetix-daylight' || exIdx === currentExerciseIdx;
 @@kx end
         });
-        if (!s.readOnly) {
+        if (!s.readOnly && !partial) {
           const add = document.createElement('button');
           add.id='add-workout-exercise'; add.type='button'; add.className='btn btn-secondary btn-full';
           add.textContent='+ Tambah gerakan manual'; add.onclick=()=>PhonePicker.exercise(null);

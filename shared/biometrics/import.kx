@@ -342,7 +342,8 @@ function kxDrawTrend(canvas, hist, mode) {
   const root = document.documentElement, cs = getComputedStyle(root);
   const css = (n, f) => cs.getPropertyValue(n).trim() || f;
   const amp = root.dataset.skin === 'winamp';
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = hist.length>300 || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const drawId=canvas._drawId=(canvas._drawId||0)+1;
   const dpr = Math.min(3, window.devicePixelRatio || 1);
   const W = Math.max(240, Math.round(canvas.clientWidth || 340)), H = 190;
   canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
@@ -429,6 +430,7 @@ function kxDrawTrend(canvas, hist, mode) {
   }
   const token = canvas.__kx = (canvas.__kx || 0) + 1, t0 = performance.now();
   const tick = now => {
+    if(drawId!==canvas._drawId || !canvas.isConnected)return;
     if (canvas.__kx !== token) return;
     const p = reduce ? 1 : Math.min(1, (now - t0) / 650);
     frame(1 - Math.pow(1 - p, 3));
