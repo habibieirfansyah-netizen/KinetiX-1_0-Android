@@ -35,14 +35,21 @@ module.exports=async function benchmark(browser){
     for(let i=0;i<12;i++){
       for(const tab of ['nutrition','biometric','profile','home','workout']){
         await frame();
-        App.markTabDirty(tab);
-        time(tab,()=>{App.switchTab(tab);void document.body.offsetHeight});
+        App._tabDirty[tab]=true;
+        const t0=now();App.switchTab(tab);await frame();void document.body.offsetHeight;
+        (stats[tab]??=[]).push(now()-t0);
       }
       await frame();
       time('input',()=>{const input=document.querySelector('.set-row input');input.value=String(10+i);input.dispatchEvent(new Event('input',{bubbles:true}));void document.body.offsetHeight});
       time('serialize',()=>JSON.stringify(State));
       time('flush',()=>PhoneStore.flush());
       time('unchanged',()=>PhoneStore.flush());
+    }
+    for(let i=0;i<12;i++){
+      for(const tab of ['home','workout']){
+        await frame();const t0=now();App.switchTab(tab);await frame();void document.body.offsetHeight;
+        (stats['warm'+tab]??=[]).push(now()-t0);
+      }
     }
     const saved=JSON.parse(localStorage.getItem(StorageVault.KEY)||'{}').workoutDraft?.session?.exercises?.[0]?.sets?.[0]?.w;
     const ms={};for(const [k,v] of Object.entries(stats)){v.sort((a,b)=>a-b);ms[k]=[v[5],v[11]].map(n=>+n.toFixed(1))}
