@@ -8,6 +8,8 @@
   "ui/bootstrap.kx",
   "theme/platform.kx",
   "ui/shell.kx",
+  "theme/orbit.kx",
+  "ui/orbit.kx",
   "ui/home.kx",
   "ui/workout.kx",
   "ui/components/session-timers.kx",

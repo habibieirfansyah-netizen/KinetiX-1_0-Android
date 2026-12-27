@@ -1,0 +1,191 @@
+<script>
+// Orbit is a presentation adapter. Keep all action handlers and data in the shared engines.
+const Orbit = (() => {
+  const by = id => document.getElementById(id);
+  const tr = (id,en) => State.settings.lang === 'en' ? en : id;
+  function node(tag,cls,label) {
+    const el=document.createElement(tag);
+    el.className=cls;
+    if(label!=null) el.textContent=label;
+    return el;
+  }
+  function panel(id,parent) {
+    let box=by(id);
+    if(!box){
+      box=node('div','orbit');
+      box.id=id;
+      box.dataset.noI18n='1';
+      parent.prepend(box);
+    }
+    box.replaceChildren();
+    return box;
+  }
+  function action(label,handler,cls=''){
+    const el=node('button',cls,label);
+    el.type='button';
+    el.onclick=handler;
+    return el;
+  }
+  const number=i=>String(i+1).padStart(2,'0');
+  let mapAnchor;
+  function home(){
+    const page=by('view-home');
+    const map=by('kx-muscle-map').closest('.kx-map');
+    if(!mapAnchor){
+      mapAnchor=document.createComment('recovery map');
+      map.before(mapAnchor);
+    }
+    const top=panel('orbit-home',page);
+    by('home-missing-hw-alert').after(top);
+    const date=TimeEngine.getTodayStr(),dow=TimeEngine.now.getDay();
+    const week=node('div','orbit-week');
+    const month=action(TimeEngine.now.toLocaleDateString(tr('id-ID','en-US'),{month:'long',year:'numeric'})+' ↘',()=>{
+      by('calendar-grid').closest('.card').scrollIntoView({block:'start'});
+    },'orbit-month');
+    top.append(month,week);
+    const weekdays=tr(['Min','Sen','Sel','Rab','Kam','Jum','Sab'],['Sun','Mon','Tue','Wed','Thu','Fri','Sat']);
+    for(let offset=-(dow+6)%7,i=0;i<7;i++){
+      const d=new Date(TimeEngine.now);
+      d.setDate(d.getDate()+offset+i);
+      const key=[d.getFullYear(),number(d.getMonth()),number(d.getDate()-1)].join('-');
+      const b=action(weekdays[d.getDay()],()=>{
+        if(State.schedule.isManualMode && !State.schedule.completedDates?.[key]){
+          if(key<date) ManualScheduleController.openPastDateMenu(key);
+          else if(ManualScheduleController.getEntry(key)) ManualScheduleController.openSavedDetail(key);
+          else ManualScheduleController.openDayPicker(key);
+        }else if(State.schedule.completedDates?.[key]) WorkoutEngine.openCompletedHistory(key);
+        else ScheduleEngine.previewDayPlan?.(d.getDay());
+      });
+      b.append(node('strong','',d.getDate()));
+      if(i===-offset)b.setAttribute('aria-current','date');
+      week.append(b);
+    }
+    const live=WorkoutEngine.activeSession;
+    const session=live && !live.readOnly && live.dateStr===date ? live : null;
+    const record=State.schedule.completedDates?.[date];
+    const manual=State.schedule.isManualMode;
+    const slot=[...State.schedule.activeDays].sort((a,b)=>a-b).indexOf(dow);
+    const plan=manual ? ManualScheduleController.getEntry(date) :
+      slot<0 ? null : ScheduleEngine.getSplitPlanForSlot(slot);
+    const source=session||record;
+    const names=source ? (source.exercises||[]).map(e=>EXERCISE_MAP.get(e.exId)?.name||e.name||e.exId) :
+      !plan || plan.recovery ? [] : manual ? WorkoutEngine.resolveCustomPlan(plan.exerciseIds||[],BiometricEngine.getGoalProfile()).map(row=>row.meta.name) :
+      WorkoutEngine.previewMovements(WorkoutEngine.getExercisesForBodyPart(plan.bodyPart,plan.code),plan.bodyPart).map(row=>row.meta.name);
+    const hero=node('div','orbit-hero'),copy=node('div','');
+    const raw=source?.splitTitle||source?.title||plan?.title|| (record?tr('Riwayat','History'):manual?tr('Jadwal','Plan'):tr('Istirahat','Rest'));
+    const title=raw.split(' (')[0];
+    const day=['Push','Pull','Upper','Lower','Leg'].includes(title)?title+' Day':title;
+    const heading=node('h1',day.length>10?'long':'',day);
+    heading.append(node('span','','.'));
+    copy.append(heading);
+    if(raw!==title)copy.append(node('div','',raw.slice(title.length).replace(/[()]/g,'')));
+    if(names.length)copy.append(node('small','',names.length+tr(' gerakan',' exercises')));
+    const label=session?tr('Lanjutkan','Resume'):record?tr('Lihat hasil','Results'):plan&&!plan.recovery?tr('Mulai latihan','Start workout'):tr('Lihat opsi','Options');
+    copy.append(action(label,()=>session?App.switchTab('workout'):ScheduleEngine.handleTodayButton(),'orbit-play'));
+    hero.append(copy,map);
+    top.append(hero);
+    if(names.length){
+      top.append(node('h2','',tr('Gerakan hari ini','Today’s exercises')));
+      names.forEach((name,i)=>{
+        const line=node('div','orbit-move');
+        line.append(node('b','',number(i)),node('span','',name));
+        top.append(line);
+      });
+    }
+    const pr=by('pr-count-badge');
+    if(pr) top.append(action(tr('Riwayat & PR','History & PR')+'   ·   '+pr.textContent+' ↘',()=>pr.closest('.card').scrollIntoView({block:'start'}),'orbit-link'));
+  }
+
+  function workout(session,current){
+    const list=by('exercise-list-container');
+    const rail=panel('orbit-rail',list.parentElement);
+    list.before(rail);
+    const cards=Array.from(list.children).filter(c=>c.dataset.movement);
+    cards.forEach(c=>c.classList.remove('orbit-off'));
+    if(session.readOnly || !cards.length || cards.length!==session.exercises.length)return;
+    const strip=node('div','orbit-strip');
+    const all=action('☷',()=>select(-1));
+    all.setAttribute('aria-label',tr('Semua gerakan','All exercises'));
+    function select(index){
+      cards.forEach((c,i)=>{
+        c.classList.toggle('orbit-off',index!==-1 && i!==index);
+        if(c.tagName==='DETAILS') c.open=true;
+        strip.children[i].setAttribute('aria-pressed',String(i===index));
+      });
+      all.setAttribute('aria-pressed',String(index===-1));
+      if(index>=0){
+        WorkoutEngine.focusedExercise=session.exercises[index];
+        const b=strip.children[index];
+        strip.scrollLeft=b.offsetLeft-(strip.clientWidth-b.offsetWidth)/2;
+      }
+    }
+    cards.forEach((card,i)=>{
+      const b=action(number(i),()=>select(i));
+      const ex=session.exercises[i];
+      b.setAttribute('aria-label',number(i)+' '+(EXERCISE_MAP.get(ex.exId)?.name||ex.exId));
+      if(ex.sets.every(s=>s.done))b.className='complete';
+      strip.append(b);
+      const actions=card.querySelector('.exercise-variation-group');
+      const guide=card.querySelector('button[onclick^="GuideModal.open"]');
+      if(actions && guide && !actions.contains(guide)) actions.firstElementChild.after(guide);
+      const currentRow=card.querySelector('.set-row:not(.done-row)');
+      if(currentRow){
+        currentRow.classList.add('orbit-current');
+        const btn=currentRow.querySelector('.check-btn');
+        if(btn)btn.dataset.label=tr('Catat set','Log set');
+      }
+    });
+    rail.append(strip,all);
+    const add=by('add-workout-exercise');
+    if(add){
+      const plus=action('+',()=>add.click());
+      plus.setAttribute('aria-label',tr('Tambah gerakan','Add exercise'));
+      rail.append(plus);
+    }
+    select(current);
+  }
+  function nutrition(totals,targets){
+    const box=panel('orbit-food',by('view-nutrition'));
+    const valid=targets.validProfile;
+    const ratio=valid && targets.kcal>0 ? Math.max(0,Math.min(1,totals.kcal/targets.kcal)) : 0;
+    box.style.setProperty('--intake',ratio*100+'%');
+    const remaining=valid?targets.kcal-totals.kcal:totals.kcal;
+    box.append(node('h1','',tr('Nutrisi','Nutrition')),node('strong','',Math.abs(remaining).toLocaleString(tr('id-ID','en-US'))),
+      node('h2','',!valid?tr('kkal tercatat','kcal logged'):remaining<0?tr('kkal di atas target','kcal over target'):tr('kkal tersisa','kcal left')));
+    for(const [key,label] of [['protein','Protein'],['carbs',tr('Karbo','Carbs')],['fat',tr('Lemak','Fat')]]){
+      const line=node('div','orbit-macro '+key);
+      line.append(node('b','',label),node('span','',totals[key]+(valid?' / '+targets[key]:'')+' g'));
+      if(valid && targets[key]>0){
+        const bar=node('progress','');
+        bar.max=targets[key];bar.value=totals[key];bar.setAttribute('aria-label',label);
+        line.append(bar);
+      }
+      box.append(line);
+    }
+  }
+  function biometric(){
+    const box=panel('orbit-bio',by('view-biometric'));
+    const weight=State.user.weightKg;
+    box.append(node('h1','',tr('Biometrik','Biometrics')),node('strong','',weight>0?UnitHelper.toDisplay(weight)+' '+State.settings.unit:'—'));
+    const data=(State.user.progressHistory||[]).filter(p=>Number.isFinite(p?.weightKg)&&p.weightKg>0).slice(-30);
+    if(data.length>1){
+      const values=data.map(p=>Number(p.weightKg)),min=Math.min(...values),max=Math.max(...values);
+      const points=values.map((v,i)=>[i*320/(values.length-1),max===min?45:80-70*(v-min)/(max-min)].join(','));
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      svg.setAttribute('viewBox','0 0 320 92');
+      svg.setAttribute('aria-label',tr('Tren berat badan','Body weight trend'));
+      const shape=document.createElementNS(svg.namespaceURI,'polygon');
+      shape.setAttribute('points','0,92 '+points.join(' ')+' 320,92');
+      svg.append(shape);box.append(svg);
+      box.append(node('small','',data[0].date+' — '+data[data.length-1].date+' · '+values.length+tr(' catatan',' records')));
+    }
+    box.append(action('+ '+tr('Perbarui ukuran','Update measurements'),()=>by('bio-weight').focus(),'orbit-link'));
+  }
+  document.addEventListener('kinetix-theme-change',()=>{
+    if(document.documentElement.dataset.themeChoice==='default-orbit')return;
+    if(mapAnchor) mapAnchor.after(by('kx-muscle-map').closest('.kx-map'));
+    document.querySelectorAll('.orbit-off').forEach(el=>el.classList.remove('orbit-off'));
+  });
+  return {home,workout,nutrition,biometric};
+})();
+</script>

@@ -10,6 +10,7 @@
         const stock = choice === 'kinetix-daylight' || choice.startsWith('default-');
         let mode = choice === 'kinetix-daylight' ? 'light' : stock ? choice.slice(8) : choice;
 @@kx end
+        if (choice === 'default-orbit') mode = 'light';
         if (mode === 'system') {
           mode = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         }
@@ -41,6 +42,10 @@
       },
 
       update(key, val) {
+        if (key === 'theme' && (State.settings.theme === 'default-orbit' || val === 'default-orbit')) {
+          App.markAllTabsDirty();
+          WorkoutEngine._rendered = false;
+        }
         State.settings[key] = val;
 @@kx ios
         if (key === 'lang') {

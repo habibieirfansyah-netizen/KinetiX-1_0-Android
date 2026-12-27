@@ -1,0 +1,126 @@
+<style id="orbit-theme">
+.orbit{display:none}
+html[data-theme-choice="default-orbit"]{
+ --bg-canvas:#f6f5ef;--bg-surface:#f6f5ef;--bg-glass:#f6f5ef;--bg-surface-2:#ebeae4;
+ --text-primary:#111116;--text-secondary:#363640;--text-muted:#565662;--border-subtle:#cecdc8;
+ --accent:#3035ed;--accent-fg:white;--accent-soft:#e2e4ff;--success:#08784e;--danger:#bd2d14;
+ color-scheme:light;font-variant-numeric:tabular-nums
+}
+html[data-theme-choice="default-orbit"] body{background:var(--bg-canvas)!important;font-family:Arial,Helvetica,sans-serif}
+html[data-theme-choice="default-orbit"] .orbit{display:block}
+html[data-theme-choice="default-orbit"] .topbar,html[data-theme-choice="default-orbit"] .bottom-nav{background:var(--bg-canvas)!important;box-shadow:none!important;border-radius:0!important;backdrop-filter:none!important}
+html[data-theme-choice="default-orbit"] .topbar{border-bottom:1px solid var(--text-primary)!important}
+html[data-theme-choice="default-orbit"] .bottom-nav{border-top:1px solid var(--text-primary)!important}
+html[data-theme-choice="default-orbit"] .brand-badge,html[data-theme-choice="default-orbit"] #topbar-goal-label,html[data-theme-choice="default-orbit"] .nav-btn::after,html[data-theme-choice="default-orbit"] .nav-btn::before,html[data-theme-choice="default-orbit"] .orbit-off{display:none!important}
+html[data-theme-choice="default-orbit"] .brand-font{font:italic 1000 24px/1 Arial,sans-serif!important;letter-spacing:-1.5px;color:#101017!important}
+html[data-theme-choice="default-orbit"] .nav-btn,html[data-theme-choice="default-orbit"] .nav-btn .nav-icon{background:none!important;border:0!important;box-shadow:none!important;transform:none!important;color:var(--text-primary)!important}
+html[data-theme-choice="default-orbit"] .nav-btn{font-size:clamp(10px,2.8vw,13px)!important;font-weight:500;min-width:0;padding-inline:0!important}
+html[data-theme-choice="default-orbit"] .nav-btn.active,html[data-theme-choice="default-orbit"] .nav-btn.active .nav-icon{color:var(--accent)!important;font-weight:850}
+html[data-theme-choice="default-orbit"] .nav-btn .nav-icon{font-size:0!important;display:grid!important;place-items:center}
+html[data-theme-choice="default-orbit"] .nav-icon .modern-nav-svg,html[data-theme-choice="default-orbit"] .nav-icon svg{display:block!important;width:24px!important;height:24px!important}
+html[data-theme-choice="default-orbit"] .tab-view .card,html[data-theme-choice="default-orbit"] .profile-menu-group,html[data-theme-choice="default-orbit"] .profile-menu-row,html[data-theme-choice="default-orbit"] .stat-box,html[data-theme-choice="default-orbit"] .kx-map{
+ border-radius:0!important;box-shadow:none!important;background:transparent!important;
+ border:0!important;border-bottom:1px solid var(--border-subtle)!important;padding-inline:0!important
+}
+html[data-theme-choice="default-orbit"] .btn,html[data-theme-choice="default-orbit"] .input-field,html[data-theme-choice="default-orbit"] .select-field{border-radius:6px!important;box-shadow:none!important}
+html[data-theme-choice="default-orbit"] .btn-primary{background:var(--accent)!important;color:white!important}
+html[data-theme-choice="default-orbit"] button:focus-visible,html[data-theme-choice="default-orbit"] input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+html[data-theme-choice="default-orbit"] .orbit :is(h1,h2,strong),html[data-theme-choice="default-orbit"] #profile-home-name,html[data-theme-choice="default-orbit"] #exercise-list-container h3{font-weight:950;letter-spacing:-.055em;line-height:1.02}
+html[data-theme-choice="default-orbit"] .orbit h1,html[data-theme-choice="default-orbit"] #profile-home-name{font-size:clamp(30px,10vw,56px)!important;margin:0;overflow-wrap:anywhere}
+html[data-theme-choice="default-orbit"] .orbit h2{font-size:clamp(22px,6.8vw,36px);margin:12px 0}
+html[data-theme-choice="default-orbit"] .orbit button{background:none;color:inherit;border:0;padding:0;min-height:44px;cursor:pointer;font:inherit}
+html[data-theme-choice="default-orbit"] .orbit button.orbit-month,html[data-theme-choice="default-orbit"] .orbit .orbit-link{font-size:18px;font-weight:800;letter-spacing:-.035em}
+html[data-theme-choice="default-orbit"] .orbit .orbit-link{display:block;text-align:left;width:100%;border-block:1px solid;padding:10px 0}
+html[data-theme-choice="default-orbit"] .orbit-week{display:grid;grid-template-columns:repeat(7,1fr);margin:6px 0 18px}
+html[data-theme-choice="default-orbit"] .orbit-week button{display:grid;justify-items:center;font-size:12px;gap:3px}
+html[data-theme-choice="default-orbit"] .orbit-week strong{display:grid;place-items:center;font-size:17px;font-weight:550;width:34px;height:34px}
+html[data-theme-choice="default-orbit"] .orbit-week [aria-current] strong{border-radius:50%;background:var(--accent);color:white}
+html[data-theme-choice="default-orbit"] .orbit-hero{display:grid;grid-template-columns:minmax(0,44fr) minmax(0,56fr);align-items:center;border-bottom:1px solid;padding-bottom:14px;gap:5px;font-size:14px;font-weight:700}
+html[data-theme-choice="default-orbit"] .orbit-hero h1{font-size:clamp(32px,13vw,68px)!important;line-height:.94;margin-bottom:12px}
+html[data-theme-choice="default-orbit"] .orbit-hero h1.long{font-size:clamp(24px,7vw,46px)!important}
+html[data-theme-choice="default-orbit"] .orbit-hero h1 span,html[data-theme-choice="default-orbit"] .orbit-move b{color:var(--accent)}
+html[data-theme-choice="default-orbit"] .orbit-hero small{display:block;margin-top:4px}
+html[data-theme-choice="default-orbit"] .orbit-hero .kx-map{display:flex;flex-direction:column;align-items:center;padding:0!important;border:none!important;min-width:0;width:100%;font-size:12px}
+html[data-theme-choice="default-orbit"] .orbit-hero .kx-map header{order:2;margin:4px auto!important}
+html[data-theme-choice="default-orbit"] .orbit-hero .kx-map header strong{font-size:13px;letter-spacing:0}
+html[data-theme-choice="default-orbit"] .orbit-hero .kx-map :is(p,.kx-scale){display:none}
+html[data-theme-choice="default-orbit"] .orbit-hero .kx-map canvas{width:100%;max-width:270px}
+html[data-theme-choice="default-orbit"] .orbit-play{display:flex;align-items:center;gap:6px;text-align:left;margin-top:10px;font-weight:800!important}
+html[data-theme-choice="default-orbit"] .orbit-play:before{content:"▶";display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--accent);color:white;flex:none}
+html[data-theme-choice="default-orbit"] .orbit-move{display:flex;gap:16px;align-items:center;border-top:1px solid var(--border-subtle);font-weight:700;padding:10px 0}
+html[data-theme-choice="default-orbit"] #view-workout #wo-sticky-timers{display:flex;flex-flow:row wrap;align-items:stretch;box-shadow:none!important;border:0!important;border-radius:0!important;background:var(--accent)!important;color:white}
+html[data-theme-choice="default-orbit"] #view-workout #wo-sticky-timers.hidden{display:none!important}
+html[data-theme-choice="default-orbit"] #wo-sticky-timers :is(#wo-stopwatch-bar,#rest-timer-box):not(.hidden){flex:1 1 135px;flex-direction:column;align-items:flex-start!important;gap:4px!important;border:none!important;background:none!important;color:white!important;padding:2px!important}
+html[data-theme-choice="default-orbit"] #wo-sticky-timers #rest-timer-box{flex-grow:1.3!important}
+html[data-theme-choice="default-orbit"] #wo-sticky-timers :is(#timer-display,#session-stopwatch-display){font-size:clamp(21px,6.4vw,36px)!important;letter-spacing:-.04em;color:white!important}
+html[data-theme-choice="default-orbit"] #wo-sticky-timers :is(#timer-status-text,#stopwatch-status-label){color:white!important}
+html[data-theme-choice="default-orbit"] #wo-sticky-timers #rest-timer-box>div:last-child{flex-wrap:wrap;gap:3px!important}
+html[data-theme-choice="default-orbit"] #view-workout #wo-sticky-timers :is(#wo-stopwatch-bar,#rest-timer-box) .btn{font-size:12px!important;background:white!important;color:#2126c6!important;padding:4px 6px!important;border:0!important}
+html[data-theme-choice="default-orbit"] #orbit-rail:not(:empty){display:flex;align-items:center;gap:4px;margin:8px 0}
+html[data-theme-choice="default-orbit"] #orbit-rail>button{font-size:23px;min-width:44px}
+html[data-theme-choice="default-orbit"] .orbit-strip{position:relative;display:flex;flex:1;gap:8px;overflow-x:auto;scrollbar-width:none;min-width:0}
+html[data-theme-choice="default-orbit"] .orbit-strip button{flex:none;min-width:44px;border:1px solid;border-radius:50%;font-weight:800}
+html[data-theme-choice="default-orbit"] .orbit-strip button.complete{color:var(--success)}
+html[data-theme-choice="default-orbit"] .orbit-strip [aria-pressed=true]{background:var(--accent);color:white}
+html[data-theme-choice="default-orbit"] #exercise-list-container h3{font-size:clamp(24px,7.8vw,42px)!important;line-height:1.02!important}
+html[data-theme-choice="default-orbit"] #exercise-list-container .set-row{background:none;border-radius:0;border-top:1px solid var(--border-subtle)}
+html[data-theme-choice="default-orbit"] #exercise-list-container .set-row.orbit-current{display:grid!important;grid-template-columns:24px repeat(3,minmax(0,1fr))!important;gap:6px;padding-inline:0}
+html[data-theme-choice="default-orbit"] #exercise-list-container .orbit-current input{min-height:58px;font-size:clamp(23px,6.5vw,36px)!important;font-weight:850;padding:0!important;min-width:0;background:transparent;border-radius:0}
+html[data-theme-choice="default-orbit"] .orbit-current input::placeholder{font-size:13px}
+html[data-theme-choice="default-orbit"] #exercise-list-container .orbit-current .check-btn{grid-column:1/-1;width:100%!important;height:46px;background:var(--accent);color:white;border-radius:3px}
+html[data-theme-choice="default-orbit"] .orbit-current .check-btn:after{content:" " attr(data-label);font-size:16px}
+html[data-theme-choice="default-orbit"] #wo-finish-card{background:var(--bg-canvas)!important}
+html[data-theme-choice="default-orbit"] #wo-finish-card #btn-finish-workout{background:var(--bg-canvas)!important;color:var(--text-primary)!important;text-decoration:underline;border:none}
+html[data-theme-choice="default-orbit"] #orbit-food,html[data-theme-choice="default-orbit"] #orbit-bio{position:relative;isolation:isolate;overflow:hidden;padding-block:14px;border-bottom:1px solid}
+html[data-theme-choice="default-orbit"] #orbit-food:after{content:"";position:absolute;width:68%;aspect-ratio:1;right:-40%;top:16px;border-radius:50%;background:conic-gradient(from 180deg,var(--accent) calc(var(--intake) * .5),#deded7 0);-webkit-mask:radial-gradient(circle,transparent 56%,black 57%);mask:radial-gradient(circle,transparent 56%,black 57%);z-index:-1}
+html[data-theme-choice="default-orbit"] #orbit-food>*{max-width:73%}
+html[data-theme-choice="default-orbit"] .orbit>strong{display:block;font-size:clamp(35px,13vw,70px);margin-top:12px;overflow-wrap:anywhere}
+html[data-theme-choice="default-orbit"] .orbit-macro{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;font-size:13px;margin-top:10px}
+html[data-theme-choice="default-orbit"] .orbit-macro progress{width:100%;height:8px;accent-color:var(--accent)}
+html[data-theme-choice="default-orbit"] .orbit-macro.carbs progress{accent-color:#fd7018}
+html[data-theme-choice="default-orbit"] .orbit-macro.fat progress{accent-color:#1a9966}
+html[data-theme-choice="default-orbit"] #meal-slots-container{border-left:2px solid;padding-left:15px;gap:0!important}
+html[data-theme-choice="default-orbit"] #meal-slots-container>*{position:relative;overflow:visible}
+html[data-theme-choice="default-orbit"] #meal-slots-container>*:before{content:"";position:absolute;top:20px;left:-22px;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+html[data-theme-choice="default-orbit"] #orbit-bio svg{display:block;width:100%;fill:var(--accent);margin:14px 0 4px}
+html[data-theme-choice="default-orbit"] #orbit-bio .orbit-link{margin-top:16px}
+html[data-theme-choice="default-orbit"] .profile-home-head{flex-direction:row-reverse}
+html[data-theme-choice="default-orbit"] #profile-avatar-mark{width:24vw;height:24vw;max-width:112px;max-height:112px;font-size:clamp(36px,14vw,84px);background-color:transparent!important;color:var(--accent);border:0;letter-spacing:-.06em;font-style:italic}
+html[data-theme-choice="default-orbit"] .profile-menu-heading{color:var(--accent)!important;font-weight:900;text-transform:uppercase;padding-inline:0}
+html[data-theme-choice="default-orbit"] .profile-menu-icon{display:none}
+html[data-theme-choice="default-orbit"] .profile-menu-row{min-height:54px}
+
+html[data-theme-choice="default-orbit"] #view-home #orbit-home ~ .card #btn-start-today{display:none}
+html[data-theme-choice="default-orbit"] #view-workout #wo-active-wrapper:not(.hidden){display:flex;flex-direction:column;gap:8px!important}
+html[data-theme-choice="default-orbit"] #view-workout #wo-summary-card{order:4}
+html[data-theme-choice="default-orbit"] #view-workout #wo-finish-card{order:5}
+html[data-theme-choice="default-orbit"] #view-workout #wo-active-wrapper>.card:first-child{padding-block:4px!important}
+html[data-theme-choice="default-orbit"] #view-workout #exercise-list-container .card{padding-top:0!important}
+html[data-theme-choice="default-orbit"] #view-workout #exercise-list-container .exercise-variation-group{display:grid!important;grid-template-columns:1fr 1fr}
+html[data-theme-choice="default-orbit"] #view-workout .exercise-variation-group>.btn{min-height:44px!important;margin:0!important}
+html[data-theme-choice="default-orbit"] .exercise-variation-group>:nth-child(3){grid-column:1/-1}
+html[data-theme-choice="default-orbit"] #view-workout #exercise-list-container :is(.set-header-row,.set-row){
+ display:grid!important;grid-template-columns:26px repeat(3,minmax(0,1fr)) 44px!important;gap:4px!important;padding-inline:0!important
+}
+html[data-theme-choice="default-orbit"] #view-workout #exercise-list-container .set-header-row span:last-child{font-size:0}
+html[data-theme-choice="default-orbit"] #view-workout #exercise-list-container .set-header-row span:last-child:after{content:'✓';font-size:13px}
+html[data-theme-choice="default-orbit"] #view-workout #exercise-list-container .orbit-current input{font-size:clamp(18px,5.8vw,30px)!important}
+html[data-theme-choice="default-orbit"] #view-workout #exercise-list-container .orbit-current .check-btn{grid-column:1/-1!important}
+html[data-theme-choice="default-orbit"] #view-workout #exercise-list-container .orbit-current.locked .check-btn:after{content:''}
+html[data-theme-choice="default-orbit"] #view-workout #exercise-list-container .set-row:not(.done-row):not(.orbit-current).locked{display:none!important}
+html[data-theme-choice="default-orbit"] #view-workout #wo-sticky-timers #wo-locked-banner{color:var(--text-primary);background:var(--bg-canvas)!important}
+html[data-theme-choice="default-orbit"] #view-workout #wo-sticky-timers:has(#wo-stopwatch-bar.hidden):has(#rest-timer-box.hidden){background:transparent!important}
+html[data-theme-choice="default-orbit"] .profile-menu-group{margin-block:4px!important;padding-block:4px!important}
+html[data-theme-choice="default-orbit"] #profile-avatar-mark{border-radius:0!important}
+html[data-theme-choice="default-orbit"] .orbit-hero .kx-map:focus-within{outline:2px solid var(--accent)}
+html[data-theme-choice="default-orbit"] #view-nutrition #nut-schedule-sync-badge{color:#2828a1!important}
+html[data-theme-choice="default-orbit"] .orbit-macro progress::-webkit-progress-bar{background:#dddcd7}
+html[data-theme-choice="default-orbit"] .orbit-macro progress::-webkit-progress-value{background:var(--accent)}
+html[data-theme-choice="default-orbit"] .orbit-macro.carbs progress::-webkit-progress-value{background:#fd7018}
+html[data-theme-choice="default-orbit"] .orbit-macro.fat progress::-webkit-progress-value{background:#1a9966}
+html[data-theme-choice="default-orbit"] .orbit-macro progress{-webkit-appearance:none;appearance:none;border:0}
+html[data-theme-choice="default-orbit"] #view-nutrition .orbit:after{right:-39%}
+html[data-theme-choice="default-orbit"] #view-home .orbit-week strong{font-size:16px}
+html[data-theme-choice="default-orbit"] #view-home .orbit-week button{min-height:48px}
+html[data-theme-choice="default-orbit"] .brand-font{background:linear-gradient(90deg,#111116 78%,var(--accent) 78%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+</style>

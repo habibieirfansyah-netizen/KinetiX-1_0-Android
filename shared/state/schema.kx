@@ -355,10 +355,10 @@
       if (!['training', 'rest'].includes(state.nutrition.dayType)) state.nutrition.dayType = 'training';
       if (!['kg', 'lbs'].includes(state.settings.unit)) state.settings.unit = 'kg';
 @@kx android
-      if (!['default-dark', 'default-light', 'default-system', 'default-amoled', 'default-crimson', 'default-nord', 'dark', 'light', 'system', 'winamp-amber', 'winamp-cobalt'].includes(state.settings.theme)) state.settings.theme = 'dark';
+      if (!['default-dark', 'default-light', 'default-orbit', 'default-system', 'default-amoled', 'default-crimson', 'default-nord', 'dark', 'light', 'system', 'winamp-amber', 'winamp-cobalt'].includes(state.settings.theme)) state.settings.theme = 'dark';
 @@kx end
 @@kx ios
-      if (!['kinetix-daylight', 'default-dark', 'default-light', 'default-system', 'default-amoled', 'default-crimson', 'default-nord', 'dark', 'light', 'system', 'winamp-amber', 'winamp-cobalt'].includes(state.settings.theme)) state.settings.theme = 'default-light';
+      if (!['kinetix-daylight', 'default-dark', 'default-light', 'default-orbit', 'default-system', 'default-amoled', 'default-crimson', 'default-nord', 'dark', 'light', 'system', 'winamp-amber', 'winamp-cobalt'].includes(state.settings.theme)) state.settings.theme = 'default-light';
 @@kx end
       if (!['home', 'workout', 'nutrition', 'biometric', 'profile'].includes(state.activeTab)) state.activeTab = 'home';
       state.user.progressHistory = Array.isArray(state.user.progressHistory) ? state.user.progressHistory : [];

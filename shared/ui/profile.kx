@@ -157,6 +157,7 @@
               <select id="set-theme" class="select-field" onchange="SettingsEngine.update('theme', this.value)">
 <optgroup label="Tema bawaan">
   <option value="default-dark">Obsidian · Gelap</option>
+  <option value="default-orbit">Orbit</option>
   <option value="default-light">Daylight · Terang</option>
 @@kx ios
   <option value="kinetix-daylight">Modern Daylight</option>

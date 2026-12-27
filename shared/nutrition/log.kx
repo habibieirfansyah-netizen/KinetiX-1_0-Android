@@ -787,6 +787,7 @@
 @@kx ios
         if (typeof ModernDaylight !== "undefined") ModernDaylight.nutritionMetrics(totals,targets);
 @@kx end
+        if (State.settings.theme === 'default-orbit') Orbit.nutrition(totals, targets);
         document.getElementById('nut-eaten-kcal').textContent = `${totals.kcal} / ${targets.kcal}`;
         document.getElementById('nut-eaten-prot').textContent = `${totals.protein} / ${targets.protein}g`;
         document.getElementById('nut-eaten-cl').textContent = `${totals.carbs}/${targets.carbs}g · ${totals.fat}/${targets.fat}g`;

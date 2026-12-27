@@ -86,6 +86,7 @@
               if (State.settings.lang === 'en') LocalizationEngine.apply(document.getElementById('view-home'));
             } else {
               ScheduleEngine.renderCalendar();
+              if (State.settings.theme === 'default-orbit') Orbit.home();
               ProAnalyticsEngine.renderWidgets();
             }
           }
@@ -121,6 +122,7 @@
               if (State.settings.lang === 'en') LocalizationEngine.apply(document.getElementById('view-biometric'));
             } else {
               BiometricEngine.renderHistoryAndChart();
+              if (State.settings.theme === 'default-orbit') Orbit.biometric();
               ProAnalyticsEngine.renderWidgets();
             }
           }
@@ -197,6 +199,7 @@
         this._tabDirty.nutrition = true;
         this._tabDirty.profile = true;
         ScheduleEngine.render();
+        if (State.settings.theme === "default-orbit") Orbit.home();
 @@kx ios
         if (typeof ModernDaylight !== "undefined") ModernDaylight.refresh();
 @@kx end
@@ -241,6 +244,7 @@
 
         this.renderWorkoutHistory();
         ScheduleEngine.render();
+        if (State.settings.theme === "default-orbit") Orbit.home();
         ProAnalyticsEngine.renderWidgets();
 @@kx ios
         if (typeof ModernDaylight !== "undefined") ModernDaylight.refresh();
@@ -309,6 +313,7 @@
         ProAnalyticsEngine.renderWidgets();
         if (refreshChart) {
           BiometricEngine.renderHistoryAndChart();
+          if (State.settings.theme === 'default-orbit') Orbit.biometric();
         } else {
           BiometricEngine._bioDirty = true;
         }

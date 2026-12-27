@@ -17,6 +17,7 @@
         if (!choice) choice = 'kinetix-daylight';
 @@kx end
         var root = document.documentElement;
+        if (choice === 'default-orbit') root.dataset.themeChoice = choice;
 @@kx android
         var stock = choice.indexOf('default-') === 0;
         var mode = stock ? choice.slice(8) : choice;
@@ -26,6 +27,7 @@
         var mode = choice === 'kinetix-daylight' ? 'light' : stock ? choice.slice(8) : choice;
         root.dataset.themeChoice = choice;
 @@kx end
+        if (choice === 'default-orbit') mode = 'light';
         if (mode === 'system') {
           mode = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         }

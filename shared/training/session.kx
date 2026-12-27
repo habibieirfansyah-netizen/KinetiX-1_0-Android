@@ -1492,11 +1492,9 @@
           </div>`;
         }
 
-@@kx ios
         const focusIndex=s.exercises.indexOf(this.focusedExercise);
         const currentExerciseIdx = focusIndex>=0 && !s.exercises[focusIndex].sets.every(set=>set.done)
           ? focusIndex : s.exercises.findIndex(exercise => exercise.sets.some(set => !set.done));
-@@kx end
         // The log is replaced on completion, edit, import and rollback.
         // A set check changes only the draft, not its historical baseline.
         const history=State.schedule.completedDates;
@@ -1792,6 +1790,7 @@
           add.textContent='+ Tambah gerakan manual'; add.onclick=()=>PhonePicker.exercise(null);
           container.append(add);
         }
+        if (State.settings.theme === 'default-orbit') Orbit.workout(s, currentExerciseIdx);
         PhoneStore.save();
       }
     };
